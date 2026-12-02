@@ -1,15 +1,15 @@
-[v3.0.0]
+[v3.0.1]
 ru:
-- Встроено автообновление с проверкой версий и карточкой изменений
-- Убрано зависание комбо после Alacrity и улучшен фоллоу-ап после Tornado
-- Оптимизированы визуальные панели: убраны лишние просадки FPS в игре
-- Добивание тычками на 1-2 хита и рабочий Кайтинг при движении к курсору
-- Добавлен лёгкий трейсер к цели и пресет Standard с 12 Exort-слотами
-- Исправлено ложное авто-Alacrity на крипах и лишний выбор Cataclysm в соло
+- Исправлен увод Tornado в сторону на ХГ, при разворотах и в тумане
+- Авто Sun Strike учитывает живые вышки, бараки и постройки
+- Исправлено Сохранять дистанцию %: герой не лезет в упор без Кайтинга
+- Улучшены Tornado, Chaos Meteor и Starforge / Meteor Hammer в Динамике
+- Добивание тычками не перебивает Deafening Blast по убегающей цели
+- Окно Что нового теперь листается колёсиком с историей версий
 en:
-- Built-in auto-updater with version checks and a compact changelog card
-- Fixed combo AFK stall after Alacrity and improved Tornado follow-ups
-- Optimized visual panels to eliminate heavy in-game FPS drops
-- 1-2 hit auto-attack finishers and working Kiting in Move-to-Cursor mode
-- Added subtle locked-target tracer and built-in Standard preset (12 Exort slots)
-- Fixed false Auto-Alacrity on creeps and solo Cataclysm selection
+- Fixed Tornado aiming off-angle on HG ramps, sharp turns, and in fog
+- Auto Sun Strike accounts for living towers, barracks, and buildings
+- Fixed Keep Distance % so Invoker stops at range even with Kiting off
+- Improved Tornado, Chaos Meteor, and Starforge / Meteor Hammer in Dynamic
+- Auto-attack finisher no longer suppresses Deafening Blast on fleeing foes
+- What's New card now scrolls with mouse wheel and keeps version history
