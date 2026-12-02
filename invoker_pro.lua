@@ -1573,26 +1573,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.1",
+	VERSION = "v3.0.2",
 	CHANGELOG = {
 		ru = {
-			"Исправлен увод Tornado в сторону на ХГ, при разворотах и в тумане",
-			"Авто Sun Strike учитывает живые вышки, бараки и постройки",
-			"Исправлено Сохранять дистанцию %: герой не лезет в упор без Кайтинга",
-			"Улучшены Tornado, Chaos Meteor и Starforge / Meteor Hammer в Динамике",
-			"Добивание тычками не перебивает Deafening Blast по убегающей цели",
-			"Окно Что нового теперь листается колёсиком с историей версий",
+			"Синергия Auto SS и Cataclysm с Ancient Apparition (Ice Blast + Shard) и Nyx (Impale)",
+			"Точный расчёт Ice Blast: 0 регена, порог шаттера (12-14%) и DoT для AA",
+			"Физическая проверка попадания SS под короткие станы (AA Shard / Nyx Impale)",
+			"Исправлен баг клавиши Предкаста после автофарма Ice Wall (выход, КД Invoke)",
 		},
 		en = {
-			"Fixed Tornado aiming off-angle on HG ramps, sharp turns, and in fog",
-			"Auto Sun Strike accounts for living towers, barracks, and buildings",
-			"Fixed Keep Distance % so Invoker stops at range even with Kiting off",
-			"Improved Tornado, Chaos Meteor, and Starforge / Meteor Hammer in Dynamic",
-			"Auto-attack finisher no longer suppresses Deafening Blast on fleeing foes",
-			"What's New card now scrolls with mouse wheel and keeps version history",
+			"Added Auto SS and Cataclysm synergy with Ancient Apparition (Ice Blast + Shard) and Nyx (Impale)",
+			"Exact Ice Blast HP math: zero regen, shatter threshold (12-14%), and DoT calculation",
+			"Added physics hit-safety check for Auto SS and Cataclysm on short stuns",
+			"Fixed Preparation key getting stuck after Ice Wall Farm (auto-exit and Invoke cooldown)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.2",
+			ru = {
+				"Синергия Auto SS и Cataclysm с Ancient Apparition (Ice Blast + Shard) и Nyx (Impale)",
+				"Точный расчёт Ice Blast: 0 регена, порог шаттера (12-14%) и DoT для AA",
+				"Физическая проверка попадания SS под короткие станы (AA Shard / Nyx Impale)",
+				"Исправлен баг клавиши Предкаста после автофарма Ice Wall (выход, КД Invoke)",
+			},
+			en = {
+				"Added Auto SS and Cataclysm synergy with Ancient Apparition (Ice Blast + Shard) and Nyx (Impale)",
+				"Exact Ice Blast HP math: zero regen, shatter threshold (12-14%), and DoT calculation",
+				"Added physics hit-safety check for Auto SS and Cataclysm on short stuns",
+				"Fixed Preparation key getting stuck after Ice Wall Farm (auto-exit and Invoke cooldown)",
+			},
+		},
 		{
 			ver = "v3.0.1",
 			ru = {
@@ -6188,6 +6199,11 @@ function H.update_enemies(me, now)
 			tr.landing_end = 0
 			tr.landing_kind = nil
 			tr.bkb_end = 0
+			tr.ice_blast_end = 0
+			tr.ice_blast_kill_pct = 0
+			tr.ice_blast_dps = 0
+			tr.aa_stun_end = 0
+			tr.nyx_stun_end = 0
 			tr.unkillable = false
 			tr.dispel_buff = false
 			tr.hex_end = 0
@@ -6200,6 +6216,7 @@ function H.update_enemies(me, now)
 			tr.channel_spell = false
 			tr.channel_end = 0
 			local has_non_cs_stun = false
+			local nyx_exact_end, nyx_air_est = 0, 0
 			for _, m in ipairs(NPC.GetModifiers(h) or {}) do
 				local mn = Modifier.GetName(m)
 				local dt = Modifier.GetDieTime(m) or 0
@@ -6224,6 +6241,22 @@ function H.update_enemies(me, now)
 				end
 				if K.BKB_MODS[mn] and dt > tr.bkb_end then
 					tr.bkb_end = dt
+				end
+				if mn == "modifier_ice_blast" then
+					local ib_dt = (dt > now) and dt or (now + 10.0)
+					if ib_dt > tr.ice_blast_end then tr.ice_blast_end = ib_dt end
+					local ib_ab = Modifier.GetAbility and Modifier.GetAbility(m) or nil
+					if ib_ab then
+						local kp = Ability.GetLevelSpecialValueFor(ib_ab, "kill_pct") or 0
+						local dp = Ability.GetLevelSpecialValueFor(ib_ab, "damage_per_second") or 0
+						local lv = Ability.GetLevel and Ability.GetLevel(ib_ab) or 0
+						if kp <= 0 and lv >= 1 then kp = 11 + lv end
+						if dp <= 0 and lv >= 1 then dp = lv * 12 end
+						if kp > tr.ice_blast_kill_pct then tr.ice_blast_kill_pct = kp end
+						if dp > tr.ice_blast_dps then tr.ice_blast_dps = dp end
+					elseif tr.ice_blast_kill_pct <= 0 then
+						tr.ice_blast_kill_pct = 12
+					end
 				end
 				if mn == "modifier_item_lotus_orb_active" or mn == "modifier_antimage_counterspell" then
 					local r_dt = (dt > now) and dt or (now + 2.0)
@@ -6377,8 +6410,45 @@ function H.update_enemies(me, now)
 					if m_hex or (is_cc_name and (mn:find("hex") ~= nil or mn == "modifier_sheepstick_debuff")) then
 						if eff_dt > tr.hex_end then tr.hex_end = eff_dt end
 					end
+					if (m_stun or m_froz) and eff_dt > now then
+						local m_ab_st = Modifier.GetAbility and Modifier.GetAbility(m) or nil
+						local m_ab_n = m_ab_st and Ability.GetName(m_ab_st) or nil
+						if m_ab_n == "nyx_assassin_impale" and mn ~= "modifier_nyx_assassin_impale" then
+							if eff_dt > nyx_exact_end then nyx_exact_end = eff_dt end
+						elseif mn == "modifier_nyx_assassin_impale" then
+							if (eff_dt - now) > 0.60 then
+								if eff_dt > nyx_exact_end then nyx_exact_end = eff_dt end
+							else
+								local est_n = eff_dt
+								if m_ab_st then
+									local imp_dur = Ability.GetLevelSpecialValueFor(m_ab_st, "duration") or 0
+									local ct = Modifier.GetCreationTime and (Modifier.GetCreationTime(m) or 0) or 0
+									if imp_dur > 0 and ct > 0 then
+										local has_sr = NPC.GetItem(h, "item_sange") ~= nil
+											or NPC.GetItem(h, "item_sange_and_yasha") ~= nil
+											or NPC.GetItem(h, "item_kaya_and_sange") ~= nil
+											or NPC.GetItem(h, "item_heavens_halberd") ~= nil
+											or NPC.HasModifier(h, "modifier_ursa_enrage")
+											or NPC.HasModifier(h, "modifier_spirit_breaker_bulldoze")
+										local sr_mult = has_sr and 0.72 or 0.94
+										if (ct + imp_dur * sr_mult) > est_n then
+											est_n = ct + imp_dur * sr_mult
+										end
+									end
+								end
+								if est_n > nyx_air_est then nyx_air_est = est_n end
+							end
+						elseif mn == "modifier_ancientapparition_coldfeet_freeze"
+							or (mn and (mn:find("coldfeet") ~= nil or mn:find("cold_feet") ~= nil))
+							or m_ab_n == "ancient_apparition_ice_blast"
+							or m_ab_n == "ancient_apparition_cold_feet"
+						then
+							if eff_dt > tr.aa_stun_end then tr.aa_stun_end = eff_dt end
+						end
+					end
 				end
 			end
+			tr.nyx_stun_end = (nyx_exact_end > now) and nyx_exact_end or nyx_air_est
 			if tr.lasso_end > now then
 				if not tr.lasso_since then tr.lasso_since = now end
 			else
@@ -11639,11 +11709,14 @@ function H.eval_cata_targets(me, now, c_lead, cata_mode, tornado_only)
 					if not fm_block then
 						local h_end = tr.hard_lock_end or 0
 						local d_end = math.max(tr.disable_end or 0, h_end)
+						local short_end = math.max(tr.aa_stun_end or 0, tr.nyx_stun_end or 0)
 						if (d_end - now) >= 1.55 then
 							local hard_ok = (h_end - now) >= 1.55
 							if H.ss_mode_allows(cata_mode, eff, cata_dmg) or ((cata_mode == 2 or ui.ss_hard_always:Get()) and hard_ok) then
 								entries[#entries + 1] = { kind = "disabled", d_end = d_end }
 							end
+						elseif short_end > now and H.ss_mode_allows(cata_mode, eff, cata_dmg) and H.short_stun_ss_safe(h, tr, short_end, c_lead, now) then
+							entries[#entries + 1] = { kind = "short_stun", h = h, tr = tr, short_end = short_end }
 						end
 					end
 				end
@@ -11665,6 +11738,10 @@ function H.eval_cata_targets(me, now, c_lead, cata_mode, tornado_only)
 				end
 			elseif e.kind == "disabled" then
 				if e.d_end >= t_boom - 0.20 then
+					cnt = cnt + 1
+				end
+			elseif e.kind == "short_stun" then
+				if H.short_stun_ss_safe(e.h, e.tr, e.short_end, t_boom - now, now) then
 					cnt = cnt + 1
 				end
 			end
@@ -12661,10 +12738,27 @@ end
 
 function H.tick_precast(me, in_combo, now)
 	local pm = ui.precast_mode:Get()
+	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
+	local inv_cd_p = inv_ab and Ability.GetCooldown(inv_ab) or 0
+	local key_down = (not Input.IsInputCaptured()) and ui.precast_key:IsDown()
 	if not Input.IsInputCaptured() and ui.precast_key:IsPressed() then
 		state.precast_target = H.pick_precast_target(me, true, now)
-		state.precast_req_until = now + 2.2
-		state.precast_manual_lock_until = now + 4.5
+		state.precast_req_until = now + math.max(2.6, inv_cd_p + 1.8)
+		state.precast_manual_lock_until = now + math.max(4.5, inv_cd_p + 3.0)
+		state.farm_run = nil
+		state.farm_toggle_on = false
+		if state.invoke_q and not state.invoke_q.is_auto_ss then
+			state.invoke_q = nil
+		end
+		if not in_combo then
+			state.pending_cast = nil
+		end
+	elseif key_down and (state.farm_run or state.farm_toggle_on) then
+		state.farm_run = nil
+		state.farm_toggle_on = false
+		if state.invoke_q and not state.invoke_q.is_auto_ss and state.invoke_q.spell_id == "ice_wall" then
+			state.invoke_q = nil
+		end
 	end
 	if in_combo then
 		state.precast_target = nil
@@ -12674,7 +12768,6 @@ function H.tick_precast(me, in_combo, now)
 	if state.farm_run or state.invoke_q or state.pending_cast then return end
 	if H.is_hero_channelling(me) or NPC.IsStunned(me) then return end
 	if H.is_ss_priority_active(now) or H.is_ext_cast_yielding(now) or not H.humanizer_ready() then return end
-	local key_down = (not Input.IsInputCaptured()) and ui.precast_key:IsDown()
 	if key_down and not state.precast_target then
 		state.precast_target = H.pick_precast_target(me, true, now)
 	end
@@ -12692,8 +12785,7 @@ function H.tick_precast(me, in_combo, now)
 		auto_tgt = H.pick_precast_target(me, false, now)
 		if not auto_tgt then return end
 	end
-	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
-	if not inv_ab or Ability.GetCooldown(inv_ab) > 0.05 then return end
+	if not inv_ab or inv_cd_p > 0.05 then return end
 
 	local lv = state.orb_lv or H.orb_levels(me)
 	local want = {}
@@ -12748,6 +12840,8 @@ function H.tick_precast(me, in_combo, now)
 	local s1, s2 = want[1], want[2]
 	local d_name, f_name = H.slot_names(me)
 	local a1, a2 = K.SPELLS[s1].ability, K.SPELLS[s2].ability
+	local orb_sum_pre = (lv.Q or 0) + (lv.W or 0) + (lv.E or 0)
+	local inv_wait_s = math.max(2.0, math.min(7.0, 7.3 - 0.3 * orb_sum_pre)) + 1.5
 	if ui.precast_d:Get() then
 		if d_name == a1 and f_name == a2 then
 			state.precast_req_until = 0
@@ -12756,10 +12850,16 @@ function H.tick_precast(me, in_combo, now)
 		end
 		if d_name ~= a2 and d_name ~= a1 then
 			H.queue_invoke(me, s2, false)
+			if (state.precast_req_until or 0) > now then
+				state.precast_req_until = math.max(state.precast_req_until, now + inv_wait_s)
+			end
 		elseif d_name == a2 then
 			H.queue_invoke(me, s1, true)
 		elseif f_name ~= a2 then
 			H.queue_invoke(me, s2, false)
+			if (state.precast_req_until or 0) > now then
+				state.precast_req_until = math.max(state.precast_req_until, now + inv_wait_s)
+			end
 		end
 	else
 		if (d_name == a1 or f_name == a1) and (d_name == a2 or f_name == a2) then
@@ -12769,6 +12869,9 @@ function H.tick_precast(me, in_combo, now)
 		end
 		if d_name ~= a1 and f_name ~= a1 then
 			H.queue_invoke(me, s1, false)
+			if (state.precast_req_until or 0) > now then
+				state.precast_req_until = math.max(state.precast_req_until, now + inv_wait_s)
+			end
 		elseif d_name ~= a2 and f_name ~= a2 then
 			H.queue_invoke(me, s2, false)
 		end
@@ -15311,7 +15414,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 	local mp = Entity.GetAbsOrigin(me)
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local fr = state.farm_run
-	if fr and key_mode == 1 and (now - (fr.started_at or now)) >= 24.0 then
+	if fr and key_mode == 1 and ((now - (fr.started_at or now)) >= 24.0 or (fr.spot and fr.spot.stand and H.dist2d(mp, fr.spot.stand) > 1500)) then
 		state.farm_toggle_on = false
 		state.farm_run = nil
 		return
@@ -15932,17 +16035,6 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 		end
 		if H.queue_len() >= 2 then return end
 		local info = H.farm_spot_creeps(me, spot)
-		if #info.all == 0 then
-			if key_mode == 1 and (now - fr.finish_entered_at) >= 1.25 then
-				fr.finish_empty_since = fr.finish_empty_since or now
-				if now - fr.finish_empty_since >= 0.55 then
-					state.farm_toggle_on = false
-					state.farm_run = nil
-				end
-			end
-			return
-		end
-		fr.finish_empty_since = nil
 		local best_u, best_sc = nil, -1e9
 		for _, u in ipairs(info.all) do
 			local up = Entity.GetAbsOrigin(u)
@@ -15959,6 +16051,17 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				end
 			end
 		end
+		if not best_u then
+			if key_mode == 1 and (now - fr.finish_entered_at) >= 1.25 then
+				fr.finish_empty_since = fr.finish_empty_since or now
+				if now - fr.finish_empty_since >= 0.55 then
+					state.farm_toggle_on = false
+					state.farm_run = nil
+				end
+			end
+			return
+		end
+		fr.finish_empty_since = nil
 		if best_u and (not NPC.IsAttacking(me) or (now - (fr.last_order_at or 0) >= 0.28)) then
 			local player = Players.GetLocal()
 			if player then
@@ -16005,10 +16108,27 @@ end
 
 function H.ss_eff_hp(target, delay_s)
 	local hp = Entity.GetHealth(target)
+	local d_s = delay_s or 1.7
 	local regen = NPC.GetHealthRegen and NPC.GetHealthRegen(target) or 0
 	local bar = NPC.GetBarriers and NPC.GetBarriers(target) or nil
 	local b_all = (bar and bar.all and bar.all.current) or 0
-	return hp + math.max(0, regen) * (delay_s or 1.7) + math.max(0, b_all)
+	local tr = state.enemies and state.enemies[target] or nil
+	local now = GameRules.GetGameTime()
+	if tr and (tr.ice_blast_end or 0) > now then
+		local ib_rem = tr.ice_blast_end - now
+		local overlap = math.min(d_s, ib_rem)
+		local reg_part = math.max(0, d_s - overlap) * math.max(0, regen)
+		local dot_ticks = math.max(0, math.floor(overlap) - 0.5)
+		local mr = NPC.GetMagicalArmorValue and (NPC.GetMagicalArmorValue(target) or 0.25) or 0.25
+		local dot_dmg = dot_ticks * (tr.ice_blast_dps or 0) * math.max(0, 1 - mr)
+		local shatter = 0
+		if ib_rem >= d_s - 0.05 and (tr.ice_blast_kill_pct or 0) > 0 then
+			local mhp = Entity.GetMaxHealth(target) or 0
+			shatter = mhp * (tr.ice_blast_kill_pct / 100)
+		end
+		return math.max(1, hp + reg_part + math.max(0, b_all) - dot_dmg - shatter)
+	end
+	return hp + math.max(0, regen) * d_s + math.max(0, b_all)
 end
 
 function H.find_fountain_pos(me, want_enemy)
@@ -16184,6 +16304,20 @@ function H.ss_mode_allows(mode, eff_hp, dmg)
 	if mode == 0 then return true end
 	if mode == 1 then return dmg >= eff_hp end
 	return dmg * 1.35 >= eff_hp
+end
+
+function H.short_stun_ss_safe(enemy, tr, short_end, t_lead, now)
+	if not enemy or not tr or not short_end or short_end <= now then return false end
+	local rem = short_end - now
+	if rem < 0.85 then return false end
+	local lead = t_lead or 1.75
+	local free_t = math.max(0, lead - rem)
+	if free_t <= 0.22 then return true end
+	if tr.bkb_end and tr.bkb_end > short_end then return false end
+	if free_t > 0.65 then return false end
+	if H.enemy_has_ready_escape(enemy) then return false end
+	local ms = NPC.GetMoveSpeed(enemy) or 320
+	return (free_t * ms) <= 155
 end
 
 function H.ss_allies_overkilling(me, target, eff_dmg)
@@ -16723,12 +16857,15 @@ function H.tick_auto_ss(me, in_combo, now)
 						local split = H.ss_split_count(me, pos, h)
 						local dmg = raw_dmg / split
 						if not H.ss_allies_overkilling(me, h, dmg) then
+							local short_end = math.max(tr.aa_stun_end or 0, tr.nyx_stun_end or 0)
 							local fire_ctrl = false
 							if ui.ss_hard_always:Get() and (tr.hard_lock_end - now) >= 1.55 then
 								fire_ctrl = true
 							elseif ui.ss_channel:Get() and tr.channel_spell and not tr.channel_tp and not int_pending and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) then
 								fire_ctrl = true
 							elseif (tr.disable_end - now) >= 1.60 and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) then
+								fire_ctrl = true
+							elseif short_end > now and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) and H.short_stun_ss_safe(h, tr, short_end, s_lead, now) then
 								fire_ctrl = true
 							end
 							if fire_ctrl then
@@ -17724,6 +17861,9 @@ function script.OnPrepareUnitOrders(data)
 			local combo_down = (not captured_m) and (ui.combo_key:IsDown() or ui.cursor_key:IsDown())
 			if not combo_down and state.invoke_q and not state.invoke_q.is_auto_ss then
 				state.invoke_q = nil
+			end
+			if not combo_down and ab_name ~= K.ORBS.Q and ab_name ~= K.ORBS.W and ab_name ~= K.ORBS.E and ab_name ~= "invoker_invoke" then
+				state.precast_req_until = 0
 			end
 			local orb_p = math.max(ui.manual_pause:Get(), ui.default_orb_delay:Get())
 			if ab_name == K.ORBS.Q or ab_name == K.ORBS.W or ab_name == K.ORBS.E then

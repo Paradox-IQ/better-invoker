@@ -1,15 +1,11 @@
-[v3.0.1]
+[v3.0.2]
 ru:
-- Исправлен увод Tornado в сторону на ХГ, при разворотах и в тумане
-- Авто Sun Strike учитывает живые вышки, бараки и постройки
-- Исправлено Сохранять дистанцию %: герой не лезет в упор без Кайтинга
-- Улучшены Tornado, Chaos Meteor и Starforge / Meteor Hammer в Динамике
-- Добивание тычками не перебивает Deafening Blast по убегающей цели
-- Окно Что нового теперь листается колёсиком с историей версий
+- Синергия Auto SS и Cataclysm с Ancient Apparition (Ice Blast + Shard) и Nyx (Impale)
+- Точный расчёт Ice Blast: 0 регена, порог шаттера (12-14%) и DoT для AA
+- Физическая проверка попадания SS под короткие станы (AA Shard / Nyx Impale)
+- Исправлен баг клавиши Предкаста после автофарма Ice Wall (выход, КД Invoke)
 en:
-- Fixed Tornado aiming off-angle on HG ramps, sharp turns, and in fog
-- Auto Sun Strike accounts for living towers, barracks, and buildings
-- Fixed Keep Distance % so Invoker stops at range even with Kiting off
-- Improved Tornado, Chaos Meteor, and Starforge / Meteor Hammer in Dynamic
-- Auto-attack finisher no longer suppresses Deafening Blast on fleeing foes
-- What's New card now scrolls with mouse wheel and keeps version history
+- Added Auto SS and Cataclysm synergy with Ancient Apparition (Ice Blast + Shard) and Nyx (Impale)
+- Exact Ice Blast HP math: zero regen, shatter threshold (12-14%), and DoT calculation
+- Added physics hit-safety check for Auto SS and Cataclysm on short stuns
+- Fixed Preparation key getting stuck after Ice Wall Farm (auto-exit and Invoke cooldown)
