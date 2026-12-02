@@ -1,11 +1,7 @@
-[v3.0.2]
+[v3.0.3]
 ru:
-- Синергия Auto SS и Cataclysm с Ancient Apparition (Ice Blast + Shard) и Nyx (Impale)
-- Точный расчёт Ice Blast: 0 регена, порог шаттера (12-14%) и DoT для AA
-- Физическая проверка попадания SS под короткие станы (AA Shard / Nyx Impale)
-- Исправлен баг клавиши Предкаста после автофарма Ice Wall (выход, КД Invoke)
+- Исправлена прокрутка окна Что нового (колёсико, перетаскивание ползунка, клавиши)
+- Руна Щита (Shield Rune) добавлена в список автодиспела Tornado
 en:
-- Added Auto SS and Cataclysm synergy with Ancient Apparition (Ice Blast + Shard) and Nyx (Impale)
-- Exact Ice Blast HP math: zero regen, shatter threshold (12-14%), and DoT calculation
-- Added physics hit-safety check for Auto SS and Cataclysm on short stuns
-- Fixed Preparation key getting stuck after Ice Wall Farm (auto-exit and Invoke cooldown)
+- Fixed What's New card scrolling (mouse wheel, draggable scrollbar, and keyboard)
+- Added Rune of Shield (modifier_rune_shield) to Tornado auto-dispel targets

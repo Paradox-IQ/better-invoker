@@ -1573,22 +1573,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.2",
+	VERSION = "v3.0.3",
 	CHANGELOG = {
 		ru = {
-			"Синергия Auto SS и Cataclysm с Ancient Apparition (Ice Blast + Shard) и Nyx (Impale)",
-			"Точный расчёт Ice Blast: 0 регена, порог шаттера (12-14%) и DoT для AA",
-			"Физическая проверка попадания SS под короткие станы (AA Shard / Nyx Impale)",
-			"Исправлен баг клавиши Предкаста после автофарма Ice Wall (выход, КД Invoke)",
+			"Исправлена прокрутка окна Что нового (колёсико, перетаскивание ползунка, клавиши)",
+			"Руна Щита (Shield Rune) добавлена в список автодиспела Tornado",
 		},
 		en = {
-			"Added Auto SS and Cataclysm synergy with Ancient Apparition (Ice Blast + Shard) and Nyx (Impale)",
-			"Exact Ice Blast HP math: zero regen, shatter threshold (12-14%), and DoT calculation",
-			"Added physics hit-safety check for Auto SS and Cataclysm on short stuns",
-			"Fixed Preparation key getting stuck after Ice Wall Farm (auto-exit and Invoke cooldown)",
+			"Fixed What's New card scrolling (mouse wheel, draggable scrollbar, and keyboard)",
+			"Added Rune of Shield (modifier_rune_shield) to Tornado auto-dispel targets",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.3",
+			ru = {
+				"Исправлена прокрутка окна Что нового (колёсико, перетаскивание ползунка, клавиши)",
+				"Руна Щита (Shield Rune) добавлена в список автодиспела Tornado",
+			},
+			en = {
+				"Fixed What's New card scrolling (mouse wheel, draggable scrollbar, and keyboard)",
+				"Added Rune of Shield (modifier_rune_shield) to Tornado auto-dispel targets",
+			},
+		},
 		{
 			ver = "v3.0.2",
 			ru = {
@@ -2271,6 +2278,7 @@ local K = {
 		modifier_rune_haste = true,
 		modifier_rune_regen = true,
 		modifier_rune_arcane = true,
+		modifier_rune_shield = true,
 	},
 	BKB_MODS = {
 		modifier_black_king_bar_immune = true,
@@ -18460,6 +18468,8 @@ function H.upd_open_card(mode)
 	u.mouse_down = false
 	u.scroll = 0
 	u.max_scroll = 0
+	u.sb_rect = nil
+	u.sb_drag = nil
 end
 
 function H.upd_wrap_lines(font, fsz, text, max_w)
@@ -18746,6 +18756,8 @@ function H.upd_draw_card()
 	if not u.card_open then
 		u.card_rect = nil
 		u.btns = {}
+		u.sb_rect = nil
+		u.sb_drag = nil
 		return
 	end
 	local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
@@ -18753,6 +18765,8 @@ function H.upd_draw_card()
 		u.card_open = false
 		u.card_rect = nil
 		u.btns = {}
+		u.sb_rect = nil
+		u.sb_drag = nil
 		return
 	end
 	H.ensure_render()
@@ -18765,7 +18779,7 @@ function H.upd_draw_card()
 
 	local w = 368
 	local pad = 16
-	local text_w = w - pad * 2 - 22
+	local text_w = w - pad * 2 - 26
 	local sections = H.upd_sections_for_card()
 	local multi_ver = (#sections > 1)
 	local wrapped_secs = {}
@@ -18858,6 +18872,38 @@ function H.upd_draw_card()
 
 	local body_top = div_y + 10
 	local body_bot = body_top + view_h
+	if (u.max_scroll or 0) > 0 and content_h > 0 then
+		local trk_x = px + w - 12
+		local trk_y0 = body_top + 2
+		local trk_h = math.max(24, view_h - 4)
+		local th_h = math.max(24, math.floor(trk_h * (view_h / content_h)))
+		local travel = math.max(1, trk_h - th_h)
+		if u.sb_drag then
+			if Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE1, true) then
+				local _, cur_my = Input.GetCursorPos()
+				local new_ty = H.clamp(cur_my - (u.sb_drag.grab or 0), trk_y0, trk_y0 + travel)
+				u.scroll = H.clamp(((new_ty - trk_y0) / travel) * u.max_scroll, 0, u.max_scroll)
+			else
+				u.sb_drag = nil
+			end
+		end
+		local th_y = trk_y0 + math.floor(travel * ((u.scroll or 0) / u.max_scroll))
+		u.sb_rect = {
+			x = trk_x - 8,
+			y = trk_y0 - 4,
+			w = 20,
+			h = trk_h + 8,
+			trk_x = trk_x,
+			trk_y0 = trk_y0,
+			trk_h = trk_h,
+			th_y = th_y,
+			th_h = th_h,
+			travel = travel,
+		}
+	else
+		u.sb_rect = nil
+		u.sb_drag = nil
+	end
 	local y = body_top - math.floor(u.scroll or 0)
 	Render.PushClip(Vec2(px + pad, body_top), Vec2(px + w - pad, body_bot), false)
 	for s_i = 1, #wrapped_secs do
@@ -18897,14 +18943,11 @@ function H.upd_draw_card()
 	end
 	Render.PopClip()
 
-	if (u.max_scroll or 0) > 0 and content_h > 0 then
-		local trk_x = px + w - 10
-		local trk_y0 = body_top + 2
-		local trk_h = math.max(24, view_h - 4)
-		Render.FilledRect(Vec2(trk_x, trk_y0), Vec2(trk_x + 4, trk_y0 + trk_h), Color(255, 255, 255, math.floor(18 * e)), 2, Enum.DrawFlags.RoundCornersAll)
-		local th_h = math.max(20, math.floor(trk_h * (view_h / content_h)))
-		local th_y = trk_y0 + math.floor((trk_h - th_h) * ((u.scroll or 0) / u.max_scroll))
-		Render.FilledRect(Vec2(trk_x, th_y), Vec2(trk_x + 4, th_y + th_h), Color(ac.r, ac.g, ac.b, math.floor(175 * e)), 2, Enum.DrawFlags.RoundCornersAll)
+	if u.sb_rect then
+		local sb = u.sb_rect
+		local sb_hov = (u.sb_drag ~= nil) or Input.IsCursorInRect(sb.x, sb.y, sb.w, sb.h)
+		Render.FilledRect(Vec2(sb.trk_x, sb.trk_y0), Vec2(sb.trk_x + 6, sb.trk_y0 + sb.trk_h), Color(255, 255, 255, math.floor((sb_hov and 28 or 18) * e)), 3, Enum.DrawFlags.RoundCornersAll)
+		Render.FilledRect(Vec2(sb.trk_x, sb.th_y), Vec2(sb.trk_x + 6, sb.th_y + sb.th_h), Color(ac.r, ac.g, ac.b, math.floor((sb_hov and 245 or 185) * e)), 3, Enum.DrawFlags.RoundCornersAll)
 	end
 
 	y = body_bot
@@ -18949,29 +18992,62 @@ function H.upd_on_key(data)
 	end
 	if data.key == Enum.ButtonCode.KEY_ESCAPE and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN then
 		u.card_open = false
+		u.sb_drag = nil
 		return false
 	end
 	local mx, my = Input.GetCursorPos()
 	local r = u.card_rect
 	local inside = r and mx >= r.x and mx <= r.x + r.w and my >= r.y and my <= r.y + r.h
-	if (data.key == Enum.ButtonCode.KEY_MWHEELUP or data.key == Enum.ButtonCode.KEY_MWHEELDOWN)
-		and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN
-		and inside and (u.max_scroll or 0) > 0
-	then
-		local step = (data.key == Enum.ButtonCode.KEY_MWHEELUP) and -34 or 34
-		u.scroll = H.clamp((u.scroll or 0) + step, 0, u.max_scroll)
+	local is_scroll_up = (data.event == Enum.EKeyEvent.EKeyEvent_SCROLL_UP)
+		or (data.key == Enum.ButtonCode.KEY_MWHEELUP and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN)
+	local is_scroll_down = (data.event == Enum.EKeyEvent.EKeyEvent_SCROLL_DOWN)
+		or (data.key == Enum.ButtonCode.KEY_MWHEELDOWN and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN)
+	if (is_scroll_up or is_scroll_down) and inside then
+		if (u.max_scroll or 0) > 0 then
+			local step = is_scroll_up and -42 or 42
+			u.scroll = H.clamp((u.scroll or 0) + step, 0, u.max_scroll)
+		end
 		return false
+	end
+	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN and (u.max_scroll or 0) > 0 then
+		if data.key == Enum.ButtonCode.KEY_UP or data.key == Enum.ButtonCode.KEY_DOWN
+			or data.key == Enum.ButtonCode.KEY_PAGEUP or data.key == Enum.ButtonCode.KEY_PAGEDOWN
+		then
+			local kstep = (data.key == Enum.ButtonCode.KEY_UP) and -34
+				or (data.key == Enum.ButtonCode.KEY_DOWN) and 34
+				or (data.key == Enum.ButtonCode.KEY_PAGEUP) and -140
+				or 140
+			u.scroll = H.clamp((u.scroll or 0) + kstep, 0, u.max_scroll)
+			return false
+		end
 	end
 	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then
 		return true
 	end
 	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN then
+		local sb = u.sb_rect
+		if sb and (u.max_scroll or 0) > 0 and mx >= sb.x and mx <= sb.x + sb.w and my >= sb.y and my <= sb.y + sb.h then
+			if my >= sb.th_y and my <= sb.th_y + sb.th_h then
+				u.sb_drag = { grab = my - sb.th_y }
+			else
+				local new_ty = H.clamp(my - sb.th_h * 0.5, sb.trk_y0, sb.trk_y0 + sb.travel)
+				u.scroll = H.clamp(((new_ty - sb.trk_y0) / sb.travel) * u.max_scroll, 0, u.max_scroll)
+				u.sb_drag = { grab = sb.th_h * 0.5 }
+			end
+			u.mouse_down = true
+			return false
+		end
 		if inside then
 			u.mouse_down = true
 			return false
 		end
 		return true
 	elseif data.event == Enum.EKeyEvent.EKeyEvent_KEY_UP then
+		if u.sb_drag then
+			u.sb_drag = nil
+			u.mouse_down = false
+			return false
+		end
 		if not u.mouse_down and not inside then
 			return true
 		end
