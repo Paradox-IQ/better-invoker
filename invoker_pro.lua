@@ -1581,7 +1581,7 @@ local K = {
 			"Добивание тычками на 1-2 хита и рабочий Кайтинг при движении к курсору",
 			"Добавлен лёгкий трейсер к цели и пресет Standard с 12 Exort-слотами",
 			"Соло-цели без файта получают обычный Sun Strike; убран стоп после Tornado",
-			"Исправлен ложный авто-Alacrity рядом с нейтралами и объектами",
+			"Исправлен баг с ложным авто-Alacrity на лайновых и лесных крипах",
 		},
 		en = {
 			"Built-in auto-updater with version checks and a compact changelog card",
@@ -1589,7 +1589,7 @@ local K = {
 			"1-2 hit auto-attack finishers and working Kiting in Move-to-Cursor mode",
 			"Added subtle locked-target tracer and built-in Standard preset (12 Exort slots)",
 			"Solo targets use regular Sun Strike; removed post-Tornado standing delay",
-			"Fixed accidental Auto-Alacrity triggers near jungle camps and map structures",
+			"Fixed false Auto-Alacrity triggers while attacking lane or jungle creeps",
 		},
 	},
 	UPD_MIRRORS = {
@@ -2951,6 +2951,7 @@ local state = {
 	enemies = {},
 	cached_bears = {},
 	bears_at = 0,
+	atk_target_by_unit = {},
 	my_summons = { forges = {}, illus = {}, at = 0 },
 	orb_lv = { Q = 0, W = 0, E = 0 },
 	d_name = nil,
@@ -11679,29 +11680,65 @@ function H.unit_attack_damage(u)
 	return (lo + hi) * 0.5
 end
 
+function H.is_alacrity_hostile_target(me, tgt, my_team)
+	if not tgt or not Entity.IsNPC(tgt) or not Entity.IsAlive(tgt) or Entity.IsDormant(tgt) then
+		return false
+	end
+	local nt = Entity.GetTeamNum(tgt)
+	if nt == my_team or NPC.HasState(tgt, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
+		return false
+	end
+	local un = NPC.GetUnitName(tgt)
+	if (nt == 2 or nt == 3) and ((Entity.IsHero(tgt) and H.is_target_eligible(tgt, me)) or un == "npc_dota_lone_druid_bear") then
+		return true
+	end
+	if (nt == 2 or nt == 3) and (NPC.IsTower(tgt) or NPC.IsStructure(tgt)) then
+		return true
+	end
+	if (NPC.IsRoshan and NPC.IsRoshan(tgt)) or un == "npc_dota_miniboss" then
+		return true
+	end
+	return false
+end
+
 function H.alacrity_has_hostile_near(me, u, my_team)
+	if not state.atk_target_by_unit then
+		state.atk_target_by_unit = {}
+	end
+	local t_now = GameRules.GetGameTime()
+	local rec = state.atk_target_by_unit[u]
+	if rec and rec.tgt and (t_now - (rec.at or 0)) <= 1.25 then
+		return H.is_alacrity_hostile_target(me, rec.tgt, my_team)
+	end
+	if u == me then
+		return false
+	end
 	local up = Entity.GetAbsOrigin(u)
 	if not up then return false end
-	local atk_r = (NPC.GetAttackRange(u) or 600) + (NPC.GetAttackRangeBonus(u) or 0)
-	local reach = math.max(850, atk_r + 180)
+	local ufx, ufy = H.hero_forward_2d(u)
+	local atk_r = (NPC.GetAttackRange(u) or 500) + (NPC.GetAttackRangeBonus(u) or 0)
+	local reach = atk_r + 120
+	local function facing_ok(tgt_pos)
+		if not tgt_pos then return false end
+		if not ufx or not ufy then return true end
+		local dx, dy, dl = H.norm2d(tgt_pos.x - up.x, tgt_pos.y - up.y)
+		if dl < 5 then return true end
+		return (ufx * dx + ufy * dy) >= 0.78
+	end
 	for h, htr in pairs(state.enemies) do
-		if H.is_target_eligible(h, me) and not htr.dormant and H.dist2d(up, Entity.GetAbsOrigin(h)) <= reach then
-			return true
+		if H.is_target_eligible(h, me) and not htr.dormant then
+			local hp = Entity.GetAbsOrigin(h)
+			if hp and H.dist2d(up, hp) <= reach and facing_ok(hp) then
+				return true
+			end
 		end
 	end
-	local obj_reach = math.max(580, atk_r + 80)
 	for _, nu in ipairs(NPCs.GetAll() or {}) do
-		local nt = Entity.GetTeamNum(nu)
-		if Entity.IsAlive(nu) and nt ~= my_team and not NPC.HasState(nu, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
-			local un = NPC.GetUnitName(nu)
-			if (nt == 2 or nt == 3) and (NPC.IsTower(nu) or NPC.IsStructure(nu)) then
-				if H.dist2d(up, Entity.GetAbsOrigin(nu)) <= obj_reach then
-					return true
-				end
-			elseif (NPC.IsRoshan and NPC.IsRoshan(nu)) or un == "npc_dota_miniboss" then
-				if H.dist2d(up, Entity.GetAbsOrigin(nu)) <= math.min(obj_reach, 660) then
-					return true
-				end
+		if H.is_alacrity_hostile_target(me, nu, my_team) then
+			local nup = Entity.GetAbsOrigin(nu)
+			local lim = ((NPC.IsRoshan and NPC.IsRoshan(nu)) or NPC.GetUnitName(nu) == "npc_dota_miniboss") and math.min(reach, 660) or reach
+			if nup and H.dist2d(up, nup) <= lim and facing_ok(nup) then
+				return true
 			end
 		end
 	end
@@ -17204,6 +17241,35 @@ function script.OnPrepareUnitOrders(data)
 			end
 		end
 	end
+	local me_ord = is_me_order
+	if not me_ord and not data.npc and data.orderIssuer == Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_SELECTED_UNITS then
+		local pl_m = data.player or Players.GetLocal()
+		local sel_m = pl_m and Player.GetSelectedUnits(pl_m) or nil
+		if sel_m then
+			for _, u in ipairs(sel_m) do
+				if u == me then
+					me_ord = true
+					break
+				end
+			end
+		end
+	elseif not me_ord and not data.npc and data.orderIssuer == Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_HERO_ONLY then
+		me_ord = true
+	end
+	if me_ord then
+		if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
+		if data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET and data.target and Entity.IsNPC(data.target) then
+			state.atk_target_by_unit[me] = { tgt = data.target, at = now }
+		elseif data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION
+			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_TARGET
+			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_DIRECTION
+			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_STOP
+			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_HOLD_POSITION
+			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE
+		then
+			state.atk_target_by_unit[me] = nil
+		end
+	end
 	if not is_ivp and state.farm_toggle_on then
 		local cancels_farm = is_me_order
 		if not cancels_farm and not data.npc and data.orderIssuer == Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_SELECTED_UNITS then
@@ -17357,8 +17423,15 @@ function script.OnProjectile(data)
 	if not ui.enable:Get() or not data then return end
 	local me = Heroes.GetLocal()
 	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
-	if data.source == me and data.isAttack then
-		state.last_atk_launch_at = GameRules.GetGameTime()
+	if data.isAttack and data.source and data.target then
+		local t_now = GameRules.GetGameTime()
+		if data.source == me then
+			state.last_atk_launch_at = t_now
+		end
+		if Entity.GetTeamNum(data.source) == Entity.GetTeamNum(me) then
+			if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
+			state.atk_target_by_unit[data.source] = { tgt = data.target, at = t_now }
+		end
 	end
 end
 
@@ -17515,6 +17588,7 @@ function H.reset_match_state()
 	state.active_ss = nil
 	state.orb_burst = nil
 	state.bears_at = 0
+	state.atk_target_by_unit = {}
 	state._boss_scan_at = nil
 	state.last_order_at = 0
 	state.last_cast_at = 0
