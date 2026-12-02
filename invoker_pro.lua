@@ -934,6 +934,16 @@ local localization = qLocalization.new({
 		ivp_fcfg_st_invalid = "Invalid or broken IVP2 code",
 		ivp_fcfg_st_empty = "No profile selected",
 		ivp_fpresets_backup = "Full Configs Backup",
+		ivp_cfg_rename = "Rename selected",
+		ivp_cfg_st_renamed = "Renamed",
+		ivp_cfg_st_name_empty = "Enter a new name first",
+		ivp_cfg_st_builtin_ren = "Standard config cannot be renamed",
+		ivp_cfg_st_name_exists = "A config with this name already exists",
+		ivp_fcfg_rename = "Rename selected",
+		ivp_fcfg_st_renamed = "Renamed",
+		ivp_fcfg_st_name_empty = "Enter a new name first",
+		ivp_fcfg_st_builtin_ren = "Built-in profiles cannot be renamed",
+		ivp_fcfg_st_name_exists = "A profile with this name already exists",
 		ivp_hud_dyn_crafted_on = "Cast D/F: ON",
 		ivp_hud_dyn_crafted_off = "Cast D/F: OFF",
 		ivp_group_update = "Auto Update",
@@ -1597,6 +1607,16 @@ local localization = qLocalization.new({
 		ivp_fcfg_st_invalid = "Неверный или битый код IVP2",
 		ivp_fcfg_st_empty = "Нет выбранного профиля",
 		ivp_fpresets_backup = "Резерв полных конфигов",
+		ivp_cfg_rename = "Переименовать выбранный",
+		ivp_cfg_st_renamed = "Переименовано",
+		ivp_cfg_st_name_empty = "Сначала введите новое имя",
+		ivp_cfg_st_builtin_ren = "Стандартный конфиг нельзя переименовать",
+		ivp_cfg_st_name_exists = "Конфиг с таким именем уже существует",
+		ivp_fcfg_rename = "Переименовать выбранный",
+		ivp_fcfg_st_renamed = "Переименовано",
+		ivp_fcfg_st_name_empty = "Сначала введите новое имя",
+		ivp_fcfg_st_builtin_ren = "Встроенный профиль нельзя переименовать",
+		ivp_fcfg_st_name_exists = "Профиль с таким именем уже существует",
 		ivp_hud_dyn_crafted_on = "Кидать D/F: ВКЛ",
 		ivp_hud_dyn_crafted_off = "Кидать D/F: ВЫКЛ",
 		ivp_group_update = "Автообновление",
@@ -1643,20 +1663,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.8",
+	VERSION = "v3.0.9",
 	CHANGELOG = {
 		ru = {
-			"Добавлена отдельная вкладка Configs: слева конфиги слотов комбо (IVP1), справа полные конфиги всего скрипта (IVP2) с переносом всех настроек и опцией включения слотов 1-12",
-			"Добавлены три встроенных профиля: Standard, Legit (плавный человечный каст и Sun Strike только в пределах камеры без резких снапов) и Rage (максимальный автокаст, стил Рошана/Торментора и автозащита)",
-			"Настройки текущих пользователей при обновлении не сбрасываются; при наличии кастомных настроек автоматически создаётся профиль My Backup, а бинды клавиш и автообновление никогда не перезаписываются",
+			"Во вкладке Configs добавлена кнопка «Переименовать выбранный» для обоих списков: переименовывает любой ваш конфиг слотов (IVP1) и полный конфиг (IVP2, включая My Backup) без перезаписи текущих настроек",
 		},
 		en = {
-			"Added a dedicated Configs tab: Combo Slots (IVP1) on the left and Full Script Configs (IVP2) on the right to export and import all script settings with an optional Include Combo Slots (1-12) toggle",
-			"Added three built-in profiles: Standard, Legit (smooth cadence and camera-gated Sun Strike without sudden camera jumps), and Rage (maximum automation, objective steals, and auto defense)",
-			"Existing user settings stay untouched on update; if custom settings are detected, a My Backup profile is auto-saved, and keybinds plus auto-update mode are never overwritten",
+			"Added a Rename selected button to both columns in the Configs tab: rename any saved Combo Slots config (IVP1) or Full Script config (IVP2, including My Backup) directly in the list without applying it",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.9",
+			ru = {
+				"Во вкладке Configs добавлена кнопка «Переименовать выбранный» для обоих списков: переименовывает любой ваш конфиг слотов (IVP1) и полный конфиг (IVP2, включая My Backup) без перезаписи текущих настроек",
+			},
+			en = {
+				"Added a Rename selected button to both columns in the Configs tab: rename any saved Combo Slots config (IVP1) or Full Script config (IVP2, including My Backup) directly in the list without applying it",
+			},
+		},
 		{
 			ver = "v3.0.8",
 			ru = {
@@ -2884,6 +2909,8 @@ do
 	ui.cfg_name:ToolTip("ivp_cfg_name_tip")
 	ui.cfg_save = g_cfg:Button("ivp_cfg_save", function() end)
 	ui.cfg_save:Icon("\u{f0c7}")
+	ui.cfg_rename = g_cfg:Button("ivp_cfg_rename", function() end)
+	ui.cfg_rename:Icon("\u{f304}")
 	ui.cfg_delete = g_cfg:Button("ivp_cfg_delete", function() end)
 	ui.cfg_delete:Icon("\u{f2ed}")
 	ui.cfg_code = g_cfg:Input("ivp_cfg_code", "", "\u{f121}")
@@ -2907,6 +2934,8 @@ do
 	ui.fcfg_name:ToolTip("ivp_fcfg_name_tip")
 	ui.fcfg_save = g_fcfg:Button("ivp_fcfg_save", function() end)
 	ui.fcfg_save:Icon("\u{f0c7}")
+	ui.fcfg_rename = g_fcfg:Button("ivp_fcfg_rename", function() end)
+	ui.fcfg_rename:Icon("\u{f304}")
 	ui.fcfg_delete = g_fcfg:Button("ivp_fcfg_delete", function() end)
 	ui.fcfg_delete:Icon("\u{f2ed}")
 	ui.fcfg_include_slots = g_fcfg:Switch("ivp_fcfg_include_slots", true, "\u{f00a}")
@@ -3545,6 +3574,7 @@ local function refresh_disabled()
 	ui.cfg_load:Disabled(not on)
 	ui.cfg_name:Disabled(not on)
 	ui.cfg_save:Disabled(not on)
+	ui.cfg_rename:Disabled(not on)
 	ui.cfg_delete:Disabled(not on)
 	ui.cfg_code:Disabled(not on)
 	ui.cfg_export:Disabled(not on)
@@ -3553,6 +3583,7 @@ local function refresh_disabled()
 	ui.fcfg_load:Disabled(not on)
 	ui.fcfg_name:Disabled(not on)
 	ui.fcfg_save:Disabled(not on)
+	ui.fcfg_rename:Disabled(not on)
 	ui.fcfg_delete:Disabled(not on)
 	ui.fcfg_include_slots:Disabled(not on)
 	ui.fcfg_code:Disabled(not on)
@@ -3780,6 +3811,7 @@ K.CFG_SKIP = {
 	cfg_load = true,
 	cfg_name = true,
 	cfg_save = true,
+	cfg_rename = true,
 	cfg_delete = true,
 	cfg_code = true,
 	cfg_export = true,
@@ -3791,6 +3823,7 @@ K.CFG_SKIP = {
 	fcfg_load = true,
 	fcfg_name = true,
 	fcfg_save = true,
+	fcfg_rename = true,
 	fcfg_delete = true,
 	fcfg_include_slots = true,
 	fcfg_code = true,
@@ -5802,6 +5835,56 @@ ui.cfg_save:SetCallback(function()
 	end
 end)
 
+ui.cfg_rename:SetCallback(function()
+	H.load_presets()
+	if #state.presets == 0 then
+		H.set_cfg_status(L("ivp_cfg_st_empty"))
+		return
+	end
+	local idx = (ui.cfg_preset:Get() or 0) + 1
+	local pr = state.presets[idx]
+	if not pr then
+		H.set_cfg_status(L("ivp_cfg_st_empty"))
+		return
+	end
+	if pr.name:lower() == "standard" then
+		H.set_cfg_status(L("ivp_cfg_st_builtin_ren"))
+		return
+	end
+	local raw_name = ui.cfg_name:Get()
+	local clean = type(raw_name) == "string" and raw_name:gsub("[:|=%c]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "") or ""
+	if clean == "" then
+		H.set_cfg_status(L("ivp_cfg_st_name_empty"))
+		return
+	end
+	local parsed = H.decode_share_code(pr.code)
+	if not parsed then
+		H.set_cfg_status(L("ivp_cfg_st_invalid"))
+		return
+	end
+	local new_code = H.encode_share_code(parsed, clean)
+	local _, final_name = H.decode_share_code(new_code)
+	final_name = final_name or clean
+	local lk = final_name:lower()
+	if lk == "standard" then
+		H.set_cfg_status(L("ivp_cfg_st_name_exists"))
+		return
+	end
+	for i, other in ipairs(state.presets) do
+		if i ~= idx and other.name:lower() == lk then
+			H.set_cfg_status(L("ivp_cfg_st_name_exists"))
+			return
+		end
+	end
+	pr.name = final_name
+	pr.code = new_code
+	H.save_presets()
+	H.refresh_preset_dropdown(final_name)
+	ui.cfg_name:Set(final_name)
+	ui.cfg_code:Set(new_code)
+	H.set_cfg_status(L("ivp_cfg_st_renamed") .. ": " .. final_name)
+end)
+
 ui.cfg_load:SetCallback(function()
 	H.load_store()
 	H.load_presets()
@@ -6078,6 +6161,62 @@ ui.fcfg_save:SetCallback(function()
 	else
 		H.set_fcfg_status(L("ivp_fcfg_st_saved") .. ": " .. nm)
 	end
+end)
+
+ui.fcfg_rename:SetCallback(function()
+	H.load_full_presets()
+	if #state.full_presets == 0 then
+		H.set_fcfg_status(L("ivp_fcfg_st_empty"))
+		return
+	end
+	local idx = (ui.fcfg_preset:Get() or 0) + 1
+	local pr = state.full_presets[idx]
+	if not pr then
+		H.set_fcfg_status(L("ivp_fcfg_st_empty"))
+		return
+	end
+	if pr.builtin or K.BUILTIN_FULL_NAMES[pr.name:lower()] then
+		H.set_fcfg_status(L("ivp_fcfg_st_builtin_ren"))
+		return
+	end
+	local raw_name = ui.fcfg_name:Get()
+	local clean = type(raw_name) == "string" and raw_name:gsub("[:|=%c&]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "") or ""
+	if clean == "" then
+		H.set_fcfg_status(L("ivp_fcfg_st_name_empty"))
+		return
+	end
+	local parsed = H.decode_full_code(pr.code)
+	if not parsed then
+		H.set_fcfg_status(L("ivp_fcfg_st_invalid"))
+		return
+	end
+	local _, data_part = pr.code:match("IVP2:([%w%%_%-]+):([%w%._,~&=%-]*):([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])")
+	if data_part == nil then
+		H.set_fcfg_status(L("ivp_fcfg_st_invalid"))
+		return
+	end
+	local enc_name = H.encode_cfg_name(clean)
+	local final_name = H.decode_cfg_name(enc_name)
+	local lk = final_name:lower()
+	if K.BUILTIN_FULL_NAMES[lk] then
+		H.set_fcfg_status(L("ivp_fcfg_st_name_exists"))
+		return
+	end
+	for i, other in ipairs(state.full_presets) do
+		if i ~= idx and other.name:lower() == lk then
+			H.set_fcfg_status(L("ivp_fcfg_st_name_exists"))
+			return
+		end
+	end
+	local body = "IVP2:" .. enc_name .. ":" .. data_part
+	local new_code = body .. ":" .. H.code_checksum(body)
+	pr.name = final_name
+	pr.code = new_code
+	H.save_full_presets()
+	H.refresh_full_preset_dropdown(final_name)
+	ui.fcfg_name:Set(final_name)
+	ui.fcfg_code:Set(new_code)
+	H.set_fcfg_status(L("ivp_fcfg_st_renamed") .. ": " .. final_name)
 end)
 
 ui.fcfg_load:SetCallback(function()

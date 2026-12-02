@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.0.9
+
+### Русский
+- Во вкладке Configs добавлена кнопка «Переименовать выбранный» для обоих списков: переименовывает любой ваш конфиг слотов (IVP1) и полный конфиг (IVP2, включая My Backup) без перезаписи текущих настроек
+
+### English
+- Added a Rename selected button to both columns in the Configs tab: rename any saved Combo Slots config (IVP1) or Full Script config (IVP2, including My Backup) directly in the list without applying it
+
 ## v3.0.8
 
 ### Русский

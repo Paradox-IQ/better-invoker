@@ -133,8 +133,9 @@ Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) gl
 ## 9. Configs & Full Script Profiles (`Configs` Tab)
 
 - **Dedicated `Configs` Tab:** organized cleanly into two columns:
-  - **Left — `Combo Configs` (`IVP1:`):** save, load, delete, and share your 12 custom Combo Builder slots.
-  - **Right — `Full Script Configs` (`IVP2:`):** full export and import of every script setting (switches, sliders, multi-selects, colors, Auto-SS skill filter lists, plus the **Include Combo Slots (1-12)** toggle).
+  - **Left — `Combo Configs` (`IVP1:`):** save, rename, load, delete, and share your 12 custom Combo Builder slots.
+  - **Right — `Full Script Configs` (`IVP2:`):** full export, rename, and import of every script setting (switches, sliders, multi-selects, colors, Auto-SS skill filter lists, plus the **Include Combo Slots (1-12)** toggle).
+  - In both columns, **Rename selected** lets you rename any saved user config (including **`My Backup`**) directly in the dropdown list without overwriting your active settings.
 - **Built-in Full Profiles:**
   - **`Standard`** — clean script defaults.
   - **`Legit`** — smooth, human-looking playstyle: smooth combo cadence, longer manual-click pause, Auto Sun Strike restricted to targets on your camera without off-screen snaps, and no auto-blink or instant auto-interrupts.
