@@ -1,5 +1,7 @@
-[v3.0.6]
+[v3.0.7]
 ru:
-- В Комбо по курсору теперь работает Cataclysm: если он стоит в выбранном слоте, кастуется по очереди (с таймингом под падение из Tornado), а в Динамике включается сам при 2+ врагах рядом с курсором или тимфайте на карте
+- В Auto Usage появился живой Фильтр скиллов для Авто Sun Strike и Cataclysm: отдельные списки союзных сетапов и вражеских ченнелингов с иконками скиллов из текущего матча (настройки сохраняются между играми)
+- Сетка Шамана, Телекинез Рубика и Ремнант Войд Спирита больше не тратят Sun Strike по фулл-ХП в обход режима Условие по контролю
 en:
-- Cataclysm now works in Combo-to-Cursor mode: casts on schedule when placed in your combo slot (timed to Tornado landing), and triggers smartly in Dynamic when 2+ enemies are near the cursor or a teamfight is happening
+- Added a live Skill Filter in Auto Usage for Auto Sun Strike and Cataclysm: separate lists of ally setups and enemy channelings showing only abilities in your current match (saved across games)
+- Shaman Shackles, Rubick Telekinesis, and Void Spirit Remnant no longer bypass Control Condition to fire Sun Strike on full-HP targets

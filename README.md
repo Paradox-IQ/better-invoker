@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.0.6** (`783275` bytes, SHA-256 `13A27BB736E4`)
+Latest Version: **v3.0.7** (`806146` bytes, SHA-256 `0E5B621D769B`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,10 +29,12 @@ Latest Version: **v3.0.6** (`783275` bytes, SHA-256 `13A27BB736E4`)
 
 ---
 
-## What's New in v3.0.6 / Что нового в v3.0.6
+## What's New in v3.0.7 / Что нового в v3.0.7
 
 ### Русский
-- В Комбо по курсору теперь работает Cataclysm: если он стоит в выбранном слоте, кастуется по очереди (с таймингом под падение из Tornado), а в Динамике включается сам при 2+ врагах рядом с курсором или тимфайте на карте
+- В Auto Usage появился живой Фильтр скиллов для Авто Sun Strike и Cataclysm: отдельные списки союзных сетапов и вражеских ченнелингов с иконками скиллов из текущего матча (настройки сохраняются между играми)
+- Сетка Шамана, Телекинез Рубика и Ремнант Войд Спирита больше не тратят Sun Strike по фулл-ХП в обход режима Условие по контролю
 
 ### English
-- Cataclysm now works in Combo-to-Cursor mode: casts on schedule when placed in your combo slot (timed to Tornado landing), and triggers smartly in Dynamic when 2+ enemies are near the cursor or a teamfight is happening
+- Added a live Skill Filter in Auto Usage for Auto Sun Strike and Cataclysm: separate lists of ally setups and enemy channelings showing only abilities in your current match (saved across games)
+- Shaman Shackles, Rubick Telekinesis, and Void Spirit Remnant no longer bypass Control Condition to fire Sun Strike on full-HP targets

@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.0.7
+
+### Русский
+- В Auto Usage появился живой Фильтр скиллов для Авто Sun Strike и Cataclysm: отдельные списки союзных сетапов и вражеских ченнелингов с иконками скиллов из текущего матча (настройки сохраняются между играми)
+- Сетка Шамана, Телекинез Рубика и Ремнант Войд Спирита больше не тратят Sun Strike по фулл-ХП в обход режима Условие по контролю
+
+### English
+- Added a live Skill Filter in Auto Usage for Auto Sun Strike and Cataclysm: separate lists of ally setups and enemy channelings showing only abilities in your current match (saved across games)
+- Shaman Shackles, Rubick Telekinesis, and Void Spirit Remnant no longer bypass Control Condition to fire Sun Strike on full-HP targets
+
 ## v3.0.6
 
 ### Русский

@@ -746,6 +746,15 @@ local localization = qLocalization.new({
 		ivp_cata_self_invoke = "Auto Invoke Cataclysm",
 		ivp_cata_tornado = "Sync With Tornado",
 		ivp_cata_refresher = "Use Refresher After Cataclysm",
+		ivp_group_ss_filter = "Skill Filter (SS / Cataclysm)",
+		ivp_ss_ally_skills = "Ally Setups",
+		ivp_ss_ally_skills_tip = "Choose which ally control, astral, or ultimate skills can trigger Auto Sun Strike (and Cataclysm). Unchecking a skill only disables that trigger without ignoring the enemy completely.",
+		ivp_ss_flt_empty_ally = "Ally setups: none in this match",
+		ivp_ss_enemy_skills = "Enemy Channelings",
+		ivp_ss_enemy_skills_tip = "Choose which stationary enemy channeling skills can trigger Auto Sun Strike. Unchecking a skill stops casting on that channel, while TP, stuns, and lethal shots still work.",
+		ivp_ss_flt_empty_enemy = "Enemy channelings: none in this match",
+		ivp_cata_use_skill_filter = "Apply to Auto Cataclysm",
+		ivp_cata_use_skill_filter_tip = "Also respect unchecked ally setups (such as Magnus RP) when deciding Auto Cataclysm.",
 		ivp_act_cold_snap = "Cold Snap",
 		ivp_act_ghost_walk = "Ghost Walk",
 		ivp_act_ice_wall = "Ice Wall",
@@ -1374,6 +1383,15 @@ local localization = qLocalization.new({
 		ivp_cata_self_invoke = "Авто-инвок Cataclysm",
 		ivp_cata_tornado = "Синхронизация с Tornado",
 		ivp_cata_refresher = "Refresher после Cataclysm",
+		ivp_group_ss_filter = "Фильтр скиллов (СС / Катаклизм)",
+		ivp_ss_ally_skills = "Союзные сетапы",
+		ivp_ss_ally_skills_tip = "Выберите, под какие способности и предметы союзников срабатывает Авто Sun Strike (и Cataclysm). Снятие галочки отключает только этот триггер, не добавляя врага в полный игнор.",
+		ivp_ss_flt_empty_ally = "Союзные сетапы: в матче не найдены",
+		ivp_ss_enemy_skills = "Вражеские ченнелинги",
+		ivp_ss_enemy_skills_tip = "Выберите, по каким стоячим ченнел-скиллам врагов кидать Авто Sun Strike. Снятие галочки убирает каст только в этот ченнел, не мешая ТП, станам и добиваниям.",
+		ivp_ss_flt_empty_enemy = "Вражеские ченнелинги: в матче не найдены",
+		ivp_cata_use_skill_filter = "Учитывать в Авто Cataclysm",
+		ivp_cata_use_skill_filter_tip = "Учитывать снятые галочки союзных сетапов (например, RP Магнуса) при срабатывании Авто Cataclysm.",
 		ivp_act_cold_snap = "Cold Snap",
 		ivp_act_ghost_walk = "Ghost Walk",
 		ivp_act_ice_wall = "Ice Wall",
@@ -1573,16 +1591,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.6",
+	VERSION = "v3.0.7",
 	CHANGELOG = {
 		ru = {
-			"В Комбо по курсору теперь работает Cataclysm: если он стоит в выбранном слоте, кастуется по очереди (с таймингом под падение из Tornado), а в Динамике включается сам при 2+ врагах рядом с курсором или тимфайте на карте",
+			"В Auto Usage появился живой Фильтр скиллов для Авто Sun Strike и Cataclysm: отдельные списки союзных сетапов и вражеских ченнелингов с иконками скиллов из текущего матча (настройки сохраняются между играми)",
+			"Сетка Шамана, Телекинез Рубика и Ремнант Войд Спирита больше не тратят Sun Strike по фулл-ХП в обход режима Условие по контролю",
 		},
 		en = {
-			"Cataclysm now works in Combo-to-Cursor mode: casts on schedule when placed in your combo slot (timed to Tornado landing), and triggers smartly in Dynamic when 2+ enemies are near the cursor or a teamfight is happening",
+			"Added a live Skill Filter in Auto Usage for Auto Sun Strike and Cataclysm: separate lists of ally setups and enemy channelings showing only abilities in your current match (saved across games)",
+			"Shaman Shackles, Rubick Telekinesis, and Void Spirit Remnant no longer bypass Control Condition to fire Sun Strike on full-HP targets",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.7",
+			ru = {
+				"В Auto Usage появился живой Фильтр скиллов для Авто Sun Strike и Cataclysm: отдельные списки союзных сетапов и вражеских ченнелингов с иконками скиллов из текущего матча (настройки сохраняются между играми)",
+				"Сетка Шамана, Телекинез Рубика и Ремнант Войд Спирита больше не тратят Sun Strike по фулл-ХП в обход режима Условие по контролю",
+			},
+			en = {
+				"Added a live Skill Filter in Auto Usage for Auto Sun Strike and Cataclysm: separate lists of ally setups and enemy channelings showing only abilities in your current match (saved across games)",
+				"Shaman Shackles, Rubick Telekinesis, and Void Spirit Remnant no longer bypass Control Condition to fire Sun Strike on full-HP targets",
+			},
+		},
 		{
 			ver = "v3.0.6",
 			ru = {
@@ -2208,6 +2239,156 @@ local K = {
 		modifier_primal_beast_pulverize_self = true,
 		modifier_void_spirit_aether_remnant_pull = true,
 	},
+	SS_NON_ULT_LOCK_MODS = {
+		modifier_shadow_shaman_shackles = true,
+		modifier_rubick_telekinesis = true,
+		modifier_void_spirit_aether_remnant_pull = true,
+	},
+	SS_ALLY_SKILL_SET = {
+		legion_commander_duel = true,
+		faceless_void_chronosphere = true,
+		faceless_void_time_zone = true,
+		enigma_black_hole = true,
+		enigma_malefice = true,
+		magnataur_reverse_polarity = true,
+		bane_fiends_grip = true,
+		bane_nightmare = true,
+		pudge_dismember = true,
+		shadow_shaman_shackles = true,
+		shadow_shaman_voodoo = true,
+		beastmaster_primal_roar = true,
+		axe_berserkers_call = true,
+		treant_overgrowth = true,
+		primal_beast_pulverize = true,
+		batrider_flaming_lasso = true,
+		winter_wyvern_winters_curse = true,
+		rubick_telekinesis = true,
+		void_spirit_aether_remnant = true,
+		obsidian_destroyer_astral_imprisonment = true,
+		shadow_demon_disruption = true,
+		brewmaster_primal_split = true,
+		ancient_apparition_cold_feet = true,
+		ancient_apparition_ice_blast = true,
+		nyx_assassin_impale = true,
+		nyx_assassin_spiked_carapace = true,
+		lion_impale = true,
+		lion_voodoo = true,
+		earthshaker_fissure = true,
+		earthshaker_enchant_totem = true,
+		earthshaker_echo_slam = true,
+		tidehunter_ravage = true,
+		sven_storm_bolt = true,
+		chaos_knight_chaos_bolt = true,
+		mirana_arrow = true,
+		kunkka_torrent = true,
+		kunkka_ghostship = true,
+		sandking_burrowstrike = true,
+		centaur_hoof_stomp = true,
+		slardar_slithereen_crush = true,
+		vengefulspirit_magic_missile = true,
+		witch_doctor_paralyzing_cask = true,
+		ogre_magi_fireblast = true,
+		lina_light_strike_array = true,
+		leshrac_split_earth = true,
+		jakiro_ice_path = true,
+		crystal_maiden_frostbite = true,
+		hoodwink_bushwhack = true,
+		dark_willow_cursed_crown = true,
+		dark_willow_bramble_maze = true,
+		naga_siren_ensnare = true,
+		naga_siren_song_of_the_siren = true,
+		meepo_earthbind = true,
+		abyssal_underlord_pit_of_malice = true,
+		spirit_breaker_charge_of_darkness = true,
+		spirit_breaker_nether_strike = true,
+		mars_spear = true,
+		mars_arena_of_blood = true,
+		tiny_avalanche = true,
+		dragon_knight_dragon_tail = true,
+		skeleton_king_hellfire_blast = true,
+		alchemist_unstable_concoction = true,
+		rattletrap_hookshot = true,
+		earth_spirit_rolling_boulder = true,
+		elder_titan_echo_stomp = true,
+		gyrocopter_homing_missile = true,
+		medusa_stone_gaze = true,
+		monkey_king_boundless_strike = true,
+		puck_dream_coil = true,
+		ringmaster_wheel = true,
+		ringmaster_tame_the_beasts = true,
+		snapfire_firesnap_cookie = true,
+		tusk_walrus_punch = true,
+		warlock_rain_of_chaos = true,
+		windrunner_shackleshot = true,
+		ember_spirit_searing_chains = true,
+		oracle_fortunes_end = true,
+		storm_spirit_electric_vortex = true,
+		grimstroke_soul_chain = true,
+		phoenix_supernova = true,
+		keeper_of_the_light_will_o_wisp = true,
+		disruptor_kinetic_field = true,
+		muerta_dead_shot = true,
+	},
+	SS_ALLY_ALIAS = {
+		alchemist_unstable_concoction_throw = "alchemist_unstable_concoction",
+		earthshaker_aftershock = "earthshaker_fissure",
+		brewmaster_primal_split = "brewmaster_storm_cyclone",
+	},
+	SS_ALLY_ITEMS = {
+		item_cyclone = "panorama/images/items/cyclone_png.vtex_c",
+		item_wind_waker = "panorama/images/items/wind_waker_png.vtex_c",
+		item_sheepstick = "panorama/images/items/sheepstick_png.vtex_c",
+		item_rod_of_atos = "panorama/images/items/rod_of_atos_png.vtex_c",
+		item_gungir = "panorama/images/items/gungir_png.vtex_c",
+		item_abyssal_blade = "panorama/images/items/abyssal_blade_png.vtex_c",
+		item_meteor_hammer = "panorama/images/items/meteor_hammer_png.vtex_c",
+		item_starforge = "panorama/images/items/starforge_png.vtex_c",
+	},
+	SS_ENEMY_ITEMS = {
+		item_meteor_hammer = "panorama/images/items/meteor_hammer_png.vtex_c",
+		item_starforge = "panorama/images/items/starforge_png.vtex_c",
+	},
+	SS_MOD_TO_AB = {
+		modifier_faceless_void_chronosphere_freeze = "faceless_void_chronosphere",
+		modifier_faceless_void_time_zone_effect = "faceless_void_time_zone",
+		modifier_enigma_black_hole_pull = "enigma_black_hole",
+		modifier_enigma_black_hole_pull_scepter = "enigma_black_hole",
+		modifier_legion_commander_duel = "legion_commander_duel",
+		modifier_bane_fiends_grip = "bane_fiends_grip",
+		modifier_bane_fiends_grip_illusion = "bane_fiends_grip",
+		modifier_bane_nightmare = "bane_nightmare",
+		modifier_pudge_dismember = "pudge_dismember",
+		modifier_pudge_dismember_pull = "pudge_dismember",
+		modifier_shadow_shaman_shackles = "shadow_shaman_shackles",
+		modifier_shadow_shaman_voodoo = "shadow_shaman_voodoo",
+		modifier_beastmaster_primal_roar = "beastmaster_primal_roar",
+		modifier_beastmaster_primal_roar_stun = "beastmaster_primal_roar",
+		modifier_magnataur_reverse_polarity = "magnataur_reverse_polarity",
+		modifier_axe_berserkers_call = "axe_berserkers_call",
+		modifier_treant_overgrowth = "treant_overgrowth",
+		modifier_primal_beast_pulverize = "primal_beast_pulverize",
+		modifier_primal_beast_pulverize_self = "primal_beast_pulverize",
+		modifier_batrider_flaming_lasso = "batrider_flaming_lasso",
+		modifier_winter_wyvern_winters_curse_aura = "winter_wyvern_winters_curse",
+		modifier_winter_wyvern_winters_curse = "winter_wyvern_winters_curse",
+		modifier_rubick_telekinesis = "rubick_telekinesis",
+		modifier_void_spirit_aether_remnant_pull = "void_spirit_aether_remnant",
+		modifier_obsidian_destroyer_astral_imprisonment_prison = "obsidian_destroyer_astral_imprisonment",
+		modifier_shadow_demon_disruption = "shadow_demon_disruption",
+		modifier_brewmaster_storm_cyclone = "brewmaster_storm_cyclone",
+		modifier_ancientapparition_coldfeet_freeze = "ancient_apparition_cold_feet",
+		modifier_nyx_assassin_impale = "nyx_assassin_impale",
+		modifier_eul_cyclone = "item_cyclone",
+		modifier_wind_waker = "item_wind_waker",
+		modifier_windwaker = "item_wind_waker",
+		modifier_windwaker_cyclone = "item_wind_waker",
+		modifier_sheepstick_debuff = "item_sheepstick",
+		modifier_rod_of_atos_debuff = "item_rod_of_atos",
+		modifier_gungnir_debuff = "item_gungir",
+		modifier_abyssal_blade_debuff = "item_abyssal_blade",
+		modifier_meteor_hammer_stun = "item_meteor_hammer",
+		modifier_starforge_stun = "item_starforge",
+	},
 	FORCED_MOVE_MODS = {
 		modifier_batrider_flaming_lasso = true,
 		modifier_magnataur_skewer_movement = true,
@@ -2652,6 +2833,7 @@ do
 	local g_steal = p_auto:Create("ivp_group_steal", Enum.GroupSide.Left)
 	local g_int = p_auto:Create("ivp_group_interrupt", Enum.GroupSide.Left)
 	local g_cata = p_auto:Create("ivp_group_cata", Enum.GroupSide.Right)
+	local g_ss_flt = p_auto:Create("ivp_group_ss_filter", Enum.GroupSide.Right)
 	local g_ast = p_auto:Create("ivp_group_assist", Enum.GroupSide.Right)
 
 	ui.ss_enable = g_ss:Switch("ivp_ss_enable", true, K.SPELLS.sun_strike.icon)
@@ -2747,6 +2929,21 @@ do
 	ui.cata_self_invoke = g_cata:Switch("ivp_cata_self_invoke", true, "\u{f021}")
 	ui.cata_tornado = g_cata:Switch("ivp_cata_tornado", true, K.SPELLS.tornado.icon)
 	ui.cata_refresher = g_cata:Switch("ivp_cata_refresher", false, K.ITEMS.refresher.icon)
+
+	ui.ss_ally_skills = g_ss_flt:MultiSelect("ivp_ss_ally_skills", {}, true)
+	ui.ss_ally_skills:Icon("\u{f0c0}")
+	ui.ss_ally_skills:ToolTip("ivp_ss_ally_skills_tip")
+	ui.ss_ally_skills:Visible(false)
+	ui.ss_flt_empty_ally = g_ss_flt:Label("ivp_ss_flt_empty_ally", "\u{f0c0}")
+
+	ui.ss_enemy_skills = g_ss_flt:MultiSelect("ivp_ss_enemy_skills", {}, true)
+	ui.ss_enemy_skills:Icon("\u{f05b}")
+	ui.ss_enemy_skills:ToolTip("ivp_ss_enemy_skills_tip")
+	ui.ss_enemy_skills:Visible(false)
+	ui.ss_flt_empty_enemy = g_ss_flt:Label("ivp_ss_flt_empty_enemy", "\u{f05b}")
+
+	ui.cata_use_skill_filter = g_ss_flt:Switch("ivp_cata_use_skill_filter", true, K.SPELLS.cataclysm.icon)
+	ui.cata_use_skill_filter:ToolTip("ivp_cata_use_skill_filter_tip")
 
 	ui.auto_ghost_hp = g_ast:Switch("ivp_auto_ghost_hp", false, "\u{f06e}")
 	ui.auto_ghost_hp:ToolTip("ivp_auto_ghost_hp_tip")
@@ -3123,6 +3320,16 @@ local state = {
 	alac_roster_at = 0,
 	alac_id_to_unit = {},
 	alac_unit_to_id = {},
+	ss_flt_sig = nil,
+	ss_flt_at = 0,
+	ss_flt_updating = false,
+	ss_flt_loaded = false,
+	ss_ally_id_to_ab = {},
+	ss_ally_ab_to_id = {},
+	ss_enemy_id_to_ab = {},
+	ss_enemy_ab_to_id = {},
+	ss_ally_off = {},
+	ss_enemy_off = {},
 	boss_dps = {},
 	blink_migrated = false,
 	tab_migrated_v2 = false,
@@ -3295,6 +3502,10 @@ local function refresh_disabled()
 	ui.cata_self_invoke:Disabled(not cata_on)
 	ui.cata_tornado:Disabled(not cata_on)
 	ui.cata_refresher:Disabled(not cata_on)
+	local ss_flt_on = ss_on or cata_on
+	ui.ss_ally_skills:Disabled(not ss_flt_on)
+	ui.ss_enemy_skills:Disabled(not ss_on or not ui.ss_controlled:Get() or not ui.ss_channel:Get())
+	ui.cata_use_skill_filter:Disabled(not cata_on)
 
 	ui.auto_interrupt:Disabled(not on)
 	ui.interrupt_spells:Disabled(not on or not ui.auto_interrupt:Get())
@@ -3425,6 +3636,7 @@ ui.ss_landing:SetCallback(refresh_disabled)
 ui.ss_land_cyclone:SetCallback(refresh_disabled)
 ui.ss_land_tp:SetCallback(refresh_disabled)
 ui.ss_controlled:SetCallback(refresh_disabled)
+ui.ss_channel:SetCallback(refresh_disabled)
 ui.ss_moving:SetCallback(refresh_disabled)
 ui.ss_cam_move:SetCallback(refresh_disabled)
 ui.ss_cam_return:SetCallback(refresh_disabled)
@@ -6248,12 +6460,25 @@ function H.update_enemies(me, now)
 			tr.channel_tp = false
 			tr.channel_spell = false
 			tr.channel_end = 0
+			tr.ss_disable_end = 0
+			tr.ss_hard_lock_end = 0
+			tr.ss_landing_end = 0
+			tr.ss_cyclone_end = 0
+			tr.ss_lasso_end = 0
+			tr.ss_aa_stun_end = 0
+			tr.ss_nyx_stun_end = 0
+			tr.ss_channel_spell = false
 			local has_non_cs_stun = false
+			local had_blocked_ally_cc = false
 			local nyx_exact_end, nyx_air_est = 0, 0
+			local ss_nyx_exact_end, ss_nyx_air_est = 0, 0
 			for _, m in ipairs(NPC.GetModifiers(h) or {}) do
 				local mn = Modifier.GetName(m)
 				local dt = Modifier.GetDieTime(m) or 0
 				local es = Modifier.GetState(m) or 0
+				local m_caster = Modifier.GetCaster and Modifier.GetCaster(m) or nil
+				local m_ab_src = H.resolve_mod_ability_name(m, mn)
+				local m_ss_ok = H.ss_ally_skill_allowed(m_ab_src, m_caster, me)
 				local m_root = ((es >> Enum.ModifierState.MODIFIER_STATE_ROOTED) & 1) > 0
 				local m_stun = ((es >> Enum.ModifierState.MODIFIER_STATE_STUNNED) & 1) > 0
 				local m_hex = ((es >> Enum.ModifierState.MODIFIER_STATE_HEXED) & 1) > 0
@@ -6306,9 +6531,10 @@ function H.update_enemies(me, now)
 				if mn == "modifier_batrider_flaming_lasso" then
 					local l_dt = (dt > now) and dt or (now + 2.25)
 					if l_dt > tr.lasso_end then tr.lasso_end = l_dt end
+					if m_ss_ok and l_dt > tr.ss_lasso_end then tr.ss_lasso_end = l_dt end
 					if l_dt > tr.forced_move_end then tr.forced_move_end = l_dt end
 					if l_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = l_dt end
-					tr.lasso_caster = Modifier.GetCaster(m)
+					tr.lasso_caster = m_caster
 				elseif mn and K.FORCED_MOVE_MODS[mn] then
 					local fm_dt = (dt > now) and dt or (now + 0.90)
 					if fm_dt > tr.forced_move_end then tr.forced_move_end = fm_dt end
@@ -6378,6 +6604,13 @@ function H.update_enemies(me, now)
 						tr.cyclone_end = eff_dt
 					end
 					if eff_dt > tr.disable_end then tr.disable_end = eff_dt end
+					if (land_kind == "aegis") or m_ss_ok then
+						if eff_dt > tr.ss_landing_end then tr.ss_landing_end = eff_dt end
+						if is_cyc and eff_dt > tr.ss_cyclone_end then tr.ss_cyclone_end = eff_dt end
+						if eff_dt > tr.ss_disable_end then tr.ss_disable_end = eff_dt end
+					else
+						had_blocked_ally_cc = true
+					end
 				elseif not m_inv and not m_oog and (is_hl_name or m_stun or m_hex or m_night or m_froz or m_taunt or m_root or is_cc_name) then
 					local is_cs_freeze = (mn == "modifier_invoker_cold_snap_freeze") or (tr.cold_snapped and mn == "modifier_stunned" and (dt <= now or (dt - now) <= 0.50))
 					local is_hl = is_hl_name
@@ -6441,6 +6674,14 @@ function H.update_enemies(me, now)
 						if eff_dt > tr.hard_lock_end then tr.hard_lock_end = eff_dt end
 						if eff_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = eff_dt end
 					end
+					if m_ss_ok then
+						if eff_dt > tr.ss_disable_end then tr.ss_disable_end = eff_dt end
+						if is_hl and not (mn and K.SS_NON_ULT_LOCK_MODS[mn]) and eff_dt > tr.ss_hard_lock_end then
+							tr.ss_hard_lock_end = eff_dt
+						end
+					else
+						had_blocked_ally_cc = true
+					end
 					if m_hex or (is_cc_name and (mn:find("hex") ~= nil or mn == "modifier_sheepstick_debuff")) then
 						if eff_dt > tr.hex_end then tr.hex_end = eff_dt end
 					end
@@ -6449,9 +6690,11 @@ function H.update_enemies(me, now)
 						local m_ab_n = m_ab_st and Ability.GetName(m_ab_st) or nil
 						if m_ab_n == "nyx_assassin_impale" and mn ~= "modifier_nyx_assassin_impale" then
 							if eff_dt > nyx_exact_end then nyx_exact_end = eff_dt end
+							if m_ss_ok and eff_dt > ss_nyx_exact_end then ss_nyx_exact_end = eff_dt end
 						elseif mn == "modifier_nyx_assassin_impale" then
 							if (eff_dt - now) > 0.60 then
 								if eff_dt > nyx_exact_end then nyx_exact_end = eff_dt end
+								if m_ss_ok and eff_dt > ss_nyx_exact_end then ss_nyx_exact_end = eff_dt end
 							else
 								local est_n = eff_dt
 								if m_ab_st then
@@ -6471,6 +6714,7 @@ function H.update_enemies(me, now)
 									end
 								end
 								if est_n > nyx_air_est then nyx_air_est = est_n end
+								if m_ss_ok and est_n > ss_nyx_air_est then ss_nyx_air_est = est_n end
 							end
 						elseif mn == "modifier_ancientapparition_coldfeet_freeze"
 							or (mn and (mn:find("coldfeet") ~= nil or mn:find("cold_feet") ~= nil))
@@ -6478,11 +6722,13 @@ function H.update_enemies(me, now)
 							or m_ab_n == "ancient_apparition_cold_feet"
 						then
 							if eff_dt > tr.aa_stun_end then tr.aa_stun_end = eff_dt end
+							if m_ss_ok and eff_dt > tr.ss_aa_stun_end then tr.ss_aa_stun_end = eff_dt end
 						end
 					end
 				end
 			end
 			tr.nyx_stun_end = (nyx_exact_end > now) and nyx_exact_end or nyx_air_est
+			tr.ss_nyx_stun_end = (ss_nyx_exact_end > now) and ss_nyx_exact_end or ss_nyx_air_est
 			if tr.lasso_end > now then
 				if not tr.lasso_since then tr.lasso_since = now end
 			else
@@ -6525,17 +6771,20 @@ function H.update_enemies(me, now)
 					tr.hard_disable_end = now + 0.35
 					if tr.cc_end < tr.hard_disable_end then tr.cc_end = tr.hard_disable_end end
 					if tr.disable_end < tr.hard_disable_end then tr.disable_end = tr.hard_disable_end end
+					if not had_blocked_ally_cc and tr.ss_disable_end < tr.hard_disable_end then tr.ss_disable_end = tr.hard_disable_end end
 				else
 					tr.hard_disable_end = now + 0.90
 					if tr.cc_end < tr.hard_disable_end then tr.cc_end = tr.hard_disable_end end
 					if tr.non_cs_cc_end < tr.hard_disable_end then tr.non_cs_cc_end = tr.hard_disable_end end
 					if tr.disable_end < tr.hard_disable_end then tr.disable_end = tr.hard_disable_end end
+					if not had_blocked_ally_cc and tr.ss_disable_end < tr.hard_disable_end then tr.ss_disable_end = tr.hard_disable_end end
 				end
 			end
 			if tr.rooted and not tr.invuln and not tr.out_of_game and tr.cc_end <= now then
 				tr.cc_end = now + 0.90
 				if tr.non_cs_cc_end < tr.cc_end then tr.non_cs_cc_end = tr.cc_end end
 				if tr.disable_end < tr.cc_end then tr.disable_end = tr.cc_end end
+				if not had_blocked_ally_cc and tr.ss_disable_end < tr.cc_end then tr.ss_disable_end = tr.cc_end end
 			end
 			local vnx, vny, vlen = H.norm2d(tr.vx, tr.vy)
 			if NPC.IsRunning(h) and vlen >= 80 and tr.disable_end <= now and not tr.invuln then
@@ -6586,6 +6835,9 @@ function H.update_enemies(me, now)
 					end
 					if K.CHANNELS[ch_nm] then
 						tr.channel_spell = true
+						if H.ss_enemy_skill_allowed(ch_nm) then
+							tr.ss_channel_spell = true
+						end
 						if ch_st > 0 then
 							local cdur = Ability.GetLevelSpecialValueFor(ch_ab, "channel_time")
 							if not cdur or cdur <= 0 then
@@ -11967,13 +12219,17 @@ end
 
 function H.eval_cata_targets(me, now, c_lead, cata_mode, tornado_only)
 	local entries = {}
+	local use_flt = ui.cata_use_skill_filter:Get() == true
 	for h, tr in pairs(state.enemies) do
 		if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable and not H.ss_target_blocked(h) then
 			local eff = H.ss_eff_hp(h, 1.75)
 			local cata_dmg = H.ss_raw_damage(me, h) * 1.15
 			local curse_t, curse_exact = H.winters_curse_release_time(me, h, tr, now)
 			if curse_t then
-				if curse_exact and (H.ss_mode_allows(cata_mode, eff, cata_dmg) or cata_mode == 2 or ui.ss_hard_always:Get()) then
+				if (not use_flt or H.ss_ally_skill_allowed("winter_wyvern_winters_curse", nil, me))
+					and curse_exact
+					and (H.ss_mode_allows(cata_mode, eff, cata_dmg) or cata_mode == 2 or ui.ss_hard_always:Get())
+				then
 					entries[#entries + 1] = { kind = "curse", t = curse_t }
 				end
 			else
@@ -11987,16 +12243,17 @@ function H.eval_cata_targets(me, now, c_lead, cata_mode, tornado_only)
 					end
 				elseif not H.is_tornado_incoming(h, tr, now) then
 					local fm_block = (tr.forced_move_end or 0) > now
-					if fm_block and (tr.lasso_end or 0) > now then
+					local l_end_c = use_flt and (tr.ss_lasso_end or 0) or (tr.lasso_end or 0)
+					if fm_block and l_end_c > now then
 						local _, l_ok_c, l_still_c = H.lasso_ss_aim(me, h, tr, now)
 						if l_ok_c and l_still_c then
 							fm_block = false
 						end
 					end
 					if not fm_block then
-						local h_end = tr.hard_lock_end or 0
-						local d_end = math.max(tr.disable_end or 0, h_end)
-						local short_end = math.max(tr.aa_stun_end or 0, tr.nyx_stun_end or 0)
+						local h_end = use_flt and (tr.ss_hard_lock_end or 0) or (tr.hard_lock_end or 0)
+						local d_end = math.max(use_flt and (tr.ss_disable_end or 0) or (tr.disable_end or 0), h_end)
+						local short_end = use_flt and math.max(tr.ss_aa_stun_end or 0, tr.ss_nyx_stun_end or 0) or math.max(tr.aa_stun_end or 0, tr.nyx_stun_end or 0)
 						if (d_end - now) >= 1.55 then
 							local hard_ok = (h_end - now) >= 1.55
 							if H.ss_mode_allows(cata_mode, eff, cata_dmg) or ((cata_mode == 2 or ui.ss_hard_always:Get()) and hard_ok) then
@@ -12536,6 +12793,281 @@ function H.sync_alacrity_targets(me, now)
 		items[#items + 1] = { "Forged Spirit", K.SPELLS.forge_spirit.icon, old_en["Forged Spirit"] == true }
 	end
 	ui.alacrity_targets:Update(items, true, false)
+end
+
+function H.load_ss_filter_prefs()
+	if state.ss_flt_loaded then return end
+	state.ss_flt_loaded = true
+	if type(db) ~= "table" then return end
+	local raw_a = db[K.DB_KEY .. "_ss_ally_off"]
+	if type(raw_a) == "string" and raw_a ~= "" then
+		for tok in raw_a:gmatch("[^,]+") do
+			state.ss_ally_off[tok] = true
+		end
+	end
+	local raw_e = db[K.DB_KEY .. "_ss_enemy_off"]
+	if type(raw_e) == "string" and raw_e ~= "" then
+		for tok in raw_e:gmatch("[^,]+") do
+			state.ss_enemy_off[tok] = true
+		end
+	end
+end
+
+function H.save_ss_filter_prefs()
+	if type(db) ~= "table" then return end
+	local ak = {}
+	for ab, off in pairs(state.ss_ally_off) do
+		if off == true then ak[#ak + 1] = ab end
+	end
+	table.sort(ak)
+	db[K.DB_KEY .. "_ss_ally_off"] = table.concat(ak, ",")
+	local ek = {}
+	for ab, off in pairs(state.ss_enemy_off) do
+		if off == true then ek[#ek + 1] = ab end
+	end
+	table.sort(ek)
+	db[K.DB_KEY .. "_ss_enemy_off"] = table.concat(ek, ",")
+end
+
+function H.on_ss_filter_changed(is_ally)
+	if state.ss_flt_updating then return end
+	H.load_ss_filter_prefs()
+	local id_map = is_ally and state.ss_ally_id_to_ab or state.ss_enemy_id_to_ab
+	local wid = is_ally and ui.ss_ally_skills or ui.ss_enemy_skills
+	local prefs = is_ally and state.ss_ally_off or state.ss_enemy_off
+	for lbl, ab in pairs(id_map) do
+		if wid:Get(lbl) then
+			prefs[ab] = nil
+		else
+			prefs[ab] = true
+		end
+	end
+	H.save_ss_filter_prefs()
+end
+
+ui.ss_ally_skills:SetCallback(function() H.on_ss_filter_changed(true) end)
+ui.ss_enemy_skills:SetCallback(function() H.on_ss_filter_changed(false) end)
+
+function H.format_skill_label(ab_name, hero_un, is_item)
+	local function nice_cap(raw)
+		return (raw:gsub("_", " "):gsub("(%a)([%w']*)", function(a, b) return a:upper() .. b end))
+	end
+	local an = ""
+	if GameLocalizer then
+		if is_item and GameLocalizer.FindItem then
+			an = GameLocalizer.FindItem(ab_name) or ""
+		elseif not is_item and GameLocalizer.FindAbility then
+			an = GameLocalizer.FindAbility(ab_name) or ""
+		end
+	end
+	if an == "" or an:sub(1, 1) == "#" then
+		local stripped = ab_name
+		if is_item then
+			stripped = stripped:gsub("^item_", "")
+		elseif hero_un and hero_un:sub(1, 14) == "npc_dota_hero_" then
+			local hp = hero_un:sub(15) .. "_"
+			if stripped:sub(1, #hp) == hp then
+				stripped = stripped:sub(#hp + 1)
+			end
+		end
+		an = nice_cap(stripped)
+	end
+	if hero_un and not is_item then
+		local hn = (GameLocalizer and GameLocalizer.FindNPC and GameLocalizer.FindNPC(hero_un)) or ""
+		if hn == "" or hn:sub(1, 1) == "#" then
+			hn = nice_cap(hero_un:gsub("^npc_dota_hero_", ""))
+		end
+		return an .. " (" .. hn .. ")"
+	end
+	return an
+end
+
+function H.resolve_mod_ability_name(m, mn)
+	local m_ab = Modifier.GetAbility and Modifier.GetAbility(m) or nil
+	if m_ab then
+		local an = Ability.GetName(m_ab)
+		if an and an ~= "" then
+			return K.SS_ALLY_ALIAS[an] or an
+		end
+	end
+	if mn and K.SS_MOD_TO_AB[mn] then
+		return K.SS_MOD_TO_AB[mn]
+	end
+	if mn then
+		if mn:find("chronosphere") then return "faceless_void_chronosphere" end
+		if mn:find("time_zone") then return "faceless_void_time_zone" end
+		if mn:find("black_hole") then return "enigma_black_hole" end
+		if mn:find("reverse_polarity") then return "magnataur_reverse_polarity" end
+		if mn:find("legion_commander_duel") then return "legion_commander_duel" end
+		if mn:find("coldfeet") or mn:find("cold_feet") then return "ancient_apparition_cold_feet" end
+		if mn:find("winters_curse") then return "winter_wyvern_winters_curse" end
+	end
+	return nil
+end
+
+function H.ss_ally_skill_allowed(ab_name, caster, me)
+	if not ab_name or ab_name == "" then return true end
+	if caster and me then
+		if caster == me then return true end
+		if Entity.IsNPC(caster) and not Entity.IsSameTeam(caster, me) then return true end
+	end
+	local cab = K.SS_ALLY_ALIAS[ab_name] or ab_name
+	local lbl = state.ss_ally_ab_to_id[cab]
+	if lbl then
+		return ui.ss_ally_skills:Get(lbl) == true
+	end
+	return state.ss_ally_off[cab] ~= true
+end
+
+function H.ss_enemy_skill_allowed(ab_name)
+	if not ab_name or ab_name == "" then return true end
+	local lbl = state.ss_enemy_ab_to_id[ab_name]
+	if lbl then
+		return ui.ss_enemy_skills:Get(lbl) == true
+	end
+	return state.ss_enemy_off[ab_name] ~= true
+end
+
+function H.sync_ss_skill_filters(me, now)
+	H.load_ss_filter_prefs()
+	if state.ss_flt_sig ~= nil and now >= (state.ss_flt_at or 0) and (now - (state.ss_flt_at or 0)) < 0.85 then
+		return
+	end
+	state.ss_flt_at = now
+	local my_team = Entity.GetTeamNum(me)
+	local ally_seen, enemy_seen = {}, {}
+	local ally_found, enemy_found = {}, {}
+	for _, h in ipairs(Heroes.GetAll() or {}) do
+		if not NPC.IsIllusion(h) and not NPC.IsMeepoClone(h) and not NPC.HasModifier(h, "modifier_arc_warden_tempest_double") then
+			local un = NPC.GetUnitName(h)
+			if un and un ~= "" and un:sub(1, 14) == "npc_dota_hero_" then
+				local same = Entity.GetTeamNum(h) == my_team
+				if same and h ~= me then
+					for i = 0, 23 do
+						local ab = NPC.GetAbilityByIndex(h, i)
+						if ab and not Ability.IsHidden(ab) then
+							local an = Ability.GetName(ab)
+							if an and K.SS_ALLY_SKILL_SET[an] then
+								local cab = K.SS_ALLY_ALIAS[an] or an
+								if not ally_seen[cab] then
+									ally_seen[cab] = true
+									local icon_ab = (cab == "brewmaster_storm_cyclone") and "brewmaster_primal_split" or cab
+									ally_found[#ally_found + 1] = {
+										ab = cab,
+										hero_un = un,
+										icon = "panorama/images/spellicons/" .. icon_ab .. "_png.vtex_c",
+										is_item = false,
+									}
+								end
+							end
+						end
+					end
+					for s = 0, 5 do
+						local it = NPC.GetItemByIndex(h, s)
+						if it then
+							local inm = Ability.GetName(it)
+							if inm and K.SS_ALLY_ITEMS[inm] and not ally_seen[inm] then
+								ally_seen[inm] = true
+								ally_found[#ally_found + 1] = {
+									ab = inm,
+									hero_un = nil,
+									icon = K.SS_ALLY_ITEMS[inm],
+									is_item = true,
+								}
+							end
+						end
+					end
+				elseif not same then
+					for i = 0, 23 do
+						local ab = NPC.GetAbilityByIndex(h, i)
+						if ab and not Ability.IsHidden(ab) then
+							local an = Ability.GetName(ab)
+							if an and K.CHANNELS[an] and an ~= "tinker_keen_teleport" and not K.SS_ENEMY_ITEMS[an] and not enemy_seen[an] then
+								enemy_seen[an] = true
+								enemy_found[#enemy_found + 1] = {
+									ab = an,
+									hero_un = un,
+									icon = "panorama/images/spellicons/" .. an .. "_png.vtex_c",
+									is_item = false,
+								}
+							end
+						end
+					end
+					for s = 0, 5 do
+						local it = NPC.GetItemByIndex(h, s)
+						if it then
+							local inm = Ability.GetName(it)
+							if inm and K.SS_ENEMY_ITEMS[inm] and not enemy_seen[inm] then
+								enemy_seen[inm] = true
+								enemy_found[#enemy_found + 1] = {
+									ab = inm,
+									hero_un = nil,
+									icon = K.SS_ENEMY_ITEMS[inm],
+									is_item = true,
+								}
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	local function cmp_flt(a, b)
+		if a.is_item ~= b.is_item then return not a.is_item end
+		if (a.hero_un or "") ~= (b.hero_un or "") then return (a.hero_un or "") < (b.hero_un or "") end
+		return a.ab < b.ab
+	end
+	table.sort(ally_found, cmp_flt)
+	table.sort(enemy_found, cmp_flt)
+	local sig_parts = {}
+	for _, e in ipairs(ally_found) do sig_parts[#sig_parts + 1] = "A:" .. e.ab end
+	for _, e in ipairs(enemy_found) do sig_parts[#sig_parts + 1] = "E:" .. e.ab end
+	local sig = table.concat(sig_parts, "|")
+	if sig == state.ss_flt_sig then return end
+	state.ss_flt_sig = sig
+
+	local function build_items(list, off_map)
+		local items, id_to_ab, ab_to_id, used = {}, {}, {}, {}
+		for _, e in ipairs(list) do
+			local lbl = H.format_skill_label(e.ab, e.hero_un, e.is_item)
+			if used[lbl] then
+				lbl = lbl .. " [" .. e.ab .. "]"
+			end
+			used[lbl] = true
+			id_to_ab[lbl] = e.ab
+			ab_to_id[e.ab] = lbl
+			items[#items + 1] = { lbl, e.icon, off_map[e.ab] ~= true }
+		end
+		return items, id_to_ab, ab_to_id
+	end
+
+	local ally_items, a_id2ab, a_ab2id = build_items(ally_found, state.ss_ally_off)
+	local enemy_items, e_id2ab, e_ab2id = build_items(enemy_found, state.ss_enemy_off)
+	state.ss_ally_id_to_ab = a_id2ab
+	state.ss_ally_ab_to_id = a_ab2id
+	state.ss_enemy_id_to_ab = e_id2ab
+	state.ss_enemy_ab_to_id = e_ab2id
+
+	state.ss_flt_updating = true
+	if #ally_items > 0 then
+		ui.ss_ally_skills:Update(ally_items, true, false)
+		ui.ss_ally_skills:Visible(true)
+		ui.ss_flt_empty_ally:Visible(false)
+	else
+		ui.ss_ally_skills:Update({}, true, false)
+		ui.ss_ally_skills:Visible(false)
+		ui.ss_flt_empty_ally:Visible(true)
+	end
+	if #enemy_items > 0 then
+		ui.ss_enemy_skills:Update(enemy_items, true, false)
+		ui.ss_enemy_skills:Visible(true)
+		ui.ss_flt_empty_enemy:Visible(false)
+	else
+		ui.ss_enemy_skills:Update({}, true, false)
+		ui.ss_enemy_skills:Visible(false)
+		ui.ss_flt_empty_enemy:Visible(true)
+	end
+	state.ss_flt_updating = false
 end
 
 function H.pick_alacrity_ally(me, combo_target, now, in_combo)
@@ -17113,7 +17645,7 @@ function H.tick_auto_ss(me, in_combo, now)
 			local int_pending = now < (tr.interrupt_sent_until or 0)
 			local curse_t, curse_exact = H.winters_curse_release_time(me, h, tr, now)
 			local curse_block = curse_t ~= nil
-			if not manual_blocked and pos and curse_t and curse_exact then
+			if not manual_blocked and pos and curse_t and curse_exact and H.ss_ally_skill_allowed("winter_wyvern_winters_curse", nil, me) then
 				local c_rem = curse_t - now
 				if c_rem <= s_lead - 0.08 and c_rem >= 0.85 then
 					if ui.ss_landing:Get() or ui.ss_controlled:Get() then
@@ -17128,8 +17660,8 @@ function H.tick_auto_ss(me, in_combo, now)
 				end
 			end
 			if pos and not curse_block then
-				if ui.ss_landing:Get() and ui.ss_land_cyclone:Get() and tr.landing_end > now and (not manual_blocked or tr.cyclone_end > now) then
-					local rem = tr.landing_end - now
+				if ui.ss_landing:Get() and ui.ss_land_cyclone:Get() and (tr.ss_landing_end or 0) > now and (not manual_blocked or (tr.ss_cyclone_end or 0) > now) then
+					local rem = (tr.ss_landing_end or 0) - now
 					if rem <= s_lead - 0.04 and rem >= s_lead - 0.26 then
 						local split = H.ss_split_count(me, pos, h)
 						local dmg = raw_dmg / split
@@ -17144,7 +17676,7 @@ function H.tick_auto_ss(me, in_combo, now)
 				end
 
 				if not manual_blocked and ui.ss_controlled:Get() and not tr.invuln and not torn_in then
-					if (tr.lasso_end or 0) > now then
+					if (tr.ss_lasso_end or 0) > now then
 						local l_aim, l_ok, l_still = H.lasso_ss_aim(me, h, tr, now)
 						if l_ok and l_aim then
 							local split = H.ss_split_count(me, l_aim, h)
@@ -17161,13 +17693,13 @@ function H.tick_auto_ss(me, in_combo, now)
 						local split = H.ss_split_count(me, pos, h)
 						local dmg = raw_dmg / split
 						if not H.ss_allies_overkilling(me, h, dmg) then
-							local short_end = math.max(tr.aa_stun_end or 0, tr.nyx_stun_end or 0)
+							local short_end = math.max(tr.ss_aa_stun_end or 0, tr.ss_nyx_stun_end or 0)
 							local fire_ctrl = false
-							if ui.ss_hard_always:Get() and (tr.hard_lock_end - now) >= 1.55 then
+							if ui.ss_hard_always:Get() and ((tr.ss_hard_lock_end or 0) - now) >= 1.55 then
 								fire_ctrl = true
-							elseif ui.ss_channel:Get() and tr.channel_spell and not tr.channel_tp and not int_pending and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) then
+							elseif ui.ss_channel:Get() and tr.ss_channel_spell and not tr.channel_tp and not int_pending and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) then
 								fire_ctrl = true
-							elseif (tr.disable_end - now) >= 1.60 and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) then
+							elseif ((tr.ss_disable_end or 0) - now) >= 1.60 and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) then
 								fire_ctrl = true
 							elseif short_end > now and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) and H.short_stun_ss_safe(h, tr, short_end, s_lead, now) then
 								fire_ctrl = true
@@ -17582,6 +18114,7 @@ function script.OnUpdate()
 	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
 	H.load_store()
 	H.load_presets()
+	H.sync_ss_skill_filters(me, GameRules.GetGameTime())
 	if not Entity.IsAlive(me) then
 		state.farm_run = nil
 		state.farm_toggle_on = false
@@ -18483,6 +19016,20 @@ function H.reset_match_state()
 	state.alac_id_to_unit = {}
 	state.alac_unit_to_id = {}
 	ui.alacrity_targets:Update({ { "Forged Spirit", K.SPELLS.forge_spirit.icon, false } }, true, false)
+	state.ss_flt_sig = nil
+	state.ss_flt_at = 0
+	state.ss_ally_id_to_ab = {}
+	state.ss_ally_ab_to_id = {}
+	state.ss_enemy_id_to_ab = {}
+	state.ss_enemy_ab_to_id = {}
+	state.ss_flt_updating = true
+	ui.ss_ally_skills:Update({}, true, false)
+	ui.ss_ally_skills:Visible(false)
+	ui.ss_flt_empty_ally:Visible(true)
+	ui.ss_enemy_skills:Update({}, true, false)
+	ui.ss_enemy_skills:Visible(false)
+	ui.ss_flt_empty_enemy:Visible(true)
+	state.ss_flt_updating = false
 	state.pending_cata_refresh = nil
 	state.farm_run = nil
 	state.farm_toggle_on = false
@@ -19417,6 +19964,7 @@ end
 function script.OnScriptsLoaded()
 	H.load_store()
 	H.load_presets()
+	H.load_ss_filter_prefs()
 	H.upd_refresh_ui()
 end
 

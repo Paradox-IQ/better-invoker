@@ -58,6 +58,7 @@ Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) gl
   - Enemy Town Portal scrolls (including TP start detection).
   - Tornado, Eul's, Astral, and Aegis landings (configurable: Kill Only vs Always).
   - Ally & self crowd control (stuns, hexes, roots, channels, and big ultimates).
+  - **Live Skill Filter for Auto-SS & Cataclysm:** in `Auto Usage -> Skill Filter (SS / Cataclysm)`, the menu lists only abilities present in your current match — split into **Ally Setups** and **Enemy Channelings** with real icons and persistent saved toggles. Unchecking a skill disables only that trigger without adding the enemy to full ignore or affecting combo safety.
   - **Ancient Apparition & Nyx Assassin Synergy:** understands **Ice Blast** (accounts for 0 HP regeneration during the debuff, DoT ticks after magic resistance, and the 12–14% max HP shatter threshold), **Ice Blast Shard** freezes, and **Nyx Impale** stuns. For short stuns (`0.85s+`), runs a speed, BKB, and escape safety check so fast targets don't simply walk out.
   - **Moving & Idle Enemies:** fires only on steady movers or stationary targets, checks **living towers and barracks** along the trajectory so shots aren't wasted against buildings, and pauses briefly if the enemy starts juking.
   - **Anti-Overkill & Smart Cataclysm:** holds Sun Strike if allies or lethal damage are already finishing the target, and prevents wasting a 90s Cataclysm on a lone hero when no real teamfight is happening.
