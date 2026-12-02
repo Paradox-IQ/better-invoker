@@ -1573,20 +1573,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.4",
+	VERSION = "v3.0.5",
 	CHANGELOG = {
 		ru = {
-			"Усилена защита Tornado от союзной Дуэли Легиона, Хроно, Блэкхола и других ульт (включая замах союзника, траекторию ветров, отмену каста и авто-помощники)",
-			"В режиме Комбо по курсору герой больше не бежит в точку курсора и спокойно кидает дальние прокасты с безопасной дистанции",
-			"При подходе к дальним спеллам герой останавливается ровно на границе радиуса каста",
+			"В Комбо по курсору теперь работает Cold Snap: автоматически кидается в ближайшего к курсору врага в радиусе каста",
 		},
 		en = {
-			"Hardened Tornado protection around ally Legion Duel, Chronosphere, Black Hole, and teamfight ultimates (windup, path, Cast Guard cancel, and auto-assists)",
-			"Combo-to-Cursor no longer walks into the cursor spot when idle, allowing safe long-range casts",
-			"When stepping in for long-range spells, Invoker now stops right at max cast range instead of walking closer",
+			"Cold Snap now works in Combo-to-Cursor mode by automatically targeting the nearest enemy to your cursor within cast range",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.5",
+			ru = {
+				"В Комбо по курсору теперь работает Cold Snap: автоматически кидается в ближайшего к курсору врага в радиусе каста",
+			},
+			en = {
+				"Cold Snap now works in Combo-to-Cursor mode by automatically targeting the nearest enemy to your cursor within cast range",
+			},
+		},
 		{
 			ver = "v3.0.4",
 			ru = {
@@ -8909,6 +8914,45 @@ function H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, targe
 	return false
 end
 
+function H.pick_cursor_cold_snap_target(me, cursor_pos, now, allow_air)
+	local cp = cursor_pos or Input.GetWorldCursorPos()
+	if not me or not cp then return nil end
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return nil end
+	local t_now = now or GameRules.GetGameTime()
+	local cs_ent = NPC.GetAbility(me, K.SPELLS.cold_snap.ability)
+	local cs_r = H.spell_cast_range(me, cs_ent, K.SPELLS.cold_snap, "cold_snap")
+	if cs_r <= 0 or cs_r >= 50000 then cs_r = 1000 end
+	local max_me_d = (ui.move_style:Get() == 2) and (cs_r + 15) or (cs_r + 220)
+	local best, best_score = nil, math.huge
+	for h, tr in pairs(state.enemies) do
+		if tr and not tr.dormant and H.is_target_eligible(h, me) and not tr.out_of_game and not tr.cold_snapped then
+			local in_air = tr.invuln or (tr.cyclone_end or 0) > t_now or (tr.landing_end or 0) > t_now
+			if (not in_air) or allow_air then
+				local blocked = (not in_air) and (
+					tr.lotus
+					or H.shield_blocks_action(me, "cold_snap", cs_ent, K.SPELLS.cold_snap, h, tr, t_now)
+				)
+				if not blocked then
+					local hp = H.target_pos(h, tr)
+					if hp then
+						local d_cur = H.dist2d(cp, hp)
+						local d_me = H.dist2d(mp, hp)
+						if d_cur <= 650 and d_me <= max_me_d then
+							local sc = d_cur * (NPC.IsIllusion(h) and 1.35 or 1.0)
+							if sc < best_score then
+								best_score = sc
+								best = h
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return best
+end
+
 function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 	if not H.dyn_spell_can_use(me, sid) then return false end
 	if sid == "ice_wall" and GameRules.GetGameTime() < (state.wall_skip_until or 0) then return false end
@@ -8919,8 +8963,13 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 	if not inv and (not inv_ab or Ability.GetCooldown(inv_ab) > 0.05) then
 		return false
 	end
-	if is_cursor and (def.target == "enemy" or def.target == "self" or sid == "cataclysm") then
+	if is_cursor and (def.target == "self" or sid == "cataclysm" or (def.target == "enemy" and sid ~= "cold_snap")) then
 		return false
+	end
+	if is_cursor and sid == "cold_snap" then
+		if not H.pick_cursor_cold_snap_target(me, state.locked_cursor, GameRules.GetGameTime(), false) then
+			return false
+		end
 	end
 	if target and tr then
 		local now_t = GameRules.GetGameTime()
@@ -11042,7 +11091,9 @@ function H.tick_combo(me, target, is_cursor, now)
 				local cand, def = H.resolve_slot_spell(me, raw_cand)
 				if not cand or not def then
 					state.wave.idx = state.wave.idx + 1
-				elseif is_cursor and (def.target == "enemy" or def.target == "self" or cand == "cataclysm") then
+				elseif is_cursor and (def.target == "self" or cand == "cataclysm" or (def.target == "enemy" and cand ~= "cold_snap")) then
+					state.wave.idx = state.wave.idx + 1
+				elseif is_cursor and cand == "cold_snap" and not H.pick_cursor_cold_snap_target(me, state.locked_cursor, now, true) then
 					state.wave.idx = state.wave.idx + 1
 				elseif cand == "cataclysm" and not H.has_scepter(me) then
 					state.wave.idx = state.wave.idx + 1
@@ -11147,19 +11198,29 @@ function H.tick_combo(me, target, is_cursor, now)
 	if action_id ~= "sun_strike" then
 		state.ss_turn_wait = nil
 	end
-	local tr = target and state.enemies[target] or nil
-	local aim_pos, aim_vec = H.aim_for_action(me, action_id, target, state.locked_cursor, now)
+	local eff_target = target
+	if is_cursor and action_id == "cold_snap" then
+		eff_target = H.pick_cursor_cold_snap_target(me, state.locked_cursor, now, not state.wave.dynamic)
+		if not eff_target then
+			if not smart_injected and not state.wave.dynamic then
+				state.wave.idx = state.wave.idx + 1
+			end
+			return true
+		end
+	end
+	local tr = eff_target and state.enemies[eff_target] or nil
+	local aim_pos, aim_vec = H.aim_for_action(me, action_id, eff_target, state.locked_cursor, now)
 	local dist_to_aim = aim_pos and H.dist2d(mp, aim_pos) or 0
 
 	local allow_wait_gate = state.wave.timed or smart_injected
 		or (tr and (tr.invuln or tr.out_of_game or (tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now))
-		or (state.tornado_flight and state.tornado_flight.target == target and state.tornado_flight.expire_at > now)
-		or H.is_tornado_incoming(target, tr, now)
+		or (state.tornado_flight and state.tornado_flight.target == eff_target and state.tornado_flight.expire_at > now)
+		or H.is_tornado_incoming(eff_target, tr, now)
 		or ((action_id == "deafening_blast") and state.active_hammer and (state.active_hammer.stun_end or 0) > now)
-	if target and allow_wait_gate then
-		local wait_sec = H.cyclone_wait_seconds(me, target, action_id, dist_to_aim, now)
+	if eff_target and allow_wait_gate then
+		local wait_sec = H.cyclone_wait_seconds(me, eff_target, action_id, dist_to_aim, now)
 		if state.wave.timed and action_id == "deafening_blast" then
-			wait_sec = math.max(wait_sec, H.meteor_blast_wait(me, target, dist_to_aim, tr, now))
+			wait_sec = math.max(wait_sec, H.meteor_blast_wait(me, eff_target, dist_to_aim, tr, now))
 		end
 		if wait_sec > 0.025 then
 			if not state.wave.dynamic then
@@ -11173,12 +11234,13 @@ function H.tick_combo(me, target, is_cursor, now)
 					H.queue_invoke(me, action_id, false)
 				end
 			end
-			if ((state.tornado_flight and state.tornado_flight.target == target) or H.is_tornado_incoming(target, tr, now)) and not (tr and tr.cyclone_end > now) then
+			if ((state.tornado_flight and state.tornado_flight.target == eff_target) or H.is_tornado_incoming(eff_target, tr, now)) and not (tr and tr.cyclone_end > now) then
 				state.status_key = "ivp_st_wait_torn"
 			else
 				state.status_key = "ivp_st_wait_lift"
 			end
 			state.status_detail = string.format("%.1f%s", wait_sec, L("ivp_sec_unit"))
+			if is_cursor then return true end
 			if action_id == "ice_wall" and not H.has_quas_scepter(me) and aim_pos then
 				H.align_ice_wall(me, target, aim_pos, tr, now, true, 680, not state.wave.dynamic)
 			elseif ui.move_style:Get() == 1 then
@@ -11262,13 +11324,13 @@ function H.tick_combo(me, target, is_cursor, now)
 		cast_range = cast_range - 15
 	end
 
-	if target and def.target == "enemy" and tr and (tr.dormant or H.shield_blocks_action(me, action_id, ent, def, target, tr, now)) then
+	if eff_target and def.target == "enemy" and tr and (tr.dormant or H.shield_blocks_action(me, action_id, ent, def, eff_target, tr, now)) then
 		if not smart_injected and not state.wave.dynamic then state.wave.idx = state.wave.idx + 1 end
 		H.try_attack_or_move(me, target, now)
 		return true
 	end
 
-	if target and def.target == "enemy" and tr and tr.linken then
+	if not is_cursor and target and def.target == "enemy" and tr and tr.linken then
 		local br_id = H.pick_linken_breaker(me, target)
 		if br_id then
 			if br_id == "cold_snap" then
@@ -11437,7 +11499,7 @@ function H.tick_combo(me, target, is_cursor, now)
 	state.scep_wall_q_wait = nil
 
 	local cd_before = Ability.GetCooldown(ent)
-	local order_tgt = target
+	local order_tgt = eff_target
 	if action_id == "alacrity" and ui.auto_alacrity:Get() and ui.alacrity_ally:Get() and ui.alacrity_in_combo:Get() then
 		local ally_alac = H.pick_alacrity_ally(me, target, now, true)
 		if ally_alac then
@@ -11454,7 +11516,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		return true
 	end
 	if H.cast_order(me, action_id, order_tgt, aim_pos, aim_vec, use_pair) then
-		H.watch_cast_guard(action_id, ent, def, (not is_cursor) and target or nil, aim_pos, false, now)
+		H.watch_cast_guard(action_id, ent, def, eff_target, aim_pos, false, now)
 		local turn_t = 0
 		if (def.target == "point" or def.target == "enemy") and aim_pos and action_id ~= "sun_strike" and action_id ~= "cataclysm" then
 			local cfx, cfy = H.hero_forward_2d(me)

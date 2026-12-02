@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.0.5
+
+### Русский
+- В Комбо по курсору теперь работает Cold Snap: автоматически кидается в ближайшего к курсору врага в радиусе каста
+
+### English
+- Cold Snap now works in Combo-to-Cursor mode by automatically targeting the nearest enemy to your cursor within cast range
+
 ## v3.0.4
 
 ### Русский

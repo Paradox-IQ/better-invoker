@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.0.4** (`777292` bytes, SHA-256 `C868EBA081EA`)
+Latest Version: **v3.0.5** (`779204` bytes, SHA-256 `36926D676935`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,14 +29,10 @@ Latest Version: **v3.0.4** (`777292` bytes, SHA-256 `C868EBA081EA`)
 
 ---
 
-## What's New in v3.0.4 / Что нового в v3.0.4
+## What's New in v3.0.5 / Что нового в v3.0.5
 
 ### Русский
-- Усилена защита Tornado от союзной Дуэли Легиона, Хроно, Блэкхола и других ульт (включая замах союзника, траекторию ветров, отмену каста и авто-помощники)
-- В режиме Комбо по курсору герой больше не бежит в точку курсора и спокойно кидает дальние прокасты с безопасной дистанции
-- При подходе к дальним спеллам герой останавливается ровно на границе радиуса каста
+- В Комбо по курсору теперь работает Cold Snap: автоматически кидается в ближайшего к курсору врага в радиусе каста
 
 ### English
-- Hardened Tornado protection around ally Legion Duel, Chronosphere, Black Hole, and teamfight ultimates (windup, path, Cast Guard cancel, and auto-assists)
-- Combo-to-Cursor no longer walks into the cursor spot when idle, allowing safe long-range casts
-- When stepping in for long-range spells, Invoker now stops right at max cast range instead of walking closer
+- Cold Snap now works in Combo-to-Cursor mode by automatically targeting the nearest enemy to your cursor within cast range
