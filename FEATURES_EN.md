@@ -127,3 +127,19 @@ Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) gl
 - **Hero HUD Indicators:** shows your current `D`/`F` spells, queued next invoke, and active item toggles.
 - **Quick Spell Binds:** dedicated hotkeys for every spell + Cataclysm (either `Invoke Only` or `Invoke + Cast`) and instant self-cast Ghost Walk / Alacrity keys.
 - **Built-in Auto-Updater:** checks GitHub releases automatically, opens a scrollable **What's New** window (mouse wheel, draggable scrollbar, track click, and arrow keys) with version history, and updates/reloads inside Dota 2 in one click.
+
+---
+
+## 9. Configs & Full Script Profiles (`Configs` Tab)
+
+- **Dedicated `Configs` Tab:** organized cleanly into two columns:
+  - **Left — `Combo Configs` (`IVP1:`):** save, load, delete, and share your 12 custom Combo Builder slots.
+  - **Right — `Full Script Configs` (`IVP2:`):** full export and import of every script setting (switches, sliders, multi-selects, colors, Auto-SS skill filter lists, plus the **Include Combo Slots (1-12)** toggle).
+- **Built-in Full Profiles:**
+  - **`Standard`** — clean script defaults.
+  - **`Legit`** — smooth, human-looking playstyle: smooth combo cadence, longer manual-click pause, Auto Sun Strike restricted to targets on your camera without off-screen snaps, and no auto-blink or instant auto-interrupts.
+  - **`Rage`** — maximum automation and cast speed (`Fast`), smart Blink initiation, global Auto Sun Strike (including TPs and moving prediction), Roshan/Tormentor steals, auto-interrupts, and auto-defensive Tornado/Ghost Walk.
+- **Update Safety & Keybind Protection:**
+  - Updating never resets your current settings; if customized settings exist, a **`My Backup`** profile is auto-saved once so you can test presets and revert in one click.
+  - Applying profiles or importing `IVP2` codes **never overwrites** your hotkeys (`Binds`) or Auto-Update mode.
+  - Extra-long `IVP2` codes that overflow the menu input box are automatically written to and read from `invoker_pro_full_export.txt`.

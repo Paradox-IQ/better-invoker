@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.0.8
+
+### Русский
+- Добавлена отдельная вкладка Configs: слева конфиги слотов комбо (IVP1), справа полные конфиги всего скрипта (IVP2) с переносом всех настроек и опцией включения слотов 1-12
+- Добавлены три встроенных профиля: Standard, Legit (плавный человечный каст и Sun Strike только в пределах камеры без резких снапов) и Rage (максимальный автокаст, стил Рошана/Торментора и автозащита)
+- Настройки текущих пользователей при обновлении не сбрасываются; при наличии кастомных настроек автоматически создаётся профиль My Backup, а бинды клавиш и автообновление никогда не перезаписываются
+
+### English
+- Added a dedicated Configs tab: Combo Slots (IVP1) on the left and Full Script Configs (IVP2) on the right to export and import all script settings with an optional Include Combo Slots (1-12) toggle
+- Added three built-in profiles: Standard, Legit (smooth cadence and camera-gated Sun Strike without sudden camera jumps), and Rage (maximum automation, objective steals, and auto defense)
+- Existing user settings stay untouched on update; if custom settings are detected, a My Backup profile is auto-saved, and keybinds plus auto-update mode are never overwritten
+
 ## v3.0.7
 
 ### Русский

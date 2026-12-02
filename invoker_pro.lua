@@ -908,6 +908,32 @@ local localization = qLocalization.new({
 		ivp_cfg_st_trunc = "Input field cut off code",
 		ivp_slots_backup = "Slots Backup",
 		ivp_presets_backup = "Presets Backup",
+		ivp_group_full_configs = "Full Script Configs",
+		ivp_fcfg_preset = "Profiles & saved configs",
+		ivp_fcfg_preset_tip = "Built-in profiles (Standard, Legit, Rage) and your saved full configs. Keybinds and auto-update settings are never overwritten.",
+		ivp_fcfg_empty = "No saved configs",
+		ivp_fcfg_load = "Apply selected profile",
+		ivp_fcfg_name = "Profile name",
+		ivp_fcfg_name_tip = "Name for saving your full config or sharing it as an IVP2 code.",
+		ivp_fcfg_save = "Save full config & code",
+		ivp_fcfg_delete = "Delete selected",
+		ivp_fcfg_include_slots = "Include Combo Slots (1-12)",
+		ivp_fcfg_include_slots_tip = "When ON, exported and imported IVP2 codes also transfer all 12 combo builder slots. Built-in profiles keep your current slots.",
+		ivp_fcfg_code = "Full code IVP2 (Ctrl+C / Ctrl+V)",
+		ivp_fcfg_code_tip = "Save or Export fills this field (Ctrl+A, Ctrl+C). Paste an IVP2 code and click Import. Very long codes are also saved to invoker_pro_full_export.txt.",
+		ivp_fcfg_export = "Export full config (IVP2)",
+		ivp_fcfg_import = "Import full config",
+		ivp_fcfg_status = "Status: ready",
+		ivp_fcfg_st_saved = "Saved",
+		ivp_fcfg_st_loaded = "Applied",
+		ivp_fcfg_st_deleted = "Deleted",
+		ivp_fcfg_st_builtin_del = "Built-in profiles cannot be deleted",
+		ivp_fcfg_st_exported = "Code ready (Ctrl+A, Ctrl+C)",
+		ivp_fcfg_st_file_export = "Long code: saved to invoker_pro_full_export.txt",
+		ivp_fcfg_st_imported = "Imported",
+		ivp_fcfg_st_invalid = "Invalid or broken IVP2 code",
+		ivp_fcfg_st_empty = "No profile selected",
+		ivp_fpresets_backup = "Full Configs Backup",
 		ivp_hud_dyn_crafted_on = "Cast D/F: ON",
 		ivp_hud_dyn_crafted_off = "Cast D/F: OFF",
 		ivp_group_update = "Auto Update",
@@ -1545,6 +1571,32 @@ local localization = qLocalization.new({
 		ivp_cfg_st_trunc = "Поле ввода обрезало код",
 		ivp_slots_backup = "Резерв слотов",
 		ivp_presets_backup = "Резерв конфигов",
+		ivp_group_full_configs = "Полные конфиги",
+		ivp_fcfg_preset = "Профили и конфиги",
+		ivp_fcfg_preset_tip = "Встроенные профили (Standard, Legit, Rage) и ваши полные конфиги. Бинды клавиш и режим автообновления никогда не перезаписываются.",
+		ivp_fcfg_empty = "Нет сохранённых",
+		ivp_fcfg_load = "Применить выбранный",
+		ivp_fcfg_name = "Название профиля",
+		ivp_fcfg_name_tip = "Имя для сохранения полного конфига и отправки кода IVP2.",
+		ivp_fcfg_save = "Сохранить и создать код",
+		ivp_fcfg_delete = "Удалить выбранный",
+		ivp_fcfg_include_slots = "Включать слоты комбо (1-12)",
+		ivp_fcfg_include_slots_tip = "При включении код IVP2 также переносит все 12 слотов комбо-билдера. Встроенные профили не трогают ваши слоты.",
+		ivp_fcfg_code = "Полный код IVP2 (Ctrl+C / Ctrl+V)",
+		ivp_fcfg_code_tip = "Сохранение и экспорт заполняют поле (Ctrl+A, Ctrl+C). Вставьте код IVP2 и нажмите Импортировать. Длинный код также пишется в invoker_pro_full_export.txt.",
+		ivp_fcfg_export = "Экспортировать (IVP2)",
+		ivp_fcfg_import = "Импортировать конфиг",
+		ivp_fcfg_status = "Статус: готов",
+		ivp_fcfg_st_saved = "Сохранено",
+		ivp_fcfg_st_loaded = "Применено",
+		ivp_fcfg_st_deleted = "Удалено",
+		ivp_fcfg_st_builtin_del = "Встроенный профиль нельзя удалить",
+		ivp_fcfg_st_exported = "Код готов (Ctrl+A, Ctrl+C)",
+		ivp_fcfg_st_file_export = "Длинный код: сохранён в invoker_pro_full_export.txt",
+		ivp_fcfg_st_imported = "Импортировано",
+		ivp_fcfg_st_invalid = "Неверный или битый код IVP2",
+		ivp_fcfg_st_empty = "Нет выбранного профиля",
+		ivp_fpresets_backup = "Резерв полных конфигов",
 		ivp_hud_dyn_crafted_on = "Кидать D/F: ВКЛ",
 		ivp_hud_dyn_crafted_off = "Кидать D/F: ВЫКЛ",
 		ivp_group_update = "Автообновление",
@@ -1591,18 +1643,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.7",
+	VERSION = "v3.0.8",
 	CHANGELOG = {
 		ru = {
-			"В Auto Usage появился живой Фильтр скиллов для Авто Sun Strike и Cataclysm: отдельные списки союзных сетапов и вражеских ченнелингов с иконками скиллов из текущего матча (настройки сохраняются между играми)",
-			"Сетка Шамана, Телекинез Рубика и Ремнант Войд Спирита больше не тратят Sun Strike по фулл-ХП в обход режима Условие по контролю",
+			"Добавлена отдельная вкладка Configs: слева конфиги слотов комбо (IVP1), справа полные конфиги всего скрипта (IVP2) с переносом всех настроек и опцией включения слотов 1-12",
+			"Добавлены три встроенных профиля: Standard, Legit (плавный человечный каст и Sun Strike только в пределах камеры без резких снапов) и Rage (максимальный автокаст, стил Рошана/Торментора и автозащита)",
+			"Настройки текущих пользователей при обновлении не сбрасываются; при наличии кастомных настроек автоматически создаётся профиль My Backup, а бинды клавиш и автообновление никогда не перезаписываются",
 		},
 		en = {
-			"Added a live Skill Filter in Auto Usage for Auto Sun Strike and Cataclysm: separate lists of ally setups and enemy channelings showing only abilities in your current match (saved across games)",
-			"Shaman Shackles, Rubick Telekinesis, and Void Spirit Remnant no longer bypass Control Condition to fire Sun Strike on full-HP targets",
+			"Added a dedicated Configs tab: Combo Slots (IVP1) on the left and Full Script Configs (IVP2) on the right to export and import all script settings with an optional Include Combo Slots (1-12) toggle",
+			"Added three built-in profiles: Standard, Legit (smooth cadence and camera-gated Sun Strike without sudden camera jumps), and Rage (maximum automation, objective steals, and auto defense)",
+			"Existing user settings stay untouched on update; if custom settings are detected, a My Backup profile is auto-saved, and keybinds plus auto-update mode are never overwritten",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.8",
+			ru = {
+				"Добавлена отдельная вкладка Configs: слева конфиги слотов комбо (IVP1), справа полные конфиги всего скрипта (IVP2) с переносом всех настроек и опцией включения слотов 1-12",
+				"Добавлены три встроенных профиля: Standard, Legit (плавный человечный каст и Sun Strike только в пределах камеры без резких снапов) и Rage (максимальный автокаст, стил Рошана/Торментора и автозащита)",
+				"Настройки текущих пользователей при обновлении не сбрасываются; при наличии кастомных настроек автоматически создаётся профиль My Backup, а бинды клавиш и автообновление никогда не перезаписываются",
+			},
+			en = {
+				"Added a dedicated Configs tab: Combo Slots (IVP1) on the left and Full Script Configs (IVP2) on the right to export and import all script settings with an optional Include Combo Slots (1-12) toggle",
+				"Added three built-in profiles: Standard, Legit (smooth cadence and camera-gated Sun Strike without sudden camera jumps), and Rage (maximum automation, objective steals, and auto defense)",
+				"Existing user settings stay untouched on update; if custom settings are detected, a My Backup profile is auto-saved, and keybinds plus auto-update mode are never overwritten",
+			},
+		},
 		{
 			ver = "v3.0.7",
 			ru = {
@@ -2764,9 +2831,12 @@ do
 
 	local p_panels = tab:Create("Panel Settings")
 	local g_cd = p_panels:Create("ivp_group_cd_panel", Enum.GroupSide.Left)
-	local g_cfg = p_panels:Create("ivp_group_configs", Enum.GroupSide.Left)
 	local g_bld = p_panels:Create("ivp_group_builder", Enum.GroupSide.Right)
 	local g_cbar = p_panels:Create("ivp_group_combo_bar", Enum.GroupSide.Right)
+
+	local p_cfg = tab:Create("Configs")
+	local g_cfg = p_cfg:Create("ivp_group_configs", Enum.GroupSide.Left)
+	local g_fcfg = p_cfg:Create("ivp_group_full_configs", Enum.GroupSide.Right)
 
 	ui.cd_panel = g_cd:Switch("ivp_cd_panel", true, "\u{f009}")
 	ui.cd_panel:ToolTip("ivp_cd_panel_tip")
@@ -2827,6 +2897,29 @@ do
 	ui.slots_backup:Visible(false)
 	ui.presets_backup = g_cfg:Input("ivp_presets_backup", "")
 	ui.presets_backup:Visible(false)
+
+	ui.fcfg_preset = g_fcfg:Combo("ivp_fcfg_preset", { "ivp_fcfg_empty" }, 0)
+	ui.fcfg_preset:Icon("\u{f07c}")
+	ui.fcfg_preset:ToolTip("ivp_fcfg_preset_tip")
+	ui.fcfg_load = g_fcfg:Button("ivp_fcfg_load", function() end)
+	ui.fcfg_load:Icon("\u{f07c}")
+	ui.fcfg_name = g_fcfg:Input("ivp_fcfg_name", "", "\u{f040}")
+	ui.fcfg_name:ToolTip("ivp_fcfg_name_tip")
+	ui.fcfg_save = g_fcfg:Button("ivp_fcfg_save", function() end)
+	ui.fcfg_save:Icon("\u{f0c7}")
+	ui.fcfg_delete = g_fcfg:Button("ivp_fcfg_delete", function() end)
+	ui.fcfg_delete:Icon("\u{f2ed}")
+	ui.fcfg_include_slots = g_fcfg:Switch("ivp_fcfg_include_slots", true, "\u{f00a}")
+	ui.fcfg_include_slots:ToolTip("ivp_fcfg_include_slots_tip")
+	ui.fcfg_code = g_fcfg:Input("ivp_fcfg_code", "", "\u{f121}")
+	ui.fcfg_code:ToolTip("ivp_fcfg_code_tip")
+	ui.fcfg_export = g_fcfg:Button("ivp_fcfg_export", function() end)
+	ui.fcfg_export:Icon("\u{f0c5}")
+	ui.fcfg_import = g_fcfg:Button("ivp_fcfg_import", function() end)
+	ui.fcfg_import:Icon("\u{f090}")
+	ui.fcfg_status = g_fcfg:Label("ivp_fcfg_status", "\u{f05a}")
+	ui.fpresets_backup = g_fcfg:Input("ivp_fpresets_backup", "")
+	ui.fpresets_backup:Visible(false)
 
 	local p_auto = tab:Create("Auto Usage")
 	local g_ss = p_auto:Create("ivp_group_ss", Enum.GroupSide.Left)
@@ -3232,6 +3325,8 @@ local state = {
 	slots_customized = false,
 	presets = {},
 	presets_loaded = false,
+	full_presets = {},
+	full_presets_loaded = false,
 	slots = {},
 	cd_pos = nil,
 	bar_pos = nil,
@@ -3454,6 +3549,15 @@ local function refresh_disabled()
 	ui.cfg_code:Disabled(not on)
 	ui.cfg_export:Disabled(not on)
 	ui.cfg_import:Disabled(not on)
+	ui.fcfg_preset:Disabled(not on)
+	ui.fcfg_load:Disabled(not on)
+	ui.fcfg_name:Disabled(not on)
+	ui.fcfg_save:Disabled(not on)
+	ui.fcfg_delete:Disabled(not on)
+	ui.fcfg_include_slots:Disabled(not on)
+	ui.fcfg_code:Disabled(not on)
+	ui.fcfg_export:Disabled(not on)
+	ui.fcfg_import:Disabled(not on)
 	ui.combo_bar:Disabled(not on)
 	ui.combo_bar_scale:Disabled(not on or not ui.combo_bar:Get())
 	ui.combo_bar_status:Disabled(not on or not ui.combo_bar:Get())
@@ -3659,7 +3763,496 @@ ui.target_indicator:SetCallback(refresh_disabled)
 ui.target_tracer:SetCallback(refresh_disabled)
 ui.hud_ability_ind:SetCallback(refresh_disabled)
 ui.ss_quick_bar:SetCallback(refresh_disabled)
-refresh_disabled()function H.log(text)
+refresh_disabled()
+
+K.CFG_SKIP = {
+	combo_key = true,
+	cursor_key = true,
+	precast_key = true,
+	upd_mode = true,
+	upd_status = true,
+	upd_check = true,
+	upd_changelog = true,
+	upd_reload = true,
+	builder_key = true,
+	reset_combos = true,
+	cfg_preset = true,
+	cfg_load = true,
+	cfg_name = true,
+	cfg_save = true,
+	cfg_delete = true,
+	cfg_code = true,
+	cfg_export = true,
+	cfg_import = true,
+	cfg_status = true,
+	slots_backup = true,
+	presets_backup = true,
+	fcfg_preset = true,
+	fcfg_load = true,
+	fcfg_name = true,
+	fcfg_save = true,
+	fcfg_delete = true,
+	fcfg_include_slots = true,
+	fcfg_code = true,
+	fcfg_export = true,
+	fcfg_import = true,
+	fcfg_status = true,
+	fpresets_backup = true,
+	ss_ally_skills = true,
+	ss_flt_empty_ally = true,
+	ss_enemy_skills = true,
+	ss_flt_empty_enemy = true,
+	alacrity_targets = true,
+	switch_next = true,
+	switch_prev = true,
+	slot_bind_d = true,
+	slot_binds = true,
+	bind_self_ghost = true,
+	bind_self_alacrity = true,
+	spell_binds = true,
+	spell_bind_modes = true,
+	iw_farm_key = true,
+}
+
+K.CFG_SPEC = {}
+K.CFG_BY_KEY = {}
+K.CFG_BY_W = {}
+
+do
+	local dyn_items = {}
+	for _, entry in ipairs(K.DYN_SPELLS) do
+		dyn_items[#dyn_items + 1] = entry.label
+	end
+	local off_items = {}
+	for _, id in ipairs(K.OFF_ORDER) do
+		off_items[#off_items + 1] = K.ITEMS[id].menu
+	end
+	local def_items = {}
+	local self_def = 0
+	for idx, id in ipairs(K.DEF_ORDER) do
+		def_items[#def_items + 1] = K.ITEMS[id].menu
+		if id == "bkb" then
+			self_def = self_def | (1 << (idx - 1))
+		end
+	end
+	local link_items = { "Cold Snap" }
+	local link_def = 1
+	for idx, id in ipairs(K.LINK_ORDER) do
+		link_items[#link_items + 1] = K.ITEMS[id].menu
+		if id == "force_staff" or id == "caduceus" or id == "atos" or id == "nullifier" or id == "orchid" then
+			link_def = link_def | (1 << idx)
+		end
+	end
+	local noff_items = {}
+	for _, id in ipairs(K.NEUTRAL_OFF_ORDER) do
+		noff_items[#noff_items + 1] = K.ITEMS[id].menu
+	end
+	local ndef_items = {}
+	local ndef_def = 0
+	for idx, id in ipairs(K.NEUTRAL_DEF_ORDER) do
+		ndef_items[#ndef_items + 1] = K.ITEMS[id].menu
+		if id ~= "flicker" then
+			ndef_def = ndef_def | (1 << (idx - 1))
+		end
+	end
+
+	local specs = {
+		{ k = "en", w = "enable", t = "b", def = true },
+		{ k = "dbg", w = "debug", t = "b", def = false },
+		{ k = "mp", w = "manual_pause", t = "f", min = 0.0, max = 10.0, def = 1.5, prec = 1 },
+		{ k = "to", w = "timing_offset", t = "i", min = -150, max = 150, def = 0 },
+		{ k = "cs", w = "combo_speed", t = "i", min = 0, max = 2, def = 0 },
+		{ k = "st", w = "smart_tornado", t = "b", def = true },
+		{ k = "te", w = "tornado_escape_check", t = "b", def = true },
+		{ k = "sd", w = "smart_dyn_ss", t = "b", def = true },
+		{ k = "ds", w = "dyn_spells", t = "m", items = dyn_items, def = (1 << #dyn_items) - 1 },
+		{ k = "fc", w = "fog_combo_time", t = "f", min = 0.0, max = 2.5, def = 1.5, prec = 1 },
+		{ k = "fh", w = "fog_chase", t = "b", def = false },
+		{ k = "cf", w = "cursor_follow", t = "b", def = false },
+		{ k = "pm", w = "precast_mode", t = "i", min = 0, max = 3, def = 1 },
+		{ k = "pd", w = "precast_d", t = "b", def = true },
+		{ k = "cc", w = "cast_crafted", t = "b", def = true },
+		{ k = "cd", w = "cast_crafted_disabled", t = "b", def = false },
+		{ k = "cy", w = "continue_dynamic", t = "b", def = true },
+		{ k = "ac", w = "aoe_cluster", t = "b", def = true },
+		{ k = "cg", w = "cast_guard", t = "b", def = true },
+		{ k = "ca", w = "cast_guard_aoe", t = "b", def = true },
+		{ k = "cm", w = "cast_guard_manual", t = "b", def = false },
+		{ k = "ss", w = "shield_smart", t = "b", def = true },
+		{ k = "us", w = "umbrella_synergy", t = "b", def = true },
+		{ k = "ie", w = "items_enable", t = "b", def = true },
+		{ k = "be", w = "bkb_enemies", t = "i", min = 1, max = 5, def = 2 },
+		{ k = "bh", w = "bkb_hp", t = "i", min = 10, max = 90, def = 45 },
+		{ k = "hn", w = "hex_no_overlap", t = "b", def = true },
+		{ k = "mc", w = "mhammer_control_only", t = "b", def = true },
+		{ k = "rc", w = "refresher_min_cd", t = "i", min = 1, max = 4, def = 2 },
+		{ k = "bm", w = "blink_mode", t = "i", min = 0, max = 2, def = 0 },
+		{ k = "bd", w = "blink_safe_dist", t = "i", min = 0, max = 350, def = 115 },
+		{ k = "it", w = "items", t = "m", items = off_items, def = (1 << #off_items) - 1 },
+		{ k = "si", w = "self_items", t = "m", items = def_items, def = self_def },
+		{ k = "lk", w = "linkens", t = "m", items = link_items, def = link_def },
+		{ k = "ne", w = "neutrals_enable", t = "b", def = true },
+		{ k = "nh", w = "neutral_save_hp", t = "i", min = 10, max = 85, def = 45 },
+		{ k = "fs", w = "fallen_sky_control_only", t = "b", def = true },
+		{ k = "no", w = "neutral_off", t = "m", items = noff_items, def = (1 << #noff_items) - 1 },
+		{ k = "nd", w = "neutral_def", t = "m", items = ndef_items, def = ndef_def },
+		{ k = "ao", w = "auto_orbs", t = "b", def = true },
+		{ k = "do", w = "default_orb", t = "i", min = 0, max = 3, def = 0 },
+		{ k = "od", w = "default_orb_delay", t = "f", min = 0.0, max = 10.0, def = 0.3, prec = 1 },
+		{ k = "qh", w = "quas_hp", t = "i", min = 10, max = 95, def = 70 },
+		{ k = "ww", w = "wex_walk", t = "f", min = 0.0, max = 2.0, def = 0.35, prec = 2 },
+		{ k = "ea", w = "exort_attack", t = "b", def = true },
+		{ k = "oi", w = "orb_no_invis", t = "b", def = true },
+		{ k = "om", w = "orb_mode", t = "i", min = 0, max = 2, def = 1 },
+		{ k = "oa", w = "orb_allowed", t = "m", items = { "Quas", "Wex", "Exort" }, def = 7 },
+		{ k = "cp", w = "cd_panel", t = "b", def = true },
+		{ k = "cl", w = "cd_scale", t = "i", min = 70, max = 150, def = 100 },
+		{ k = "ct", w = "cd_style", t = "i", min = 0, max = 2, def = 2 },
+		{ k = "ci", w = "cd_click_invoke", t = "b", def = true },
+		{ k = "co", w = "cd_orient", t = "i", min = 0, max = 2, def = 0 },
+		{ k = "cr", w = "cd_format", t = "i", min = 0, max = 1, def = 0 },
+		{ k = "cf2", w = "cd_filter", t = "i", min = 0, max = 1, def = 0 },
+		{ k = "cw", w = "cd_show_cd", t = "b", def = true },
+		{ k = "hm", w = "hide_under_menu", t = "b", def = false },
+		{ k = "pd2", w = "panels_ctrl_drag", t = "b", def = false },
+		{ k = "bs", w = "builder_scale", t = "i", min = 75, max = 140, def = 100 },
+		{ k = "sc", w = "slot_count", t = "i", min = 1, max = K.MAX_SLOTS, def = K.MAX_SLOTS },
+		{ k = "cb", w = "combo_bar", t = "b", def = true },
+		{ k = "cbs", w = "combo_bar_scale", t = "i", min = 75, max = 140, def = 100 },
+		{ k = "cbt", w = "combo_bar_status", t = "b", def = true },
+		{ k = "cbp", w = "combo_bar_preview", t = "b", def = true },
+		{ k = "se", w = "ss_enable", t = "b", def = true },
+		{ k = "sm", w = "ss_min_mana", t = "i", min = 0, max = 80, def = 25 },
+		{ k = "sw", w = "ss_with_scepter", t = "b", def = true },
+		{ k = "si2", w = "ss_self_invoke", t = "b", def = true },
+		{ k = "sao", w = "ss_anti_overkill", t = "b", def = true },
+		{ k = "sl", w = "ss_landing", t = "b", def = true },
+		{ k = "slt", w = "ss_land_tp", t = "b", def = true },
+		{ k = "sts", w = "ss_tp_start", t = "b", def = true },
+		{ k = "slc", w = "ss_land_cyclone", t = "b", def = true },
+		{ k = "sll", w = "ss_land_lethal", t = "b", def = true },
+		{ k = "sct", w = "ss_controlled", t = "b", def = true },
+		{ k = "scm", w = "ss_ctrl_mode", t = "i", min = 0, max = 2, def = 1 },
+		{ k = "sha", w = "ss_hard_always", t = "b", def = true },
+		{ k = "sch", w = "ss_channel", t = "b", def = true },
+		{ k = "smv", w = "ss_moving", t = "b", def = true },
+		{ k = "swt", w = "ss_walk_time", t = "f", min = 0.8, max = 3.5, def = 1.8, prec = 1 },
+		{ k = "sit", w = "ss_idle_time", t = "f", min = 0.5, max = 3.0, def = 1.2, prec = 1 },
+		{ k = "sdp", w = "ss_dodge_pause", t = "b", def = true },
+		{ k = "ssc", w = "ss_steady_check", t = "b", def = true },
+		{ k = "ssr", w = "ss_safety_rad", t = "i", min = 0, max = 1500, def = 550 },
+		{ k = "siv", w = "ss_in_invis", t = "b", def = false },
+		{ k = "scv", w = "ss_cam_move", t = "b", def = false },
+		{ k = "sco", w = "ss_cam_only", t = "b", def = false },
+		{ k = "scr", w = "ss_cam_return", t = "b", def = true },
+		{ k = "scd", w = "ss_cam_return_delay", t = "f", min = 1.0, max = 5.0, def = 2.5, prec = 1 },
+		{ k = "scc", w = "ss_cam_cd", t = "f", min = 0.5, max = 10.0, def = 3.0, prec = 1 },
+		{ k = "svs", w = "ss_visual", t = "b", def = true },
+		{ k = "sqb", w = "ss_quick_bar", t = "b", def = true },
+		{ k = "sqr", w = "ss_quick_ctrl_rmb", t = "b", def = true },
+		{ k = "sqy", w = "ss_quick_y_off", t = "i", min = -10, max = 80, def = 22 },
+		{ k = "sqs", w = "ss_quick_scale", t = "i", min = 70, max = 150, def = 100 },
+		{ k = "srs", w = "ss_roshan", t = "b", def = false },
+		{ k = "stm", w = "ss_tormentor", t = "b", def = false },
+		{ k = "ain", w = "auto_interrupt", t = "b", def = true },
+		{ k = "ais", w = "interrupt_spells", t = "m", items = { "Cold Snap", "Tornado" }, def = 3 },
+		{ k = "ait", w = "interrupt_tp", t = "b", def = true },
+		{ k = "aic", w = "interrupt_channels", t = "b", def = true },
+		{ k = "aiv", w = "interrupt_invoke", t = "b", def = true },
+		{ k = "ce", w = "cata_enable", t = "b", def = true },
+		{ k = "cmm", w = "cata_min_mana", t = "i", min = 0, max = 80, def = 25 },
+		{ k = "cmd", w = "cata_mode", t = "i", min = 0, max = 2, def = 0 },
+		{ k = "cmh", w = "cata_min_heroes", t = "i", min = 1, max = 5, def = 2 },
+		{ k = "csi", w = "cata_self_invoke", t = "b", def = true },
+		{ k = "ctn", w = "cata_tornado", t = "b", def = true },
+		{ k = "crf", w = "cata_refresher", t = "b", def = false },
+		{ k = "csf", w = "cata_use_skill_filter", t = "b", def = true },
+		{ k = "agh", w = "auto_ghost_hp", t = "b", def = false },
+		{ k = "ghp", w = "ghost_hp_pct", t = "i", min = 5, max = 50, def = 20 },
+		{ k = "gwa", w = "ghost_wex_after", t = "b", def = true },
+		{ k = "ceg", w = "combo_end_ghost", t = "i", min = 0, max = 3, def = 0 },
+		{ k = "ceh", w = "combo_end_ghost_hp", t = "i", min = 10, max = 80, def = 40 },
+		{ k = "cew", w = "combo_end_ghost_wex", t = "b", def = true },
+		{ k = "dt", w = "def_tornado", t = "b", def = false },
+		{ k = "dth", w = "def_tornado_hp", t = "i", min = 10, max = 60, def = 30 },
+		{ k = "dtr", w = "def_tornado_range", t = "i", min = 250, max = 900, def = 500 },
+		{ k = "ani", w = "anti_init", t = "b", def = false },
+		{ k = "ans", w = "anti_init_spells", t = "m", items = { "Hex", "Cold Snap", "Tornado", "Deafening Blast", "Eul's Scepter", "Ghost Walk" }, def = 15 },
+		{ k = "anr", w = "anti_init_radius", t = "i", min = 300, max = 900, def = 550 },
+		{ k = "ana", w = "anti_init_allies", t = "b", def = false },
+		{ k = "anc", w = "anti_init_charge", t = "b", def = true },
+		{ k = "anv", w = "anti_init_invoke", t = "b", def = true },
+		{ k = "adp", w = "auto_dispel", t = "b", def = false },
+		{ k = "dpi", w = "dispel_invoke", t = "b", def = false },
+		{ k = "dpr", w = "dispel_range", t = "i", min = 600, max = 1800, def = 1200 },
+		{ k = "aal", w = "auto_alacrity", t = "b", def = false },
+		{ k = "ala", w = "alacrity_ally", t = "b", def = true },
+		{ k = "alp", w = "alacrity_priority", t = "i", min = 0, max = 1, def = 0 },
+		{ k = "alc", w = "alacrity_in_combo", t = "b", def = false },
+		{ k = "ali", w = "alacrity_invoke", t = "b", def = false },
+		{ k = "alm", w = "alacrity_mana", t = "i", min = 10, max = 80, def = 35 },
+		{ k = "als", w = "alacrity_min_start", t = "i", min = 0, max = 60, def = 0 },
+		{ k = "ale", w = "alacrity_min_end", t = "i", min = 0, max = 90, def = 0 },
+		{ k = "swe", w = "switch_enable", t = "b", def = false },
+		{ k = "sww", w = "switch_wrap", t = "b", def = true },
+		{ k = "swk", w = "switch_skip_empty", t = "b", def = true },
+		{ k = "swd", w = "switch_include_dyn", t = "b", def = true },
+		{ k = "swh", w = "switch_wheel", t = "i", min = 0, max = 3, def = 0 },
+		{ k = "swl", w = "switch_hold_delay", t = "i", min = 100, max = 700, def = 250 },
+		{ k = "swp", w = "switch_hold_speed", t = "i", min = 60, max = 450, def = 160 },
+		{ k = "swt2", w = "switch_toast", t = "b", def = true },
+		{ k = "sgw", w = "self_ghost_wex", t = "b", def = true },
+		{ k = "gps", w = "ghost_purge_save", t = "b", def = true },
+		{ k = "sbq", w = "spell_bind_quick", t = "b", def = false },
+		{ k = "sba", w = "sb_wall_angled", t = "b", def = true },
+		{ k = "ts", w = "target_style", t = "i", min = 0, max = 1, def = 0 },
+		{ k = "tr", w = "target_radius", t = "i", min = 500, max = 2200, def = 1200 },
+		{ k = "ti", w = "target_indicator", t = "b", def = true },
+		{ k = "tis", w = "target_ind_size", t = "i", min = 12, max = 44, def = 22 },
+		{ k = "tia", w = "target_ind_alpha", t = "i", min = 25, max = 100, def = 100 },
+		{ k = "tic", w = "target_ind_color", t = "c", def = { 232, 98, 90, 210 } },
+		{ k = "ttr", w = "target_tracer", t = "b", def = true },
+		{ k = "two", w = "target_works_on", t = "m", items = { "Illusions", "Clones", "Spirit Bear" }, def = 6 },
+		{ k = "tus", w = "target_unsafe", t = "b", def = false },
+		{ k = "hr", w = "hitrun", t = "b", def = true },
+		{ k = "aic2", w = "attack_in_combo", t = "b", def = true },
+		{ k = "ms", w = "move_style", t = "i", min = 0, max = 2, def = 0 },
+		{ k = "ntm", w = "no_target_mode", t = "i", min = 0, max = 1, def = 0 },
+		{ k = "kd", w = "keep_distance", t = "i", min = 0, max = 100, def = 65 },
+		{ k = "kt", w = "kiting", t = "b", def = false },
+		{ k = "uc", w = "unit_control", t = "b", def = true },
+		{ k = "ut", w = "unit_types", t = "m", items = { "Forged Spirits", "Illusions" }, def = 3 },
+		{ k = "ua", w = "unit_attack", t = "b", def = true },
+		{ k = "uu", w = "unit_utility", t = "b", def = true },
+		{ k = "fwn", w = "forge_wake_nightmare", t = "b", def = true },
+		{ k = "fsp", w = "forge_spread", t = "b", def = true },
+		{ k = "iib", w = "inv_item_badges", t = "b", def = true },
+		{ k = "hai", w = "hud_ability_ind", t = "b", def = true },
+		{ k = "his", w = "hud_ind_scale", t = "i", min = 60, max = 160, def = 100 },
+		{ k = "hio", w = "hud_ind_offset_y", t = "i", min = -160, max = 40, def = -72 },
+		{ k = "hia", w = "hud_ind_alpha", t = "i", min = 25, max = 100, def = 100 },
+		{ k = "hiq", w = "hud_ind_show_queue", t = "b", def = true },
+		{ k = "hic", w = "hud_ind_only_combo", t = "b", def = false },
+		{ k = "iht", w = "inv_hotkey_toggle", t = "b", def = false },
+		{ k = "ict", w = "inv_ctrl_toggle", t = "b", def = false },
+		{ k = "iwfe", w = "iw_farm_enable", t = "b", def = true },
+		{ k = "iwfr", w = "iw_farm_range", t = "i", min = 600, max = 2600, def = 1400 },
+		{ k = "iwfa", w = "iw_farm_only_alive", t = "b", def = false },
+		{ k = "iwfc", w = "iw_farm_color", t = "c", def = { 88, 214, 255, 220 } },
+		{ k = "iwfp", w = "iw_farm_alpha", t = "i", min = 25, max = 100, def = 75 },
+		{ k = "iwfk", w = "iw_farm_key_mode", t = "i", min = 0, max = 1, def = 0 },
+		{ k = "iwfi", w = "iw_farm_auto_invoke", t = "b", def = true },
+		{ k = "iwfg", w = "iw_farm_auto_aggro", t = "b", def = true },
+		{ k = "iwfh", w = "iw_farm_hammer", t = "b", def = false },
+		{ k = "iwfo", w = "iw_farm_hammer_order", t = "i", min = 0, max = 2, def = 0 },
+		{ k = "iwff", w = "iw_farm_finish_atk", t = "b", def = true },
+	}
+	for _, spec in ipairs(specs) do
+		K.CFG_SPEC[#K.CFG_SPEC + 1] = spec
+		K.CFG_BY_KEY[spec.k] = spec
+		K.CFG_BY_W[spec.w] = spec
+	end
+end
+
+K.BUILTIN_FULL_NAMES = {
+	standard = "Standard",
+	legit = "Legit",
+	rage = "Rage",
+}
+
+K.BUILTIN_FULL_PROFILES = {
+	{
+		name = "Standard",
+		vals = {},
+	},
+	{
+		name = "Legit",
+		vals = {
+			combo_speed = 2,
+			manual_pause = 3.0,
+			timing_offset = 25,
+			fog_combo_time = 0.6,
+			fog_chase = false,
+			smart_tornado = true,
+			tornado_escape_check = true,
+			smart_dyn_ss = true,
+			cursor_follow = false,
+			precast_mode = 1,
+			precast_d = true,
+			cast_crafted = true,
+			cast_guard = true,
+			cast_guard_aoe = true,
+			cast_guard_manual = true,
+			blink_mode = 0,
+			refresher_min_cd = 2,
+			ss_enable = true,
+			ss_min_mana = 30,
+			ss_with_scepter = true,
+			ss_self_invoke = false,
+			ss_anti_overkill = true,
+			ss_landing = true,
+			ss_land_tp = false,
+			ss_tp_start = false,
+			ss_land_cyclone = true,
+			ss_land_lethal = true,
+			ss_controlled = true,
+			ss_ctrl_mode = 1,
+			ss_hard_always = false,
+			ss_channel = true,
+			ss_moving = false,
+			ss_safety_rad = 600,
+			ss_in_invis = false,
+			ss_cam_move = false,
+			ss_cam_only = true,
+			ss_roshan = false,
+			ss_tormentor = false,
+			ss_visual = true,
+			ss_quick_bar = true,
+			auto_interrupt = false,
+			cata_enable = true,
+			cata_min_heroes = 2,
+			cata_self_invoke = false,
+			cata_refresher = false,
+			auto_ghost_hp = false,
+			combo_end_ghost = 0,
+			def_tornado = false,
+			anti_init = false,
+			auto_dispel = false,
+			auto_alacrity = false,
+			auto_orbs = true,
+			orb_mode = 2,
+			default_orb = 0,
+			orb_no_invis = true,
+			target_style = 0,
+			target_radius = 1000,
+			target_unsafe = false,
+			hitrun = true,
+			attack_in_combo = true,
+			move_style = 0,
+			keep_distance = 70,
+			kiting = false,
+			unit_control = true,
+			unit_attack = true,
+			unit_utility = false,
+			iw_farm_enable = true,
+			iw_farm_hammer = false,
+		},
+	},
+	{
+		name = "Rage",
+		vals = {
+			combo_speed = 0,
+			manual_pause = 0.6,
+			timing_offset = 0,
+			fog_combo_time = 2.0,
+			fog_chase = true,
+			smart_tornado = true,
+			tornado_escape_check = true,
+			smart_dyn_ss = true,
+			aoe_cluster = true,
+			continue_dynamic = true,
+			cast_crafted = true,
+			cast_guard = true,
+			cast_guard_aoe = true,
+			cast_guard_manual = false,
+			shield_smart = true,
+			umbrella_synergy = true,
+			items_enable = true,
+			blink_mode = 2,
+			blink_safe_dist = 100,
+			bkb_enemies = 2,
+			bkb_hp = 50,
+			hex_no_overlap = true,
+			refresher_min_cd = 2,
+			neutrals_enable = true,
+			neutral_save_hp = 50,
+			fallen_sky_control_only = true,
+			auto_orbs = true,
+			orb_mode = 1,
+			default_orb_delay = 0.2,
+			quas_hp = 75,
+			wex_walk = 0.25,
+			exort_attack = true,
+			orb_no_invis = true,
+			ss_enable = true,
+			ss_min_mana = 15,
+			ss_with_scepter = true,
+			ss_self_invoke = true,
+			ss_anti_overkill = true,
+			ss_landing = true,
+			ss_land_tp = true,
+			ss_tp_start = true,
+			ss_land_cyclone = true,
+			ss_land_lethal = false,
+			ss_controlled = true,
+			ss_ctrl_mode = 0,
+			ss_hard_always = true,
+			ss_channel = true,
+			ss_moving = true,
+			ss_walk_time = 1.4,
+			ss_idle_time = 1.0,
+			ss_dodge_pause = true,
+			ss_steady_check = true,
+			ss_safety_rad = 450,
+			ss_in_invis = false,
+			ss_cam_move = false,
+			ss_cam_only = false,
+			ss_roshan = true,
+			ss_tormentor = true,
+			auto_interrupt = true,
+			interrupt_tp = true,
+			interrupt_channels = true,
+			interrupt_invoke = true,
+			cata_enable = true,
+			cata_min_mana = 15,
+			cata_mode = 0,
+			cata_min_heroes = 2,
+			cata_self_invoke = true,
+			cata_tornado = true,
+			cata_refresher = true,
+			auto_ghost_hp = true,
+			ghost_hp_pct = 20,
+			ghost_wex_after = true,
+			combo_end_ghost = 2,
+			combo_end_ghost_hp = 35,
+			def_tornado = true,
+			def_tornado_hp = 35,
+			def_tornado_range = 550,
+			anti_init = true,
+			anti_init_radius = 650,
+			anti_init_allies = true,
+			anti_init_charge = true,
+			anti_init_invoke = true,
+			auto_dispel = true,
+			dispel_invoke = true,
+			dispel_range = 1200,
+			auto_alacrity = true,
+			alacrity_ally = true,
+			alacrity_priority = 0,
+			alacrity_in_combo = true,
+			alacrity_invoke = true,
+			alacrity_mana = 30,
+			target_style = 0,
+			target_radius = 1350,
+			target_unsafe = false,
+			hitrun = true,
+			attack_in_combo = true,
+			move_style = 0,
+			keep_distance = 65,
+			kiting = true,
+			unit_control = true,
+			unit_attack = true,
+			unit_utility = true,
+			forge_wake_nightmare = true,
+			forge_spread = true,
+			iw_farm_enable = true,
+			iw_farm_auto_invoke = true,
+			iw_farm_auto_aggro = true,
+			iw_farm_hammer = true,
+			iw_farm_finish_atk = true,
+		},
+	},
+}function H.log(text)
 	if ui.debug:Get() then
 		Log.Write("[Invoker Pro] " .. tostring(text))
 	end
@@ -3975,8 +4568,7 @@ function H.decode_cfg_name(raw)
 	return s
 end
 
-function H.encode_share_code(slots_tbl, name)
-	local enc_name = H.encode_cfg_name(name)
+function H.encode_slots_segs(slots_tbl)
 	local segs = {}
 	for i = 1, K.MAX_SLOTS do
 		local sl = (slots_tbl and slots_tbl[i]) or { timed = true, smart_items = true, speed = 0, actions = {} }
@@ -3992,21 +4584,12 @@ function H.encode_share_code(slots_tbl, name)
 		end
 		segs[i] = string.format("%X", flg) .. table.concat(toks)
 	end
-	local body = "IVP1:" .. enc_name .. ":" .. table.concat(segs, ".")
-	return body .. ":" .. H.code_checksum(body)
+	return table.concat(segs, ".")
 end
 
-function H.decode_share_code(raw)
-	if type(raw) ~= "string" or raw == "" then
-		return nil, nil, "empty"
-	end
-	local enc_name, data_part, chk = raw:match("IVP1:([%w%%_%-]+):([%w%.~_]+):([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])")
-	if not enc_name then
-		return nil, nil, "invalid"
-	end
-	local body = "IVP1:" .. enc_name .. ":" .. data_part
-	if H.code_checksum(body) ~= chk:upper() then
-		return nil, nil, "checksum"
+function H.decode_slots_segs(data_part)
+	if type(data_part) ~= "string" or data_part == "" then
+		return nil, "invalid"
 	end
 	local segs = {}
 	local start_p = 1
@@ -4021,7 +4604,7 @@ function H.decode_share_code(raw)
 		end
 	end
 	if #segs < 1 or #segs > K.MAX_SLOTS then
-		return nil, nil, "invalid"
+		return nil, "invalid"
 	end
 	local out = {}
 	for idx = 1, K.MAX_SLOTS do
@@ -4029,7 +4612,7 @@ function H.decode_share_code(raw)
 		if seg and #seg >= 1 then
 			local flg = tonumber(seg:sub(1, 1), 16)
 			if not flg or flg < 0 or flg > 15 then
-				return nil, nil, "invalid"
+				return nil, "invalid"
 			end
 			local acts = {}
 			local p = 2
@@ -4038,7 +4621,7 @@ function H.decode_share_code(raw)
 				local ch = seg:sub(p, p)
 				if ch == "~" then
 					local q = seg:find("~", p + 1, true)
-					if not q then return nil, nil, "invalid" end
+					if not q then return nil, "invalid" end
 					local aid = seg:sub(p + 1, q - 1)
 					if K.SPELLS[aid] or K.ITEMS[aid] then
 						acts[#acts + 1] = aid
@@ -4062,7 +4645,277 @@ function H.decode_share_code(raw)
 			out[idx] = { timed = true, smart_items = true, speed = 0, actions = {} }
 		end
 	end
+	return out, "ok"
+end
+
+function H.encode_share_code(slots_tbl, name)
+	local enc_name = H.encode_cfg_name(name)
+	local body = "IVP1:" .. enc_name .. ":" .. H.encode_slots_segs(slots_tbl)
+	return body .. ":" .. H.code_checksum(body)
+end
+
+function H.decode_share_code(raw)
+	if type(raw) ~= "string" or raw == "" then
+		return nil, nil, "empty"
+	end
+	local enc_name, data_part, chk = raw:match("IVP1:([%w%%_%-]+):([%w%.~_]+):([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])")
+	if not enc_name then
+		return nil, nil, "invalid"
+	end
+	local body = "IVP1:" .. enc_name .. ":" .. data_part
+	if H.code_checksum(body) ~= chk:upper() then
+		return nil, nil, "checksum"
+	end
+	local out, st = H.decode_slots_segs(data_part)
+	if not out then
+		return nil, nil, st
+	end
 	return out, H.decode_cfg_name(enc_name), "ok"
+end
+
+function H.fmt_cfg_float(v, prec)
+	local s = string.format("%." .. tostring(prec or 2) .. "f", v)
+	s = s:gsub("(%..-)0+$", "%1"):gsub("%.$", "")
+	if s == "-0" then s = "0" end
+	return s
+end
+
+function H.read_widget_cfg_val(spec)
+	local w = ui[spec.w]
+	if not w then return nil end
+	if spec.t == "m" then
+		local mask = 0
+		for idx, item_name in ipairs(spec.items) do
+			if w:Get(item_name) == true then
+				mask = mask | (1 << (idx - 1))
+			end
+		end
+		return mask
+	elseif spec.t == "c" then
+		local c = w:Get()
+		if type(c) == "table" or type(c) == "userdata" then
+			return {
+				H.clamp(math.floor((c.r or 0) + 0.5), 0, 255),
+				H.clamp(math.floor((c.g or 0) + 0.5), 0, 255),
+				H.clamp(math.floor((c.b or 0) + 0.5), 0, 255),
+				H.clamp(math.floor((c.a or 255) + 0.5), 0, 255),
+			}
+		end
+		return nil
+	end
+	return w:Get()
+end
+
+function H.encode_full_settings(override_vals, slots_tbl)
+	local kvs = {}
+	for _, spec in ipairs(K.CFG_SPEC) do
+		local v
+		if override_vals ~= nil then
+			v = override_vals[spec.w]
+		else
+			v = H.read_widget_cfg_val(spec)
+		end
+		if v ~= nil then
+			if spec.t == "b" then
+				local bv = (v == true)
+				if bv ~= spec.def then
+					kvs[#kvs + 1] = spec.k .. "=" .. (bv and "1" or "0")
+				end
+			elseif spec.t == "i" or spec.t == "m" then
+				local nv = math.floor((tonumber(v) or spec.def) + 0.5)
+				if spec.t == "i" then
+					nv = H.clamp(nv, spec.min, spec.max)
+				end
+				if nv ~= spec.def then
+					if spec.t == "m" then
+						kvs[#kvs + 1] = spec.k .. "=" .. string.format("%X", nv)
+					else
+						kvs[#kvs + 1] = spec.k .. "=" .. tostring(nv)
+					end
+				end
+			elseif spec.t == "f" then
+				local nv = H.clamp(tonumber(v) or spec.def, spec.min, spec.max)
+				if math.abs(nv - spec.def) >= 0.001 then
+					kvs[#kvs + 1] = spec.k .. "=" .. H.fmt_cfg_float(nv, spec.prec)
+				end
+			elseif spec.t == "c" then
+				local dr, dg, dbv, da = spec.def[1], spec.def[2], spec.def[3], spec.def[4]
+				local cr = H.clamp(math.floor((v[1] or dr) + 0.5), 0, 255)
+				local cg = H.clamp(math.floor((v[2] or dg) + 0.5), 0, 255)
+				local cb = H.clamp(math.floor((v[3] or dbv) + 0.5), 0, 255)
+				local ca = H.clamp(math.floor((v[4] or da) + 0.5), 0, 255)
+				if cr ~= dr or cg ~= dg or cb ~= dbv or ca ~= da then
+					kvs[#kvs + 1] = spec.k .. "=" .. string.format("%02X%02X%02X%02X", cr, cg, cb, ca)
+				end
+			end
+		end
+	end
+	if override_vals == nil then
+		local ak = {}
+		for ab, off in pairs(state.ss_ally_off) do
+			if off then ak[#ak + 1] = ab end
+		end
+		if #ak > 0 then
+			table.sort(ak)
+			kvs[#kvs + 1] = "af=" .. table.concat(ak, ",")
+		end
+		local ek = {}
+		for ab, off in pairs(state.ss_enemy_off) do
+			if off then ek[#ek + 1] = ab end
+		end
+		if #ek > 0 then
+			table.sort(ek)
+			kvs[#kvs + 1] = "ef=" .. table.concat(ek, ",")
+		end
+	end
+	if slots_tbl then
+		kvs[#kvs + 1] = "sl=" .. H.encode_slots_segs(slots_tbl)
+	end
+	return table.concat(kvs, "&")
+end
+
+function H.encode_full_code(name, override_vals, slots_tbl)
+	local enc_name = H.encode_cfg_name(name)
+	local data_part = H.encode_full_settings(override_vals, slots_tbl)
+	local body = "IVP2:" .. enc_name .. ":" .. data_part
+	return body .. ":" .. H.code_checksum(body)
+end
+
+function H.decode_full_code(raw)
+	if type(raw) ~= "string" or raw == "" then
+		return nil, "empty"
+	end
+	local enc_name, data_part, chk = raw:match("IVP2:([%w%%_%-]+):([%w%._,~&=%-]*):([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])")
+	if not enc_name then
+		return nil, "invalid"
+	end
+	local body = "IVP2:" .. enc_name .. ":" .. data_part
+	if H.code_checksum(body) ~= chk:upper() then
+		return nil, "checksum"
+	end
+	local vals = {}
+	local ally_off = {}
+	local enemy_off = {}
+	local slots_tbl = nil
+	if data_part ~= "" then
+		local pos = 1
+		local len_d = #data_part
+		while pos <= len_d do
+			local amp = data_part:find("&", pos, true)
+			local tok = amp and data_part:sub(pos, amp - 1) or data_part:sub(pos)
+			pos = amp and (amp + 1) or (len_d + 1)
+			local eq = tok:find("=", 1, true)
+			if eq then
+				local k = tok:sub(1, eq - 1)
+				local v = tok:sub(eq + 1)
+				if k == "sl" then
+					local parsed_sl, st = H.decode_slots_segs(v)
+					if not parsed_sl then
+						return nil, st
+					end
+					slots_tbl = parsed_sl
+				elseif k == "af" then
+					for ab in v:gmatch("[^,]+") do
+						if ab:match("^[%w_]+$") then
+							ally_off[ab] = true
+						end
+					end
+				elseif k == "ef" then
+					for ab in v:gmatch("[^,]+") do
+						if ab:match("^[%w_]+$") then
+							enemy_off[ab] = true
+						end
+					end
+				else
+					local spec = K.CFG_BY_KEY[k]
+					if spec then
+						if spec.t == "b" then
+							vals[spec.w] = (v == "1")
+						elseif spec.t == "i" then
+							local n = tonumber(v)
+							if n then
+								vals[spec.w] = H.clamp(math.floor(n + 0.5), spec.min, spec.max)
+							end
+						elseif spec.t == "f" then
+							local n = tonumber(v)
+							if n then
+								vals[spec.w] = H.clamp(n, spec.min, spec.max)
+							end
+						elseif spec.t == "m" then
+							local n = tonumber(v, 16)
+							if n then
+								vals[spec.w] = n
+							end
+						elseif spec.t == "c" then
+							local r, g, b, a = v:match("^(%x%x)(%x%x)(%x%x)(%x%x)$")
+							if r then
+								vals[spec.w] = {
+									tonumber(r, 16),
+									tonumber(g, 16),
+									tonumber(b, 16),
+									tonumber(a, 16),
+								}
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return {
+		name = H.decode_cfg_name(enc_name),
+		vals = vals,
+		ally_off = ally_off,
+		enemy_off = enemy_off,
+		slots = slots_tbl,
+	}, "ok"
+end
+
+function H.apply_full_config(parsed, apply_slots)
+	if not parsed then return false end
+	local vals = parsed.vals or {}
+	for _, spec in ipairs(K.CFG_SPEC) do
+		local w = ui[spec.w]
+		if w then
+			local v = vals[spec.w]
+			if v == nil then
+				v = spec.def
+			end
+			if spec.t == "m" then
+				for idx, item_name in ipairs(spec.items) do
+					w:Set(item_name, ((v >> (idx - 1)) & 1) ~= 0)
+				end
+			elseif spec.t == "c" then
+				w:Set(Color(v[1], v[2], v[3], v[4]))
+			else
+				w:Set(v)
+			end
+		end
+	end
+	state.ss_ally_off = {}
+	for ab, off in pairs(parsed.ally_off or {}) do
+		if off then state.ss_ally_off[ab] = true end
+	end
+	state.ss_enemy_off = {}
+	for ab, off in pairs(parsed.enemy_off or {}) do
+		if off then state.ss_enemy_off[ab] = true end
+	end
+	H.save_ss_filter_prefs()
+	state.ss_filter_sig = nil
+	local me = Heroes and Heroes.GetLocal and Heroes.GetLocal() or nil
+	if me and NPC.GetUnitName(me) == K.HERO_NAME then
+		local now = GameRules and GameRules.GetGameTime and GameRules.GetGameTime() or 0
+		H.sync_ss_skill_filters(me, now)
+	end
+	if apply_slots and parsed.slots then
+		for i = 1, K.MAX_SLOTS do
+			state.slots[i] = parsed.slots[i]
+		end
+		state.slots_customized = true
+		H.save_store()
+	end
+	refresh_disabled()
+	return true
 end
 
 function H.write_store_file(packed)
@@ -5037,6 +5890,306 @@ ui.cfg_import:SetCallback(function()
 		end
 	end
 	H.set_cfg_status(L("ivp_cfg_st_imported") .. ": " .. nm .. " (" .. tostring(cnt) .. ")")
+end)
+
+function H.set_fcfg_status(text)
+	if ui.fcfg_status then
+		local s = tostring(text or "")
+		ui.fcfg_status:ForceLocalization(s)
+		ui.fcfg_status:Name(s)
+	end
+end
+
+function H.refresh_full_preset_dropdown(sel_name)
+	if not ui.fcfg_preset then return end
+	if #state.full_presets == 0 then
+		ui.fcfg_preset:Update({ "ivp_fcfg_empty" }, 0)
+		return
+	end
+	local names = {}
+	local sel_idx = nil
+	local target_key = type(sel_name) == "string" and sel_name:lower() or nil
+	for i, p in ipairs(state.full_presets) do
+		names[i] = p.name
+		if target_key and p.name:lower() == target_key then
+			sel_idx = i - 1
+		end
+	end
+	if sel_idx == nil then
+		sel_idx = H.clamp(ui.fcfg_preset:Get() or 0, 0, #names - 1)
+	end
+	ui.fcfg_preset:Update(names, sel_idx)
+end
+
+function H.save_full_presets()
+	local lines = {}
+	for _, p in ipairs(state.full_presets) do
+		if not p.builtin and type(p.code) == "string" and p.code ~= "" then
+			lines[#lines + 1] = p.code
+		end
+	end
+	local joined_nl = table.concat(lines, "\n")
+	if io and type(io.open) == "function" then
+		local f = io.open("invoker_pro_full_presets.txt", "w")
+		if f then
+			f:write(joined_nl .. (joined_nl ~= "" and "\n" or ""))
+			f:close()
+		end
+	end
+	if type(db) == "userdata" or type(db) == "table" then
+		db[K.DB_KEY .. "_fpresets"] = joined_nl
+	end
+	if ui.fpresets_backup then
+		ui.fpresets_backup:Set(table.concat(lines, ";"))
+	end
+end
+
+function H.load_full_presets()
+	if state.full_presets_loaded then return end
+	state.full_presets_loaded = true
+	state.full_presets = {}
+	local sources = {}
+	if io and type(io.open) == "function" then
+		local f = io.open("invoker_pro_full_presets.txt", "r")
+		if f then
+			local raw = f:read("*a")
+			f:close()
+			if type(raw) == "string" and raw ~= "" then
+				sources[#sources + 1] = raw
+			end
+		end
+	end
+	if ui.fpresets_backup then
+		local braw = ui.fpresets_backup:Get()
+		if type(braw) == "string" and braw ~= "" then
+			sources[#sources + 1] = braw
+		end
+	end
+	if type(db) == "userdata" or type(db) == "table" then
+		local draw = db[K.DB_KEY .. "_fpresets"]
+		if type(draw) == "string" and draw ~= "" then
+			sources[#sources + 1] = draw
+		end
+	end
+	for _, bp in ipairs(K.BUILTIN_FULL_PROFILES) do
+		state.full_presets[#state.full_presets + 1] = {
+			name = bp.name,
+			code = H.encode_full_code(bp.name, bp.vals, nil),
+			builtin = true,
+		}
+	end
+	local seen = {}
+	for k in pairs(K.BUILTIN_FULL_NAMES) do
+		seen[k] = true
+	end
+	for _, src in ipairs(sources) do
+		for token in src:gmatch("IVP2:[%w%%_%-]+:[%w%._,~&=%-]*:[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]") do
+			local parsed = H.decode_full_code(token)
+			if parsed and parsed.name then
+				local lk = parsed.name:lower()
+				if not seen[lk] then
+					seen[lk] = true
+					state.full_presets[#state.full_presets + 1] = { name = parsed.name, code = token }
+				end
+			end
+		end
+	end
+	local has_db = (type(db) == "userdata" or type(db) == "table")
+	local bak_done = has_db and db[K.DB_KEY .. "_fcfg_bak"] == true
+	if has_db and not bak_done then
+		db[K.DB_KEY .. "_fcfg_bak"] = true
+		if not seen["my backup"] then
+			local cur_body = H.encode_full_settings(nil, nil)
+			if cur_body ~= "" or state.slots_customized then
+				local bak_code = H.encode_full_code("My Backup", nil, state.slots_customized and state.slots or nil)
+				table.insert(state.full_presets, #K.BUILTIN_FULL_PROFILES + 1, { name = "My Backup", code = bak_code })
+				H.save_full_presets()
+			end
+		end
+	end
+	H.refresh_full_preset_dropdown(nil)
+end
+
+function H.upsert_full_preset(name, include_slots)
+	H.load_full_presets()
+	local clean = type(name) == "string" and name:gsub("[:|=%c&]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "") or ""
+	if clean == "" then
+		clean = "Profile " .. tostring(math.max(1, #state.full_presets - #K.BUILTIN_FULL_PROFILES + 1))
+	end
+	if K.BUILTIN_FULL_NAMES[clean:lower()] then
+		clean = clean .. " Custom"
+	end
+	local slots_arg = include_slots and state.slots or nil
+	local code = H.encode_full_code(clean, nil, slots_arg)
+	local parsed = H.decode_full_code(code)
+	local final_name = parsed and parsed.name or clean
+	local lk = final_name:lower()
+	local updated = false
+	for _, p in ipairs(state.full_presets) do
+		if not p.builtin and p.name:lower() == lk then
+			p.name = final_name
+			p.code = code
+			updated = true
+			break
+		end
+	end
+	if not updated then
+		state.full_presets[#state.full_presets + 1] = { name = final_name, code = code }
+	end
+	H.save_full_presets()
+	H.refresh_full_preset_dropdown(final_name)
+	return final_name, code, parsed ~= nil
+end
+
+function H.write_full_export_file(code)
+	if io and type(io.open) == "function" then
+		local f = io.open("invoker_pro_full_export.txt", "w")
+		if f then
+			f:write(code .. "\n")
+			f:close()
+			return true
+		end
+	end
+	return false
+end
+
+function H.read_full_export_file()
+	if io and type(io.open) == "function" then
+		local f = io.open("invoker_pro_full_export.txt", "r")
+		if f then
+			local raw = f:read("*a")
+			f:close()
+			return raw
+		end
+	end
+	return nil
+end
+
+ui.fcfg_save:SetCallback(function()
+	H.load_store()
+	H.load_full_presets()
+	local inc = ui.fcfg_include_slots and ui.fcfg_include_slots:Get() == true
+	local nm, code = H.upsert_full_preset(ui.fcfg_name:Get(), inc)
+	ui.fcfg_name:Set(nm)
+	ui.fcfg_code:Set(code)
+	if ui.fcfg_code:Get() ~= code then
+		H.write_full_export_file(code)
+		H.set_fcfg_status(L("ivp_fcfg_st_file_export"))
+	else
+		H.set_fcfg_status(L("ivp_fcfg_st_saved") .. ": " .. nm)
+	end
+end)
+
+ui.fcfg_load:SetCallback(function()
+	H.load_store()
+	H.load_full_presets()
+	if #state.full_presets == 0 then
+		H.set_fcfg_status(L("ivp_fcfg_st_empty"))
+		return
+	end
+	local idx = (ui.fcfg_preset:Get() or 0) + 1
+	local pr = state.full_presets[idx]
+	if not pr then
+		H.set_fcfg_status(L("ivp_fcfg_st_empty"))
+		return
+	end
+	local parsed = H.decode_full_code(pr.code)
+	if not parsed then
+		H.set_fcfg_status(L("ivp_fcfg_st_invalid"))
+		return
+	end
+	local inc = (not pr.builtin) and ui.fcfg_include_slots and ui.fcfg_include_slots:Get() == true
+	H.apply_full_config(parsed, inc)
+	ui.fcfg_name:Set(pr.builtin and "" or pr.name)
+	ui.fcfg_code:Set(pr.code)
+	H.set_fcfg_status(L("ivp_fcfg_st_loaded") .. ": " .. pr.name)
+end)
+
+ui.fcfg_delete:SetCallback(function()
+	H.load_full_presets()
+	if #state.full_presets == 0 then
+		H.set_fcfg_status(L("ivp_fcfg_st_empty"))
+		return
+	end
+	local idx = (ui.fcfg_preset:Get() or 0) + 1
+	local target = state.full_presets[idx]
+	if not target then
+		H.set_fcfg_status(L("ivp_fcfg_st_empty"))
+		return
+	end
+	if target.builtin or K.BUILTIN_FULL_NAMES[target.name:lower()] then
+		H.set_fcfg_status(L("ivp_fcfg_st_builtin_del"))
+		return
+	end
+	table.remove(state.full_presets, idx)
+	H.save_full_presets()
+	H.refresh_full_preset_dropdown(nil)
+	H.set_fcfg_status(L("ivp_fcfg_st_deleted") .. ": " .. target.name)
+end)
+
+ui.fcfg_export:SetCallback(function()
+	H.load_store()
+	H.load_full_presets()
+	local nm = ui.fcfg_name:Get()
+	if type(nm) ~= "string" or nm:match("^%s*$") then
+		if #state.full_presets > 0 then
+			local idx = (ui.fcfg_preset:Get() or 0) + 1
+			local pr = state.full_presets[idx]
+			if pr and not pr.builtin then nm = pr.name end
+		end
+	end
+	if type(nm) ~= "string" or nm:match("^%s*$") then
+		nm = "Invoker"
+	end
+	local inc = ui.fcfg_include_slots and ui.fcfg_include_slots:Get() == true
+	local code = H.encode_full_code(nm, nil, inc and state.slots or nil)
+	ui.fcfg_code:Set(code)
+	if ui.fcfg_code:Get() ~= code then
+		H.write_full_export_file(code)
+		H.set_fcfg_status(L("ivp_fcfg_st_file_export"))
+	else
+		H.set_fcfg_status(L("ivp_fcfg_st_exported"))
+	end
+end)
+
+ui.fcfg_import:SetCallback(function()
+	H.load_store()
+	H.load_full_presets()
+	local raw = ui.fcfg_code:Get()
+	if type(raw) ~= "string" or not raw:find("IVP2:", 1, true) then
+		local fraw = H.read_full_export_file()
+		if type(fraw) == "string" and fraw:find("IVP2:", 1, true) then
+			raw = fraw
+		end
+	end
+	local parsed = H.decode_full_code(raw)
+	if not parsed then
+		H.set_fcfg_status(L("ivp_fcfg_st_invalid"))
+		return
+	end
+	local inc = ui.fcfg_include_slots and ui.fcfg_include_slots:Get() == true
+	H.apply_full_config(parsed, inc and parsed.slots ~= nil)
+	local clean = parsed.name or "Imported"
+	if K.BUILTIN_FULL_NAMES[clean:lower()] then
+		clean = clean .. " Custom"
+	end
+	local code = H.encode_full_code(clean, nil, (inc and parsed.slots ~= nil) and state.slots or nil)
+	local exists = false
+	for _, p in ipairs(state.full_presets) do
+		if not p.builtin and p.name:lower() == clean:lower() then
+			p.name = clean
+			p.code = code
+			exists = true
+			break
+		end
+	end
+	if not exists then
+		state.full_presets[#state.full_presets + 1] = { name = clean, code = code }
+	end
+	H.save_full_presets()
+	H.refresh_full_preset_dropdown(clean)
+	ui.fcfg_name:Set(clean)
+	H.set_fcfg_status(L("ivp_fcfg_st_imported") .. ": " .. clean)
 end)
 
 function H.is_target_eligible(u, me)
@@ -18114,6 +19267,8 @@ function script.OnUpdate()
 	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
 	H.load_store()
 	H.load_presets()
+	H.load_ss_filter_prefs()
+	H.load_full_presets()
 	H.sync_ss_skill_filters(me, GameRules.GetGameTime())
 	if not Entity.IsAlive(me) then
 		state.farm_run = nil
@@ -18211,6 +19366,8 @@ function script.OnDraw()
 	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
 	H.load_store()
 	H.load_presets()
+	H.load_ss_filter_prefs()
+	H.load_full_presets()
 	local now = GameRules.GetGameTime()
 	H.ensure_render()
 	R.frame_id = (R.frame_id or 0) + 1
@@ -19965,6 +21122,7 @@ function script.OnScriptsLoaded()
 	H.load_store()
 	H.load_presets()
 	H.load_ss_filter_prefs()
+	H.load_full_presets()
 	H.upd_refresh_ui()
 end
 
