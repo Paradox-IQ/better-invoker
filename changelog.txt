@@ -1,0 +1,15 @@
+[v3.0.0]
+ru:
+- Встроено автообновление с проверкой версий и карточкой изменений
+- Динамик после Tornado: приоритет Meteor + Blast, точнее аим в файтах
+- Добивание тычками на 1-2 хита и рабочий Кайтинг при движении к курсору
+- Добавлен лёгкий трейсер к цели и пресет Standard с 12 Exort-слотами
+- Соло-цели без файта получают обычный Sun Strike; убран стоп после Tornado
+- Исправлен ложный авто-Alacrity рядом с нейтралами и объектами
+en:
+- Built-in auto-updater with version checks and a compact changelog card
+- Dynamic after Tornado: Meteor + Blast priority and tighter teamfight aim
+- 1-2 hit auto-attack finishers and working Kiting in Move-to-Cursor mode
+- Added subtle locked-target tracer and built-in Standard preset (12 Exort slots)
+- Solo targets use regular Sun Strike; removed post-Tornado standing delay
+- Fixed accidental Auto-Alacrity triggers near jungle camps and map structures
