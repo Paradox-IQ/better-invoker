@@ -1,0 +1,59 @@
+# Better Invoker — Changelog / История обновлений
+
+Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
+
+## v3.0.3
+
+### Русский
+- Окно Что нового теперь нормально листается колёсиком, ползунком и стрелками
+- Авто-диспел Tornado теперь снимает с врагов ещё и Руну Щита
+
+### English
+- Fixed scrolling in the What's New window (mouse wheel, scrollbar drag, and arrows)
+- Auto-Dispel Tornado now strips Shield Rune from enemies as well
+
+## v3.0.2
+
+### Русский
+- Авто Sun Strike и Cataclysm теперь летят под ульту Аппарата (с учётом добивания) и подкоп Никса
+- Умная проверка на короткие станы: скрипт не тратит Sun Strike впустую, если враг успеет убежать
+- Клавиша предкаста больше не залипает после автофарма леса стенкой
+
+### English
+- Auto Sun Strike and Cataclysm now combo with AA Ice Blast (with shatter math) and Nyx Impale
+- Short-stun safety check avoids wasting Sun Strike when a fast enemy can walk out
+- Fixed the Preparation key getting stuck after auto-farming jungle camps with Ice Wall
+
+## v3.0.1
+
+### Русский
+- Tornado больше не улетает в сторону на ступеньках, резких разворотах и в тумане войны
+- Авто Sun Strike учитывает живые вышки и бараки и не пытается кидать сквозь них
+- Настройка Сохранять дистанцию теперь работает правильно: герой не лезет в упор к врагу
+- Динамик стал точнее кидать Tornado, Метеор, Starforge и Meteor Hammer
+- Герой больше не гонится за убегающим врагом ради тычки, когда можно добить Бластом
+
+### English
+- Tornado no longer veers off on ramps, sharp turns, or when enemies enter fog
+- Auto Sun Strike accounts for living towers and barracks instead of aiming through them
+- Keep Distance now stops Invoker at proper range even with Kiting turned off
+- Dynamic combo casts Tornado, Chaos Meteor, Starforge, and Meteor Hammer much more reliably
+- Stopped chasing fleeing low-HP enemies for right-clicks when Deafening Blast finishes them
+
+## v3.0.0
+
+### Русский
+- Появилось автообновление прямо в чите с удобным окном списка изменений
+- Убрано редкое зависание комбо после Alacrity и улучшен прокаст после Tornado
+- Заметно вырос FPS с включёнными панелями без потери внешнего вида
+- Добавлено добивание на 1-2 тычки и работающий Кайтинг в режиме движения к курсору
+- Добавлен лёгкий трейсер к цели и готовый пресет Standard на 12 комбо-слотов
+- Исправлено лишнее авто-Alacrity на крипах и лишний Cataclysm в одиночную цель
+
+### English
+- Added built-in auto-updater with version checks and an in-game What's New card
+- Fixed rare combo stall after Alacrity and tightened follow-ups after Tornado
+- Major FPS optimization for visual HUD panels with the same clean look
+- Added 1-2 hit right-click finishers and Kiting support in Move-to-Cursor mode
+- Added subtle locked-target tracer and built-in Standard preset (12 combo slots)
+- Fixed false Auto-Alacrity on creeps and unnecessary solo Cataclysm casts

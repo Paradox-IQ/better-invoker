@@ -1,5 +1,7 @@
 # Better Invoker (Invoker Pro) — Полное руководство по возможностям
 
+**Язык:** Русский | [English version](FEATURES_EN.md) · [История обновлений](CHANGELOG.md) · [Скачать последнюю версию](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
+
 Меню в чите: **`Heroes -> Hero List -> Invoker Pro`** *(перед использованием отключите стандартного Инвокера)*.
 
 ---
@@ -124,15 +126,3 @@
 - **Индикаторы под/над героем:** 2 активных скилла (`D`/`F`), очередь следующего инвоука и иконки активных предметов.
 - **Быстрые бинды:** отдельные кнопки на любой из 10 спеллов + Cataclysm (режим только инвок или инвок+каст), кнопки на быстрый Ghost Walk и Alacrity на себя.
 - **Встроенный апдейтер:** проверяет свежие релизы на GitHub, показывает компактное окно **«Что нового»** (листается колёсиком, ползунком и стрелками) с полной историей версий и позволяет обновиться в один клик прямо из меню Dota 2.
-
----
-
-## English Overview
-
-**Better Invoker (`Invoker Pro`)** is a complete ground-up rework of the Umbrella Invoker script (`Heroes -> Hero List -> Invoker Pro`, disable the built-in Invoker):
-- **Smart Dynamic Combo & 12-Slot Builder:** adapts openers to enemy escapes, BKB, Linken's, and dispels (Hex/Silence mobile heroes first instead of wasting Tornado into ally ultimates), includes 12 customizable slots + built-in `Standard` preset, code export/import, slot switcher with cursor badge, and Move-to-Cursor combo.
-- **Physics & Cast Guard:** accurate Tornado / Eul / Astral / Aegis landing timings, synced Chaos Meteor + Deafening Blast, ramp/turn/fog-safe Tornado aiming, angled Aghanim's Ice Wall, Cast Guard (auto-cancels failed windups), and smart Lotus / Counterspell / Mirror Shield / BKB timing checks.
-- **Advanced Auto Sun Strike & Cataclysm:** targets TP channels, Cyclone/Astral/Aegis landings, ally setups (including **Ancient Apparition Ice Blast + Shard** shatter math and **Nyx Assassin Impale** with walk-out safety checks), steady walkers (accounting for living towers/barracks), Roshan/Tormentor steal, anti-overkill, optional auto-camera, and top-bar manual predict/ignore buttons.
-- **Smart Auto-Alacrity & Assisting:** live teammate + Forged Spirit priority list (drag-and-drop or max attack damage), works inside combos, Auto-Interrupt, Auto-Dispel (buffs + Power Runes including Rune of Shield), Anti-Initiation, Defensive Tornado, and Auto-Ghost with Dust purge.
-- **Auto-Orbs, Kiting, Unit Micro & Double-Camp Ice Wall Farm:** stealth-safe orb switching, Keep Distance % & Kiting in both Enemy/Cursor move modes, Forged Spirit & Illusion control, on-screen inventory toggles, and one-key double-camp Ice Wall jungle farming with auto-pull & optional Meteor Hammer/Starforge.
-- **Built-in Auto-Updater:** checks GitHub releases automatically with a scrollable in-game What's New card and 1-click reload.

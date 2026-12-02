@@ -1,0 +1,128 @@
+# Better Invoker (Invoker Pro) — Full Feature Guide
+
+**Language:** English | [Русская версия](FEATURES.md) · [Changelog](CHANGELOG.md) · [Direct Download (Latest)](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
+
+Menu location: **`Heroes -> Hero List -> Invoker Pro`** *(disable the default Invoker script first)*.
+
+---
+
+## Why Better Invoker Exists & How It Beats the Default Script
+
+The default Umbrella Invoker follows rigid, hardcoded sequences: it often lifts enemies out of ally ultimates, throws spells into BKB/Lotus, wastes Sun Strike on dodging enemies, tangles items, or walks straight on top of threats.
+
+**Better Invoker (`Invoker Pro`)** is rebuilt from the ground up around real Dota 2 teamfights: it reads enemy items and escapes, ally lockdown durations, health, shields/barriers, living towers, high-ground terrain, and dynamically adapts spell order, items, and positioning.
+
+---
+
+## 1. Smart Dynamic (`D`) & 12-Slot Combo Builder
+
+- **Adaptive Dynamic Combo (`D`):**
+  - Checks enemy escapes, BKB, and dispels before committing. Against mobile heroes (Anti-Mage, Queen of Pain, Void Spirit, Storm Spirit, etc.) it opens with Hex, Silence, or instant lockdown instead of wasting Tornado first.
+  - Never lifts enemies with Tornado while they are already locked down by ally ultimates (Chronosphere, Black Hole, Reverse Polarity, Duel, etc.).
+  - Can open cleanly with **Tornado** into **Starforge / Meteor Hammer** when nearby enemies aren't threatening and the target has no instant escape.
+  - **Cast Crafted First (`D/F`):** can prioritize finishing with whatever spells you already have invoked in your slots before continuing Dynamic rotation.
+  - Lets you toggle which spells Dynamic is allowed to invoke and use.
+- **12 Custom Combo Slots + Built-in `Standard` Preset:**
+  - Use the visual **Combo Builder** (default key `7`) to build custom spell & item chains with mouse drag-and-drop (including full late-game Refresher combos).
+  - Ships with a ready-to-play 12-slot `Standard` preset covering early ganks, QW/QE mid-game combos, and full Refresher late-game bursts.
+  - Supports **code Export / Import** so you can back up or share your 12 slots in one string.
+  - Optional fallback to **Dynamic** as soon as a fixed slot finishes its sequence.
+- **Combo Switcher Bar:**
+  - Cycle between `D` and slots `1..12` via hotkeys or **mouse wheel** (with Ctrl, Alt, or hovering the bar).
+  - Shows a sleek cursor badge next to your mouse so you never take your eyes off the fight.
+- **Move-to-Cursor Combo:** dedicated key to unleash your selected combo toward the cursor position without locking onto a hero.
+- **Speed Profiles & Timing Offset:** choose `Fast`, `Normal`, or `Smooth` invocation pacing plus fine millisecond timing offset.
+
+---
+
+## 2. Cast Precision, Cast Guard & Smart Shield Handling
+
+- **Accurate Timings & Prediction:**
+  - Calculates exact landing times for **Tornado**, **Eul's Scepter**, **Wind Waker**, astral banishes (Astral Imprisonment, Disruption), and **Aegis** reincarnation so Chaos Meteor, Sun Strike, EMP, Cataclysm, Deafening Blast, and Ice Wall hit right as invulnerability ends.
+  - **Chaos Meteor + Deafening Blast sync:** holds Blast until Meteor drops so it pushes the target along the rolling boulder instead of knocking them away early.
+  - **Vector Aghanim's Ice Wall:** places Ice Wall accurately along the target's movement angle without stalling Invoker.
+  - **Terrain & Fog-of-War handling:** Tornado and Blast no longer veer sideways on high-ground ramps or sharp turns; AoE spells follow into fog smoothly without throwing blind shots when an enemy reverses direction.
+  - **AoE Cluster:** adjusts AoE aim to hit multiple grouped enemies when possible.
+- **Cast Guard (Auto-Cancel Bad Windups):**
+  - If an enemy dies, blinks away, activates BKB/Lotus/Eul, or walks outside AoE radius mid-castpoint, Cast Guard cancels the windup so you don't waste mana or cooldowns.
+- **Smart Shield, Reflect & Linken's Logic:**
+  - Tracks **Lotus Orb**, Anti-Mage **Counterspell**, **Mirror Shield**, and **BKB** remaining durations: avoids reflecting single-target spells back at you, while timing spells cleanly for the moment BKB expires.
+  - **Auto Linken's Breaker:** pops Linken's automatically using your draggable priority list (Cold Snap, Force Staff, Rod of Atos, Nullifier, Orchid, etc.) before major lockdown.
+
+---
+
+## 3. Advanced Auto Sun Strike & Cataclysm
+
+Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) globally across the map:
+- **Supported Triggers:**
+  - Enemy Town Portal scrolls (including TP start detection).
+  - Tornado, Eul's, Astral, and Aegis landings (configurable: Kill Only vs Always).
+  - Ally & self crowd control (stuns, hexes, roots, channels, and big ultimates).
+  - **Ancient Apparition & Nyx Assassin Synergy:** understands **Ice Blast** (accounts for 0 HP regeneration during the debuff, DoT ticks after magic resistance, and the 12–14% max HP shatter threshold), **Ice Blast Shard** freezes, and **Nyx Impale** stuns. For short stuns (`0.85s+`), runs a speed, BKB, and escape safety check so fast targets don't simply walk out.
+  - **Moving & Idle Enemies:** fires only on steady movers or stationary targets, checks **living towers and barracks** along the trajectory so shots aren't wasted against buildings, and pauses briefly if the enemy starts juking.
+  - **Anti-Overkill & Smart Cataclysm:** holds Sun Strike if allies or lethal damage are already finishing the target, and prevents wasting a 90s Cataclysm on a lone hero when no real teamfight is happening.
+  - **Objective Steal:** optional **Roshan** and **Tormentor** last-hit steal based on live DPS calculation.
+- **Top-Bar Enemy Quick Controls:**
+  - Beneath the top enemy hero portraits you see live Sun Strike readiness and killability per hero.
+  - **LMB** triggers an instant manual prediction shot; **RMB** toggles ignoring that enemy for Auto Sun Strike.
+- **Auto-Camera for Auto SS:** optionally moves the camera to the strike zone (or restricts shots to when your camera is nearby) and smoothly returns afterward.
+
+---
+
+## 4. Items, Neutral Items & In-Game Inventory Toggles
+
+- **Offensive Items:** Hex, Abyssal Blade, Bloodthorn, Orchid, Nullifier, Ethereal Blade, Dagon, Rod of Atos, Gleipnir, Shiva's Guard, Starforge, Meteor Hammer, Bloodslinger, and Refresher Orb — with drag-and-drop priority, hex/stun overlap prevention, and custom conditions.
+- **Smart Blink Dagger / Overwhelming / Swift / Arcane Blink:** `Off`, `Initiation Only`, or `Smart` (with adjustable safe distance buffer from enemies).
+- **Defensive Items & Neutrals:** BKB (based on nearby enemy count or low HP %), Satanic, Lotus Orb, Black Grimoire, plus offensive & defensive neutral items (Minotaur Horn, Psychic Headband, Idol of Screeauk, Ash Legion Shield, Flicker, etc.) at your chosen HP threshold.
+- **On-Screen Inventory Toggles:** small enable/disable badges directly on your HUD inventory slots let you toggle any item in or out of combos mid-match without opening menus.
+
+---
+
+## 5. Auto-Orbs (Quas / Wex / Exort) & Spell Precast
+
+- **Auto-Orbs:**
+  - Sets your preferred idle orbs (`Exort`, `Quas`, `Wex`, or disabled) when out of combat.
+  - Automatically swaps to **Quas** when below your HP threshold for regen, **Wex** while walking for movement speed, and **Exort** when right-clicking.
+  - Never breaks stealth or reveals your position by pressing orbs while invisible in **Ghost Walk**.
+  - Respects a polite pause window after manual Q/W/E/R inputs so it never fights your hands.
+- **Spell Precast:**
+  - Works on hotkey, automatically out of combat, or when enemies approach nearby.
+  - Pre-invokes the first two ready spells of your selected combo slot (or best opener pair for Dynamic) into `D` and `F`.
+
+---
+
+## 6. Auto-Assisting Features
+
+- **Smart Auto-Alacrity:**
+  - Shows a live roster of your current teammates plus **Forged Spirit** right inside the menu: toggle each hero on/off and drag to set priority order, or let the script automatically pick the ally with the highest right-click damage.
+  - Optionally buffs your carry even during combos, supports match-minute start/stop windows, and respects your minimum mana threshold.
+- **Auto-Interrupt:** cancels enemy teleports and dangerous channeled spells instantly with Cold Snap or Tornado.
+- **Auto-Dispel:** strips enemy buffs (Windrun, Overpower, Surge, Aphotic Shield, Glimmer Cape) and Power Runes (Double Damage, Haste, Regeneration, Arcane, and **Shield Rune**) with Tornado.
+- **Anti-Initiation:** reacts automatically with Hex, Cold Snap, Tornado, Deafening Blast, Eul's, or Ghost Walk when enemies jump in or charge toward you (or nearby allies).
+- **Defensive Tornado:** emergency self-peel with Tornado when your HP drops critically low.
+- **Auto-Ghost Walk:** triggers Ghost Walk at low HP, purges Dust/Silences with your defensive items if enabled, and switches into triple **Wex** for maximum escape speed.
+
+---
+
+## 7. Targeting, Kiting, Unit Micro & Double-Camp Ice Wall Farm
+
+- **Target Selection & Visuals:**
+  - `Locked` or `Free` target modes, search radius, customizable target ring (color, size, opacity), subtle target tracer line from Invoker to target, plus checkboxes for Illusions, Clones, and Spirit Bear.
+- **Keep Distance % & Kiting:**
+  - With **Keep Distance %**, Invoker stops cleanly at your configured attack-range percentage in Enemy-Move mode instead of running face-first into melee range.
+  - With **Kiting** enabled, Invoker steps back cleanly between right-clicks in both Move-to-Enemy and Move-to-Cursor styles.
+  - **1–2 Hit Right-Click Finisher:** finishes low-HP enemies with attacks when they cannot escape, without blindly chasing fleeing targets when Deafening Blast is ready.
+- **Unit Control (Forged Spirits & Illusions):**
+  - Focuses your combo target during fights; outside combos, Forged Spirits spread out to push/farm, wake allies from Nightmare, or clear wards.
+- **Double-Camp Jungle Farm with Ice Wall:**
+  - Highlights double-camp spots in the jungle where a single **Ice Wall** clears two neutral camps at once.
+  - Hold or toggle key: walks to the stand point, pulls both camps if needed, aligns facing angle, drops Ice Wall (plus optional Starforge / Meteor Hammer), finishes leftover creeps, and exits cleanly when done or when you leave the spot.
+
+---
+
+## 8. HUD Panels, Quick Binds & Built-in Auto-Updater
+
+- **Ability Cooldown Panel:** displays all 10 Invoker spells and cooldowns; click any icon to invoke that spell immediately (`Tornado`, `Meteor`, `Sun Strike`, etc.). Supports dragging (with optional Ctrl-drag lock).
+- **Hero HUD Indicators:** shows your current `D`/`F` spells, queued next invoke, and active item toggles.
+- **Quick Spell Binds:** dedicated hotkeys for every spell + Cataclysm (either `Invoke Only` or `Invoke + Cast`) and instant self-cast Ghost Walk / Alacrity keys.
+- **Built-in Auto-Updater:** checks GitHub releases automatically, opens a scrollable **What's New** window (mouse wheel, draggable scrollbar, track click, and arrow keys) with version history, and updates/reloads inside Dota 2 in one click.
