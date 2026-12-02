@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.0.6
+
+### Русский
+- В Комбо по курсору теперь работает Cataclysm: если он стоит в выбранном слоте, кастуется по очереди (с таймингом под падение из Tornado), а в Динамике включается сам при 2+ врагах рядом с курсором или тимфайте на карте
+
+### English
+- Cataclysm now works in Combo-to-Cursor mode: casts on schedule when placed in your combo slot (timed to Tornado landing), and triggers smartly in Dynamic when 2+ enemies are near the cursor or a teamfight is happening
+
 ## v3.0.5
 
 ### Русский

@@ -1573,16 +1573,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.5",
+	VERSION = "v3.0.6",
 	CHANGELOG = {
 		ru = {
-			"В Комбо по курсору теперь работает Cold Snap: автоматически кидается в ближайшего к курсору врага в радиусе каста",
+			"В Комбо по курсору теперь работает Cataclysm: если он стоит в выбранном слоте, кастуется по очереди (с таймингом под падение из Tornado), а в Динамике включается сам при 2+ врагах рядом с курсором или тимфайте на карте",
 		},
 		en = {
-			"Cold Snap now works in Combo-to-Cursor mode by automatically targeting the nearest enemy to your cursor within cast range",
+			"Cataclysm now works in Combo-to-Cursor mode: casts on schedule when placed in your combo slot (timed to Tornado landing), and triggers smartly in Dynamic when 2+ enemies are near the cursor or a teamfight is happening",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.6",
+			ru = {
+				"В Комбо по курсору теперь работает Cataclysm: если он стоит в выбранном слоте, кастуется по очереди (с таймингом под падение из Tornado), а в Динамике включается сам при 2+ врагах рядом с курсором или тимфайте на карте",
+			},
+			en = {
+				"Cataclysm now works in Combo-to-Cursor mode: casts on schedule when placed in your combo slot (timed to Tornado landing), and triggers smartly in Dynamic when 2+ enemies are near the cursor or a teamfight is happening",
+			},
+		},
 		{
 			ver = "v3.0.5",
 			ru = {
@@ -8953,6 +8962,38 @@ function H.pick_cursor_cold_snap_target(me, cursor_pos, now, allow_air)
 	return best
 end
 
+function H.pick_cursor_cata_sync_target(me, cursor_pos, now)
+	local cp = cursor_pos
+	if not me or not cp then return nil end
+	local t_now = now or GameRules.GetGameTime()
+	local best, best_end = nil, math.huge
+	for h, tr in pairs(state.enemies) do
+		if tr and not tr.dormant and H.is_target_eligible(h, me)
+			and not NPC.IsIllusion(h)
+			and not NPC.IsMeepoClone(h)
+			and not NPC.HasModifier(h, "modifier_arc_warden_tempest_double")
+		then
+			local hp = H.target_pos(h, tr)
+			if hp and H.dist2d(cp, hp) <= 650 then
+				local lift_end = 0
+				if (tr.cyclone_end or 0) > t_now then
+					lift_end = tr.cyclone_end
+				elseif (tr.landing_end or 0) > t_now and (tr.invuln or tr.out_of_game) then
+					lift_end = tr.landing_end
+				end
+				if lift_end <= t_now then
+					return nil
+				end
+				if lift_end < best_end then
+					best_end = lift_end
+					best = h
+				end
+			end
+		end
+	end
+	return best
+end
+
 function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 	if not H.dyn_spell_can_use(me, sid) then return false end
 	if sid == "ice_wall" and GameRules.GetGameTime() < (state.wall_skip_until or 0) then return false end
@@ -8963,7 +9004,7 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 	if not inv and (not inv_ab or Ability.GetCooldown(inv_ab) > 0.05) then
 		return false
 	end
-	if is_cursor and (def.target == "self" or sid == "cataclysm" or (def.target == "enemy" and sid ~= "cold_snap")) then
+	if is_cursor and (def.target == "self" or (def.target == "enemy" and sid ~= "cold_snap")) then
 		return false
 	end
 	if is_cursor and sid == "cold_snap" then
@@ -9333,6 +9374,65 @@ function H.should_use_cataclysm(me, target, tr, target_hp, dist, now)
 	return false
 end
 
+function H.should_use_cursor_cataclysm(me, ref_pos, now)
+	if not H.has_scepter(me) or not H.dyn_spell_can_use(me, "cataclysm") then return false end
+	local _, near_count = H.count_alive_enemy_heroes(me, ref_pos, now)
+	if near_count >= 2 then return true end
+	local my_team = Entity.GetTeamNum(me)
+	local allies = {}
+	local vis_enemies = {}
+	local cursor_enemy, cursor_d = nil, 700
+	for _, h in ipairs(Heroes.GetAll()) do
+		if h ~= me and Entity.IsAlive(h) and not NPC.IsIllusion(h) and not NPC.IsWaitingToSpawn(h) then
+			if Entity.GetTeamNum(h) == my_team then
+				local ap = Entity.GetAbsOrigin(h)
+				if ap then allies[#allies + 1] = ap end
+			elseif not Entity.IsDormant(h)
+				and not NPC.IsMeepoClone(h)
+				and not NPC.HasModifier(h, "modifier_arc_warden_tempest_double")
+			then
+				local etr = state.enemies[h]
+				if etr and (
+					(etr.teamfight_lock_end or 0) > now + 0.50
+					or (etr.hard_lock_end or 0) > now + 0.50
+					or (etr.curse_end or 0) > now + 0.50
+				) then
+					return true
+				end
+				local ep = Entity.GetAbsOrigin(h)
+				if ep then
+					vis_enemies[#vis_enemies + 1] = ep
+					if ref_pos then
+						local d_c = H.dist2d(ref_pos, ep)
+						if d_c <= cursor_d then
+							cursor_d = d_c
+							cursor_enemy = h
+						end
+					end
+				end
+			end
+		end
+	end
+	if cursor_enemy ~= nil then
+		if H.has_map_teamfight_for_cata(me, cursor_enemy, ref_pos, now) then
+			return true
+		end
+		return false
+	end
+	for i = 1, #vis_enemies do
+		for j = i + 1, #vis_enemies do
+			if H.dist2d(vis_enemies[i], vis_enemies[j]) <= 1100 then
+				for _, ap in ipairs(allies) do
+					if H.dist2d(vis_enemies[i], ap) <= 1250 or H.dist2d(vis_enemies[j], ap) <= 1250 then
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
 function H.dyn_heavy_spell_ready(me, sid)
 	if not H.dyn_spell_can_use(me, sid) then return false end
 	local ok, ent, def = H.can_cast_action(me, sid, true)
@@ -9529,9 +9629,14 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local atk_finish_2 = target and not is_cursor and ui.attack_in_combo:Get() and air_rem <= 0.05 and not invuln and not oog and H.can_finish_with_attacks_now(me, target, tr, 2, now)
 	local overkill_low = (target and not is_cursor and target_hp < math.min(200, (NPC.GetTrueDamage(me) or 65) * 1.8) and dist <= atk_r - 60 and H.can_finish_with_attacks_now(me, target, tr, 2, now)) or atk_finish_2
-	local want_cata = (not is_cursor) and target and H.should_use_cataclysm(me, target, tr, target_hp, dist, now)
-	local ref_pos = target and tp or nil
+	local ref_pos = tp
 	local _, near_count = H.count_alive_enemy_heroes(me, ref_pos, now)
+	local want_cata = false
+	if is_cursor then
+		want_cata = H.should_use_cursor_cataclysm(me, ref_pos, now)
+	elseif target then
+		want_cata = H.should_use_cataclysm(me, target, tr, target_hp, dist, now)
+	end
 	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 	local inv_cd = inv_ab and Ability.GetCooldown(inv_ab) or 99
 	local orb_sum = (lv.Q or 0) + (lv.W or 0) + (lv.E or 0)
@@ -9563,12 +9668,22 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 		ctrl_rem = math.max(ctrl_rem, curse_rem)
 	end
 	local curse_hold = curse_rem > 1.65
-	local cata_free_ok = (not is_cursor) and (target ~= nil) and (not sw_phase) and (not curse_hold) and want_cata and not (ctx and ctx.is_squishy)
-		and (not ui.smart_dyn_ss:Get() or ctrl_rem >= 1.1 or (target_held_or_still and (is_stationary or not tr.ready_escape)))
-	local cata_blocks_ss = cata_free_ok and H.can_dyn_spell(me, "cataclysm", target, tr, false, dist)
-	local ss_free_ok = (not is_cursor) and (target ~= nil) and (not sw_phase) and (not curse_hold) and (not cata_blocks_ss) and (not overkill_low)
-		and (not H.should_skip_ss_after_tornado_miss(target, tr, now))
-		and (not ui.smart_dyn_ss:Get() or ctrl_rem >= 1.1 or (target_held_or_still and (is_stationary or not tr.ready_escape)))
+	local cata_free_ok = false
+	if is_cursor then
+		cata_free_ok = want_cata
+	elseif target ~= nil then
+		cata_free_ok = (not sw_phase) and (not curse_hold) and want_cata and not (ctx and ctx.is_squishy)
+			and (not ui.smart_dyn_ss:Get() or ctrl_rem >= 1.1 or (target_held_or_still and (is_stationary or not tr.ready_escape)))
+	end
+	local cata_blocks_ss = cata_free_ok and H.can_dyn_spell(me, "cataclysm", target, tr, is_cursor, dist)
+	local ss_free_ok = false
+	if is_cursor then
+		ss_free_ok = not cata_blocks_ss
+	elseif target ~= nil then
+		ss_free_ok = (not sw_phase) and (not curse_hold) and (not cata_blocks_ss) and (not overkill_low)
+			and (not H.should_skip_ss_after_tornado_miss(target, tr, now))
+			and (not ui.smart_dyn_ss:Get() or ctrl_rem >= 1.1 or (target_held_or_still and (is_stationary or not tr.ready_escape)))
+	end
 
 	if not is_cursor and target then
 		local defer_dyn_tornado = (not state.combo_did_cast) and H.can_dyn_spell(me, "tornado", target, tr, false, dist) and H.should_cast_tornado(me, target, dist, tr, now)
@@ -9936,11 +10051,11 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 				end
 			elseif sid == "emp" and target and not is_cursor then
 				if H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now) then return sid, false end
-			elseif sid == "cataclysm" and target and not is_cursor then
+			elseif sid == "cataclysm" then
 				if cata_free_ok then
 					return sid, false
 				end
-			elseif sid == "sun_strike" and target and not is_cursor then
+			elseif sid == "sun_strike" then
 				if ss_free_ok then
 					return sid, false
 				end
@@ -9959,8 +10074,8 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 				elseif sid == "cold_snap" and tr and tr.cold_snapped then
 				elseif sid == "ice_wall" and ((tr and tr.ice_walled) or (not is_cursor and not H.has_quas_scepter(me) and dist > (ctx and ctx.wall_max_d or 440))) then
 				elseif (sid == "cataclysm" or sid == "sun_strike") and curse_hold then
-				elseif sid == "cataclysm" and (is_cursor or not target or not want_cata) then
-				elseif sid == "sun_strike" and (is_cursor or not target or cata_blocks_ss) then
+				elseif sid == "cataclysm" and ((not is_cursor and not target) or not want_cata) then
+				elseif sid == "sun_strike" and ((not is_cursor and not target) or cata_blocks_ss) then
 				elseif curse_rem > 0.25 and (sid == "cold_snap" or sid == "ice_wall" or sid == "deafening_blast") then
 				elseif curse_rem > 1.30 and sid == "chaos_meteor" then
 				elseif curse_rem > 2.85 and sid == "emp" then
@@ -10004,7 +10119,7 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 			end
 			local ss_ab_r = NPC.GetAbility(me, "invoker_sun_strike")
 			local cata_double_ok = ui.cata_refresher:Get() and H.has_scepter(me) and ss_ab_r and Ability.GetCooldown(ss_ab_r) > 30
-				and (near_count >= 2 or H.has_map_teamfight_for_cata(me, target, ref_pos, now))
+				and (near_count >= 2 or (not is_cursor and H.has_map_teamfight_for_cata(me, target, ref_pos, now)) or (is_cursor and H.should_use_cursor_cataclysm(me, ref_pos, now)))
 			if (major_cd and cd_count >= ui.refresher_min_cd:Get()) or cata_double_ok then
 				return "refresher", false
 			end
@@ -11091,7 +11206,7 @@ function H.tick_combo(me, target, is_cursor, now)
 				local cand, def = H.resolve_slot_spell(me, raw_cand)
 				if not cand or not def then
 					state.wave.idx = state.wave.idx + 1
-				elseif is_cursor and (def.target == "self" or cand == "cataclysm" or (def.target == "enemy" and cand ~= "cold_snap")) then
+				elseif is_cursor and (def.target == "self" or (def.target == "enemy" and cand ~= "cold_snap")) then
 					state.wave.idx = state.wave.idx + 1
 				elseif is_cursor and cand == "cold_snap" and not H.pick_cursor_cold_snap_target(me, state.locked_cursor, now, true) then
 					state.wave.idx = state.wave.idx + 1
@@ -11212,15 +11327,20 @@ function H.tick_combo(me, target, is_cursor, now)
 	local aim_pos, aim_vec = H.aim_for_action(me, action_id, eff_target, state.locked_cursor, now)
 	local dist_to_aim = aim_pos and H.dist2d(mp, aim_pos) or 0
 
+	local wait_target = eff_target
+	if is_cursor and action_id == "cataclysm" and state.wave.timed then
+		wait_target = H.pick_cursor_cata_sync_target(me, state.locked_cursor, now)
+	end
+	local tr_w = wait_target and state.enemies[wait_target] or nil
 	local allow_wait_gate = state.wave.timed or smart_injected
-		or (tr and (tr.invuln or tr.out_of_game or (tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now))
-		or (state.tornado_flight and state.tornado_flight.target == eff_target and state.tornado_flight.expire_at > now)
-		or H.is_tornado_incoming(eff_target, tr, now)
+		or (tr_w and (tr_w.invuln or tr_w.out_of_game or (tr_w.cyclone_end or 0) > now or (tr_w.landing_end or 0) > now))
+		or (state.tornado_flight and state.tornado_flight.target == wait_target and state.tornado_flight.expire_at > now)
+		or H.is_tornado_incoming(wait_target, tr_w, now)
 		or ((action_id == "deafening_blast") and state.active_hammer and (state.active_hammer.stun_end or 0) > now)
-	if eff_target and allow_wait_gate then
-		local wait_sec = H.cyclone_wait_seconds(me, eff_target, action_id, dist_to_aim, now)
+	if wait_target and allow_wait_gate then
+		local wait_sec = H.cyclone_wait_seconds(me, wait_target, action_id, dist_to_aim, now)
 		if state.wave.timed and action_id == "deafening_blast" then
-			wait_sec = math.max(wait_sec, H.meteor_blast_wait(me, eff_target, dist_to_aim, tr, now))
+			wait_sec = math.max(wait_sec, H.meteor_blast_wait(me, wait_target, dist_to_aim, tr_w, now))
 		end
 		if wait_sec > 0.025 then
 			if not state.wave.dynamic then
@@ -11234,7 +11354,7 @@ function H.tick_combo(me, target, is_cursor, now)
 					H.queue_invoke(me, action_id, false)
 				end
 			end
-			if ((state.tornado_flight and state.tornado_flight.target == eff_target) or H.is_tornado_incoming(eff_target, tr, now)) and not (tr and tr.cyclone_end > now) then
+			if ((state.tornado_flight and state.tornado_flight.target == wait_target) or H.is_tornado_incoming(wait_target, tr_w, now)) and not (tr_w and tr_w.cyclone_end > now) then
 				state.status_key = "ivp_st_wait_torn"
 			else
 				state.status_key = "ivp_st_wait_lift"

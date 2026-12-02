@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.0.5** (`779204` bytes, SHA-256 `36926D676935`)
+Latest Version: **v3.0.6** (`783275` bytes, SHA-256 `13A27BB736E4`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,10 +29,10 @@ Latest Version: **v3.0.5** (`779204` bytes, SHA-256 `36926D676935`)
 
 ---
 
-## What's New in v3.0.5 / Что нового в v3.0.5
+## What's New in v3.0.6 / Что нового в v3.0.6
 
 ### Русский
-- В Комбо по курсору теперь работает Cold Snap: автоматически кидается в ближайшего к курсору врага в радиусе каста
+- В Комбо по курсору теперь работает Cataclysm: если он стоит в выбранном слоте, кастуется по очереди (с таймингом под падение из Tornado), а в Динамике включается сам при 2+ врагах рядом с курсором или тимфайте на карте
 
 ### English
-- Cold Snap now works in Combo-to-Cursor mode by automatically targeting the nearest enemy to your cursor within cast range
+- Cataclysm now works in Combo-to-Cursor mode: casts on schedule when placed in your combo slot (timed to Tornado landing), and triggers smartly in Dynamic when 2+ enemies are near the cursor or a teamfight is happening

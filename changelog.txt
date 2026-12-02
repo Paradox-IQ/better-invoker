@@ -1,5 +1,5 @@
-[v3.0.5]
+[v3.0.6]
 ru:
-- В Комбо по курсору теперь работает Cold Snap: автоматически кидается в ближайшего к курсору врага в радиусе каста
+- В Комбо по курсору теперь работает Cataclysm: если он стоит в выбранном слоте, кастуется по очереди (с таймингом под падение из Tornado), а в Динамике включается сам при 2+ врагах рядом с курсором или тимфайте на карте
 en:
-- Cold Snap now works in Combo-to-Cursor mode by automatically targeting the nearest enemy to your cursor within cast range
+- Cataclysm now works in Combo-to-Cursor mode: casts on schedule when placed in your combo slot (timed to Tornado landing), and triggers smartly in Dynamic when 2+ enemies are near the cursor or a teamfight is happening
