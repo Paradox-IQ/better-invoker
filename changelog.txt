@@ -1,7 +1,7 @@
 [v3.0.3]
 ru:
-- Исправлена прокрутка окна Что нового (колёсико, перетаскивание ползунка, клавиши)
-- Руна Щита (Shield Rune) добавлена в список автодиспела Tornado
+- Окно Что нового теперь нормально листается колёсиком, ползунком и стрелками
+- Авто-диспел Tornado теперь снимает с врагов ещё и Руну Щита
 en:
-- Fixed What's New card scrolling (mouse wheel, draggable scrollbar, and keyboard)
-- Added Rune of Shield (modifier_rune_shield) to Tornado auto-dispel targets
+- Fixed scrolling in the What's New window (mouse wheel, scrollbar drag, and arrows)
+- Auto-Dispel Tornado now strips Shield Rune from enemies as well
