@@ -1,15 +1,15 @@
 [v3.0.0]
 ru:
 - Встроено автообновление с проверкой версий и карточкой изменений
-- Динамик после Tornado: приоритет Meteor + Blast, точнее аим в файтах
+- Убрано зависание комбо после Alacrity и улучшен фоллоу-ап после Tornado
+- Оптимизированы визуальные панели: убраны лишние просадки FPS в игре
 - Добивание тычками на 1-2 хита и рабочий Кайтинг при движении к курсору
 - Добавлен лёгкий трейсер к цели и пресет Standard с 12 Exort-слотами
-- Соло-цели без файта получают обычный Sun Strike; убран стоп после Tornado
-- Исправлен баг с ложным авто-Alacrity на лайновых и лесных крипах
+- Исправлено ложное авто-Alacrity на крипах и лишний выбор Cataclysm в соло
 en:
 - Built-in auto-updater with version checks and a compact changelog card
-- Dynamic after Tornado: Meteor + Blast priority and tighter teamfight aim
+- Fixed combo AFK stall after Alacrity and improved Tornado follow-ups
+- Optimized visual panels to eliminate heavy in-game FPS drops
 - 1-2 hit auto-attack finishers and working Kiting in Move-to-Cursor mode
 - Added subtle locked-target tracer and built-in Standard preset (12 Exort slots)
-- Solo targets use regular Sun Strike; removed post-Tornado standing delay
-- Fixed false Auto-Alacrity triggers while attacking lane or jungle creeps
+- Fixed false Auto-Alacrity on creeps and solo Cataclysm selection

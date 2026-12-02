@@ -1577,19 +1577,19 @@ local K = {
 	CHANGELOG = {
 		ru = {
 			"Встроено автообновление с проверкой версий и карточкой изменений",
-			"Динамик после Tornado: приоритет Meteor + Blast, точнее аим в файтах",
+			"Убрано зависание комбо после Alacrity и улучшен фоллоу-ап после Tornado",
+			"Оптимизированы визуальные панели: убраны лишние просадки FPS в игре",
 			"Добивание тычками на 1-2 хита и рабочий Кайтинг при движении к курсору",
 			"Добавлен лёгкий трейсер к цели и пресет Standard с 12 Exort-слотами",
-			"Соло-цели без файта получают обычный Sun Strike; убран стоп после Tornado",
-			"Исправлен баг с ложным авто-Alacrity на лайновых и лесных крипах",
+			"Исправлено ложное авто-Alacrity на крипах и лишний выбор Cataclysm в соло",
 		},
 		en = {
 			"Built-in auto-updater with version checks and a compact changelog card",
-			"Dynamic after Tornado: Meteor + Blast priority and tighter teamfight aim",
+			"Fixed combo AFK stall after Alacrity and improved Tornado follow-ups",
+			"Optimized visual panels to eliminate heavy in-game FPS drops",
 			"1-2 hit auto-attack finishers and working Kiting in Move-to-Cursor mode",
 			"Added subtle locked-target tracer and built-in Standard preset (12 Exort slots)",
-			"Solo targets use regular Sun Strike; removed post-Tornado standing delay",
-			"Fixed false Auto-Alacrity triggers while attacking lane or jungle creeps",
+			"Fixed false Auto-Alacrity on creeps and solo Cataclysm selection",
 		},
 	},
 	UPD_MIRRORS = {
@@ -2269,6 +2269,13 @@ end
 for _, id in ipairs(K.NEUTRAL_DEF_ORDER) do
 	for _, nm in ipairs(K.ITEMS[id].names) do
 		K.HUD_ITEM_MAP[nm] = { id = id, def = K.ITEMS[id], kind = "neu_def" }
+	end
+end
+
+K.RECIPE_STR = {}
+for id, def in pairs(K.SPELLS) do
+	if def.recipe then
+		K.RECIPE_STR[id] = table.concat(def.recipe)
 	end
 end
 
@@ -3071,6 +3078,11 @@ local R = {
 	topbar_rects = {},
 	topbar_rects_at = 0,
 	topbar_rects_w = 0,
+	tsz_cache = {},
+	tsz_count = 0,
+	bar_ab = {},
+	ss_bar_cache = {},
+	ss_bar_cache_at = -1,
 }
 
 local H = {}
@@ -7921,12 +7933,12 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 		return 0
 	end
 	local rem = lift_end - now
-	if (K.ITEMS[id] and K.ITEMS[id].target == "enemy") or id == "cold_snap" or id == "alacrity" then
+	if (K.ITEMS[id] and K.ITEMS[id].target == "enemy") or id == "cold_snap" then
 		if tr and (tr.invuln or tr.out_of_game) then
 			return math.max(0.05, rem)
 		end
 		return math.max(0, rem - (0.04 + lat + margin))
-	elseif id == "forge_spirit" or (K.ITEMS[id] and K.ITEMS[id].target == "none" and id ~= "meteor_hammer" and id ~= "starforge" and id ~= "shiva") then
+	elseif id == "alacrity" or id == "forge_spirit" or (K.ITEMS[id] and K.ITEMS[id].target == "none" and id ~= "meteor_hammer" and id ~= "starforge" and id ~= "shiva") then
 		return 0
 	elseif id == "meteor_hammer" or id == "starforge" then
 		local mh_turn = 0
@@ -8554,9 +8566,16 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 		return false
 	end
 	if target and tr then
+		local now_t = GameRules.GetGameTime()
 		if tr.dormant and def.target == "enemy" then return false end
+		if def.target == "enemy" and H.shield_blocks_action(me, sid, ent, def, target, tr, now_t) then
+			return false
+		end
+		if def.target == "enemy" and tr.linken and not H.pick_linken_breaker(me, target) and not H.is_linken_breaker_enabled(sid) and H.is_protected_from_linken(sid) then
+			return false
+		end
 		if tr.immune then
-			local brem = (tr.bkb_end and tr.bkb_end > 0) and (tr.bkb_end - GameRules.GetGameTime()) or 0
+			local brem = (tr.bkb_end and tr.bkb_end > 0) and (tr.bkb_end - now_t) or 0
 			local allow_bkb = (sid == "alacrity" or sid == "forge_spirit" or sid == "sun_strike" or sid == "cataclysm")
 				or (brem > 0 and (
 					(sid == "emp" and brem <= 3.05)
@@ -8569,11 +8588,16 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 		end
 		if def.target == "enemy" and tr.lotus then return false end
 		if sid == "alacrity" and NPC.HasModifier(me, "modifier_invoker_alacrity") then
-			local can_ally = ui.auto_alacrity:Get() and ui.alacrity_ally:Get() and ui.alacrity_in_combo:Get() and H.pick_alacrity_ally(me, target, GameRules.GetGameTime(), true) ~= nil
+			local can_ally = ui.auto_alacrity:Get() and ui.alacrity_ally:Get() and ui.alacrity_in_combo:Get() and H.pick_alacrity_ally(me, target, now_t, true) ~= nil
 			if not can_ally then return false end
 		end
 	end
-	if sid == "alacrity" or sid == "forge_spirit" or sid == "sun_strike" or sid == "cataclysm" then
+	if sid == "alacrity" then
+		if not target then return true end
+		local atk_r_a = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
+		return dist <= atk_r_a + 420 or H.is_blink_ready(me)
+	end
+	if sid == "forge_spirit" or sid == "sun_strike" or sid == "cataclysm" then
 		return true
 	end
 	local slack = H.is_blink_ready(me) and 1160 or 60
@@ -10361,8 +10385,8 @@ function H.tick_combo(me, target, is_cursor, now)
 	if state.invoke_q then
 		state.status_key = "ivp_st_invoke"
 		state.status_detail = H.action_display_name(state.invoke_q.spell_id)
-		if not is_cursor and target and not state.wall_turn and H.queue_len() < 1 and ui.move_style:Get() ~= 2 then
-			H.move_step(me, target, now)
+		if not is_cursor and target and not state.wall_turn and H.queue_len() < 2 then
+			H.try_attack_or_move(me, target, now)
 		end
 		return true
 	end
@@ -10792,20 +10816,24 @@ function H.tick_combo(me, target, is_cursor, now)
 			if br_id == "cold_snap" then
 				local cs_def = K.SPELLS.cold_snap
 				if not H.is_invoked(me, cs_def.ability) then
-					H.queue_invoke(me, "cold_snap", false)
-					state.status_key = "ivp_st_linken"
-					state.status_detail = H.action_display_name("cold_snap")
-					return true
+					if H.queue_invoke(me, "cold_snap", false) then
+						state.status_key = "ivp_st_linken"
+						state.status_detail = H.action_display_name("cold_snap")
+						return true
+					end
+					br_id = nil
 				end
 			end
-			local br_ent = H.get_action_entity(me, br_id)
-			local cd_b = br_ent and Ability.GetCooldown(br_ent) or 0
-			local br_pos = H.target_pos(target, tr)
-			if H.cast_order(me, br_id, target, br_pos, nil) then
-				state.pending_linken = { ent = br_ent, cd = cd_b, until_at = now + 0.35 }
-				state.status_key = "ivp_st_linken"
-				state.status_detail = H.action_display_name(br_id)
-				return true
+			if br_id then
+				local br_ent = H.get_action_entity(me, br_id)
+				local cd_b = br_ent and Ability.GetCooldown(br_ent) or 0
+				local br_pos = H.target_pos(target, tr)
+				if H.cast_order(me, br_id, target, br_pos, nil) then
+					state.pending_linken = { ent = br_ent, cd = cd_b, until_at = now + 0.35 }
+					state.status_key = "ivp_st_linken"
+					state.status_detail = H.action_display_name(br_id)
+					return true
+				end
 			end
 		elseif not H.is_linken_breaker_enabled(action_id) and H.is_protected_from_linken(action_id) then
 			if not smart_injected and not state.wave.dynamic then
@@ -10837,6 +10865,9 @@ function H.tick_combo(me, target, is_cursor, now)
 		else
 			state.wall_skip_until = now + 0.50
 		end
+		if not is_cursor and target then
+			H.try_attack_or_move(me, target, now)
+		end
 		return true
 	end
 	if need_range_check and aim_pos and cast_range > 0 and cast_range < 50000 and dist_to_aim > cast_range then
@@ -10860,7 +10891,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			H.queue_invoke(me, action_id, false)
 		end
 		if not (tr and tr.dormant and not ui.fog_chase:Get()) and not H.is_ext_move_yielding(now) then
-			if now - state.last_move_at >= 0.24 and H.queue_len() < 2 then
+			if now - state.last_move_at >= 0.24 and H.queue_len() < 3 then
 				if not state.last_move_pos or H.dist2d(aim_pos, state.last_move_pos) > 40 or now - state.last_move_at >= 0.55 then
 					NPC.MoveTo(me, aim_pos, false, false, false, false, "ivp_range", false)
 					state.last_move_at = now
@@ -11022,6 +11053,8 @@ function H.tick_combo(me, target, is_cursor, now)
 		state.status_key = "ivp_st_cast"
 		state.status_detail = H.action_display_name(action_id)
 		H.log("cast " .. tostring(action_id))
+	elseif not is_cursor and target then
+		H.try_attack_or_move(me, target, now)
 	end
 	return true
 end
@@ -12686,6 +12719,20 @@ function H.img(path)
 	return h
 end
 
+function H.text_size(font, sz, txt)
+	local k = (font == R.font_b and "b:" or "n:") .. tostring(sz) .. ":" .. tostring(txt)
+	local v = R.tsz_cache[k]
+	if v then return v end
+	if R.tsz_count > 512 then
+		R.tsz_cache = {}
+		R.tsz_count = 0
+	end
+	v = Render.TextSize(font, sz, txt)
+	R.tsz_cache[k] = v
+	R.tsz_count = R.tsz_count + 1
+	return v
+end
+
 function H.draw_action_icon(aid, x, y, sz, rounding, gray, alpha)
 	local col = Color(255, 255, 255, alpha or 255)
 	local gs = gray or 0
@@ -12750,7 +12797,7 @@ function H.draw_inventory_badges(me, scr, now)
 	local fsz = math.max(10, math.floor(scr.y / 96))
 	local on_lbl = L("ivp_badge_on")
 	local off_lbl = L("ivp_badge_off")
-	local bw_fixed = math.max(28, math.floor(math.max(Render.TextSize(R.font_b, fsz, on_lbl).x, Render.TextSize(R.font_b, fsz, off_lbl).x) + 8))
+	local bw_fixed = math.max(28, math.floor(math.max(H.text_size(R.font_b, fsz, on_lbl).x, H.text_size(R.font_b, fsz, off_lbl).x) + 8))
 	local ctrl_req = ui.inv_ctrl_toggle:Get()
 	local ctrl_down = ctrl_req and H.is_ctrl_down()
 	local alt_down = (not ctrl_req) and ui.inv_hotkey_toggle:Get() and Input.IsKeyDown(Enum.ButtonCode.KEY_LALT)
@@ -12762,7 +12809,7 @@ function H.draw_inventory_badges(me, scr, now)
 			if info then
 				local on = H.is_hud_item_enabled(info.id, info.kind)
 				local lbl = on and on_lbl or off_lbl
-				local tsz = Render.TextSize(R.font_b, fsz, lbl)
+				local tsz = H.text_size(R.font_b, fsz, lbl)
 				local bw = bw_fixed
 				local bh = math.max(14, math.floor(tsz.y + 3))
 				local bx = math.floor(b.x + b.w - bw - 1)
@@ -12865,13 +12912,24 @@ function H.draw_spell_bar(me, scr)
 	local only_cd = ui.cd_filter:Get() == 1
 	local d_nm, f_nm = state.d_name, state.f_name
 
+	if R.bar_ab_me ~= me then
+		R.bar_ab = {}
+		R.bar_ab_me = me
+	end
 	local visible_spells = {}
+	local visible_cds = {}
 	for _, id in ipairs(K.BAR_SPELLS) do
 		local def = K.SPELLS[id]
-		local ab = NPC.GetAbility(me, def.ability)
+		local ab = R.bar_ab[def.ability]
+		if not ab then
+			ab = NPC.GetAbility(me, def.ability)
+			if ab then R.bar_ab[def.ability] = ab end
+		end
 		local cd = ab and Ability.GetCooldown(ab) or 0
 		if not only_cd or cd > 0.05 then
-			visible_spells[#visible_spells + 1] = id
+			local idx_v = #visible_spells + 1
+			visible_spells[idx_v] = id
+			visible_cds[idx_v] = cd
 		end
 	end
 	if #visible_spells == 0 then return end
@@ -12887,25 +12945,26 @@ function H.draw_spell_bar(me, scr)
 	end
 	local px = H.clamp(math.floor(state.cd_pos.x), 8, math.max(8, scr.x - w - 8))
 	local py = H.clamp(math.floor(state.cd_pos.y), 8, math.max(8, scr.y - h - 8))
-	Render.Blur(Vec2(px, py), Vec2(px + w, py + h), 0.9, 0.9, round_bg, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(14, 16, 18, 200), round_bg, Enum.DrawFlags.RoundCornersAll)
-	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, 28), round_bg, Enum.DrawFlags.RoundCornersAll, 1)
+	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(12, 14, 18, 222), round_bg, Enum.DrawFlags.RoundCornersAll)
+	Render.FilledRect(Vec2(px + 2, py + 1), Vec2(px + w - 2, py + 2), Color(255, 255, 255, 16))
+	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, 32), round_bg, Enum.DrawFlags.RoundCornersAll, 1)
 	if (not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down() then
 		H.register_hit(px, py, w, h, "drag_cd", { ox = px, oy = py })
 	end
 
+	local cd_fsz = math.floor(11 * sc)
+	local sub_fsz = math.floor(9 * sc)
 	for i, id in ipairs(visible_spells) do
 		local def = K.SPELLS[id]
 		local c = (i - 1) % cols
 		local r = math.floor((i - 1) / cols)
 		local ix = px + pad + c * (sz + gap)
 		local iy = py + pad + r * (cell_h + gap)
-		local ab = NPC.GetAbility(me, def.ability)
 		local learned = H.recipe_learned(def.recipe, levels)
 		local inv_slot = (d_nm == def.ability and 3) or (f_nm == def.ability and 4) or nil
 		local inv = learned and (inv_slot ~= nil)
 		local queuing = state.invoke_q and state.invoke_q.spell_id == id
-		local cd = ab and Ability.GetCooldown(ab) or 0
+		local cd = visible_cds[i] or 0
 		local ih = H.img(def.icon)
 		local hov = Input.IsCursorInRect(ix, iy, sz, sz)
 		if ih then
@@ -12921,14 +12980,14 @@ function H.draw_spell_bar(me, scr)
 		if learned and cd > 0.05 and ui.cd_show_cd:Get() then
 			Render.FilledRect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), Color(0, 0, 0, 155), round_icon, Enum.DrawFlags.RoundCornersAll)
 			local txt = cd >= 10 and string.format("%d", math.ceil(cd)) or string.format("%.1f", cd)
-			local tsz = Render.TextSize(R.font_b, math.floor(11 * sc), txt)
-			Render.Text(R.font_b, math.floor(11 * sc), txt, Vec2(ix + (sz - tsz.x) * 0.5, iy + (sz - tsz.y) * 0.5), Color(240, 240, 242, 255))
+			local tsz = H.text_size(R.font_b, cd_fsz, txt)
+			Render.Text(R.font_b, cd_fsz, txt, Vec2(ix + (sz - tsz.x) * 0.5, iy + (sz - tsz.y) * 0.5), Color(240, 240, 242, 255))
 		end
 		if ext then
-			local sub = inv and (inv_slot == 3 and "D" or "F") or table.concat(def.recipe)
-			local ssz = Render.TextSize(R.font_n, math.floor(9 * sc), sub)
+			local sub = inv and (inv_slot == 3 and "D" or "F") or (K.RECIPE_STR[id] or "")
+			local ssz = H.text_size(R.font_n, sub_fsz, sub)
 			local sc_col = inv and Color(111, 214, 111, 255) or Color(168, 174, 184, 230)
-			Render.Text(R.font_n, math.floor(9 * sc), sub, Vec2(ix + (sz - ssz.x) * 0.5, iy + sz + math.floor(1 * sc)), sc_col)
+			Render.Text(R.font_n, sub_fsz, sub, Vec2(ix + (sz - ssz.x) * 0.5, iy + sz + math.floor(1 * sc)), sc_col)
 		end
 		if ui.cd_click_invoke:Get() and learned then
 			H.register_hit(ix, iy, sz, sz, "invoke_spell", id)
@@ -12963,9 +13022,9 @@ function H.draw_combo_bar(me, scr)
 	local px = H.clamp(math.floor(state.bar_pos.x), 8, math.max(8, scr.x - w - 8))
 	local py = H.clamp(math.floor(state.bar_pos.y), 8, math.max(8, scr.y - h - 8))
 	R.bar_rect = { x = px, y = py, w = w, h = h }
-	Render.Blur(Vec2(px, py), Vec2(px + w, py + h), 0.9, 0.9, 8, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(14, 16, 18, 200), 8, Enum.DrawFlags.RoundCornersAll)
-	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, 28), 8, Enum.DrawFlags.RoundCornersAll, 1)
+	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(12, 14, 18, 222), 8, Enum.DrawFlags.RoundCornersAll)
+	Render.FilledRect(Vec2(px + 2, py + 1), Vec2(px + w - 2, py + 2), Color(255, 255, 255, 16))
+	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, 32), 8, Enum.DrawFlags.RoundCornersAll, 1)
 	if (not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down() then
 		H.register_hit(px, py, w, h, "drag_bar", { ox = px, oy = py })
 	end
@@ -12979,7 +13038,7 @@ function H.draw_combo_bar(me, scr)
 		Render.FilledRect(Vec2(bx, by), Vec2(bx + btn_w, by + btn_h), bg, 5, Enum.DrawFlags.RoundCornersAll)
 		Render.Rect(Vec2(bx, by), Vec2(bx + btn_w, by + btn_h), active and Color(111, 214, 111, 220) or Color(255, 255, 255, 32), 5, Enum.DrawFlags.RoundCornersAll, 1)
 		local lbl = idx == 0 and "D" or tostring(idx)
-		local tsz = Render.TextSize(R.font_b, fsz, lbl)
+		local tsz = H.text_size(R.font_b, fsz, lbl)
 		Render.Text(R.font_b, fsz, lbl, Vec2(bx + (btn_w - tsz.x) * 0.5, by + (btn_h - tsz.y) * 0.5), Color(240, 240, 242, 255))
 		H.register_hit(bx, by, btn_w, btn_h, "select_slot", idx)
 	end
@@ -12989,14 +13048,14 @@ function H.draw_combo_bar(me, scr)
 	local e_bg = state.builder_open and Color(102, 181, 255, 80) or Color(255, 255, 255, 18)
 	Render.FilledRect(Vec2(ex, ey), Vec2(ex + btn_w, ey + btn_h), e_bg, 5, Enum.DrawFlags.RoundCornersAll)
 	local elbl = "+"
-	local esz = Render.TextSize(R.font_b, fsz, elbl)
+	local esz = H.text_size(R.font_b, fsz, elbl)
 	Render.Text(R.font_b, fsz, elbl, Vec2(ex + (btn_w - esz.x) * 0.5, ey + (btn_h - esz.y) * 0.5), Color(240, 240, 242, 255))
 	H.register_hit(ex, ey, btn_w, btn_h, "toggle_builder", true)
 
 	local cur_y = py + pad + btn_h
 	local v_txt = K.VERSION
 	local v_fsz = math.max(9, math.floor(10 * sc))
-	local vsz = Render.TextSize(R.font_n, v_fsz, v_txt)
+	local vsz = H.text_size(R.font_n, v_fsz, v_txt)
 	local v_drawn = false
 	if status_h > 0 then
 		local sn = state.active_slot == 0 and L("ivp_hud_dyn") or (L("ivp_hud_slot") .. " " .. state.active_slot)
@@ -13149,8 +13208,8 @@ function H.draw_builder(me, scr)
 	local px = H.clamp(math.floor(state.builder_pos.x), 8, math.max(8, scr.x - w - 8))
 	local py = H.clamp(math.floor(state.builder_pos.y), 8, math.max(8, scr.y - h - 8))
 	R.builder_rect = { x = px, y = py, w = w, h = h }
-	Render.Blur(Vec2(px, py), Vec2(px + w, py + h), 0.95, 0.95, 10, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(14, 16, 18, 224), 10, Enum.DrawFlags.RoundCornersAll)
+	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(12, 14, 18, 236), 10, Enum.DrawFlags.RoundCornersAll)
+	Render.FilledRect(Vec2(px + 2, py + 1), Vec2(px + w - 2, py + 2), Color(255, 255, 255, 18))
 	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, 36), 10, Enum.DrawFlags.RoundCornersAll, 1)
 
 	local header_h = math.floor(28 * sc)
@@ -13161,7 +13220,7 @@ function H.draw_builder(me, scr)
 	local cx = px + w - pad - math.floor(18 * sc)
 	local cy = py + math.floor(5 * sc)
 	local v_fsz = math.max(9, math.floor(10 * sc))
-	local vsz = Render.TextSize(R.font_n, v_fsz, K.VERSION)
+	local vsz = H.text_size(R.font_n, v_fsz, K.VERSION)
 	Render.Text(R.font_n, v_fsz, K.VERSION, Vec2(cx - math.floor(8 * sc) - vsz.x, py + math.floor(8 * sc)), Color(150, 155, 165, 155))
 	Render.FilledRect(Vec2(cx, cy), Vec2(cx + math.floor(18 * sc), cy + math.floor(18 * sc)), Color(232, 98, 90, 90), 4, Enum.DrawFlags.RoundCornersAll)
 	Render.Text(R.font_b, math.floor(11 * sc), "X", Vec2(cx + math.floor(5 * sc), cy + math.floor(2 * sc)), Color(240, 240, 242, 255))
@@ -16558,18 +16617,74 @@ function H.draw_auto_ss(me, scr, now)
 	if (state.orb_lv and state.orb_lv.E or 0) <= 0 then return end
 
 	H.refresh_topbar_rects(me, scr, now)
-	local enemy_players = {}
-	for _, player in ipairs(Players.GetAll()) do
-		local ah = Player.GetAssignedHero(player)
-		if ah and not Entity.IsSameTeam(me, ah) and Entity.IsHero(ah) and not NPC.IsIllusion(ah) then
-			local ts = Player.GetPlayerTeamSlot(player)
-			if type(ts) == "number" and ts >= 0 and ts <= 4 then
-				enemy_players[#enemy_players + 1] = { hero = ah, slot = ts }
+	local cache = R.ss_bar_cache
+	if (not cache) or not R.ss_bar_cache_at or R.ss_bar_cache_at < 0 or (now - R.ss_bar_cache_at >= 0.10) or (now < R.ss_bar_cache_at) then
+		local enemy_players = {}
+		for _, player in ipairs(Players.GetAll()) do
+			local ah = Player.GetAssignedHero(player)
+			if ah and not Entity.IsSameTeam(me, ah) and Entity.IsHero(ah) and not NPC.IsIllusion(ah) then
+				local ts = Player.GetPlayerTeamSlot(player)
+				if type(ts) == "number" and ts >= 0 and ts <= 4 then
+					enemy_players[#enemy_players + 1] = { hero = ah, slot = ts }
+				end
 			end
 		end
+		table.sort(enemy_players, function(a, b) return a.slot < b.slot end)
+
+		local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
+		local ss_cd = ss_ab and Ability.GetCooldown(ss_ab) or 99
+		local ss_mana_ok = NPC.GetMana(me) >= 175
+		local ss_ready = ss_cd <= 0.1 and ss_mana_ok
+		local entries = {}
+		for _, ep in ipairs(enemy_players) do
+			local h = ep.hero
+			local alive = Entity.IsAlive(h)
+			local blocked = H.ss_target_blocked(h)
+			local tr = state.enemies[h]
+			local pos = tr and H.target_pos(h, tr) or (not Entity.IsDormant(h) and Entity.GetAbsOrigin(h) or nil)
+			local split = pos and H.ss_split_count(me, pos, h) or 1
+			local raw_dmg = H.ss_raw_damage(me, h)
+			local dmg = raw_dmg / split
+			local eff_hp = alive and H.ss_eff_hp(h, 1.70) or 99999
+			local killable = alive and not blocked and ss_ready and dmg >= eff_hp
+			local bd_col = Color(255, 255, 255, 38)
+			local txt = "SS"
+			local txt_col = Color(220, 224, 232, 235)
+			if blocked then
+				bd_col = Color(232, 82, 82, 220)
+				txt = "OFF"
+				txt_col = Color(232, 98, 90, 240)
+			elseif not alive then
+				txt = "--"
+				txt_col = Color(130, 134, 142, 165)
+			elseif killable then
+				bd_col = Color(95, 235, 130, 245)
+				txt = split > 1 and ("K/" .. split) or "KILL"
+				txt_col = Color(115, 248, 150, 255)
+			elseif ss_cd > 0.1 then
+				txt = string.format("%ds", math.ceil(ss_cd))
+				txt_col = Color(175, 180, 190, 210)
+			elseif split > 1 then
+				bd_col = Color(255, 196, 110, 175)
+				txt = "x/" .. split
+				txt_col = Color(255, 210, 130, 240)
+			end
+			entries[#entries + 1] = {
+				hero = h,
+				slot = ep.slot,
+				alive = alive,
+				blocked = blocked,
+				killable = killable,
+				bd_col = bd_col,
+				txt = txt,
+				txt_col = txt_col,
+			}
+		end
+		cache = { entries = entries, ss_ready = ss_ready }
+		R.ss_bar_cache = cache
+		R.ss_bar_cache_at = now
 	end
-	if #enemy_players == 0 then return end
-	table.sort(enemy_players, function(a, b) return a.slot < b.slot end)
+	if not cache.entries or #cache.entries == 0 then return end
 
 	local sc = H.clamp(scr.y / 1080, 0.72, 1.35)
 	local fb_pw = 58 * sc
@@ -16580,10 +16695,7 @@ function H.draw_auto_ss(me, scr, now)
 	local on_right = Entity.GetTeamNum(me) == Enum.TeamNum.TEAM_RADIANT
 	local fb_x0 = on_right and (scr.x * 0.5 + fb_cg * 0.5) or (scr.x * 0.5 - fb_cg * 0.5 - fb_tw)
 
-	local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
-	local ss_cd = ss_ab and Ability.GetCooldown(ss_ab) or 99
-	local ss_mana_ok = NPC.GetMana(me) >= 175
-	local ss_ready = ss_cd <= 0.1 and ss_mana_ok
+	local ss_ready = cache.ss_ready
 	local bsc = sc * (ui.ss_quick_scale:Get() / 100)
 	local icon_sz = math.max(10, math.floor(14 * bsc))
 	local pill_h = math.max(14, math.floor(18 * bsc))
@@ -16592,7 +16704,7 @@ function H.draw_auto_ss(me, scr, now)
 	local y_off = math.floor(ui.ss_quick_y_off:Get() * sc)
 	local ss_img = H.img(K.SPELLS.sun_strike.icon)
 
-	for _, ep in ipairs(enemy_players) do
+	for _, ep in ipairs(cache.entries) do
 		local h = ep.hero
 		local slot = ep.slot
 		local rect = R.topbar_rects[slot]
@@ -16608,47 +16720,19 @@ function H.draw_auto_ss(me, scr, now)
 		local x = math.floor(px + (pw - pill_w) * 0.5)
 		local y = math.floor(py + ph + y_off)
 
-		local alive = Entity.IsAlive(h)
-		local blocked = H.ss_target_blocked(h)
-		local tr = state.enemies[h]
-		local hp = alive and Entity.GetHealth(h) or 0
-		local pos = tr and H.target_pos(h, tr) or (not Entity.IsDormant(h) and Entity.GetAbsOrigin(h) or nil)
-		local split = pos and H.ss_split_count(me, pos, h) or 1
-		local raw_dmg = H.ss_raw_damage(me, h)
-		local dmg = raw_dmg / split
-		local eff_hp = alive and H.ss_eff_hp(h, 1.70) or 99999
-		local killable = alive and not blocked and ss_ready and dmg >= eff_hp
-
+		local alive = ep.alive
+		local blocked = ep.blocked
+		local killable = ep.killable
 		local hovered = Input.IsCursorInRect(x, y, pill_w, pill_h)
-		local bg_col = Color(14, 16, 22, hovered and 235 or 198)
-		local bd_col = Color(255, 255, 255, 38)
-		local txt = "SS"
-		local txt_col = Color(220, 224, 232, 235)
-		if blocked then
-			bd_col = Color(232, 82, 82, 220)
-			txt = "OFF"
-			txt_col = Color(232, 98, 90, 240)
-		elseif not alive then
-			txt = "--"
-			txt_col = Color(130, 134, 142, 165)
-		elseif killable then
-			bg_col = Color(24, 62, 38, hovered and 245 or 215)
-			bd_col = Color(95, 235, 130, 245)
-			txt = split > 1 and ("K/" .. split) or "KILL"
-			txt_col = Color(115, 248, 150, 255)
-		elseif ss_cd > 0.1 then
-			txt = string.format("%ds", math.ceil(ss_cd))
-			txt_col = Color(175, 180, 190, 210)
-		elseif split > 1 then
-			bd_col = Color(255, 196, 110, 175)
-			txt = "x/" .. split
-			txt_col = Color(255, 210, 130, 240)
-		elseif hovered then
+		local bg_col = killable and Color(24, 62, 38, hovered and 245 or 224) or Color(12, 14, 18, hovered and 238 or 218)
+		local bd_col = ep.bd_col
+		local txt = ep.txt
+		local txt_col = ep.txt_col
+		if hovered and not blocked and alive and not killable and txt == "SS" then
 			bd_col = Color(255, 196, 110, 240)
 			txt_col = Color(255, 220, 150, 255)
 		end
 
-		Render.Blur(Vec2(x, y), Vec2(x + pill_w, y + pill_h), 0.85, 0.85, 5, Enum.DrawFlags.RoundCornersAll)
 		Render.FilledRect(Vec2(x, y), Vec2(x + pill_w, y + pill_h), bg_col, 5, Enum.DrawFlags.RoundCornersAll)
 		Render.Rect(Vec2(x, y), Vec2(x + pill_w, y + pill_h), bd_col, 5, Enum.DrawFlags.RoundCornersAll, killable and 1.6 or 1.0)
 		if ss_img then
@@ -16656,7 +16740,7 @@ function H.draw_auto_ss(me, scr, now)
 			Render.Image(ss_img, Vec2(x + 3, iy), Vec2(icon_sz, icon_sz), Color(255, 255, 255, (alive and not blocked and ss_ready) and 255 or 125), 3, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), (not alive or blocked) and 0.85 or 0)
 		end
 		local tx = x + 5 + icon_sz
-		local tsz = Render.TextSize(R.font_b, font_sz, txt)
+		local tsz = H.text_size(R.font_b, font_sz, txt)
 		local ty = y + math.floor((pill_h - tsz.y) * 0.5)
 		Render.Text(R.font_b, font_sz, txt, Vec2(tx + math.floor((pill_w - icon_sz - 7 - tsz.x) * 0.5), ty), txt_col)
 		H.register_hit(x, y, pill_w, pill_h, "ss_portrait", h)
@@ -17134,6 +17218,7 @@ function script.OnKeyEvent(data)
 									local nm = NPC.GetUnitName(th)
 									if nm then
 										state.ss_blocked[nm] = not state.ss_blocked[nm]
+										R.ss_bar_cache_at = -1
 									end
 								elseif is_lmb and Entity.IsAlive(th) then
 									local now = GameRules.GetGameTime()
@@ -17590,6 +17675,12 @@ function H.reset_match_state()
 	state.bears_at = 0
 	state.atk_target_by_unit = {}
 	state._boss_scan_at = nil
+	R.tsz_cache = {}
+	R.tsz_count = 0
+	R.bar_ab = {}
+	R.bar_ab_me = nil
+	R.ss_bar_cache = {}
+	R.ss_bar_cache_at = -1
 	state.last_order_at = 0
 	state.last_cast_at = 0
 	state.last_attack_at = 0
