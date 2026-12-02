@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.0.3** (`770894` bytes, SHA-256 `B8C3A1EB8082`)
+Latest Version: **v3.0.4** (`777292` bytes, SHA-256 `C868EBA081EA`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,12 +29,14 @@ Latest Version: **v3.0.3** (`770894` bytes, SHA-256 `B8C3A1EB8082`)
 
 ---
 
-## What's New in v3.0.3 / Что нового в v3.0.3
+## What's New in v3.0.4 / Что нового в v3.0.4
 
 ### Русский
-- Окно Что нового теперь нормально листается колёсиком, ползунком и стрелками
-- Авто-диспел Tornado теперь снимает с врагов ещё и Руну Щита
+- Усилена защита Tornado от союзной Дуэли Легиона, Хроно, Блэкхола и других ульт (включая замах союзника, траекторию ветров, отмену каста и авто-помощники)
+- В режиме Комбо по курсору герой больше не бежит в точку курсора и спокойно кидает дальние прокасты с безопасной дистанции
+- При подходе к дальним спеллам герой останавливается ровно на границе радиуса каста
 
 ### English
-- Fixed scrolling in the What's New window (mouse wheel, scrollbar drag, and arrows)
-- Auto-Dispel Tornado now strips Shield Rune from enemies as well
+- Hardened Tornado protection around ally Legion Duel, Chronosphere, Black Hole, and teamfight ultimates (windup, path, Cast Guard cancel, and auto-assists)
+- Combo-to-Cursor no longer walks into the cursor spot when idle, allowing safe long-range casts
+- When stepping in for long-range spells, Invoker now stops right at max cast range instead of walking closer

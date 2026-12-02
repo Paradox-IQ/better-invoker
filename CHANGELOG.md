@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.0.4
+
+### Русский
+- Усилена защита Tornado от союзной Дуэли Легиона, Хроно, Блэкхола и других ульт (включая замах союзника, траекторию ветров, отмену каста и авто-помощники)
+- В режиме Комбо по курсору герой больше не бежит в точку курсора и спокойно кидает дальние прокасты с безопасной дистанции
+- При подходе к дальним спеллам герой останавливается ровно на границе радиуса каста
+
+### English
+- Hardened Tornado protection around ally Legion Duel, Chronosphere, Black Hole, and teamfight ultimates (windup, path, Cast Guard cancel, and auto-assists)
+- Combo-to-Cursor no longer walks into the cursor spot when idle, allowing safe long-range casts
+- When stepping in for long-range spells, Invoker now stops right at max cast range instead of walking closer
+
 ## v3.0.3
 
 ### Русский

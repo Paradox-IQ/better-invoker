@@ -1573,18 +1573,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.3",
+	VERSION = "v3.0.4",
 	CHANGELOG = {
 		ru = {
-			"Окно Что нового теперь нормально листается колёсиком, ползунком и стрелками",
-			"Авто-диспел Tornado теперь снимает с врагов ещё и Руну Щита",
+			"Усилена защита Tornado от союзной Дуэли Легиона, Хроно, Блэкхола и других ульт (включая замах союзника, траекторию ветров, отмену каста и авто-помощники)",
+			"В режиме Комбо по курсору герой больше не бежит в точку курсора и спокойно кидает дальние прокасты с безопасной дистанции",
+			"При подходе к дальним спеллам герой останавливается ровно на границе радиуса каста",
 		},
 		en = {
-			"Fixed scrolling in the What's New window (mouse wheel, scrollbar drag, and arrows)",
-			"Auto-Dispel Tornado now strips Shield Rune from enemies as well",
+			"Hardened Tornado protection around ally Legion Duel, Chronosphere, Black Hole, and teamfight ultimates (windup, path, Cast Guard cancel, and auto-assists)",
+			"Combo-to-Cursor no longer walks into the cursor spot when idle, allowing safe long-range casts",
+			"When stepping in for long-range spells, Invoker now stops right at max cast range instead of walking closer",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.4",
+			ru = {
+				"Усилена защита Tornado от союзной Дуэли Легиона, Хроно, Блэкхола и других ульт (включая замах союзника, траекторию ветров, отмену каста и авто-помощники)",
+				"В режиме Комбо по курсору герой больше не бежит в точку курсора и спокойно кидает дальние прокасты с безопасной дистанции",
+				"При подходе к дальним спеллам герой останавливается ровно на границе радиуса каста",
+			},
+			en = {
+				"Hardened Tornado protection around ally Legion Duel, Chronosphere, Black Hole, and teamfight ultimates (windup, path, Cast Guard cancel, and auto-assists)",
+				"Combo-to-Cursor no longer walks into the cursor spot when idle, allowing safe long-range casts",
+				"When stepping in for long-range spells, Invoker now stops right at max cast range instead of walking closer",
+			},
+		},
 		{
 			ver = "v3.0.3",
 			ru = {
@@ -6309,6 +6324,7 @@ function H.update_enemies(me, now)
 				local is_hl_name = mn ~= nil and (
 					K.HARD_LOCK_MODS[mn]
 					or (mn:find("chronosphere") ~= nil and mn:find("speed") == nil)
+					or (mn:find("legion_commander_duel") ~= nil and mn:find("damage") == nil and mn:find("immune") == nil and mn:find("buff") == nil)
 					or (is_debuff and (mn:find("black_hole") ~= nil or mn:find("reverse_polarity") ~= nil))
 				)
 				local is_cc_name = mn ~= nil and is_debuff
@@ -6861,12 +6877,12 @@ function H.predict_intercept(me, target, proj_speed, cast_delay, now)
 	return p, t
 end
 
-function H.cluster_aim(me, target, base_pos, aoe_rad, max_shift_ratio, cc_only)
+function H.cluster_aim(me, target, base_pos, aoe_rad, max_shift_ratio, cc_only, avoid_locks)
 	if not base_pos or not target then return base_pos end
 	if ui.aoe_cluster and not ui.aoe_cluster:Get() then return base_pos end
 	local tp = H.target_pos(target, state.enemies[target])
 	if not tp then return base_pos end
-	local now = cc_only and GameRules.GetGameTime() or 0
+	local now = (cc_only or avoid_locks) and GameRules.GetGameTime() or 0
 	local sr = max_shift_ratio or 0.48
 	local best = base_pos
 	local best_d = math.huge
@@ -6875,11 +6891,18 @@ function H.cluster_aim(me, target, base_pos, aoe_rad, max_shift_ratio, cc_only)
 			and Entity.IsNPC(h) and Entity.IsAlive(h) and not Entity.IsDormant(h)
 			and Entity.IsHero(h) and not NPC.IsIllusion(h)
 		then
-			local cc_ok = (not cc_only)
+			local lock_skip = avoid_locks and (
+				(htr.teamfight_lock_end or 0) > now + 0.10
+				or (htr.hard_lock_end or 0) > now + 0.10
+				or htr.taunted
+				or (htr.curse_end or 0) > now + 0.10
+				or NPC.HasModifier(h, "modifier_legion_commander_duel")
+			)
+			local cc_ok = (not lock_skip) and ((not cc_only)
 				or (htr.disable_end or 0) > now + 0.25
 				or (htr.cyclone_end or 0) > now
 				or htr.ice_walled == true
-				or (htr.ms or 300) <= 240
+				or (htr.ms or 300) <= 240)
 			if cc_ok then
 				local hp = Entity.GetAbsOrigin(h)
 				if hp then
@@ -7709,7 +7732,7 @@ function H.aim_for_action(me, id, target, locked_point, now)
 	local lat = NetChannel.GetAvgLatency()
 	if id == "tornado" then
 		local p = H.predict_intercept(me, target, 1000, 0.05 + lat, now) or tp
-		return H.cluster_aim(me, target, p, 200), nil
+		return H.cluster_aim(me, target, p, 200, nil, false, true), nil
 	elseif id == "emp" then
 		local d = H.action_delay(me, "emp", 0) + lat
 		local p = H.predict_enemy_pos(target, d, now) or tp
@@ -8438,40 +8461,46 @@ function H.try_neutral_saves(me, in_combo, now)
 	return false
 end
 
-function H.should_cast_tornado(me, target, dist, tr, now)
-	if not target or not tr then return true end
-	if tr.invuln or tr.out_of_game then return false end
-	local cc_rem = math.max(0, (tr.non_cs_cc_end or 0) - now)
-	local cyclone_rem = math.max(0, (tr.cyclone_end or 0) - now)
-	local landing_rem = math.max(0, (tr.landing_end or 0) - now)
-	if cyclone_rem > 0.05 or landing_rem > 0.05 then return false end
-	if (tr.teamfight_lock_end or 0) > now + 0.15 or (tr.curse_end or 0) > now + 0.15 then return false end
-	if tr.channel_tp or tr.channel_spell then
-		if cc_rem > 0.25 then return false end
-		return true
-	end
-	if state.combo_did_cast and now < (state.no_tornado_until or 0) then return false end
-	if cc_rem > 0.25 or tr.taunted or (tr.hard_lock_end or 0) > now + 0.15 then return false end
-	if (tr.rooted or tr.is_hex or tr.nightmared or tr.frozen or tr.taunted or (tr.stunned and cc_rem > 0.18)) and cc_rem > 0.18 then
-		return false
-	end
-	local tp = H.target_pos(target, tr)
-	if not tp then return true end
+function H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now)
+	if not me then return false end
+	local t_now = now or GameRules.GetGameTime()
 	local mp = Entity.GetAbsOrigin(me)
-	local ux, uy, ulen = H.norm2d(tp.x - mp.x, tp.y - mp.y)
+	local tr = target and state.enemies[target] or nil
+	if target and Entity.IsNPC(target) then
+		if NPC.HasModifier(target, "modifier_legion_commander_duel")
+			or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_TAUNTED)
+		then
+			return true
+		end
+		if tr and ((tr.teamfight_lock_end or 0) > t_now + 0.10
+			or (tr.hard_lock_end or 0) > t_now + 0.10
+			or (tr.curse_end or 0) > t_now + 0.10
+			or tr.taunted)
+		then
+			return true
+		end
+	end
+	local ref_p = aim_pos or (target and H.target_pos(target, tr)) or nil
+	if not mp or not ref_p then return false end
+	local ux, uy, ulen = H.norm2d(ref_p.x - mp.x, ref_p.y - mp.y)
 	local wl = (state.orb_lv and state.orb_lv.W) or 1
-	local torn_r = math.min(1200 + 300 * wl, 3200)
+	local torn_r = math.max(1500, 1200 + 300 * wl) + 220
 	if ulen > 1 then
 		for eh, etr in pairs(state.enemies) do
 			if not etr.dormant and Entity.IsAlive(eh) and not NPC.IsIllusion(eh) then
-				if (etr.teamfight_lock_end or 0) > now + 0.15 or (etr.hard_lock_end or 0) > now + 0.15 or etr.taunted or (etr.curse_end or 0) > now + 0.15 then
+				local locked = (etr.teamfight_lock_end or 0) > t_now + 0.10
+					or (etr.hard_lock_end or 0) > t_now + 0.10
+					or (etr.curse_end or 0) > t_now + 0.10
+					or etr.taunted
+					or NPC.HasModifier(eh, "modifier_legion_commander_duel")
+				if locked then
 					local ep = H.target_pos(eh, etr)
 					if ep then
 						local dx, dy = ep.x - mp.x, ep.y - mp.y
 						local proj = dx * ux + dy * uy
 						local perp = math.abs(dx * (-uy) + dy * ux)
-						if proj > 0 and proj <= torn_r + 150 and perp <= 270 then
-							return false
+						if proj >= -220 and proj <= torn_r and perp <= 290 then
+							return true
 						end
 					end
 				end
@@ -8481,24 +8510,81 @@ function H.should_cast_tornado(me, target, dist, tr, now)
 	local my_team = Entity.GetTeamNum(me)
 	for _, ah in ipairs(Heroes.GetAll()) do
 		if ah ~= me and Entity.GetTeamNum(ah) == my_team and Entity.IsAlive(ah) and not NPC.IsIllusion(ah) then
-			if NPC.HasModifier(ah, "modifier_faceless_void_chronosphere_speed") or NPC.HasModifier(ah, "modifier_faceless_void_time_zone_effect") then
-				local ap = Entity.GetAbsOrigin(ah)
-				if ap then
-					if H.dist2d(ap, tp) <= 700 then
-						return false
+			local ap = Entity.GetAbsOrigin(ah)
+			if ap then
+				local un = NPC.GetUnitName(ah)
+				local block_r, ray_r = 0, 0
+				if un == "npc_dota_hero_legion_commander" then
+					local d_ab = NPC.GetAbility(ah, "legion_commander_duel")
+					if NPC.HasModifier(ah, "modifier_legion_commander_duel") or (d_ab and Ability.IsInAbilityPhase(d_ab)) then
+						block_r, ray_r = 440, 310
+					end
+				elseif un == "npc_dota_hero_faceless_void" or NPC.HasModifier(ah, "modifier_faceless_void_chronosphere_speed") or NPC.HasModifier(ah, "modifier_faceless_void_time_zone_effect") then
+					local c_ab = NPC.GetAbility(ah, "faceless_void_chronosphere")
+					if NPC.HasModifier(ah, "modifier_faceless_void_chronosphere_speed")
+						or NPC.HasModifier(ah, "modifier_faceless_void_time_zone_effect")
+						or (c_ab and Ability.IsInAbilityPhase(c_ab))
+					then
+						block_r, ray_r = 700, 380
+					end
+				else
+					local check_ab, br, rr = nil, 0, 0
+					if un == "npc_dota_hero_enigma" then check_ab, br, rr = "enigma_black_hole", 680, 360
+					elseif un == "npc_dota_hero_bane" then check_ab, br, rr = "bane_fiends_grip", 650, 320
+					elseif un == "npc_dota_hero_pudge" then check_ab, br, rr = "pudge_dismember", 420, 300
+					elseif un == "npc_dota_hero_shadow_shaman" then check_ab, br, rr = "shadow_shaman_shackles", 520, 300
+					elseif un == "npc_dota_hero_batrider" then check_ab, br, rr = "batrider_flaming_lasso", 420, 300
+					elseif un == "npc_dota_hero_axe" then check_ab, br, rr = "axe_berserkers_call", 420, 300
+					elseif un == "npc_dota_hero_magnataur" then check_ab, br, rr = "magnataur_reverse_polarity", 520, 340
+					elseif un == "npc_dota_hero_winter_wyvern" then check_ab, br, rr = "winter_wyvern_winters_curse", 650, 340
+					end
+					if check_ab then
+						local ab = NPC.GetAbility(ah, check_ab)
+						if ab and (Ability.IsInAbilityPhase(ab) or Ability.IsChannelling(ab)) then
+							block_r, ray_r = br, rr
+						end
+					end
+				end
+				if block_r > 0 then
+					if H.dist2d(ap, ref_p) <= block_r then
+						return true
 					end
 					if ulen > 1 then
 						local dx, dy = ap.x - mp.x, ap.y - mp.y
 						local proj = dx * ux + dy * uy
 						local perp = math.abs(dx * (-uy) + dy * ux)
-						if proj > 0 and proj <= torn_r + 150 and perp <= 380 then
-							return false
+						if proj >= -220 and proj <= torn_r and perp <= ray_r then
+							return true
 						end
 					end
 				end
 			end
 		end
 	end
+	return false
+end
+
+function H.should_cast_tornado(me, target, dist, tr, now)
+	if not target or not tr then return true end
+	if tr.invuln or tr.out_of_game then return false end
+	local cc_rem = math.max(0, (tr.non_cs_cc_end or 0) - now)
+	local cyclone_rem = math.max(0, (tr.cyclone_end or 0) - now)
+	local landing_rem = math.max(0, (tr.landing_end or 0) - now)
+	if cyclone_rem > 0.05 or landing_rem > 0.05 then return false end
+	local tp = H.target_pos(target, tr)
+	if H.tornado_unsafe_for_ally_lock(me, target, tp, now) then return false end
+	if tr.channel_tp or tr.channel_spell then
+		if cc_rem > 0.25 then return false end
+		return true
+	end
+	if state.combo_did_cast and now < (state.no_tornado_until or 0) then return false end
+	if cc_rem > 0.25 or tr.taunted or (tr.hard_lock_end or 0) > now + 0.15 then return false end
+	if (tr.rooted or tr.is_hex or tr.nightmared or tr.frozen or tr.taunted or (tr.stunned and cc_rem > 0.18)) and cc_rem > 0.18 then
+		return false
+	end
+	if not tp then return true end
+	local mp = Entity.GetAbsOrigin(me)
+	local my_team = Entity.GetTeamNum(me)
 	if state.combo_did_cast and not tr.dispel_buff then
 		local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 		if dist <= atk_r + 140 then
@@ -8597,6 +8683,10 @@ function H.should_cast_slot_tornado(me, target, dist, tr, now, prev_action, wave
 		return false
 	end
 	if not ui.smart_tornado:Get() then return true end
+	if H.tornado_unsafe_for_ally_lock(me, target, H.target_pos(target, tr), now) then
+		H.log("slot tornado skip: ally lock")
+		return false
+	end
 	if (tr.hard_lock_end or 0) > now + 0.35 or (tr.teamfight_lock_end or 0) > now + 0.35 then
 		H.log("slot tornado skip: hard lock")
 		return false
@@ -10074,7 +10164,9 @@ end
 function H.try_attack_or_move(me, target, now)
 	if H.is_ext_move_yielding(now) then return end
 	if not target then
-		H.move_step(me, nil, now)
+		if not state.locked_cursor then
+			H.move_step(me, nil, now)
+		end
 		return
 	end
 	local tr = state.enemies[target]
@@ -11256,7 +11348,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			if now - state.last_move_at >= 0.24 and H.queue_len() < 3 then
 				local atk_r_m = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 				local keep_m = (ui.hitrun:Get() and ui.keep_distance:Get() > 0) and math.min(atk_r_m - 25, atk_r_m * (ui.keep_distance:Get() / 100)) or math.min(atk_r_m - 40, 480)
-				local stop_d = math.max(60, math.min(cast_range - 45, keep_m))
+				local stop_d = math.max(60, math.min(cast_range - 35, math.max(keep_m, cast_range - 55)))
 				local move_dst = aim_pos
 				if dist_to_aim > stop_d + 20 then
 					local nx_r, ny_r = H.norm2d(mp.x - aim_pos.x, mp.y - aim_pos.y)
@@ -11351,6 +11443,15 @@ function H.tick_combo(me, target, is_cursor, now)
 		if ally_alac then
 			order_tgt = ally_alac
 		end
+	end
+	if action_id == "tornado" and not is_cursor and target and H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now) then
+		if not smart_injected and not state.wave.dynamic then
+			state.wave.idx = state.wave.idx + 1
+		else
+			state.no_tornado_until = math.max(state.no_tornado_until or 0, now + 0.45)
+		end
+		H.try_attack_or_move(me, target, now)
+		return true
 	end
 	if H.cast_order(me, action_id, order_tgt, aim_pos, aim_vec, use_pair) then
 		H.watch_cast_guard(action_id, ent, def, (not is_cursor) and target or nil, aim_pos, false, now)
@@ -11899,6 +12000,9 @@ function H.tick_cast_guard(me, now)
 			end
 		end
 	end
+	if not broken and cg.id == "tornado" and not cg.manual and cg.target and H.tornado_unsafe_for_ally_lock(me, cg.target, cg.pos, now) then
+		broken = true
+	end
 
 	if broken then
 		local player = Players.GetLocal()
@@ -12042,6 +12146,7 @@ function H.tick_anti_init(me, now)
 				local torn_ok = sid ~= "tornado" or (
 					(threat_tr.teamfight_lock_end or 0) <= now + 0.15
 					and (threat_tr.curse_end or 0) <= now + 0.15
+					and not H.tornado_unsafe_for_ally_lock(me, threat, Entity.GetAbsOrigin(threat), now)
 					and not H.enemy_under_active_ss(threat, threat_tr, now)
 				)
 				if torn_ok and best_d <= r and not H.shield_blocks_action(me, sid, ent, def, threat, threat_tr, now) and not (def.target == "enemy" and threat_tr.linken) then
@@ -12054,6 +12159,9 @@ function H.tick_anti_init(me, now)
 								if p_ai then
 									aim = p_ai
 								end
+							end
+							if sid == "tornado" and H.tornado_unsafe_for_ally_lock(me, threat, aim, t_now) then
+								return
 							end
 							if H.cast_order(me, sid, threat, aim, nil) then
 								H.watch_cast_guard(sid, ent, def, threat, aim, false, t_now)
@@ -12417,6 +12525,7 @@ function H.tick_automation(me, in_combo, now)
 					and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game
 					and (tr.hard_lock_end or 0) <= now + 0.25 and tr.disable_end <= now
 					and H.dist2d(mp, Entity.GetAbsOrigin(enemy)) <= max_r
+					and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now)
 				then
 					chaser = enemy
 					break
@@ -12428,8 +12537,12 @@ function H.tick_automation(me, in_combo, now)
 					H.queue_invoke(me, "tornado", false, function()
 						if H.is_target_eligible(chaser, me) then
 							local cp = Entity.GetAbsOrigin(chaser)
+							local t_now = GameRules.GetGameTime()
+							if H.tornado_unsafe_for_ally_lock(me, chaser, cp, t_now) then
+								return
+							end
 							if H.cast_order(me, "tornado", chaser, cp, nil) then
-								H.record_tornado_flight(me, chaser, cp, GameRules.GetGameTime(), true)
+								H.record_tornado_flight(me, chaser, cp, t_now, true)
 								H.mark_auto_order_tick()
 							end
 						end
@@ -12453,6 +12566,7 @@ function H.tick_automation(me, in_combo, now)
 						local torn_safe = sid ~= "tornado" or (
 							(tr.teamfight_lock_end or 0) <= now + 0.15
 							and (tr.curse_end or 0) <= now + 0.15
+							and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now)
 							and (tr.channel_tp or not H.enemy_under_active_ss(enemy, tr, now))
 						)
 						if need_cancel and torn_safe and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.dormant and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.15 then
@@ -12470,6 +12584,7 @@ function H.tick_automation(me, in_combo, now)
 											local torn_ok_now = sid ~= "tornado" or (
 												(tr_now.teamfight_lock_end or 0) <= t_now + 0.15
 												and (tr_now.curse_end or 0) <= t_now + 0.15
+												and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), t_now)
 												and (tr_now.channel_tp or not H.enemy_under_active_ss(enemy, tr_now, t_now))
 											)
 											local reach_now, fl_t = H.interrupt_can_reach(me, sid, ent, def, enemy, tr_now, w_tp, w_ch, t_now, true)
@@ -12512,11 +12627,14 @@ function H.tick_automation(me, in_combo, now)
 			local r = math.min(ui.dispel_range:Get(), H.spell_cast_range(me, ent, def, "tornado"))
 			local lat = NetChannel.GetAvgLatency()
 			for enemy, tr in pairs(state.enemies) do
-				if tr.dispel_buff and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.25 and (tr.teamfight_lock_end or 0) <= now + 0.15 and (tr.curse_end or 0) <= now + 0.15 and (tr.cc_end or 0) <= now + 0.35 and not H.enemy_under_active_ss(enemy, tr, now) and not tr.dormant and H.dist2d(mp, Entity.GetAbsOrigin(enemy)) <= r then
+				if tr.dispel_buff and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.25 and (tr.teamfight_lock_end or 0) <= now + 0.15 and (tr.curse_end or 0) <= now + 0.15 and (tr.cc_end or 0) <= now + 0.35 and not H.enemy_under_active_ss(enemy, tr, now) and not tr.dormant and H.dist2d(mp, Entity.GetAbsOrigin(enemy)) <= r and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now) then
 					H.queue_invoke(me, "tornado", false, function()
 						if H.is_target_eligible(enemy, me) then
 							local t_now = GameRules.GetGameTime()
 							local aim = H.predict_intercept(me, enemy, 1000, 0.05 + lat, t_now) or Entity.GetAbsOrigin(enemy)
+							if H.tornado_unsafe_for_ally_lock(me, enemy, aim, t_now) then
+								return
+							end
 							if H.cast_order(me, "tornado", enemy, aim, nil) then
 								H.watch_cast_guard("tornado", ent, def, enemy, aim, false, t_now)
 								H.record_tornado_flight(me, enemy, aim, t_now, true)
