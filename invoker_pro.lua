@@ -981,6 +981,45 @@ local localization = qLocalization.new({
 		ivp_upd_toast_ready = "[Better Invoker] Updated to %s! Reloading...",
 		ivp_upd_toast_avail = "[Better Invoker] New version %s is available",
 		ivp_upd_toast_latest = "[Better Invoker] Already on the latest version (%s)",
+		ivp_items_before_tornado = "Use Before Tornado",
+		ivp_items_before_tornado_tip = "Always cast checked items before Tornado instead of saving them for landing catch or waiting behind Tornado.",
+		ivp_root_in_hex = "Use Root in Hex",
+		ivp_root_in_hex_tip = "Allow stacking Rod of Atos / Gleipnir on an already hexed target instead of saving the root until Hex ends.",
+		ivp_icon_style = "Spell Icon Style",
+		ivp_icon_style_tip = "Choose Classic or Immortal spell icons (Sun Strike, Cataclysm, Tornado, Deafening Blast, Alacrity) for HUD panels and indicators.",
+		ivp_icon_classic = "Classic",
+		ivp_icon_immortal = "Immortal",
+		ivp_ss_time_offset = "SS Timing Offset",
+		ivp_ss_time_offset_tip = "Fine-tune Auto Sun Strike impact timing (negative = cast earlier, positive = wait slightly longer).",
+		ivp_cata_time_offset = "Cataclysm Timing Offset",
+		ivp_cata_time_offset_tip = "Fine-tune Auto Cataclysm impact timing (negative = cast earlier, positive = wait slightly longer).",
+		ivp_gear_ss_vis = "SS Visuals & Lethal Alerts",
+		ivp_ss_lethal_hp = "Lethal / Remaining HP on Enemy Bar",
+		ivp_ss_lethal_hp_tip = "Show LETHAL badge or remaining HP after Sun Strike above enemy hero health bars (works even when Auto-SS is off).",
+		ivp_ss_hp_only_lethal = "Show Only When Lethal",
+		ivp_ss_hp_only_lethal_tip = "Hide the HP badge unless Sun Strike deals lethal damage (including cooldown countdown when on CD).",
+		ivp_ss_hp_scale = "HP Badge Scale",
+		ivp_ss_hp_off_y = "HP Badge Y Offset",
+		ivp_ss_predict_ring = "Predict Landing Circle",
+		ivp_ss_predict_ring_tip = "Draw the predicted Sun Strike impact zone on the ground under moving or controlled enemies.",
+		ivp_ss_predict_style = "Circle Style",
+		ivp_ss_ring_solid = "Solid",
+		ivp_ss_ring_glow = "Glow",
+		ivp_ss_ring_dotted = "Dotted",
+		ivp_ss_predict_only_lethal = "Circle Only When Lethal",
+		ivp_ss_predict_only_lethal_tip = "Draw the predicted Sun Strike circle only if Sun Strike is lethal for that hero.",
+		ivp_ss_predict_color = "Circle Color",
+		ivp_ss_notif_enable = "Lethal SS Alerts",
+		ivp_ss_notif_enable_tip = "Notify when a visible enemy hero can be killed by Sun Strike while SS is ready (great for Legit play).",
+		ivp_ss_notif_side = "Side Clickable Notification",
+		ivp_ss_notif_side_tip = "Show native side toast alert (clicking it jumps camera to target).",
+		ivp_ss_notif_chat = "Local Chat Alert",
+		ivp_ss_notif_chat_tip = "Print a client-only lethal alert line in chat.",
+		ivp_ss_notif_dur = "Alert Duration",
+		ivp_ss_notif_until_min = "Disable Alerts After (min)",
+		ivp_ss_notif_until_min_tip = "Automatically stop lethal alerts after this match minute (0 = always active).",
+		ivp_ss_notif_tag = "LETHAL SS",
+		ivp_ss_notif_chat_fmt = "[Better Invoker] Sun Strike lethal on %s (%d HP)",
 	},
 	ru = {
 		ivp_group_hero = "Настройки героя",
@@ -1654,6 +1693,45 @@ local localization = qLocalization.new({
 		ivp_upd_toast_ready = "[Better Invoker] Обновлён до %s! Перезагрузка...",
 		ivp_upd_toast_avail = "[Better Invoker] Доступна новая версия %s",
 		ivp_upd_toast_latest = "[Better Invoker] У вас уже последняя версия (%s)",
+		ivp_items_before_tornado = "Юзать до Tornado",
+		ivp_items_before_tornado_tip = "Всегда применять отмеченные предметы до Tornado, не придерживая их под приземление или за Торнадо.",
+		ivp_root_in_hex = "Рут поверх Hex",
+		ivp_root_in_hex_tip = "Разрешить накидывать Rod of Atos / Gleipnir прямо в активный Hex, не дожидаясь его окончания.",
+		ivp_icon_style = "Стиль иконок скиллов",
+		ivp_icon_style_tip = "Выбор между классическими и Immortal иконками (Sun Strike, Cataclysm, Tornado, Deafening Blast, Alacrity) в панелях и индикаторах.",
+		ivp_icon_classic = "Классический",
+		ivp_icon_immortal = "Immortal",
+		ivp_ss_time_offset = "Сдвиг тайминга SS",
+		ivp_ss_time_offset_tip = "Точная подстройка момента удара Авто Sun Strike (отрицательное = кидать раньше, положительное = чуть позже).",
+		ivp_cata_time_offset = "Сдвиг тайминга Cataclysm",
+		ivp_cata_time_offset_tip = "Точная подстройка момента удара Авто Cataclysm (отрицательное = кидать раньше, положительное = чуть позже).",
+		ivp_gear_ss_vis = "Визуалы и летал-алерты SS",
+		ivp_ss_lethal_hp = "Индикатор летала / HP над врагом",
+		ivp_ss_lethal_hp_tip = "Показывать бейдж LETHAL или остаток HP после Sun Strike над полоской здоровья врага (работает даже с выключенным Авто-SS).",
+		ivp_ss_hp_only_lethal = "Только при летале",
+		ivp_ss_hp_only_lethal_tip = "Показывать бейдж на HP-баре только когда Sun Strike убивает цель (или с таймером КД, если SS в перезарядке).",
+		ivp_ss_hp_scale = "Размер бейджа на HP",
+		ivp_ss_hp_off_y = "Смещение бейджа по Y",
+		ivp_ss_predict_ring = "Круг предикта приземления",
+		ivp_ss_predict_ring_tip = "Рисовать предполагаемую зону удара Sun Strike на земле под движущимися или законтроленными врагами.",
+		ivp_ss_predict_style = "Стиль круга",
+		ivp_ss_ring_solid = "Сплошной",
+		ivp_ss_ring_glow = "Свечение",
+		ivp_ss_ring_dotted = "Пунктир",
+		ivp_ss_predict_only_lethal = "Круг только при летале",
+		ivp_ss_predict_only_lethal_tip = "Показывать круг предикта только если Sun Strike убивает эту цель.",
+		ivp_ss_predict_color = "Цвет круга",
+		ivp_ss_notif_enable = "Уведомления о летале SS",
+		ivp_ss_notif_enable_tip = "Оповещать, когда видимого вражеского героя можно добить с готового Sun Strike (удобно для легитной игры).",
+		ivp_ss_notif_side = "Боковое кликабельное уведомление",
+		ivp_ss_notif_side_tip = "Показывать системный тост сбоку (клик переносит камеру на цель).",
+		ivp_ss_notif_chat = "Писать в локальный чат",
+		ivp_ss_notif_chat_tip = "Выводить уведомление о летале локально в чат (видите только вы).",
+		ivp_ss_notif_dur = "Длительность уведомления",
+		ivp_ss_notif_until_min = "Отключать после (мин)",
+		ivp_ss_notif_until_min_tip = "Автоматически отключать уведомления после указанной минуты матча (0 = без ограничения).",
+		ivp_ss_notif_tag = "ЛЕТАЛ SS",
+		ivp_ss_notif_chat_fmt = "[Better Invoker] Sun Strike убивает %s (%d HP)",
 	},
 })
 
@@ -1663,16 +1741,41 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.11",
+	VERSION = "v3.1.0",
 	CHANGELOG = {
 		ru = {
-			"Исправлен Hit & Run в комбо: скрипт больше не спамит приказом атаки каждые 0.16с прямо посреди замаха (особенно заметно на ранних уровнях и под замедлением скорости атаки вроде Dual Breath Джакиро) и не сбивает замах сменой цели или шагом, плюс корректно двигается при обезоруживании",
+			"Умная защита 2-го слота (F) и 2-шаговый подъём в Динамике: скрипт больше не перезаписывает готовый Метеор, SS, Cataclysm или EMP при вызове сетапа - либо сразу даёт готовый спелл, либо перекладывает его в D с нулевым КД Invoke и поднимает цель в Tornado",
+			"Визуальный ассистент Sun Strike и летал-уведомления (шестерёнка у визуалов SS): бейдж летала / остатка HP над врагом, круг предикта на земле (Сплошной / Свечение / Пунктир) и кликабельные уведомления о летале с лимитом по минуте матча - работают даже с выключенным Авто-SS для легитной игры",
+			"Защита от лишнего перепризыва Forged Spirit в Динамике: учитывает реальный максимум духов от Q/E (1/2/3) и не тратит Invoke, если все духи уже живы рядом с боем (в пределах 1000)",
+			"Тонкий порядок предметов в Условиях: настройка 'Юзать до Tornado' и опция 'Рут поверх Hex' для накидывания Atos/Gleipnir в хекс",
+			"Раздельная подстройка тайминга для Авто Sun Strike и Авто Cataclysm (-0.35s .. +0.15s) и переключатель классических / Immortal иконок в панелях",
 		},
 		en = {
-			"Fixed Hit & Run in combos: stops re-sending attack orders every 0.16s mid-windup (especially noticeable at low Attack Speed or under slows like Jakiro's Dual Breath), prevents movement/target switches from canceling an active swing before projectile launch, and moves cleanly while disarmed",
+			"Dynamic Slot-2 (F) Protection & 2-Step Tornado Lift Plan: stops overwriting a ready Meteor, SS, Cataclysm, or EMP when invoking setup - either casts the ready slot first or free-swaps it to D (0s Invoke CD) before lifting into Tornado",
+			"Sun Strike Visual Assistant & Lethal Alerts (gear on SS Visuals): enemy HP-bar lethal/remaining-HP badge, ground prediction ring (Solid / Glow / Dotted), and clickable lethal alerts with local chat option and match-minute cutoff - works even with Auto-SS off for Legit play",
+			"Smart Forged Spirit respawn guard in Dynamic: checks live Q/E spirit cap (1/2/3) and skips wasting Invoke when max spirits are already alive within 1000u of the fight",
+			"Granular Item Ordering in Item Conditions: added 'Use Before Tornado' item list and 'Use Root in Hex' toggle",
+			"Separate Timing Offset sliders for Auto Sun Strike and Auto Cataclysm (-0.35s .. +0.15s), plus a Classic / Immortal spell icon style switch for HUD panels",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.0",
+			ru = {
+				"Умная защита 2-го слота (F) и 2-шаговый подъём в Динамике: скрипт больше не перезаписывает готовый Метеор, SS, Cataclysm или EMP при вызове сетапа - либо сразу даёт готовый спелл, либо перекладывает его в D с нулевым КД Invoke и поднимает цель в Tornado",
+				"Визуальный ассистент Sun Strike и летал-уведомления (шестерёнка у визуалов SS): бейдж летала / остатка HP над врагом, круг предикта на земле (Сплошной / Свечение / Пунктир) и кликабельные уведомления о летале с лимитом по минуте матча - работают даже с выключенным Авто-SS для легитной игры",
+				"Защита от лишнего перепризыва Forged Spirit в Динамике: учитывает реальный максимум духов от Q/E (1/2/3) и не тратит Invoke, если все духи уже живы рядом с боем (в пределах 1000)",
+				"Тонкий порядок предметов в Условиях: настройка 'Юзать до Tornado' и опция 'Рут поверх Hex' для накидывания Atos/Gleipnir в хекс",
+				"Раздельная подстройка тайминга для Авто Sun Strike и Авто Cataclysm (-0.35s .. +0.15s) и переключатель классических / Immortal иконок в панелях",
+			},
+			en = {
+				"Dynamic Slot-2 (F) Protection & 2-Step Tornado Lift Plan: stops overwriting a ready Meteor, SS, Cataclysm, or EMP when invoking setup - either casts the ready slot first or free-swaps it to D (0s Invoke CD) before lifting into Tornado",
+				"Sun Strike Visual Assistant & Lethal Alerts (gear on SS Visuals): enemy HP-bar lethal/remaining-HP badge, ground prediction ring (Solid / Glow / Dotted), and clickable lethal alerts with local chat option and match-minute cutoff - works even with Auto-SS off for Legit play",
+				"Smart Forged Spirit respawn guard in Dynamic: checks live Q/E spirit cap (1/2/3) and skips wasting Invoke when max spirits are already alive within 1000u of the fight",
+				"Granular Item Ordering in Item Conditions: added 'Use Before Tornado' item list and 'Use Root in Hex' toggle",
+				"Separate Timing Offset sliders for Auto Sun Strike and Auto Cataclysm (-0.35s .. +0.15s), plus a Classic / Immortal spell icon style switch for HUD panels",
+			},
+		},
 		{
 			ver = "v3.0.11",
 			ru = {
@@ -1957,6 +2060,13 @@ local K = {
 			delay = 0.05,
 			icon = "panorama/images/spellicons/invoker_deafening_blast_png.vtex_c",
 		},
+	},
+	IMMORTAL_ICONS = {
+		sun_strike = "panorama/images/spellicons/invoker/magus_apex/invoker_sun_strike_png.vtex_c",
+		cataclysm = "panorama/images/spellicons/invoker/magus_apex/invoker_sun_strike_png.vtex_c",
+		tornado = "panorama/images/spellicons/invoker/dark_artistry/invoker_tornado_png.vtex_c",
+		deafening_blast = "panorama/images/spellicons/invoker/dark_artistry/invoker_deafening_blast_png.vtex_c",
+		alacrity = "panorama/images/spellicons/invoker/immortal/invoker_alacrity_png.vtex_c",
 	},
 	ITEMS = {
 		hex = { menu = "Hex", names = { "item_sheepstick" }, target = "enemy", range = 800, delay = 0.02, icon = "panorama/images/items/sheepstick_png.vtex_c" },
@@ -2755,6 +2865,19 @@ do
 	ui.bkb_hp:ToolTip("ivp_bkb_hp_tip")
 	ui.hex_no_overlap = g_cond:Switch("ivp_hex_no_overlap", true, "\u{f017}")
 	ui.hex_no_overlap:ToolTip("ivp_hex_no_overlap_tip")
+	ui.root_in_hex = g_cond:Switch("ivp_root_in_hex", false, K.ITEMS.atos.icon)
+	ui.root_in_hex:ToolTip("ivp_root_in_hex_tip")
+	ui.items_before_tornado = g_cond:MultiSelect("ivp_items_before_tornado", {
+		{ "Hex", K.ITEMS.hex.icon, false },
+		{ "Orchid", K.ITEMS.orchid.icon, false },
+		{ "Bloodthorn", K.ITEMS.bloodthorn.icon, false },
+		{ "Rod of Atos", K.ITEMS.atos.icon, false },
+		{ "Gleipnir", K.ITEMS.gleipnir.icon, false },
+		{ "Nullifier", K.ITEMS.nullifier.icon, false },
+		{ "Ethereal Blade", K.ITEMS.ethereal.icon, false },
+	}, false)
+	ui.items_before_tornado:Icon("\u{f72e}")
+	ui.items_before_tornado:ToolTip("ivp_items_before_tornado_tip")
 	ui.mhammer_control_only = g_cond:Switch("ivp_mhammer_control_only", true, "\u{f0e7}")
 	ui.mhammer_control_only:ToolTip("ivp_mhammer_control_only_tip")
 	ui.refresher_min_cd = g_cond:Slider("ivp_refresher_min_cd", 1, 4, 2, "%d")
@@ -2889,6 +3012,9 @@ do
 	ui.cd_scale:Icon("\u{f065}")
 	ui.cd_style = g_cd:Combo("ivp_cd_style", { "ivp_style_classic", "ivp_style_rounded", "ivp_style_titan" }, 2)
 	ui.cd_style:Icon("\u{f53f}")
+	ui.icon_style = g_cd:Combo("ivp_icon_style", { "ivp_icon_classic", "ivp_icon_immortal" }, 0)
+	ui.icon_style:Icon("\u{f03e}")
+	ui.icon_style:ToolTip("ivp_icon_style_tip")
 	ui.cd_click_invoke = g_cd:Switch("ivp_cd_click_invoke", true, "\u{f245}")
 	ui.cd_click_invoke:ToolTip("ivp_cd_click_invoke_tip")
 	ui.cd_orient = g_cd:Combo("ivp_cd_orient", { "ivp_cd_orient_h", "ivp_cd_orient_v", "ivp_cd_orient_g" }, 0)
@@ -3015,6 +3141,9 @@ do
 	ui.ss_safety_rad = g_ss:Slider("ivp_ss_safety_rad", 0, 1500, 550, "%d")
 	ui.ss_safety_rad:Icon("\u{f05b}")
 	ui.ss_safety_rad:ToolTip("ivp_ss_safety_rad_tip")
+	ui.ss_time_offset = g_ss:Slider("ivp_ss_time_offset", -0.35, 0.15, 0.00, "%.2f s")
+	ui.ss_time_offset:Icon("\u{f017}")
+	ui.ss_time_offset:ToolTip("ivp_ss_time_offset_tip")
 	ui.ss_in_invis = g_ss:Switch("ivp_ss_in_invis", false, "\u{f06e}")
 	ui.ss_in_invis:ToolTip("ivp_ss_in_invis_tip")
 	ui.ss_cam_move = g_ss:Switch("ivp_ss_cam_move", false, "\u{f03d}")
@@ -3031,6 +3160,33 @@ do
 	ui.ss_cam_cd:Icon("\u{f017}")
 	ui.ss_cam_cd:ToolTip("ivp_ss_cam_cd_tip")
 	ui.ss_visual = g_ss:Switch("ivp_ss_visual", true, "\u{f06e}")
+	local g_ssv = ui.ss_visual:Gear("ivp_gear_ss_vis")
+	ui.ss_lethal_hp = g_ssv:Switch("ivp_ss_lethal_hp", false, "\u{f21e}")
+	ui.ss_lethal_hp:ToolTip("ivp_ss_lethal_hp_tip")
+	ui.ss_hp_only_lethal = g_ssv:Switch("ivp_ss_hp_only_lethal", false, "\u{f54c}")
+	ui.ss_hp_only_lethal:ToolTip("ivp_ss_hp_only_lethal_tip")
+	ui.ss_hp_scale = g_ssv:Slider("ivp_ss_hp_scale", 70, 160, 100, "%d%%")
+	ui.ss_hp_scale:Icon("\u{f065}")
+	ui.ss_hp_off_y = g_ssv:Slider("ivp_ss_hp_off_y", -120, 40, -38, "%d")
+	ui.ss_hp_off_y:Icon("\u{f338}")
+	ui.ss_predict_ring = g_ssv:Switch("ivp_ss_predict_ring", false, "\u{f140}")
+	ui.ss_predict_ring:ToolTip("ivp_ss_predict_ring_tip")
+	ui.ss_predict_style = g_ssv:Combo("ivp_ss_predict_style", { "ivp_ss_ring_solid", "ivp_ss_ring_glow", "ivp_ss_ring_dotted" }, 1)
+	ui.ss_predict_style:Icon("\u{f53f}")
+	ui.ss_predict_only_lethal = g_ssv:Switch("ivp_ss_predict_only_lethal", true, "\u{f54c}")
+	ui.ss_predict_only_lethal:ToolTip("ivp_ss_predict_only_lethal_tip")
+	ui.ss_predict_color = g_ssv:ColorPicker("ivp_ss_predict_color", Color(255, 112, 68, 215))
+	ui.ss_notif_enable = g_ssv:Switch("ivp_ss_notif_enable", false, "\u{f0f3}")
+	ui.ss_notif_enable:ToolTip("ivp_ss_notif_enable_tip")
+	ui.ss_notif_side = g_ssv:Switch("ivp_ss_notif_side", true, "\u{f0a1}")
+	ui.ss_notif_side:ToolTip("ivp_ss_notif_side_tip")
+	ui.ss_notif_chat = g_ssv:Switch("ivp_ss_notif_chat", false, "\u{f075}")
+	ui.ss_notif_chat:ToolTip("ivp_ss_notif_chat_tip")
+	ui.ss_notif_dur = g_ssv:Slider("ivp_ss_notif_dur", 3.0, 10.0, 4.5, "%.1f s")
+	ui.ss_notif_dur:Icon("\u{f017}")
+	ui.ss_notif_until_min = g_ssv:Slider("ivp_ss_notif_until_min", 0, 60, 0, "%d min")
+	ui.ss_notif_until_min:Icon("\u{f252}")
+	ui.ss_notif_until_min:ToolTip("ivp_ss_notif_until_min_tip")
 	ui.ss_quick_bar = g_ss:Switch("ivp_ss_quick_bar", true, "\u{f0c0}")
 	ui.ss_quick_bar:ToolTip("ivp_ss_quick_bar_tip")
 	local g_ssqb = ui.ss_quick_bar:Gear("ivp_gear_ss_quick_bar")
@@ -3071,6 +3227,9 @@ do
 	ui.cata_self_invoke = g_cata:Switch("ivp_cata_self_invoke", true, "\u{f021}")
 	ui.cata_tornado = g_cata:Switch("ivp_cata_tornado", true, K.SPELLS.tornado.icon)
 	ui.cata_refresher = g_cata:Switch("ivp_cata_refresher", false, K.ITEMS.refresher.icon)
+	ui.cata_time_offset = g_cata:Slider("ivp_cata_time_offset", -0.35, 0.15, 0.00, "%.2f s")
+	ui.cata_time_offset:Icon("\u{f017}")
+	ui.cata_time_offset:ToolTip("ivp_cata_time_offset_tip")
 
 	ui.ss_ally_skills = g_ss_flt:MultiSelect("ivp_ss_ally_skills", {}, true)
 	ui.ss_ally_skills:Icon("\u{f0c0}")
@@ -3480,6 +3639,10 @@ local state = {
 	own_tornado_cast_at = 0,
 	binds_hero_sig = nil,
 	tornado_missed = nil,
+	slot2_swap_cd = 0,
+	lift_plan = nil,
+	ss_notif_scan_at = 0,
+	ss_notif_cd = {},
 	ss_cam_last_at = -99,
 	ss_cam_session = nil,
 	ss_cam_pending_cast = nil,
@@ -3565,6 +3728,8 @@ local function refresh_disabled()
 	ui.neutral_off:Disabled(not neu_on)
 	ui.neutral_def:Disabled(not neu_on)
 	ui.mhammer_control_only:Disabled(not on or not ui.items_enable:Get())
+	ui.root_in_hex:Disabled(not on or not ui.items_enable:Get())
+	ui.items_before_tornado:Disabled(not on or not ui.items_enable:Get())
 	ui.blink_mode:Disabled(not on or not ui.items_enable:Get())
 	ui.blink_safe_dist:Disabled(not on or not ui.items_enable:Get() or ui.blink_mode:Get() == 0)
 	local orbs_on = on and ui.auto_orbs:Get()
@@ -3580,6 +3745,7 @@ local function refresh_disabled()
 	ui.cd_panel:Disabled(not on)
 	ui.cd_scale:Disabled(not on or not ui.cd_panel:Get())
 	ui.cd_style:Disabled(not on or not ui.cd_panel:Get())
+	ui.icon_style:Disabled(not on)
 	ui.cd_click_invoke:Disabled(not on or not ui.cd_panel:Get())
 	ui.cd_orient:Disabled(not on or not ui.cd_panel:Get())
 	ui.cd_format:Disabled(not on or not ui.cd_panel:Get())
@@ -3635,6 +3801,7 @@ local function refresh_disabled()
 	ui.ss_dodge_pause:Disabled(not ss_on or not ui.ss_moving:Get())
 	ui.ss_steady_check:Disabled(not ss_on or not ui.ss_moving:Get())
 	ui.ss_safety_rad:Disabled(not ss_on)
+	ui.ss_time_offset:Disabled(not ss_on)
 	ui.ss_in_invis:Disabled(not ss_on)
 	ui.ss_cam_move:Disabled(not ss_on)
 	ui.ss_cam_only:Disabled(not ss_on)
@@ -3642,6 +3809,20 @@ local function refresh_disabled()
 	ui.ss_cam_return_delay:Disabled(not ss_on or not ui.ss_cam_move:Get() or not ui.ss_cam_return:Get())
 	ui.ss_cam_cd:Disabled(not ss_on or not ui.ss_cam_move:Get())
 	ui.ss_visual:Disabled(not on)
+	local ssv_on = on and ui.ss_visual:Get()
+	ui.ss_lethal_hp:Disabled(not ssv_on)
+	ui.ss_hp_only_lethal:Disabled(not ssv_on or not ui.ss_lethal_hp:Get())
+	ui.ss_hp_scale:Disabled(not ssv_on or not ui.ss_lethal_hp:Get())
+	ui.ss_hp_off_y:Disabled(not ssv_on or not ui.ss_lethal_hp:Get())
+	ui.ss_predict_ring:Disabled(not ssv_on)
+	ui.ss_predict_style:Disabled(not ssv_on or not ui.ss_predict_ring:Get())
+	ui.ss_predict_only_lethal:Disabled(not ssv_on or not ui.ss_predict_ring:Get())
+	ui.ss_predict_color:Disabled(not ssv_on or not ui.ss_predict_ring:Get())
+	ui.ss_notif_enable:Disabled(not ssv_on)
+	ui.ss_notif_side:Disabled(not ssv_on or not ui.ss_notif_enable:Get())
+	ui.ss_notif_chat:Disabled(not ssv_on or not ui.ss_notif_enable:Get())
+	ui.ss_notif_dur:Disabled(not ssv_on or not ui.ss_notif_enable:Get())
+	ui.ss_notif_until_min:Disabled(not ssv_on or not ui.ss_notif_enable:Get())
 	ui.ss_quick_bar:Disabled(not on)
 	ui.ss_quick_ctrl_rmb:Disabled(not on or not ui.ss_quick_bar:Get())
 	ui.ss_quick_y_off:Disabled(not on or not ui.ss_quick_bar:Get())
@@ -3657,6 +3838,7 @@ local function refresh_disabled()
 	ui.cata_self_invoke:Disabled(not cata_on)
 	ui.cata_tornado:Disabled(not cata_on)
 	ui.cata_refresher:Disabled(not cata_on)
+	ui.cata_time_offset:Disabled(not cata_on)
 	local ss_flt_on = ss_on or cata_on
 	ui.ss_ally_skills:Disabled(not ss_flt_on)
 	ui.ss_enemy_skills:Disabled(not ss_on or not ui.ss_controlled:Get() or not ui.ss_channel:Get())
@@ -3795,6 +3977,10 @@ ui.ss_channel:SetCallback(refresh_disabled)
 ui.ss_moving:SetCallback(refresh_disabled)
 ui.ss_cam_move:SetCallback(refresh_disabled)
 ui.ss_cam_return:SetCallback(refresh_disabled)
+ui.ss_visual:SetCallback(refresh_disabled)
+ui.ss_lethal_hp:SetCallback(refresh_disabled)
+ui.ss_predict_ring:SetCallback(refresh_disabled)
+ui.ss_notif_enable:SetCallback(refresh_disabled)
 ui.cata_enable:SetCallback(refresh_disabled)
 ui.auto_interrupt:SetCallback(refresh_disabled)
 ui.auto_ghost_hp:SetCallback(refresh_disabled)
@@ -3908,6 +4094,7 @@ do
 			ndef_def = ndef_def | (1 << (idx - 1))
 		end
 	end
+	local pre_torn_items = { "Hex", "Orchid", "Bloodthorn", "Rod of Atos", "Gleipnir", "Nullifier", "Ethereal Blade" }
 
 	local specs = {
 		{ k = "en", w = "enable", t = "b", def = true },
@@ -3937,6 +4124,8 @@ do
 		{ k = "be", w = "bkb_enemies", t = "i", min = 1, max = 5, def = 2 },
 		{ k = "bh", w = "bkb_hp", t = "i", min = 10, max = 90, def = 45 },
 		{ k = "hn", w = "hex_no_overlap", t = "b", def = true },
+		{ k = "rih", w = "root_in_hex", t = "b", def = false },
+		{ k = "ibt", w = "items_before_tornado", t = "m", items = pre_torn_items, def = 0 },
 		{ k = "mc", w = "mhammer_control_only", t = "b", def = true },
 		{ k = "rc", w = "refresher_min_cd", t = "i", min = 1, max = 4, def = 2 },
 		{ k = "bm", w = "blink_mode", t = "i", min = 0, max = 2, def = 0 },
@@ -3961,6 +4150,7 @@ do
 		{ k = "cp", w = "cd_panel", t = "b", def = true },
 		{ k = "cl", w = "cd_scale", t = "i", min = 70, max = 150, def = 100 },
 		{ k = "ct", w = "cd_style", t = "i", min = 0, max = 2, def = 2 },
+		{ k = "ics", w = "icon_style", t = "i", min = 0, max = 1, def = 0 },
 		{ k = "ci", w = "cd_click_invoke", t = "b", def = true },
 		{ k = "co", w = "cd_orient", t = "i", min = 0, max = 2, def = 0 },
 		{ k = "cr", w = "cd_format", t = "i", min = 0, max = 1, def = 0 },
@@ -3994,6 +4184,7 @@ do
 		{ k = "sdp", w = "ss_dodge_pause", t = "b", def = true },
 		{ k = "ssc", w = "ss_steady_check", t = "b", def = true },
 		{ k = "ssr", w = "ss_safety_rad", t = "i", min = 0, max = 1500, def = 550 },
+		{ k = "sto", w = "ss_time_offset", t = "f", min = -0.35, max = 0.15, def = 0.0, prec = 2 },
 		{ k = "siv", w = "ss_in_invis", t = "b", def = false },
 		{ k = "scv", w = "ss_cam_move", t = "b", def = false },
 		{ k = "sco", w = "ss_cam_only", t = "b", def = false },
@@ -4001,6 +4192,19 @@ do
 		{ k = "scd", w = "ss_cam_return_delay", t = "f", min = 1.0, max = 5.0, def = 2.5, prec = 1 },
 		{ k = "scc", w = "ss_cam_cd", t = "f", min = 0.5, max = 10.0, def = 3.0, prec = 1 },
 		{ k = "svs", w = "ss_visual", t = "b", def = true },
+		{ k = "slh", w = "ss_lethal_hp", t = "b", def = false },
+		{ k = "sho", w = "ss_hp_only_lethal", t = "b", def = false },
+		{ k = "shs", w = "ss_hp_scale", t = "i", min = 70, max = 160, def = 100 },
+		{ k = "shy", w = "ss_hp_off_y", t = "i", min = -120, max = 40, def = -38 },
+		{ k = "spr", w = "ss_predict_ring", t = "b", def = false },
+		{ k = "sps", w = "ss_predict_style", t = "i", min = 0, max = 2, def = 1 },
+		{ k = "spl", w = "ss_predict_only_lethal", t = "b", def = true },
+		{ k = "spc", w = "ss_predict_color", t = "c", def = { 255, 112, 68, 215 } },
+		{ k = "sne", w = "ss_notif_enable", t = "b", def = false },
+		{ k = "sns", w = "ss_notif_side", t = "b", def = true },
+		{ k = "snc", w = "ss_notif_chat", t = "b", def = false },
+		{ k = "snd", w = "ss_notif_dur", t = "f", min = 3.0, max = 10.0, def = 4.5, prec = 1 },
+		{ k = "snu", w = "ss_notif_until_min", t = "i", min = 0, max = 60, def = 0 },
 		{ k = "sqb", w = "ss_quick_bar", t = "b", def = true },
 		{ k = "sqr", w = "ss_quick_ctrl_rmb", t = "b", def = true },
 		{ k = "sqy", w = "ss_quick_y_off", t = "i", min = -10, max = 80, def = 22 },
@@ -4019,6 +4223,7 @@ do
 		{ k = "csi", w = "cata_self_invoke", t = "b", def = true },
 		{ k = "ctn", w = "cata_tornado", t = "b", def = true },
 		{ k = "crf", w = "cata_refresher", t = "b", def = false },
+		{ k = "cto", w = "cata_time_offset", t = "f", min = -0.35, max = 0.15, def = 0.0, prec = 2 },
 		{ k = "csf", w = "cata_use_skill_filter", t = "b", def = true },
 		{ k = "agh", w = "auto_ghost_hp", t = "b", def = false },
 		{ k = "ghp", w = "ghost_hp_pct", t = "i", min = 5, max = 50, def = 20 },
@@ -4160,6 +4365,13 @@ K.BUILTIN_FULL_PROFILES = {
 			ss_roshan = false,
 			ss_tormentor = false,
 			ss_visual = true,
+			ss_lethal_hp = true,
+			ss_hp_only_lethal = false,
+			ss_predict_ring = true,
+			ss_predict_only_lethal = true,
+			ss_notif_enable = true,
+			ss_notif_side = true,
+			ss_notif_chat = false,
 			ss_quick_bar = true,
 			auto_interrupt = false,
 			cata_enable = true,
@@ -4252,6 +4464,11 @@ K.BUILTIN_FULL_PROFILES = {
 			ss_cam_only = false,
 			ss_roshan = true,
 			ss_tormentor = true,
+			ss_visual = true,
+			ss_lethal_hp = true,
+			ss_hp_only_lethal = true,
+			ss_predict_ring = true,
+			ss_predict_only_lethal = true,
 			auto_interrupt = true,
 			interrupt_tp = true,
 			interrupt_channels = true,
@@ -4491,8 +4708,15 @@ function H.action_display_name(id)
 	return val
 end
 
+function H.spell_icon(id)
+	if ui.icon_style and ui.icon_style:Get() == 1 and K.IMMORTAL_ICONS and K.IMMORTAL_ICONS[id] then
+		return K.IMMORTAL_ICONS[id]
+	end
+	return K.SPELLS[id] and K.SPELLS[id].icon or nil
+end
+
 function H.action_icon(id)
-	if K.SPELLS[id] then return K.SPELLS[id].icon end
+	if K.SPELLS[id] then return H.spell_icon(id) end
 	if K.ITEMS[id] then return K.ITEMS[id].icon end
 	return nil
 end
@@ -10670,6 +10894,48 @@ function H.pick_cursor_cata_sync_target(me, cursor_pos, now)
 	return best
 end
 
+function H.should_respawn_forge(me, target, now)
+	if not me then return true end
+	local t_now = now or GameRules.GetGameTime()
+	H.refresh_my_summons(me, t_now, false)
+	local forges = (state.my_summons and state.my_summons.forges) or {}
+	local alive_cnt = 0
+	for _, u in ipairs(forges) do
+		if u and Entity.IsAlive(u) then
+			alive_cnt = alive_cnt + 1
+		end
+	end
+	local lv = state.orb_lv or H.orb_levels(me)
+	local min_qe = math.min(lv.Q or 0, lv.E or 0)
+	local max_cnt = (min_qe >= 8 and 3) or (min_qe >= 4 and 2) or 1
+	local ab = NPC.GetAbility(me, K.SPELLS.forge_spirit.ability)
+	if ab and Ability.GetLevelSpecialValueFor then
+		local qv = tonumber(Ability.GetLevelSpecialValueFor(ab, "extra_spirit_count_quas")) or 0
+		local ev = tonumber(Ability.GetLevelSpecialValueFor(ab, "extra_spirit_count_exort")) or 0
+		if qv > 0 and ev > 0 then
+			max_cnt = math.max(1, math.min(qv, ev))
+		end
+	end
+	if alive_cnt < max_cnt then
+		return true
+	end
+	local mp = Entity.GetAbsOrigin(me)
+	local tp = target and Entity.IsNPC(target) and not Entity.IsDormant(target) and Entity.GetAbsOrigin(target) or nil
+	for _, u in ipairs(forges) do
+		if u and Entity.IsAlive(u) then
+			local up = Entity.GetAbsOrigin(u)
+			if up then
+				local d_me = mp and H.dist2d(mp, up) or 9999
+				local d_tg = tp and H.dist2d(tp, up) or 9999
+				if d_me > 1000 and d_tg > 1000 then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
 function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 	if not H.dyn_spell_can_use(me, sid) then return false end
 	if sid == "ice_wall" and GameRules.GetGameTime() < (state.wall_skip_until or 0) then return false end
@@ -10720,7 +10986,13 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 		local atk_r_a = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 		return dist <= atk_r_a + 420 or H.is_blink_ready(me)
 	end
-	if sid == "forge_spirit" or sid == "sun_strike" or sid == "cataclysm" then
+	if sid == "forge_spirit" then
+		if not is_cursor and not H.should_respawn_forge(me, target, GameRules.GetGameTime()) then
+			return false
+		end
+		return true
+	end
+	if sid == "sun_strike" or sid == "cataclysm" then
 		return true
 	end
 	local slack = H.is_blink_ready(me) and 1160 or 60
@@ -10774,6 +11046,8 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 						local r = H.spell_cast_range(me, ent, def, id)
 						if dist <= r + 40 then
 							local item_ok = true
+							local force_pre_torn = defer_for_tornado and ui.items_before_tornado and ui.items_before_tornado:Get(def.menu) == true
+							local allow_root_in_hex = (id == "atos" or id == "gleipnir") and ui.root_in_hex and ui.root_in_hex:Get() and tr and tr.is_hex and hard_rem > 0.20
 							if is_ch_hammer then
 								local mh_d = H.hammer_total_delay(me, id)
 								local walk_t = math.max(0, dist - (r - 15)) / math.max(200, NPC.GetMoveSpeed(me) or 300)
@@ -10791,18 +11065,18 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 								end
 								item_ok = safe_chan and ctrl_win
 							elseif id == "hex" or id == "abyssal" then
-								if defer_for_tornado and not H.should_open_with_hard_cc_item(me, target, dist, tr, now, true) then
+								if defer_for_tornado and not force_pre_torn and not H.should_open_with_hard_cc_item(me, target, dist, tr, now, true) then
 									item_ok = false
 								elseif ui.hex_no_overlap:Get() and (hard_rem > 0.35 or air_rem > 0.20 or (cc_rem > 0.35 and not (tr and tr.ready_dispel))) then
 									item_ok = false
 								end
 							elseif id == "atos" or id == "gleipnir" then
-								if defer_for_tornado and not (tr and (tr.ready_escape or tr.ready_dispel or tr.channel_tp or tr.channel_spell)) then
+								if defer_for_tornado and not force_pre_torn and not (tr and (tr.ready_escape or tr.ready_dispel or tr.channel_tp or tr.channel_spell)) then
 									item_ok = false
-								elseif cc_rem > 0.35 or air_rem > 0.25 then
+								elseif air_rem > 0.25 or (cc_rem > 0.35 and not allow_root_in_hex) then
 									item_ok = false
 								else
-									if not (tr and (tr.linken or tr.lotus or tr.dormant)) then
+									if not (tr and (tr.linken or tr.lotus or tr.dormant or allow_root_in_hex)) then
 										if H.is_hud_item_enabled("hex", "off") or (explicit_skip and explicit_skip.hex) then
 											local ok_hx, ent_hx, def_hx = H.can_cast_action(me, "hex", false)
 											if ok_hx and ent_hx and def_hx and dist <= H.spell_cast_range(me, ent_hx, def_hx, "hex") + 40 then
@@ -10810,7 +11084,7 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 											end
 										end
 									end
-									if item_ok and tr and tr.ready_dispel and not (not tr.dormant and Entity.IsNPC(target) and NPC.IsSilenced(target)) then
+									if item_ok and not allow_root_in_hex and tr and tr.ready_dispel and not (not tr.dormant and Entity.IsNPC(target) and NPC.IsSilenced(target)) then
 										for _, sil_id in ipairs({ "hex", "bloodthorn", "orchid" }) do
 											if H.is_hud_item_enabled(sil_id, "off") then
 												local ok_s, ent_s, def_s = H.can_cast_action(me, sil_id, false)
@@ -10832,11 +11106,11 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 									end
 								end
 							elseif id == "bloodslinger" then
-								if defer_for_tornado or air_rem > 0.25 then
+								if (defer_for_tornado and not force_pre_torn) or air_rem > 0.25 then
 									item_ok = false
 								end
 							end
-							if item_ok and defer_for_tornado and (not is_ch_hammer) and id ~= "hex" and id ~= "abyssal" and id ~= "atos" and id ~= "gleipnir" and not H.should_open_with_hard_cc_item(me, target, dist, tr, now, true) then
+							if item_ok and defer_for_tornado and not force_pre_torn and (not is_ch_hammer) and id ~= "hex" and id ~= "abyssal" and id ~= "atos" and id ~= "gleipnir" and not H.should_open_with_hard_cc_item(me, target, dist, tr, now, true) then
 								item_ok = false
 							end
 							if item_ok and tr and tr.linken and def.target == "enemy" and not has_breaker and H.is_protected_from_linken(id) and not H.is_linken_breaker_enabled(id) then
@@ -11282,7 +11556,182 @@ function H.dyn_mana_skip_filler(me, sid, ctx, lv)
 	return false
 end
 
+function H.slot_ability_to_id(ab_name, want_cata, me)
+	if not ab_name then return nil end
+	if ab_name == "invoker_sun_strike" then
+		if want_cata and me and H.has_scepter(me) then
+			return "cataclysm"
+		end
+		return "sun_strike"
+	end
+	for id, def in pairs(K.SPELLS) do
+		if id ~= "cataclysm" and def.ability == ab_name then
+			return id
+		end
+	end
+	return nil
+end
+
+function H.evade_ratio(me, target, tr, sid, now)
+	if not target or not tr then return 0 end
+	local delay_s, eff_aoe
+	if sid == "sun_strike" or sid == "cataclysm" then
+		delay_s = 1.70
+		eff_aoe = 175
+	elseif sid == "chaos_meteor" then
+		delay_s = 1.30
+		eff_aoe = 260
+	elseif sid == "emp" then
+		delay_s = 2.90
+		eff_aoe = 675
+	else
+		return 0
+	end
+	if tr.channel_tp or tr.channel_spell then
+		return 0
+	end
+	local ctrl_end = math.max(tr.disable_end or 0, tr.cyclone_end or 0, tr.landing_end or 0)
+	local ctrl_win = math.max(0, ctrl_end - now)
+	if ctrl_win >= delay_s - 0.12 then
+		return 0
+	end
+	local ms = tr.ms or 320
+	if tr.ice_walled then
+		ms = math.min(ms, 115)
+	elseif tr.cold_snapped then
+		ms = ms * 0.65
+	end
+	if sid == "emp" and me and H.has_emp_shard(me) then
+		ms = math.max(0, ms - 150)
+	end
+	local escape_r = 0
+	local silenced = Entity.IsNPC(target) and not tr.dormant and NPC.IsSilenced(target)
+	local muted = Entity.IsNPC(target) and not tr.dormant and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_MUTED)
+	if (not tr.rooted) and (((not silenced) and tr.ready_ab_mobility) or ((not muted) and tr.ready_item_mobility)) then
+		escape_r = 450
+	end
+	local walk_t = math.max(0, delay_s - ctrl_win)
+	return (ms * walk_t + escape_r) / math.max(1, eff_aoe)
+end
+
+function H.is_slot2_high_value(sid)
+	return sid == "chaos_meteor" or sid == "sun_strike" or sid == "cataclysm" or sid == "emp" or sid == "deafening_blast" or sid == "tornado"
+end
+
+function H.slot2_spell_justified_now(me, target, tr, sid, dist, now, ctx, cyclone_rem, ctrl_rem, target_hp, overkill_low, ss_free_ok, cata_free_ok, lv)
+	if not sid or not target or not tr then return false end
+	if sid == "chaos_meteor" then
+		return (not overkill_low) and H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now, ctx)
+	elseif sid == "deafening_blast" then
+		return H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx)
+	elseif sid == "emp" then
+		return H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now)
+	elseif sid == "tornado" then
+		return H.should_cast_tornado(me, target, dist, tr, now)
+	elseif sid == "cataclysm" then
+		return cata_free_ok == true
+	elseif sid == "sun_strike" then
+		return ss_free_ok == true
+	end
+	return false
+end
+
+function H.apply_slot2_protection(me, target, tr, chosen_id, info, now)
+	if not info or not target or not tr or tr.invuln or tr.out_of_game or (info.air_rem or 0) > 0.05 then
+		return chosen_id, nil
+	end
+	if chosen_id and K.ITEMS[chosen_id] then
+		return chosen_id, nil
+	end
+	local dist = info.dist or 9999
+	if (tr.channel_tp or tr.channel_spell) and (chosen_id == "cold_snap" or chosen_id == "tornado") then
+		return chosen_id, nil
+	end
+	local lp = state.lift_plan
+	if lp then
+		local setup_def = K.SPELLS[lp.setup]
+		local pay_def = K.SPELLS[lp.payload]
+		local setup_inv = setup_def and state.d_name == setup_def.ability and state.f_name == (pay_def and pay_def.ability)
+		local in_swap = pay_def and state.d_name == pay_def.ability
+		local valid_lp = lp.target == target and now < (lp.expires or 0) and setup_def and pay_def
+			and (in_swap or setup_inv)
+			and H.can_dyn_spell(me, lp.setup, target, tr, false, dist)
+			and (lp.setup ~= "tornado" or H.should_cast_tornado(me, target, dist, tr, now))
+		if valid_lp then
+			return lp.setup, nil
+		else
+			state.lift_plan = nil
+		end
+	end
+
+	local lv = info.lv or state.orb_lv or H.orb_levels(me)
+	local ctx = info.ctx
+	local inv_cd = info.inv_cd or 99
+	local ctrl_rem = info.ctrl_rem or 0
+	local cyclone_rem = info.cyclone_rem or 0
+	local target_hp = info.target_hp or 9999
+	local overkill_low = info.overkill_low == true
+	local want_cata = info.want_cata == true
+	local ss_free_ok = info.ss_free_ok == true
+	local cata_free_ok = info.cata_free_ok == true
+	local f_sid = H.slot_ability_to_id(state.f_name, want_cata, me)
+	local d_sid = H.slot_ability_to_id(state.d_name, want_cata, me)
+
+	if (chosen_id == nil or chosen_id == "forge_spirit" or chosen_id == "alacrity")
+		and (f_sid == "chaos_meteor" or f_sid == "sun_strike" or f_sid == "cataclysm" or f_sid == "emp")
+		and ctrl_rem < 0.85
+		and not tr.immune
+		and H.can_dyn_spell(me, f_sid, target, tr, false, dist)
+		and not H.dyn_mana_skip_filler(me, f_sid, ctx, lv)
+		and H.evade_ratio(me, target, tr, f_sid, now) > 1.0
+		and H.can_dyn_spell(me, "tornado", target, tr, false, dist)
+		and H.should_cast_tornado(me, target, dist, tr, now)
+	then
+		chosen_id = "tornado"
+	end
+
+	if chosen_id and K.SPELLS[chosen_id] and not H.is_invoked(me, K.SPELLS[chosen_id].ability) then
+		if f_sid and H.is_slot2_high_value(f_sid)
+			and H.can_dyn_spell(me, f_sid, target, tr, false, dist)
+			and not H.dyn_mana_skip_filler(me, f_sid, ctx, lv)
+		then
+			if H.slot2_spell_justified_now(me, target, tr, f_sid, dist, now, ctx, cyclone_rem, ctrl_rem, target_hp, overkill_low, ss_free_ok, cata_free_ok, lv) then
+				return f_sid, nil
+			end
+			local is_delayed = (f_sid == "chaos_meteor" or f_sid == "sun_strike" or f_sid == "cataclysm" or f_sid == "emp")
+			local is_setup = (chosen_id == "tornado" or chosen_id == "cold_snap" or chosen_id == "ice_wall")
+			local d_busy = d_sid and H.is_slot2_high_value(d_sid) and H.can_dyn_spell(me, d_sid, target, tr, false, dist) and not H.dyn_mana_skip_filler(me, d_sid, ctx, lv)
+			if is_delayed and is_setup and not d_busy and inv_cd <= 0.05 and now >= (state.slot2_swap_cd or 0) and H.evade_ratio(me, target, tr, f_sid, now) > 1.0 then
+				local pay_id = (f_sid == "cataclysm" and "sun_strike" or f_sid)
+				state.lift_plan = {
+					target = target,
+					setup = chosen_id,
+					payload = pay_id,
+					expires = now + 2.20,
+				}
+				return chosen_id, pay_id
+			end
+		end
+	end
+	return chosen_id, nil
+end
+
 function H.build_dynamic_action(me, target, is_cursor, now)
+	local info = {}
+	local chosen_id = H.build_dynamic_action_core(me, target, is_cursor, now, info)
+	if is_cursor or not target then
+		return chosen_id, false
+	end
+	local tr = state.enemies[target]
+	if not tr or info.atk_finish_2 or tr.invuln or tr.out_of_game or (info.air_rem or 0) > 0.05 then
+		state.lift_plan = nil
+		return chosen_id, false
+	end
+	local final_id, swap_payload = H.apply_slot2_protection(me, target, tr, chosen_id, info, now)
+	return final_id, swap_payload or false
+end
+
+function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	local lv = state.orb_lv or H.orb_levels(me)
 	local tr = target and state.enemies[target] or nil
 	local invuln = tr and tr.invuln or false
@@ -11319,6 +11768,9 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 	local orb_sum = (lv.Q or 0) + (lv.W or 0) + (lv.E or 0)
 	local slow_invoke = (orb_sum < 15) or (inv_cd > 0.35)
 	if atk_finish_2 then
+		if dyn_info then
+			dyn_info.atk_finish_2 = true
+		end
 		return nil, false
 	end
 	local ctx = (not is_cursor and target and tr) and H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_rem, air_rem, ctrl_rem, now) or nil
@@ -11363,6 +11815,21 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 		ss_free_ok = (not sw_phase) and (not curse_hold) and (not cata_blocks_ss) and (not overkill_low)
 			and (not H.should_skip_ss_after_tornado_miss(target, tr, now))
 			and (not ui.smart_dyn_ss:Get() or ctrl_rem >= 1.1 or (target_held_or_still and (is_stationary or not tr.ready_escape)))
+	end
+
+	if dyn_info then
+		dyn_info.lv = lv
+		dyn_info.ctx = ctx
+		dyn_info.dist = dist
+		dyn_info.inv_cd = inv_cd
+		dyn_info.air_rem = air_rem
+		dyn_info.ctrl_rem = ctrl_rem
+		dyn_info.cyclone_rem = cyclone_rem
+		dyn_info.target_hp = target_hp
+		dyn_info.overkill_low = overkill_low
+		dyn_info.want_cata = want_cata
+		dyn_info.ss_free_ok = ss_free_ok
+		dyn_info.cata_free_ok = cata_free_ok
 	end
 
 	if not is_cursor and target then
@@ -12575,6 +13042,8 @@ function H.reset_combo_run()
 	state.locked_cursor = nil
 	state.tornado_flight = nil
 	state.tornado_missed = nil
+	state.lift_plan = nil
+	state.slot2_swap_cd = 0
 	state.active_emp = nil
 	state.active_meteor = nil
 	state.active_blast = nil
@@ -12970,7 +13439,15 @@ function H.tick_combo(me, target, is_cursor, now)
 	end
 
 	if state.wave.dynamic then
-		action_id = H.build_dynamic_action(me, target, is_cursor, now)
+		local dyn_swap
+		action_id, dyn_swap = H.build_dynamic_action(me, target, is_cursor, now)
+		if dyn_swap and H.queue_invoke(me, dyn_swap, true) then
+			state.slot2_swap_cd = now + 0.85
+			state.status_key = "ivp_st_invoke"
+			state.status_detail = H.action_display_name(dyn_swap)
+			H.try_attack_or_move(me, target, now)
+			return true
+		end
 		if not action_id then
 			local tr_d = target and state.enemies[target] or nil
 			local tp_d = (not is_cursor and target and tr_d) and H.target_pos(target, tr_d) or nil
@@ -15552,7 +16029,7 @@ function H.draw_ability_indicator(me)
 	local icon_a = math.floor(255 * am + 0.5)
 	for _, sid in ipairs({ d_id, f_id }) do
 		if sid then
-			local ih = H.img(K.SPELLS[sid].icon)
+			local ih = H.img(H.spell_icon(sid))
 			if ih then
 				Render.Image(ih, Vec2(cx, sy + pad_y), Vec2(sz, sz), Color(255, 255, 255, icon_a), irad, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
 			end
@@ -15560,7 +16037,7 @@ function H.draw_ability_indicator(me)
 		end
 	end
 	if q_id then
-		local ih = H.img(K.SPELLS[q_id].icon)
+		local ih = H.img(H.spell_icon(q_id))
 		if ih then
 			Render.Image(ih, Vec2(cx, sy + pad_y), Vec2(sz, sz), Color(255, 220, 120, icon_a), irad, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
 			Render.Rect(Vec2(cx, sy + pad_y), Vec2(cx + sz, sy + pad_y + sz), Color(255, 200, 80, math.floor(240 * am + 0.5)), irad, Enum.DrawFlags.RoundCornersAll, 1.5)
@@ -15637,7 +16114,7 @@ function H.draw_spell_bar(me, scr)
 		local inv = learned and (inv_slot ~= nil)
 		local queuing = state.invoke_q and state.invoke_q.spell_id == id
 		local cd = visible_cds[i] or 0
-		local ih = H.img(def.icon)
+		local ih = H.img(H.spell_icon(id))
 		local hov = Input.IsCursorInRect(ix, iy, sz, sz)
 		if ih then
 			Render.Image(ih, Vec2(ix, iy), Vec2(sz, sz), Color(255, 255, 255, learned and 255 or 130), round_icon, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), learned and 0.0 or 1.0)
@@ -18945,7 +19422,7 @@ function H.tick_auto_ss(me, in_combo, now)
 		local min_h = ui.cata_min_heroes:Get()
 		local need_inv_c = not H.is_invoked(me, "invoker_sun_strike")
 		local one_way_c = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
-		local c_lead = 1.75 + one_way_c + (need_inv_c and 0.14 or 0.0)
+		local c_lead = 1.75 + one_way_c + (need_inv_c and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
 		local cata_now, cata_future = H.eval_cata_targets(me, now, c_lead, cata_mode, manual_blocked)
 		if cata_future >= min_h and cata_future > cata_now then
 			return
@@ -18966,7 +19443,7 @@ function H.tick_auto_ss(me, in_combo, now)
 	if not manual_blocked and ui.ss_landing:Get() and ui.ss_land_tp:Get() then
 		local need_inv = not H.is_invoked(me, "invoker_sun_strike")
 		local one_way = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
-		local target_rem = 1.70 + 0.05 + one_way + (need_inv and 0.14 or 0.0)
+		local target_rem = 1.70 + 0.05 + one_way + (need_inv and 0.14 or 0.0) - (ui.ss_time_offset:Get() or 0)
 		local my_f = H.find_fountain_pos(me, false)
 		local en_f = H.find_fountain_pos(me, true)
 		if ui.ss_tp_start:Get() then
@@ -19074,7 +19551,7 @@ function H.tick_auto_ss(me, in_combo, now)
 
 	local need_inv_s = not H.is_invoked(me, "invoker_sun_strike")
 	local one_way_s = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
-	local s_lead = 1.75 + one_way_s + (need_inv_s and 0.14 or 0.0)
+	local s_lead = 1.75 + one_way_s + (need_inv_s and 0.14 or 0.0) - (ui.ss_time_offset:Get() or 0)
 	for h, tr in pairs(state.enemies) do
 		if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable and not H.ss_target_blocked(h) and not H.has_reincarnation_ready(h) and not (ui.umbrella_synergy:Get() and now < (tr.ext_cast_until or 0)) then
 			local pos = H.target_pos(h, tr)
@@ -19301,6 +19778,183 @@ function H.refresh_topbar_rects(me, scr, now)
 	end
 end
 
+function H.pretty_hero_name(unit_name)
+	if type(unit_name) ~= "string" then return "Hero" end
+	local raw = unit_name:gsub("^npc_dota_hero_", "")
+	local words = {}
+	for w in raw:gmatch("[^_]+") do
+		words[#words + 1] = w:sub(1, 1):upper() .. w:sub(2)
+	end
+	if #words == 0 then return unit_name end
+	return table.concat(words, " ")
+end
+
+function H.tick_ss_lethal_notif(me, now)
+	if not ui.ss_visual:Get() or not ui.ss_notif_enable:Get() then return end
+	if not ui.ss_notif_side:Get() and not ui.ss_notif_chat:Get() then return end
+	if (state.orb_lv and state.orb_lv.E or 0) <= 0 then return end
+	if now - (state.ss_notif_scan_at or 0) < 0.25 then return end
+	state.ss_notif_scan_at = now
+	local until_raw = ui.ss_notif_until_min:Get()
+	if until_raw > 0 then
+		local dota_t = (GameRules and GameRules.GetDOTATime and GameRules.GetDOTATime(false, false))
+			or math.max(0, now - ((GameRules and GameRules.GetGameStartTime and GameRules.GetGameStartTime()) or 0))
+		local turbo_mul = (GameRules and GameRules.GetGameMode and GameRules.GetGameMode() == Enum.GameMode.DOTA_GAMEMODE_TURBO) and 0.5 or 1.0
+		if (math.max(0, dota_t) / 60) > (until_raw * turbo_mul) then
+			return
+		end
+	end
+	local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
+	if not ss_ab or Ability.GetCooldown(ss_ab) > 0.10 or (NPC.GetMana(me) or 0) < 175 then
+		return
+	end
+	local dur = ui.ss_notif_dur:Get()
+	local notif_fn = _G and _G["Notification"]
+	local ss_img = H.spell_icon("sun_strike")
+	for h, tr in pairs(state.enemies) do
+		if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable
+			and not H.ss_target_blocked(h) and not H.has_reincarnation_ready(h)
+			and now >= (state.ss_notif_cd[h] or 0)
+		then
+			local pos = H.target_pos(h, tr)
+			if pos then
+				local aim = H.sun_strike_aim(me, h, tr, now) or pos
+				local split = H.ss_split_count(me, aim, h)
+				local dmg = H.ss_raw_damage(me, h) / split
+				local eff = H.ss_eff_hp(h, 1.75)
+				if dmg >= eff and not H.ss_allies_overkilling(me, h, dmg) then
+					state.ss_notif_cd[h] = now + dur + 6.0
+					local un = NPC.GetUnitName(h)
+					if ui.ss_notif_side:Get() and type(notif_fn) == "function" then
+						notif_fn({
+							duration = dur,
+							timer = dur,
+							hero = un,
+							secondary_image = ss_img,
+							secondary_text = L("ivp_ss_notif_tag"),
+							position = aim,
+						})
+					end
+					if ui.ss_notif_chat:Get() and Chat and type(Chat.Print) == "function" then
+						Chat.Print("ConsoleChat", string.format(L("ivp_ss_notif_chat_fmt"), H.pretty_hero_name(un), math.floor(Entity.GetHealth(h) or 0)))
+					end
+				end
+			end
+		end
+	end
+end
+
+function H.draw_ss_assist(me, scr, now)
+	if not ui.ss_visual:Get() then return end
+	if ui.hide_under_menu:Get() and Menu.Opened() then return end
+	if (state.orb_lv and state.orb_lv.E or 0) <= 0 then return end
+	local show_hp = ui.ss_lethal_hp:Get()
+	local show_ring = ui.ss_predict_ring:Get()
+	if not show_hp and not show_ring then return end
+
+	local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
+	local ss_cd = ss_ab and Ability.GetCooldown(ss_ab) or 99
+	local ss_ready = ss_cd <= 0.1 and (NPC.GetMana(me) or 0) >= 175
+	local ss_img = H.img(H.spell_icon("sun_strike"))
+	local sc = (ui.ss_hp_scale:Get() or 100) / 100
+	local icon_sz = math.max(10, math.floor(14 * sc + 0.5))
+	local fsz = math.max(9, math.floor(11 * sc + 0.5))
+	local pad_x = math.max(4, math.floor(5 * sc + 0.5))
+	local pad_y = math.max(2, math.floor(3 * sc + 0.5))
+	local ring_style = ui.ss_predict_style:Get()
+	local ring_col = ui.ss_predict_color:Get() or Color(255, 112, 68, 215)
+	local only_hp_lethal = ui.ss_hp_only_lethal:Get()
+	local only_ring_lethal = ui.ss_predict_only_lethal:Get()
+	local y_off = ui.ss_hp_off_y:Get() or -38
+
+	for h, tr in pairs(state.enemies) do
+		if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable then
+			local pos = H.target_pos(h, tr)
+			if pos then
+				local aim = H.sun_strike_aim(me, h, tr, now) or pos
+				local split = H.ss_split_count(me, aim, h)
+				local dmg = H.ss_raw_damage(me, h) / split
+				local eff = H.ss_eff_hp(h, 1.75)
+				local lethal = dmg >= eff
+				if show_ring and (not only_ring_lethal or lethal) then
+					if ring_style == 2 then
+						for k = 0, 11 do
+							local a1 = (k / 12) * (math.pi * 2)
+							local a2 = ((k + 0.52) / 12) * (math.pi * 2)
+							local sp1 = Render.WorldToScreen(Vector(aim.x + math.cos(a1) * 175, aim.y + math.sin(a1) * 175, aim.z + 10))
+							local sp2 = Render.WorldToScreen(Vector(aim.x + math.cos(a2) * 175, aim.y + math.sin(a2) * 175, aim.z + 10))
+							if sp1 and sp2 then
+								Render.PolyLine({ sp1, sp2 }, ring_col, 2.0)
+							end
+						end
+					else
+						local pts = {}
+						local pts_ok = true
+						for k = 0, 20 do
+							local ang = (k / 20) * (math.pi * 2)
+							local sp_r = Render.WorldToScreen(Vector(aim.x + math.cos(ang) * 175, aim.y + math.sin(ang) * 175, aim.z + 10))
+							if not sp_r then pts_ok = false; break end
+							pts[k + 1] = sp_r
+						end
+						if pts_ok then
+							if ring_style == 1 then
+								Render.PolyLine(pts, Color(ring_col.r, ring_col.g, ring_col.b, math.max(20, math.floor(ring_col.a * 0.30))), 4.5)
+								Render.PolyLine(pts, ring_col, 1.8)
+								local csp, cvis = Render.WorldToScreen(Vector(aim.x, aim.y, aim.z + 10))
+								if csp and cvis then
+									Render.FilledCircle(csp, 3.0, ring_col)
+								end
+							else
+								Render.PolyLine(pts, ring_col, 2.0)
+							end
+						end
+					end
+				end
+
+				if show_hp and (not only_hp_lethal or lethal) then
+					local hbo = (NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(h, true)) or 210
+					hbo = H.clamp(tonumber(hbo) or 210, 140, 360)
+					local sp, vis = Render.WorldToScreen(Vector(pos.x, pos.y, pos.z + hbo))
+					if vis and sp then
+						local txt, bg_c, bd_c, fg_c
+						if lethal and ss_ready then
+							txt = "LETHAL"
+							bg_c = Color(16, 48, 26, 228)
+							bd_c = Color(95, 235, 130, 245)
+							fg_c = Color(125, 250, 160, 255)
+						elseif lethal then
+							txt = ss_cd > 0.1 and string.format("LETHAL %.0fs", math.ceil(ss_cd)) or "LETHAL"
+							bg_c = Color(42, 30, 14, 224)
+							bd_c = Color(255, 195, 90, 225)
+							fg_c = Color(255, 215, 130, 255)
+						else
+							txt = string.format("+%d", math.max(1, math.ceil(eff - dmg)))
+							bg_c = Color(14, 16, 22, 215)
+							bd_c = Color(255, 255, 255, 42)
+							fg_c = Color(224, 228, 236, 240)
+						end
+						local tsz = H.text_size(R.font_b, fsz, txt)
+						local gap = math.max(3, math.floor(4 * sc + 0.5))
+						local bw = pad_x * 2 + (ss_img and (icon_sz + gap) or 0) + tsz.x
+						local bh = math.max(icon_sz, tsz.y) + pad_y * 2
+						local bx = math.floor(sp.x - bw * 0.5)
+						local by = math.floor(sp.y + y_off)
+						Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), bg_c, 4, Enum.DrawFlags.RoundCornersAll)
+						Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), bd_c, 4, Enum.DrawFlags.RoundCornersAll, lethal and 1.4 or 1.0)
+						local tx_x = bx + pad_x
+						if ss_img then
+							local iy = by + math.floor((bh - icon_sz) * 0.5)
+							Render.Image(ss_img, Vec2(tx_x, iy), Vec2(icon_sz, icon_sz), Color(255, 255, 255, ss_ready and 255 or 160), 3, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+							tx_x = tx_x + icon_sz + gap
+						end
+						Render.Text(R.font_b, fsz, txt, Vec2(tx_x, by + math.floor((bh - tsz.y) * 0.5)), fg_c)
+					end
+				end
+			end
+		end
+	end
+end
+
 function H.draw_auto_ss(me, scr, now)
 	local ss_exp = state.active_ss and (state.active_ss.end_at or state.active_ss.expire_at)
 	if ui.ss_visual:Get() and ss_exp and state.active_ss.pos and now < ss_exp then
@@ -19325,6 +19979,8 @@ function H.draw_auto_ss(me, scr, now)
 			Render.Text(R.font_b, 12, txt, Vec2(c_sp.x - tsz.x * 0.5, c_sp.y - tsz.y * 0.5), Color(255, 224, 150, 255))
 		end
 	end
+
+	H.draw_ss_assist(me, scr, now)
 
 	if not ui.ss_quick_bar:Get() then return end
 	if ui.hide_under_menu:Get() and Menu.Opened() then return end
@@ -19416,7 +20072,7 @@ function H.draw_auto_ss(me, scr, now)
 	local pill_w = math.max(38, math.floor(54 * bsc))
 	local font_sz = math.max(8, math.floor(10 * bsc))
 	local y_off = math.floor(ui.ss_quick_y_off:Get() * sc)
-	local ss_img = H.img(K.SPELLS.sun_strike.icon)
+	local ss_img = H.img(H.spell_icon("sun_strike"))
 
 	for _, ep in ipairs(cache.entries) do
 		local h = ep.hero
@@ -19639,6 +20295,7 @@ function script.OnUpdate()
 
 	H.tick_automation(me, in_combo, now)
 	H.tick_ss_camera(me, now)
+	H.tick_ss_lethal_notif(me, now)
 	H.tick_auto_ss(me, in_combo, now)
 	H.tick_ice_wall_farm(me, in_combo, now)
 	H.tick_precast(me, in_combo, now)
@@ -20454,6 +21111,8 @@ function H.reset_match_state()
 	state.wall_skip_until = 0
 	state.ss_last_cast_at = 0
 	state.ss_priority_until = 0
+	state.ss_notif_scan_at = 0
+	state.ss_notif_cd = {}
 	state.alac_roster_sig = nil
 	state.alac_roster_at = 0
 	state.alac_id_to_unit = {}

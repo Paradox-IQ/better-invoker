@@ -20,7 +20,8 @@ The default Umbrella Invoker follows rigid, hardcoded sequences: it often lifts 
   - Checks enemy escapes, BKB, and dispels before committing. Against mobile heroes (Anti-Mage, Queen of Pain, Void Spirit, Storm Spirit, etc.) it opens with Hex, Silence, or instant lockdown instead of wasting Tornado first.
   - Never lifts enemies with Tornado while they are already locked down by ally ultimates (Chronosphere, Black Hole, Reverse Polarity, Duel, etc.).
   - Can open cleanly with **Tornado** into **Starforge / Meteor Hammer** when nearby enemies aren't threatening and the target has no instant escape.
-  - **Cast Crafted First (`D/F`):** can prioritize finishing with whatever spells you already have invoked in your slots before continuing Dynamic rotation.
+  - **Cast Crafted First & Slot-2 (`F`) Protection:** before invoking a new spell, Dynamic inspects ready high-value spells in slot `F` (`Meteor`, `Sun Strike`, `Cataclysm`, `EMP`, `Blast`, `Tornado`) — either casting the ready spell first or free-swapping it to `D` (0s Invoke CD) and executing a 2-step **Tornado** lift plan instead of discarding it.
+  - **Smart Forged Spirit Respawn Guard:** reads your live Quas/Exort spirit cap (`1/2/3`) in Dynamic and avoids wasting Invoke when all spirits are already alive within `1000u` of the fight.
   - Lets you toggle which spells Dynamic is allowed to invoke and use.
 - **12 Custom Combo Slots + Built-in `Standard` Preset:**
   - Use the visual **Combo Builder** (default key `7`) to build custom spell & item chains with mouse drag-and-drop (including full late-game Refresher combos).
@@ -66,13 +67,17 @@ Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) gl
 - **Top-Bar Enemy Quick Controls:**
   - Beneath the top enemy hero portraits you see live Sun Strike readiness and killability per hero.
   - **LMB** triggers an instant manual prediction shot; **RMB** toggles ignoring that enemy for Auto Sun Strike.
-- **Auto-Camera for Auto SS:** optionally moves the camera to the strike zone (or restricts shots to when your camera is nearby) and smoothly returns afterward.
+- **Auto-Camera & Independent Offsets:** dedicated **`SS Timing Offset`** and **`Cataclysm Timing Offset`** sliders (`-0.35s .. +0.15s`) to fine-tune Auto-SS / Auto-Cataclysm impact timing independently, plus optional smooth camera pan and return.
+- **Sun Strike Visual Assistant & Lethal Alerts (gear on `Sun Strike Visuals`, works even with Auto-SS off for Legit play):**
+  - **Enemy HP-Bar Badge:** displays a `LETHAL` indicator (with cooldown timer when on CD) or remaining effective HP (`+X`) after Sun Strike above visible enemy health bars.
+  - **Predict Landing Circle:** draws the predicted Sun Strike impact zone on the ground (`Solid`, `Glow`, or `Dotted` style, custom color, and `Only When Lethal` filter).
+  - **Lethal SS Alerts:** clickable side toast notifications (click jumps camera to target) plus optional client-only local chat alerts with customizable duration and match-minute cutoff.
 
 ---
 
 ## 4. Items, Neutral Items & In-Game Inventory Toggles
 
-- **Offensive Items:** Hex, Abyssal Blade, Bloodthorn, Orchid, Nullifier, Ethereal Blade, Dagon, Rod of Atos, Gleipnir, Shiva's Guard, Starforge, Meteor Hammer, Bloodslinger, and Refresher Orb — with drag-and-drop priority, hex/stun overlap prevention, and custom conditions.
+- **Offensive Items:** Hex, Abyssal Blade, Bloodthorn, Orchid, Nullifier, Ethereal Blade, Dagon, Rod of Atos, Gleipnir, Shiva's Guard, Starforge, Meteor Hammer, Bloodslinger, and Refresher Orb — with drag-and-drop priority, hex/stun overlap prevention, **`Use Root in Hex`** (stack Atos/Gleipnir during Hex), and **`Use Before Tornado`** item overrides.
 - **Smart Blink Dagger / Overwhelming / Swift / Arcane Blink:** `Off`, `Initiation Only`, or `Smart` (with adjustable safe distance buffer from enemies).
 - **Defensive Items & Neutrals:** BKB (based on nearby enemy count or low HP %), Satanic, Lotus Orb, Black Grimoire, plus offensive & defensive neutral items (Minotaur Horn, Psychic Headband, Idol of Screeauk, Ash Legion Shield, Flicker, etc.) at your chosen HP threshold.
 - **On-Screen Inventory Toggles:** small enable/disable badges directly on your HUD inventory slots let you toggle any item in or out of combos mid-match without opening menus.
@@ -123,7 +128,7 @@ Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) gl
 
 ## 8. HUD Panels, Quick Binds & Built-in Auto-Updater
 
-- **Ability Cooldown Panel:** displays all 10 Invoker spells and cooldowns; click any icon to invoke that spell immediately (`Tornado`, `Meteor`, `Sun Strike`, etc.). Supports dragging (with optional Ctrl-drag lock).
+- **Ability Cooldown Panel:** displays all 10 Invoker spells and cooldowns; click any icon to invoke that spell immediately (`Tornado`, `Meteor`, `Sun Strike`, etc.). Supports **`Classic`** / **`Immortal`** spell icon styles across HUD panels, Builder, Ability Indicator, and alerts, plus dragging (with optional Ctrl-drag lock).
 - **Hero HUD Indicators:** shows your current `D`/`F` spells, queued next invoke, and active item toggles.
 - **Quick Spell Binds:** dedicated hotkeys for every spell + Cataclysm (either `Invoke Only` or `Invoke + Cast`) and instant self-cast Ghost Walk / Alacrity keys.
 - **Built-in Auto-Updater:** checks GitHub releases automatically, opens a scrollable **What's New** window (mouse wheel, draggable scrollbar, track click, and arrow keys) with version history, and updates/reloads inside Dota 2 in one click.
