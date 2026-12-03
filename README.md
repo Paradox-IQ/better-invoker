@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.0.9** (`853938` bytes, SHA-256 `DCC4252D230B`)
+Latest Version: **v3.0.10** (`861437` bytes, SHA-256 `3DD3650107D0`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,10 +29,12 @@ Latest Version: **v3.0.9** (`853938` bytes, SHA-256 `DCC4252D230B`)
 
 ---
 
-## What's New in v3.0.9 / Что нового в v3.0.9
+## What's New in v3.0.10 / Что нового в v3.0.10
 
 ### Русский
-- Во вкладке Configs добавлена кнопка «Переименовать выбранный» для обоих списков: переименовывает любой ваш конфиг слотов (IVP1) и полный конфиг (IVP2, включая My Backup) без перезаписи текущих настроек
+- Улучшен Chaos Meteor в Динамике и расчёт его траектории: скрипт больше не сливает Метеор в спину убегающему без контроля врагу, если тот по скорости выйдет из зоны падения, а при достижимой цели кидает без лишней оттяжки назад
+- Исправлен ранний геймплей без Wex (W = 0): улучшен захват цели под дальность Cold Snap и Sun Strike, в Динамике на дистанции больше не навязывается подход вплотную ради Ice Wall раньше Cold Snap/Sun Strike, а Sun Strike теперь корректно летит под Cold Snap при активных тычках или Форжах
 
 ### English
-- Added a Rename selected button to both columns in the Configs tab: rename any saved Combo Slots config (IVP1) or Full Script config (IVP2, including My Backup) directly in the list without applying it
+- Improved Chaos Meteor in Dynamic mode and landing prediction: stops wasting Meteor on uncontrolled enemies running away faster than it can catch, and removes backwards pull-back when a fleeing target is still reachable
+- Fixed early gameplay without Wex (W = 0): improved target acquisition range for Cold Snap and Sun Strike, stopped Dynamic from forcing melee Ice Wall before ranged Cold Snap/Sun Strike, and allowed Sun Strike on Cold-Snapped targets under active right-click or Forged Spirit pressure

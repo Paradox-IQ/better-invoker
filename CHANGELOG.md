@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.0.10
+
+### Русский
+- Улучшен Chaos Meteor в Динамике и расчёт его траектории: скрипт больше не сливает Метеор в спину убегающему без контроля врагу, если тот по скорости выйдет из зоны падения, а при достижимой цели кидает без лишней оттяжки назад
+- Исправлен ранний геймплей без Wex (W = 0): улучшен захват цели под дальность Cold Snap и Sun Strike, в Динамике на дистанции больше не навязывается подход вплотную ради Ice Wall раньше Cold Snap/Sun Strike, а Sun Strike теперь корректно летит под Cold Snap при активных тычках или Форжах
+
+### English
+- Improved Chaos Meteor in Dynamic mode and landing prediction: stops wasting Meteor on uncontrolled enemies running away faster than it can catch, and removes backwards pull-back when a fleeing target is still reachable
+- Fixed early gameplay without Wex (W = 0): improved target acquisition range for Cold Snap and Sun Strike, stopped Dynamic from forcing melee Ice Wall before ranged Cold Snap/Sun Strike, and allowed Sun Strike on Cold-Snapped targets under active right-click or Forged Spirit pressure
+
 ## v3.0.9
 
 ### Русский

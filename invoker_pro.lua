@@ -1663,16 +1663,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.9",
+	VERSION = "v3.0.10",
 	CHANGELOG = {
 		ru = {
-			"Во вкладке Configs добавлена кнопка «Переименовать выбранный» для обоих списков: переименовывает любой ваш конфиг слотов (IVP1) и полный конфиг (IVP2, включая My Backup) без перезаписи текущих настроек",
+			"Улучшен Chaos Meteor в Динамике и расчёт его траектории: скрипт больше не сливает Метеор в спину убегающему без контроля врагу, если тот по скорости выйдет из зоны падения, а при достижимой цели кидает без лишней оттяжки назад",
+			"Исправлен ранний геймплей без Wex (W = 0): улучшен захват цели под дальность Cold Snap и Sun Strike, в Динамике на дистанции больше не навязывается подход вплотную ради Ice Wall раньше Cold Snap/Sun Strike, а Sun Strike теперь корректно летит под Cold Snap при активных тычках или Форжах",
 		},
 		en = {
-			"Added a Rename selected button to both columns in the Configs tab: rename any saved Combo Slots config (IVP1) or Full Script config (IVP2, including My Backup) directly in the list without applying it",
+			"Improved Chaos Meteor in Dynamic mode and landing prediction: stops wasting Meteor on uncontrolled enemies running away faster than it can catch, and removes backwards pull-back when a fleeing target is still reachable",
+			"Fixed early gameplay without Wex (W = 0): improved target acquisition range for Cold Snap and Sun Strike, stopped Dynamic from forcing melee Ice Wall before ranged Cold Snap/Sun Strike, and allowed Sun Strike on Cold-Snapped targets under active right-click or Forged Spirit pressure",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.10",
+			ru = {
+				"Улучшен Chaos Meteor в Динамике и расчёт его траектории: скрипт больше не сливает Метеор в спину убегающему без контроля врагу, если тот по скорости выйдет из зоны падения, а при достижимой цели кидает без лишней оттяжки назад",
+				"Исправлен ранний геймплей без Wex (W = 0): улучшен захват цели под дальность Cold Snap и Sun Strike, в Динамике на дистанции больше не навязывается подход вплотную ради Ice Wall раньше Cold Snap/Sun Strike, а Sun Strike теперь корректно летит под Cold Snap при активных тычках или Форжах",
+			},
+			en = {
+				"Improved Chaos Meteor in Dynamic mode and landing prediction: stops wasting Meteor on uncontrolled enemies running away faster than it can catch, and removes backwards pull-back when a fleeing target is still reachable",
+				"Fixed early gameplay without Wex (W = 0): improved target acquisition range for Cold Snap and Sun Strike, stopped Dynamic from forcing melee Ice Wall before ranged Cold Snap/Sun Strike, and allowed Sun Strike on Cold-Snapped targets under active right-click or Forged Spirit pressure",
+			},
+		},
 		{
 			ver = "v3.0.9",
 			ru = {
@@ -9299,7 +9312,10 @@ function H.aim_for_action(me, id, target, locked_point, now)
 		return H.sun_strike_aim(me, target, tr, now), nil
 	elseif id == "chaos_meteor" then
 		local d = H.action_delay(me, "chaos_meteor", 0) + lat
+		local m_ent = select(1, H.get_action_entity(me, "chaos_meteor"))
+		local m_max_r = math.max(700, H.spell_cast_range(me, m_ent, K.SPELLS.chaos_meteor, "chaos_meteor")) - 15
 		local p = tp
+		local tnx, tny, tdist = H.norm2d(tp.x - mp.x, tp.y - mp.y)
 		local ab = state.active_blast
 		local live_kb_rem = tr and math.max(0, (tr.blast_kb_end or 0) - now) or 0
 		local has_ab = ab ~= nil and ab.target == target and now < (ab.end_at or 0)
@@ -9338,12 +9354,19 @@ function H.aim_for_action(me, id, target, locked_point, now)
 			if tr and tr.cold_snapped and (tr.non_cs_cc_end or 0) <= now + 0.05 then
 				local _, _, cs_v = H.norm2d(tr.vx or 0, tr.vy or 0)
 				local cs_run = cs_v >= 110 or (not tr.dormant and Entity.IsNPC(target) and NPC.IsRunning(target))
-				lead_d = math.min(lead_d, dis_m + (cs_run and 0.75 or 0.45))
-				max_shift = 240
+				local cs_press = H.cold_snap_pressure_active(me, target, tr, now)
+				if cs_run and not cs_press then
+					lead_d = math.min(d * 0.92, 1.25)
+					max_shift = 400
+				else
+					lead_d = math.min(lead_d, dis_m + (cs_run and 0.78 or 0.45))
+					max_shift = 260
+				end
 			elseif tr and not tr.dormant and Entity.IsNPC(target) and (tr.disable_end or 0) <= now then
 				local vx, vy, vlen = H.norm2d(tr.vx, tr.vy)
 				local tfx, tfy = H.hero_forward_2d(target)
 				local dot_m = (tfx and tfy and vlen >= 25) and (vx * tfx + vy * tfy) or 1.0
+				local away_dot = (tdist > 25 and vlen >= 25) and (vx * tnx + vy * tny) or 0
 				local is_still_or_busy = vlen < 65 or NPC.IsAttacking(target) or H.is_hero_channelling(target)
 				if is_still_or_busy then
 					lead_d = d * 0.25
@@ -9351,9 +9374,12 @@ function H.aim_for_action(me, id, target, locked_point, now)
 				elseif NPC.IsTurning(target) or dot_m < 0.78 or now < (tr.zigzag_until or 0) then
 					lead_d = d * 0.42
 					max_shift = 180
+				elseif away_dot > 0.35 then
+					lead_d = math.min(d * 0.96, 1.32)
+					max_shift = 440
 				else
-					lead_d = math.min(d * 0.78, 0.95)
-					max_shift = 290
+					lead_d = math.min(d * 0.80, 1.00)
+					max_shift = 320
 				end
 			end
 			p = H.predict_enemy_pos(target, lead_d, now) or tp
@@ -9363,7 +9389,6 @@ function H.aim_for_action(me, id, target, locked_point, now)
 				p = Vector(tp.x + sx * max_shift, tp.y + sy * max_shift, tp.z)
 			end
 		end
-		local tnx, tny, tdist = H.norm2d(tp.x - mp.x, tp.y - mp.y)
 		if tdist > 25 then
 			local proj_fwd = (p.x - mp.x) * tnx + (p.y - mp.y) * tny
 			if proj_fwd < 90 then
@@ -9393,11 +9418,11 @@ function H.aim_for_action(me, id, target, locked_point, now)
 					side_run = true
 				end
 			end
-			local pull_cap = away_run and math.min(max_pull, 75) or (side_run and math.min(max_pull, 85) or max_pull)
+			local pull_cap = away_run and 0 or (side_run and math.min(max_pull, 75) or max_pull)
 			local pull = math.min(pull_cap, dist - 135)
 			p = Vector(p.x - nx * pull, p.y - ny * pull, p.z)
-			if H.dist2d(mp, p) > 685 then
-				p = Vector(mp.x + nx * 685, mp.y + ny * 685, p.z)
+			if H.dist2d(mp, p) > m_max_r then
+				p = Vector(mp.x + nx * m_max_r, mp.y + ny * m_max_r, p.z)
 			end
 		elseif dist < 70 then
 			local rx, ry, rl = 0, 0, 0
@@ -9616,6 +9641,21 @@ function H.select_target(me)
 		local t_ab = NPC.GetAbility(me, K.SPELLS.tornado.ability)
 		if t_ab and Ability.GetCooldown(t_ab) <= 0.15 then
 			eff_rad = math.max(eff_rad, 1500)
+		end
+	end
+	if H.recipe_learned(K.SPELLS.cold_snap.recipe, lv_t) then
+		local cs_ab = NPC.GetAbility(me, K.SPELLS.cold_snap.ability)
+		if cs_ab and Ability.GetCooldown(cs_ab) <= 0.15 then
+			local cs_r = H.spell_cast_range(me, cs_ab, K.SPELLS.cold_snap, "cold_snap")
+			if cs_r > 0 and cs_r < 50000 then
+				eff_rad = math.max(eff_rad, cs_r + 120)
+			end
+		end
+	end
+	if (lv_t.W or 0) == 0 and H.recipe_learned(K.SPELLS.sun_strike.recipe, lv_t) then
+		local ss_ab = NPC.GetAbility(me, K.SPELLS.sun_strike.ability)
+		if ss_ab and Ability.GetCooldown(ss_ab) <= 0.15 then
+			eff_rad = math.max(eff_rad, 1050)
 		end
 	end
 	if ui.target_style:Get() == 0 and state.locked_target and state.enemies[state.locked_target] and H.is_target_fog_valid(state.locked_target, me, now) then
@@ -10372,15 +10412,95 @@ function H.dyn_has_setup_ready(me, target, tr, dist, now)
 	return false
 end
 
+function H.cold_snap_pressure_active(me, target, tr, now)
+	if not me or not target then return false end
+	local mp = Entity.GetAbsOrigin(me)
+	local tp = H.target_pos(target, tr)
+	if not mp or not tp then return false end
+	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
+	local me_disarmed = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED) == true
+	if not me_disarmed and not NPC.IsStunned(me) and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED) then
+		if H.dist2d(mp, tp) <= atk_r + 120 then
+			return true
+		end
+	end
+	if tr and tr.ice_walled then
+		return true
+	end
+	if state.active_meteor and (now or GameRules.GetGameTime()) < (state.active_meteor.end_at or 0) and H.dist2d(tp, state.active_meteor.pos) <= 520 then
+		return true
+	end
+	for _, u in ipairs((state.my_summons and state.my_summons.forges) or {}) do
+		if u and Entity.IsNPC(u) and Entity.IsAlive(u) and not Entity.IsDormant(u) then
+			local up = Entity.GetAbsOrigin(u)
+			if up and H.dist2d(up, tp) <= 560 then
+				return true
+			end
+		end
+	end
+	local my_team = Entity.GetTeamNum(me)
+	for _, h in ipairs(Heroes.GetAll() or {}) do
+		if h ~= me and Entity.GetTeamNum(h) == my_team and Entity.IsAlive(h) and not Entity.IsDormant(h) and not NPC.IsIllusion(h) then
+			local hp = Entity.GetAbsOrigin(h)
+			if hp and H.dist2d(hp, tp) <= 500 and (NPC.IsAttacking(h) or NPC.IsRunning(h)) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function H.meteor_target_motion(me, target, tr)
+	if not me or not target or not tr then return 0, 0, 0, 0, 0, 9999 end
+	local mp = Entity.GetAbsOrigin(me)
+	local tp = H.target_pos(target, tr)
+	if not mp or not tp then return 0, 0, 0, 0, 0, 9999 end
+	local rnx, rny, dist = H.norm2d(tp.x - mp.x, tp.y - mp.y)
+	local vx, vy, vlen = tr.vx or 0, tr.vy or 0, 0
+	local _, _, raw_len = H.norm2d(vx, vy)
+	vlen = raw_len
+	if vlen < 25 and not tr.dormant and Entity.IsNPC(target) and NPC.IsRunning(target) then
+		local fx, fy = H.hero_forward_2d(target)
+		if fx and fy then
+			local ms_f = tr.ms or NPC.GetMoveSpeed(target) or 300
+			vx, vy, vlen = fx * ms_f, fy * ms_f, ms_f
+		end
+	end
+	if vlen < 1 then
+		return 0, 0, 0, rnx, rny, dist
+	end
+	local spd = math.min(vlen, (tr.ms and tr.ms > 40) and (tr.ms * 1.02) or vlen)
+	local scale = spd / vlen
+	vx, vy = vx * scale, vy * scale
+	local v_away = (dist > 1) and (vx * rnx + vy * rny) or 0
+	local v_side = (dist > 1) and math.abs(vx * (-rny) + vy * rnx) or 0
+	return v_away, v_side, spd, rnx, rny, dist
+end
+
 function H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now, ctx)
 	if not target or not tr then return false end
 	local m_ent = select(1, H.get_action_entity(me, "chaos_meteor"))
 	local meteor_r = math.max(700, H.spell_cast_range(me, m_ent, K.SPELLS.chaos_meteor, "chaos_meteor"))
 	if cyclone_rem >= 0.85 and cyclone_rem <= 1.95 then return true end
 	if ctrl_rem >= 0.55 or tr.ice_walled then return true end
-	if tr.cold_snapped and dist <= meteor_r then return true end
 	if tr.ms < 250 or tr.channel_tp or tr.channel_spell then return true end
 	local t_now = now or GameRules.GetGameTime()
+	local land_t = H.action_delay(me, "chaos_meteor", 0) + NetChannel.GetAvgLatency()
+	local max_land_r = meteor_r - 15
+	local v_away, v_side = H.meteor_target_motion(me, target, tr)
+	if tr.cold_snapped and dist <= meteor_r then
+		local cs_press = H.cold_snap_pressure_active(me, target, tr, t_now)
+		local eff_away = math.max(0, v_away) * (cs_press and 0.58 or 1.0)
+		local eff_side = v_side * (cs_press and 0.58 or 1.0)
+		local pred_rad = dist + eff_away * land_t
+		if pred_rad <= max_land_r + 190
+			and not (not cs_press and eff_away >= 290 and pred_rad > max_land_r + 75)
+			and not (not cs_press and eff_side >= 220 and dist > 450)
+		then
+			return true
+		end
+		return false
+	end
 	local has_setup = H.dyn_has_setup_ready(me, target, tr, dist, t_now)
 	if H.target_is_fighting_or_still(me, target, tr, t_now) and dist <= meteor_r and (not has_setup or state.combo_did_cast or dist <= 560) then
 		return true
@@ -10390,10 +10510,15 @@ function H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now,
 		return true
 	end
 	if not has_setup and not tr.dormant and dist <= meteor_r then
-		if H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist) then
+		local pred_rad = dist + math.max(0, v_away) * land_t
+		local impact_ok = (pred_rad <= max_land_r + 145) and (v_side * land_t <= 225)
+		if H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist) and impact_ok and pred_rad <= max_land_r + 65 then
 			return true
 		end
-		if t_now >= (tr.zigzag_until or 0) and (state.combo_did_cast or (not tr.ready_mobility and not tr.ready_bkb_immune)) then
+		if impact_ok and (v_away < 260 or dist <= 360) and (v_side < 190 or dist <= 380)
+			and t_now >= (tr.zigzag_until or 0)
+			and (state.combo_did_cast or (not tr.ready_mobility and not tr.ready_bkb_immune))
+		then
 			return true
 		end
 	end
@@ -11095,7 +11220,8 @@ function H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_
 	local meteor_just = H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now, nil) or air_rem >= 0.25
 	local ss_ready = my_mana >= 175 and H.can_dyn_spell(me, "sun_strike", target, tr, false, dist)
 	local is_stationary = visible and (not tr.invuln) and (not tr.out_of_game) and (tr.idle_since ~= nil) and ((now - tr.idle_since) >= 0.35)
-	local ss_usable = air_rem >= 1.10 or ctrl_rem >= 0.85 or (not ui.smart_dyn_ss:Get()) or (tr and (tr.ice_walled or (tr.cold_snapped and tr.ms < 275) or (is_stationary and not is_elusive) or (tr.ms and tr.ms <= 255 and not tr.ready_escape)))
+	local qe_cs_ss = (wv == 0) and visible and tr.cold_snapped and H.cold_snap_pressure_active(me, target, tr, now) and now >= (tr.zigzag_until or 0)
+	local ss_usable = air_rem >= 1.10 or ctrl_rem >= 0.85 or (not ui.smart_dyn_ss:Get()) or (tr and (tr.ice_walled or qe_cs_ss or (tr.cold_snapped and tr.ms < 275) or (is_stationary and not is_elusive) or (tr.ms and tr.ms <= 255 and not tr.ready_escape)))
 	local ss_lethal_ready = visible and ss_ready and dmg_ss >= target_eff_hp and ss_usable
 	local kite_on = ui.hitrun:Get() and ui.kiting:Get()
 	local has_ranged_dyn = H.dyn_spell_can_use(me, "tornado") or H.dyn_spell_can_use(me, "cold_snap") or H.dyn_spell_can_use(me, "emp") or H.dyn_spell_can_use(me, "chaos_meteor") or H.dyn_spell_can_use(me, "deafening_blast")
@@ -11191,8 +11317,11 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 	local ctx = (not is_cursor and target and tr) and H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_rem, air_rem, ctrl_rem, now) or nil
 	local is_stationary = (tr ~= nil) and (not tr.dormant) and (not tr.invuln) and (not tr.out_of_game)
 		and (tr.idle_since ~= nil) and ((now - tr.idle_since) >= 0.35)
+	local qe_cs_ss = ((lv.W or 0) == 0) and (tr ~= nil) and (not tr.dormant) and (not tr.invuln) and (not tr.out_of_game)
+		and tr.cold_snapped and H.cold_snap_pressure_active(me, target, tr, now) and now >= (tr.zigzag_until or 0)
 	local target_held_or_still = (tr ~= nil) and (
 		tr.ice_walled
+		or qe_cs_ss
 		or (tr.cold_snapped and tr.ms < 275)
 		or (tr.ms and tr.ms <= 255)
 		or is_stationary
@@ -11286,7 +11415,7 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 						elseif curse_rem > 1.30 and sid == "chaos_meteor" then
 						elseif curse_rem > 2.85 and sid == "emp" then
 						elseif sid == "cold_snap" and tr and tr.cold_snapped then
-						elseif sid == "ice_wall" and ((tr and tr.ice_walled) or (not is_cursor and not H.has_quas_scepter(me) and dist > (ctx and ctx.wall_max_d or 440))) then
+						elseif sid == "ice_wall" and ((tr and tr.ice_walled) or (not is_cursor and not H.has_quas_scepter(me) and (dist > (ctx and ctx.wall_max_d or 440) or (target and dist > 400 and inv_cd <= 0.35 and not (tr and tr.cold_snapped) and H.can_dyn_spell(me, "cold_snap", target, tr, false, dist))))) then
 						elseif sid == "chaos_meteor" and target and not is_cursor and (overkill_low or not H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now, ctx)) then
 						elseif sid == "deafening_blast" and target and not is_cursor and not H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx) then
 						elseif sid == "emp" and target and not is_cursor and not H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now) then
@@ -11561,6 +11690,8 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 		else
 			free_seq = { "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "cataclysm", "sun_strike", "emp", "forge_spirit", "alacrity" }
 		end
+	elseif (lv.W or 0) == 0 and target and not is_cursor and dist > 380 then
+		free_seq = { "cold_snap", "forge_spirit", "sun_strike", "ice_wall" }
 	elseif lv.E >= lv.W and lv.E >= 3 then
 		if target and not is_cursor and dist > 360 then
 			if slow_invoke then
