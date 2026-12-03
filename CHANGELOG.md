@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.0.11
+
+### Русский
+- Исправлен Hit & Run в комбо: скрипт больше не спамит приказом атаки каждые 0.16с прямо посреди замаха (особенно заметно на ранних уровнях и под замедлением скорости атаки вроде Dual Breath Джакиро) и не сбивает замах сменой цели или шагом, плюс корректно двигается при обезоруживании
+
+### English
+- Fixed Hit & Run in combos: stops re-sending attack orders every 0.16s mid-windup (especially noticeable at low Attack Speed or under slows like Jakiro's Dual Breath), prevents movement/target switches from canceling an active swing before projectile launch, and moves cleanly while disarmed
+
 ## v3.0.10
 
 ### Русский

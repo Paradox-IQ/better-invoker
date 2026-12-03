@@ -1663,18 +1663,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.0.10",
+	VERSION = "v3.0.11",
 	CHANGELOG = {
 		ru = {
-			"Улучшен Chaos Meteor в Динамике и расчёт его траектории: скрипт больше не сливает Метеор в спину убегающему без контроля врагу, если тот по скорости выйдет из зоны падения, а при достижимой цели кидает без лишней оттяжки назад",
-			"Исправлен ранний геймплей без Wex (W = 0): улучшен захват цели под дальность Cold Snap и Sun Strike, в Динамике на дистанции больше не навязывается подход вплотную ради Ice Wall раньше Cold Snap/Sun Strike, а Sun Strike теперь корректно летит под Cold Snap при активных тычках или Форжах",
+			"Исправлен Hit & Run в комбо: скрипт больше не спамит приказом атаки каждые 0.16с прямо посреди замаха (особенно заметно на ранних уровнях и под замедлением скорости атаки вроде Dual Breath Джакиро) и не сбивает замах сменой цели или шагом, плюс корректно двигается при обезоруживании",
 		},
 		en = {
-			"Improved Chaos Meteor in Dynamic mode and landing prediction: stops wasting Meteor on uncontrolled enemies running away faster than it can catch, and removes backwards pull-back when a fleeing target is still reachable",
-			"Fixed early gameplay without Wex (W = 0): improved target acquisition range for Cold Snap and Sun Strike, stopped Dynamic from forcing melee Ice Wall before ranged Cold Snap/Sun Strike, and allowed Sun Strike on Cold-Snapped targets under active right-click or Forged Spirit pressure",
+			"Fixed Hit & Run in combos: stops re-sending attack orders every 0.16s mid-windup (especially noticeable at low Attack Speed or under slows like Jakiro's Dual Breath), prevents movement/target switches from canceling an active swing before projectile launch, and moves cleanly while disarmed",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.0.11",
+			ru = {
+				"Исправлен Hit & Run в комбо: скрипт больше не спамит приказом атаки каждые 0.16с прямо посреди замаха (особенно заметно на ранних уровнях и под замедлением скорости атаки вроде Dual Breath Джакиро) и не сбивает замах сменой цели или шагом, плюс корректно двигается при обезоруживании",
+			},
+			en = {
+				"Fixed Hit & Run in combos: stops re-sending attack orders every 0.16s mid-windup (especially noticeable at low Attack Speed or under slows like Jakiro's Dual Breath), prevents movement/target switches from canceling an active swing before projectile launch, and moves cleanly while disarmed",
+			},
+		},
 		{
 			ver = "v3.0.10",
 			ru = {
@@ -12057,7 +12064,7 @@ function H.try_attack_or_move(me, target, now)
 		return
 	end
 	state.invuln_held = false
-	if ui.attack_in_combo:Get() and not (tr and tr.nightmared) and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE) then
+	if ui.attack_in_combo:Get() and not (tr and tr.nightmared) and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE) and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED) then
 		local mp = Entity.GetAbsOrigin(me)
 		local tp = Entity.GetAbsOrigin(target)
 		local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
@@ -12076,16 +12083,25 @@ function H.try_attack_or_move(me, target, now)
 			if ui.hitrun:Get() then
 				local ready = since_launch >= math.max(0.20, atk_cd - (finish_now and 0.12 or 0.07))
 				local my_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
-				if kite_on and not finish_now and d < eff_keep - 120 and my_hp_pct < 0.35 then
+				local atk_pending = (state.last_attack_at or 0) > (state.last_atk_launch_at or 0)
+				local since_cmd = now - (state.last_attack_at or 0)
+				local swing_wait = H.clamp(atk_cd * 0.42 + 0.30, 0.36, 1.15)
+				local attacking_now = NPC.IsAttacking(me) == true
+				if kite_on and not finish_now and d < eff_keep - 120 and my_hp_pct < 0.35 and not (atk_pending and attacking_now and since_cmd < swing_wait) then
 					H.move_step(me, target, now)
 					return
 				end
-				if (ready or target_changed) and (now - state.last_attack_at >= (finish_now and 0.12 or 0.16)) and player then
+				if atk_pending and not target_changed then
+					if (attacking_now and since_cmd < swing_wait) or since_cmd < 0.30 then
+						return
+					end
+				end
+				if ready and player and (not attacking_now or target_changed or since_cmd >= swing_wait) and since_cmd >= (finish_now and 0.14 or 0.22) then
 					Player.AttackTarget(player, me, target, false, false, false, "ivp_atk", false)
 					state.last_attack_at = now
 					state.last_atk_target = target
 					return
-				elseif not ready and not NPC.IsAttacking(me) and since_launch >= 0.02 then
+				elseif not ready and not atk_pending and since_launch >= 0.03 then
 					if not (lethal_1 and d <= atk_r + 40) then
 						H.move_step(me, target, now)
 					end
