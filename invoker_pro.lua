@@ -1742,24 +1742,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.1",
+	VERSION = "v3.1.2",
 	CHANGELOG = {
 		ru = {
-			"Динамик и пинг (60мс+): исправлена синхронизация свапа слотов D/F, защита готовых спеллов в D, уважение ручных кастов во время комбо и стабильный набор сфер без случайного прожатия Ghost Walk посреди боя",
-			"Tornado + EMP + Sun Strike: убран конфликт автокаста наземного SS вместо подъёма в Tornado, и скрипт теперь корректно успевает вставлять EMP перед Sun Strike при достаточном времени полёта/подъёма",
-			"Защита от прыжка в упор (PA / Riki / Marci): учитывается наличие цели для блинка при проверке эскейпа; при нападении вплотную в приоритете Tornado/Blast вместо Ice Wall, а анти-инициация в первую очередь жмёт уже готовые спеллы",
-			"Meteor Hammer в комбо: убран пропуск в Динамике, предмет кастуется строго по приоритету в Tornado, контроль и Cold Snap (включая ранние уровни Quas)",
-			"Плавность комбо и визуал: убрано двойное упреждение Sun Strike по пингу, мгновенный Cold Snap после Tornado без лишней паузы, отложена авто-Shiva до приземления, добавлен значок '2x' и двойной луч для Cataclysm в стиле Immortal, а также расширена кнопка умных предметов в конструкторе",
+			"Исправлен конфликт Sun Strike / Cataclysm и Deafening Blast: Blast больше не выталкивает врага из активного луча СС/Катаклизма (выжидает взрыв и отталкивает сразу после урона, в том числе по героям с блинком вроде Anti-Mage)",
+			"Исправлена работа настройки 'Кастовать, если создано' в Динамике: уже заинвоканный Tornado больше не игнорируется против героев с мобильностью (Anti-Mage, QoP и др.), если Cold Snap не находится в слотах",
 		},
 		en = {
-			"Dynamic Invoke & 60ms+ Ping Sync: fixed slot-swap loops, protected already-ready spells in slot D, yields to manual casts during combo, and invokes exact orb recipes to eliminate accidental mid-fight Ghost Walk invokes",
-			"Tornado + EMP + Sun Strike Flow: prevented raw ground Sun Strike from overriding a Tornado opener and reliably weaves EMP before Sun Strike when lift timing allows",
-			"Isolated Melee Blink Defense (PA / Riki / Marci): checks for valid blink targets before treating unit-target blinks as escapes, prioritizes Tornado/Blast over close-range Ice Wall, and fires ready invoked spells first in Anti-Initiation",
-			"Meteor Hammer Priority: removed the accidental skip filter in Dynamic so Meteor Hammer follows item priority and channels cleanly into Tornado, hard control, or Cold Snap",
-			"Combo Polish & Visuals: removed ping double-lead on Sun Strike, instant Cold Snap on Tornado landing, deferred auto-Shiva past Tornado lift, added dual-beam '2x' Immortal badge for Cataclysm, and widened Smart Items button in Builder",
+			"Fixed Sun Strike / Cataclysm + Deafening Blast conflict: Blast now waits for an active Sun Strike or Cataclysm beam to detonate before knocking the target back (even against blink heroes like Anti-Mage)",
+			"Fixed 'Use Ready Spells First' in Dynamic: an already-invoked Tornado is no longer skipped against mobility heroes (Anti-Mage, QoP, etc.) when Cold Snap is not already in D/F",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.2",
+			ru = {
+				"Исправлен конфликт Sun Strike / Cataclysm и Deafening Blast: Blast больше не выталкивает врага из активного луча СС/Катаклизма (выжидает взрыв и отталкивает сразу после урона, в том числе по героям с блинком вроде Anti-Mage)",
+				"Исправлена работа настройки 'Кастовать, если создано' в Динамике: уже заинвоканный Tornado больше не игнорируется против героев с мобильностью (Anti-Mage, QoP и др.), если Cold Snap не находится в слотах",
+			},
+			en = {
+				"Fixed Sun Strike / Cataclysm + Deafening Blast conflict: Blast now waits for an active Sun Strike or Cataclysm beam to detonate before knocking the target back (even against blink heroes like Anti-Mage)",
+				"Fixed 'Use Ready Spells First' in Dynamic: an already-invoked Tornado is no longer skipped against mobility heroes (Anti-Mage, QoP, etc.) when Cold Snap is not already in D/F",
+			},
+		},
 		{
 			ver = "v3.1.1",
 			ru = {
@@ -10064,6 +10069,30 @@ function H.hammer_total_delay(me, id)
 	return 2.50
 end
 
+function H.ss_blast_wait_seconds(me, target, dist, tr, now)
+	local ss = state.active_ss
+	if not ss or (ss.land_at or 0) <= now or not target then return 0 end
+	local tp = H.target_pos(target, tr)
+	if not tp then return 0 end
+	local in_ss = (ss.is_cata == true) or (ss.pos ~= nil and H.dist2d(tp, ss.pos) <= 215)
+	if not in_ss then return 0 end
+	if not (tr and tr.dormant) and Entity.IsNPC(target) then
+		local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
+		if hp_pct < 0.35 or Entity.GetHealth(target) <= 300 then
+			return 0
+		end
+	end
+	local one_way = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
+	local off = ui.timing_offset:Get() / 1000
+	local blast_arr = H.blast_travel_time(dist) + one_way + off
+	local ss_rem = ss.land_at - now
+	local desired = (ss_rem + 0.06) - blast_arr
+	if desired > 0.02 then
+		return math.min(1.65, desired)
+	end
+	return 0
+end
+
 function H.cyclone_wait_seconds(me, target, id, dist, now)
 	local tr = target and state.enemies[target] or nil
 	local lat = NetChannel.GetAvgLatency()
@@ -10195,7 +10224,9 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 			end
 		end
 		local blast_lead = math.max(0.04, H.blast_travel_time(dist) - 0.03 + one_way + off)
-		return math.max(0, rem - blast_lead)
+		local cyc_w = math.max(0, rem - blast_lead)
+		local ss_w = H.ss_blast_wait_seconds(me, target, dist, tr, now)
+		return math.max(cyc_w, ss_w)
 	end
 	local delay = H.action_delay(me, id, dist)
 	return math.max(0, rem - (delay + lat + math.max(0, margin)))
@@ -10234,18 +10265,12 @@ function H.meteor_blast_wait(me, target, dist, tr, now)
 			wait = math.max(wait, math.min(sp.blast_cap, desired_wait))
 		end
 	end
-	local ss = state.active_ss
-	if ss and (ss.land_at or 0) > now and not (has_inst_esc and not has_falling_meteor and real_hard_rem < blast_arr + 0.08) then
-		local locked = (tr.cyclone_end or 0) > now or (tr.disable_end or 0) >= (ss.land_at - 0.15)
-		if locked then
-			local ss_rem = ss.land_at - now
-			if ss_rem > blast_arr + 0.04 then
-				wait = math.max(wait, math.min(sp.blast_cap, ss_rem - (blast_arr + 0.04) + sp.blast_extra))
-			end
-		end
-	end
+	local ss_wait = H.ss_blast_wait_seconds(me, target, dist, tr, now)
 	if real_hard_rem > 0 and has_inst_esc and wait > 0 then
 		wait = math.min(wait, math.max(0, real_hard_rem - blast_arr - 0.05))
+	end
+	if ss_wait > wait then
+		wait = ss_wait
 	end
 	return wait
 end
@@ -12002,7 +12027,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		if melee_ready_torn then
 			return "tornado", false
 		end
-		local suppress_torn_escape = ctx and (ctx.ready_mobility or ctx.ready_bkb_immune) and dist <= 850
+		local cs_also_invoked = H.is_invoked(me, K.SPELLS.cold_snap.ability)
+		local suppress_torn_escape = (not ui.cast_crafted:Get() or cs_also_invoked)
+			and ctx and (ctx.ready_mobility or ctx.ready_bkb_immune) and dist <= 850
 			and not is_cs_now
 			and H.can_dyn_spell(me, "cold_snap", target, tr, false, dist)
 			and not (ctx.has_catch_hex or (ctx.has_catch_silence and not ctx.ready_item_dispel and not ctx.ready_bkb_immune))
@@ -13393,13 +13420,16 @@ function H.tick_combo(me, target, is_cursor, now)
 					}
 				end
 			elseif pc.id == "sun_strike" or pc.id == "cataclysm" then
+				local ss_pos = (pc.id == "cataclysm" and target and H.target_pos(target, state.enemies[target]))
+					or (pc.pos and H.copy_vec(pc.pos)) or mp
 				state.active_ss = {
 					target = target,
-					pos = pc.pos and H.copy_vec(pc.pos) or mp,
+					pos = H.copy_vec(ss_pos),
 					cast_at = now,
 					land_at = now + 1.70,
 					end_at = now + 1.85,
 					expire_at = now + 1.85,
+					is_cata = (pc.id == "cataclysm"),
 				}
 			elseif pc.id == "ice_wall" and H.has_quas_scepter(me) then
 				state.active_scepter_wall = {
@@ -13647,9 +13677,10 @@ function H.tick_combo(me, target, is_cursor, now)
 		or (state.tornado_flight and state.tornado_flight.target == wait_target and state.tornado_flight.expire_at > now)
 		or H.is_tornado_incoming(wait_target, tr_w, now)
 		or ((action_id == "deafening_blast") and state.active_hammer and (state.active_hammer.stun_end or 0) > now)
+		or ((action_id == "deafening_blast") and state.active_ss and (state.active_ss.land_at or 0) > now)
 	if wait_target and allow_wait_gate then
 		local wait_sec = H.cyclone_wait_seconds(me, wait_target, action_id, dist_to_aim, now)
-		if state.wave.timed and action_id == "deafening_blast" then
+		if action_id == "deafening_blast" and (state.wave.timed or (state.active_ss and (state.active_ss.land_at or 0) > now)) then
 			wait_sec = math.max(wait_sec, H.meteor_blast_wait(me, wait_target, dist_to_aim, tr_w, now))
 		end
 		if wait_sec > 0.025 then
@@ -19490,6 +19521,15 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			H.mark_auto_order_tick()
 			state.ss_last_cast_at = t_now
 			state.last_cast_at = t_now
+			state.active_ss = {
+				target = target,
+				pos = pos and H.copy_vec(pos) or Entity.GetAbsOrigin(me),
+				cast_at = t_now,
+				land_at = t_now + 1.70,
+				end_at = t_now + 1.85,
+				expire_at = t_now + 1.85,
+				is_cata = true,
+			}
 			if ui.cata_refresher:Get() then
 				state.pending_cata_refresh = { at = t_now + 0.24, expire_at = t_now + 0.90 }
 			end
