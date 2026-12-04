@@ -1742,18 +1742,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.2",
+	VERSION = "v3.1.3",
 	CHANGELOG = {
 		ru = {
-			"Исправлен конфликт Sun Strike / Cataclysm и Deafening Blast: Blast больше не выталкивает врага из активного луча СС/Катаклизма (выжидает взрыв и отталкивает сразу после урона, в том числе по героям с блинком вроде Anti-Mage)",
-			"Исправлена работа настройки 'Кастовать, если создано' в Динамике: уже заинвоканный Tornado больше не игнорируется против героев с мобильностью (Anti-Mage, QoP и др.), если Cold Snap не находится в слотах",
+			"Быстрые слоты (Cataclysm / Meteor / Blast / Refresher): убраны искусственные ожидания взрыва Sun Strike/Cataclysm перед Deafening Blast и конца отталкивания Blast перед Cataclysm, чтобы 11-12 слоты и Refresher-прокаст вылетали с максимальной скоростью",
+			"Динамик: возвращён приоритет анти-блинк Cold Snap против героев с мобильностью/Блинком и добавлен мгновенный добор Sun Strike с упреждением прямо под отталкивание от Deafening Blast (включая связку через Refresher)",
 		},
 		en = {
-			"Fixed Sun Strike / Cataclysm + Deafening Blast conflict: Blast now waits for an active Sun Strike or Cataclysm beam to detonate before knocking the target back (even against blink heroes like Anti-Mage)",
-			"Fixed 'Use Ready Spells First' in Dynamic: an already-invoked Tornado is no longer skipped against mobility heroes (Anti-Mage, QoP, etc.) when Cold Snap is not already in D/F",
+			"Fast combo slots (Cataclysm / Meteor / Blast / Refresher): removed artificial delays holding Deafening Blast for Sun Strike/Cataclysm or holding Cataclysm after Blast knockback, restoring full-speed Slot 11/12 and Refresher burst",
+			"Dynamic: restored anti-blink Cold Snap priority against mobility/blink heroes and added instant predicted Sun Strike follow-up during Deafening Blast knockback (including after Refresher)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.3",
+			ru = {
+				"Быстрые слоты (Cataclysm / Meteor / Blast / Refresher): убраны искусственные ожидания взрыва Sun Strike/Cataclysm перед Deafening Blast и конца отталкивания Blast перед Cataclysm, чтобы 11-12 слоты и Refresher-прокаст вылетали с максимальной скоростью",
+				"Динамик: возвращён приоритет анти-блинк Cold Snap против героев с мобильностью/Блинком и добавлен мгновенный добор Sun Strike с упреждением прямо под отталкивание от Deafening Blast (включая связку через Refresher)",
+			},
+			en = {
+				"Fast combo slots (Cataclysm / Meteor / Blast / Refresher): removed artificial delays holding Deafening Blast for Sun Strike/Cataclysm or holding Cataclysm after Blast knockback, restoring full-speed Slot 11/12 and Refresher burst",
+				"Dynamic: restored anti-blink Cold Snap priority against mobility/blink heroes and added instant predicted Sun Strike follow-up during Deafening Blast knockback (including after Refresher)",
+			},
+		},
 		{
 			ver = "v3.1.2",
 			ru = {
@@ -10069,30 +10080,6 @@ function H.hammer_total_delay(me, id)
 	return 2.50
 end
 
-function H.ss_blast_wait_seconds(me, target, dist, tr, now)
-	local ss = state.active_ss
-	if not ss or (ss.land_at or 0) <= now or not target then return 0 end
-	local tp = H.target_pos(target, tr)
-	if not tp then return 0 end
-	local in_ss = (ss.is_cata == true) or (ss.pos ~= nil and H.dist2d(tp, ss.pos) <= 215)
-	if not in_ss then return 0 end
-	if not (tr and tr.dormant) and Entity.IsNPC(target) then
-		local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
-		if hp_pct < 0.35 or Entity.GetHealth(target) <= 300 then
-			return 0
-		end
-	end
-	local one_way = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
-	local off = ui.timing_offset:Get() / 1000
-	local blast_arr = H.blast_travel_time(dist) + one_way + off
-	local ss_rem = ss.land_at - now
-	local desired = (ss_rem + 0.06) - blast_arr
-	if desired > 0.02 then
-		return math.min(1.65, desired)
-	end
-	return 0
-end
-
 function H.cyclone_wait_seconds(me, target, id, dist, now)
 	local tr = target and state.enemies[target] or nil
 	local lat = NetChannel.GetAvgLatency()
@@ -10224,9 +10211,7 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 			end
 		end
 		local blast_lead = math.max(0.04, H.blast_travel_time(dist) - 0.03 + one_way + off)
-		local cyc_w = math.max(0, rem - blast_lead)
-		local ss_w = H.ss_blast_wait_seconds(me, target, dist, tr, now)
-		return math.max(cyc_w, ss_w)
+		return math.max(0, rem - blast_lead)
 	end
 	local delay = H.action_delay(me, id, dist)
 	return math.max(0, rem - (delay + lat + math.max(0, margin)))
@@ -10265,12 +10250,8 @@ function H.meteor_blast_wait(me, target, dist, tr, now)
 			wait = math.max(wait, math.min(sp.blast_cap, desired_wait))
 		end
 	end
-	local ss_wait = H.ss_blast_wait_seconds(me, target, dist, tr, now)
 	if real_hard_rem > 0 and has_inst_esc and wait > 0 then
 		wait = math.min(wait, math.max(0, real_hard_rem - blast_arr - 0.05))
-	end
-	if ss_wait > wait then
-		wait = ss_wait
 	end
 	return wait
 end
@@ -11967,13 +11948,14 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			and (not ui.smart_dyn_ss:Get() or ctrl_rem >= 1.40 or (target_held_or_still and is_stationary and not tr.ready_escape))
 	end
 	local cata_blocks_ss = cata_free_ok and H.can_dyn_spell(me, "cataclysm", target, tr, is_cursor, dist)
+	local in_blast_kb = (tr ~= nil) and (((tr.blast_kb_end or 0) > now) or (state.active_blast ~= nil and (not state.active_blast.target or state.active_blast.target == target) and (state.active_blast.end_at or 0) > now))
 	local ss_free_ok = false
 	if is_cursor then
 		ss_free_ok = not cata_blocks_ss
 	elseif target ~= nil then
 		ss_free_ok = (not sw_phase) and (not curse_hold) and (not cata_blocks_ss) and (not overkill_low)
 			and (not H.should_skip_ss_after_tornado_miss(target, tr, now))
-			and (not ui.smart_dyn_ss:Get() or ctrl_rem >= 1.40 or (target_held_or_still and is_stationary and not tr.ready_escape))
+			and (not ui.smart_dyn_ss:Get() or ctrl_rem >= 1.40 or in_blast_kb or (target_held_or_still and not tr.ready_escape))
 	end
 
 	if dyn_info then
@@ -12027,9 +12009,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		if melee_ready_torn then
 			return "tornado", false
 		end
-		local cs_also_invoked = H.is_invoked(me, K.SPELLS.cold_snap.ability)
-		local suppress_torn_escape = (not ui.cast_crafted:Get() or cs_also_invoked)
-			and ctx and (ctx.ready_mobility or ctx.ready_bkb_immune) and dist <= 850
+		local suppress_torn_escape = ctx and (ctx.ready_mobility or ctx.ready_bkb_immune) and dist <= 850
 			and not is_cs_now
 			and H.can_dyn_spell(me, "cold_snap", target, tr, false, dist)
 			and not (ctx.has_catch_hex or (ctx.has_catch_silence and not ctx.ready_item_dispel and not ctx.ready_bkb_immune))
@@ -12315,11 +12295,11 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	elseif ctx and ctx.is_melee_threat and dist <= 360 and hard_rem < 0.35 then
 		free_seq = { "tornado", "deafening_blast", "cold_snap", "chaos_meteor", "emp", "ice_wall", "alacrity", "forge_spirit", "cataclysm", "sun_strike" }
 	elseif ctx and ctx.ready_bkb_immune and dist <= 920 and hard_rem < 0.35 then
-		free_seq = { "cold_snap", "ice_wall", "emp", "deafening_blast", "tornado", "chaos_meteor", "forge_spirit", "alacrity" }
+		free_seq = { "cold_snap", "ice_wall", "emp", "deafening_blast", "tornado", "chaos_meteor", "sun_strike", "forge_spirit", "alacrity" }
 	elseif ctx and ctx.ready_mobility and dist <= 920 then
-		free_seq = { "cold_snap", "ice_wall", "deafening_blast", "chaos_meteor", "emp", "tornado", "alacrity", "forge_spirit" }
+		free_seq = { "cold_snap", "ice_wall", "deafening_blast", "sun_strike", "chaos_meteor", "emp", "tornado", "alacrity", "forge_spirit" }
 	elseif ctx and ctx.ready_dispel and dist <= 920 then
-		free_seq = { "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "emp", "tornado", "alacrity", "forge_spirit" }
+		free_seq = { "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "sun_strike", "emp", "tornado", "alacrity", "forge_spirit" }
 	elseif ctx and (ctx.is_tanky or ctx.mana_heavy) then
 		if dist > 460 or not state.combo_did_cast then
 			free_seq = { "tornado", "emp", "cold_snap", "chaos_meteor", "deafening_blast", "cataclysm", "sun_strike", "forge_spirit", "alacrity", "ice_wall" }
@@ -13420,16 +13400,13 @@ function H.tick_combo(me, target, is_cursor, now)
 					}
 				end
 			elseif pc.id == "sun_strike" or pc.id == "cataclysm" then
-				local ss_pos = (pc.id == "cataclysm" and target and H.target_pos(target, state.enemies[target]))
-					or (pc.pos and H.copy_vec(pc.pos)) or mp
 				state.active_ss = {
 					target = target,
-					pos = H.copy_vec(ss_pos),
+					pos = pc.pos and H.copy_vec(pc.pos) or mp,
 					cast_at = now,
 					land_at = now + 1.70,
 					end_at = now + 1.85,
 					expire_at = now + 1.85,
-					is_cata = (pc.id == "cataclysm"),
 				}
 			elseif pc.id == "ice_wall" and H.has_quas_scepter(me) then
 				state.active_scepter_wall = {
@@ -13677,10 +13654,9 @@ function H.tick_combo(me, target, is_cursor, now)
 		or (state.tornado_flight and state.tornado_flight.target == wait_target and state.tornado_flight.expire_at > now)
 		or H.is_tornado_incoming(wait_target, tr_w, now)
 		or ((action_id == "deafening_blast") and state.active_hammer and (state.active_hammer.stun_end or 0) > now)
-		or ((action_id == "deafening_blast") and state.active_ss and (state.active_ss.land_at or 0) > now)
 	if wait_target and allow_wait_gate then
 		local wait_sec = H.cyclone_wait_seconds(me, wait_target, action_id, dist_to_aim, now)
-		if action_id == "deafening_blast" and (state.wave.timed or (state.active_ss and (state.active_ss.land_at or 0) > now)) then
+		if action_id == "deafening_blast" and state.wave.timed then
 			wait_sec = math.max(wait_sec, H.meteor_blast_wait(me, wait_target, dist_to_aim, tr_w, now))
 		end
 		if wait_sec > 0.025 then
@@ -19521,15 +19497,6 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			H.mark_auto_order_tick()
 			state.ss_last_cast_at = t_now
 			state.last_cast_at = t_now
-			state.active_ss = {
-				target = target,
-				pos = pos and H.copy_vec(pos) or Entity.GetAbsOrigin(me),
-				cast_at = t_now,
-				land_at = t_now + 1.70,
-				end_at = t_now + 1.85,
-				expire_at = t_now + 1.85,
-				is_cata = true,
-			}
 			if ui.cata_refresher:Get() then
 				state.pending_cata_refresh = { at = t_now + 0.24, expire_at = t_now + 0.90 }
 			end

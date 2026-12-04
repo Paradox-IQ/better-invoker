@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.1.3
+
+### Русский
+- Быстрые слоты (Cataclysm / Meteor / Blast / Refresher): убраны искусственные ожидания взрыва Sun Strike/Cataclysm перед Deafening Blast и конца отталкивания Blast перед Cataclysm, чтобы 11-12 слоты и Refresher-прокаст вылетали с максимальной скоростью
+- Динамик: возвращён приоритет анти-блинк Cold Snap против героев с мобильностью/Блинком и добавлен мгновенный добор Sun Strike с упреждением прямо под отталкивание от Deafening Blast (включая связку через Refresher)
+
+### English
+- Fast combo slots (Cataclysm / Meteor / Blast / Refresher): removed artificial delays holding Deafening Blast for Sun Strike/Cataclysm or holding Cataclysm after Blast knockback, restoring full-speed Slot 11/12 and Refresher burst
+- Dynamic: restored anti-blink Cold Snap priority against mobility/blink heroes and added instant predicted Sun Strike follow-up during Deafening Blast knockback (including after Refresher)
+
 ## v3.1.2
 
 ### Русский
