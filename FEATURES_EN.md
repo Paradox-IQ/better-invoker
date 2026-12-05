@@ -90,7 +90,7 @@ Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) gl
   - Sets your preferred idle orbs (`Exort`, `Quas`, `Wex`, or disabled) when out of combat.
   - Automatically swaps to **Quas** when below your HP threshold for regen, **Wex** while walking for movement speed, and **Exort** when right-clicking.
   - Never breaks stealth or reveals your position by pressing orbs while invisible in **Ghost Walk**.
-  - Respects a polite pause window after manual Q/W/E/R inputs so it never fights your hands.
+  - Adjustable **Delay After User Order** and **Return Delay**: pauses Auto-Orbs after manual Q/W/E/R, spell, or item casts so it never fights your hands even in Always mode.
 - **Spell Precast:**
   - Works on hotkey, automatically out of combat, or when enemies approach nearby.
   - Pre-invokes the first two ready spells of your selected combo slot (or best opener pair for Dynamic) into `D` and `F`.
