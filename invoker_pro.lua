@@ -1746,26 +1746,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.4",
+	VERSION = "v3.1.5",
 	CHANGELOG = {
 		ru = {
-			"Сбитие Линки: убраны предметы, которые не сбивают Linken's Sphere в Dota 2 (Urn of Shadows, Spirit Vessel, Essence Distiller, Psychic Headband, Crippling Crossbow, Brick)",
-			"Стабильность между матчами и точность трекеров: добавлен сброс manual_cast_yield_until при новом матче, исправлено засчитывание попаданий Sun Strike в OnEntityHurt (проверка способности и окна удара), сохранение цели в pending_cast, возврат статуса cast_ss_or_cata, обновление фильтров SS после импорта и быстрый каст Ice Wall с Аганимом",
-			"Автообновление: улучшена безопасная запись файла с проверкой бэкапа и содержимого, защита от наложения сетевых запросов и строгое сравнение версий",
-			"Динамик (Tornado + Sun Strike): заинвоканное Tornado после Cold Snap больше не пропускается при включённом касте созданных спеллов; исправлено упреждение Sun Strike под Deafening Blast с Shard EMP и Scepter Ice Wall",
-			"Позиционка, сферы и переходы: Инвокер больше не подбегает вплотную в центр Tornado (в том числе при выключенном Hit & Run) и не заходит на 200u при постановке Ice Wall; в Авто-переключение сфер добавлен ползунок 'Задержка после ордера пользователя' с надёжным распознаванием ручных Q/W/E/Invoke и предметов; улучшен переход со слотов комбо в Динамик при длинном КД Invoke",
-			"Автофарм двойных кемпов Ice Wall: герой больше не заходит в упор (160u) к нижним и закрытым деревьями кемпам при аггре; Meteor Hammer/Starforge дожидается схода обоих сагренных кемпов и точнее подбирает точку удара; убрана зацикленная перебежка turn_wall при подталкивании крипами, добавлено подтверждение старта канала Hammer (M09), учёт step_wall_wait_mh (M11) и перенос пересчёта точек из OnDraw в OnUpdate (M10)",
+			"Динамик (уровень 13+, Tornado + Meteor): скрипт больше не заинвокивает EMP на длинном КД Invoke (> 2.2с) во время полета/подъема Tornado, не проваливается в наземный фоллбек и не тратит Invoke на EMP перед Deafening Blast после Chaos Meteor",
+			"Очередь Invoke и трекеры комбо: защита от дублирующего инвока и перехвата авто-SS во время комбо/ручного инвока, проверка слота D при отказе по КД (C04), обработка отказа очереди (on_fail), точная оценка числа орбов в авто-прерывании (C03), подтверждение канала Meteor Hammer/Starforge и реальной позиции Tornado",
+			"Блинк, состояние и интерфейс: проверка проходимости/дистанции блинка и защита от прыжка в толпу на низком HP; в режиме 'Умный в комбо' Tornado и слотовые касты в радиусе не вызывают лишний Blink; чистый сброс состояний при смерти/выключении (C15), ревизии хранилища слотов и проверка записи (D02/D05), защита драга и перехвата стрелок (D06/D07)",
+			"Авто Sun Strike, Катаклизм и автообновление: для авто-SS корректный возврат камеры при отмене каста; для Катаклизма повторная проверка живых целей перед Refresher и учет КД Invoke перед ожиданием волны (Катаклизм камеру не двигает); запрет отката обновлений на ветку main",
 		},
 		en = {
-			"Break Linken's Sphere: removed items that do not trigger Linken's Sphere in Dota 2 (Urn of Shadows, Spirit Vessel, Essence Distiller, Psychic Headband, Crippling Crossbow, Brick)",
-			"Match reset & tracker fixes: reset manual_cast_yield_until between matches, fixed Sun Strike hit detection in OnEntityHurt (ability check + impact window), preserved cast target in pending_cast, accurate cast_ss_or_cata return value, SS filter refresh after import, and Scepter quick Ice Wall targeting",
-			"Auto-updater: safer file write with verified backup and content checks, request generation guard against overlapping callbacks, and strict tuple version comparison",
-			"Dynamic (Tornado + Sun Strike): crafted Tornado after Cold Snap is no longer skipped when casting ready/crafted spells; fixed Sun Strike prediction under Deafening Blast with Shard EMP and Quas Scepter Ice Wall",
-			"Positioning, Orbs & Transitions: Invoker no longer walks into Tornado center (including with Hit & Run off) or steps to 200u during Ice Wall alignment; added 'Delay After User Order' slider inside Auto Orbs with reliable manual Q/W/E/Invoke/item detection; smoother fixed-slot to Dynamic handoff when Invoke is on long cooldown",
-			"Double-Camp Ice Wall Auto-Farm: stopped walking point-blank (160u) into foggy or tree-occluded camps when aggroing; Meteor Hammer/Starforge waits for both pulled camps to converge with improved two-camp aim; fixed turn_wall creep-push bounce loop, added Hammer channel start confirmation (M09), honored step_wall_wait_mh (M11), and moved spot rebuild out of OnDraw into OnUpdate (M10)",
+			"Dynamic (Level 13+ Tornado + Meteor): stopped invoking uninvoked EMP on long Invoke cooldown (> 2.2s) during Tornado flight/lift, blocked fallthrough into ground combos, and saved Invoke for Deafening Blast after Chaos Meteor",
+			"Invoke queue & cast tracking: coalesces duplicate invokes, prevents auto-SS from hijacking active combo/manual invokes, checks strict D-slot requirement on cooldown (C04), adds on_fail handling, aligns Auto-Interrupt invoke estimate with actual orb presses (C03), and verifies Hammer channel + sent Tornado pos",
+			"Blink, state cleanup & UI: validates Blink destination traversability/range and guards low-HP dives; 'Smart in Combo' Blink mode skips unnecessary Blink for in-range Tornado/slot spells; cleans queued/cast states on death/disable (C15), orders slot storage by revision with write checks (D02/D05), and guards builder drag/key capture (D06/D07)",
+			"Auto Sun Strike, Cataclysm & auto-updater: cleans up and restores Auto-SS camera on aborted casts; re-verifies live targets before Refresher Cataclysm and gates future wave wait by Invoke readiness (Cataclysm never moves camera); removes main branch fallback from updates",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.5",
+			ru = {
+				"Динамик (уровень 13+, Tornado + Meteor): скрипт больше не заинвокивает EMP на длинном КД Invoke (> 2.2с) во время полета/подъема Tornado, не проваливается в наземный фоллбек и не тратит Invoke на EMP перед Deafening Blast после Chaos Meteor",
+				"Очередь Invoke и трекеры комбо: защита от дублирующего инвока и перехвата авто-SS во время комбо/ручного инвока, проверка слота D при отказе по КД (C04), обработка отказа очереди (on_fail), точная оценка числа орбов в авто-прерывании (C03), подтверждение канала Meteor Hammer/Starforge и реальной позиции Tornado",
+				"Блинк, состояние и интерфейс: проверка проходимости/дистанции блинка и защита от прыжка в толпу на низком HP; в режиме 'Умный в комбо' Tornado и слотовые касты в радиусе не вызывают лишний Blink; чистый сброс состояний при смерти/выключении (C15), ревизии хранилища слотов и проверка записи (D02/D05), защита драга и перехвата стрелок (D06/D07)",
+				"Авто Sun Strike, Катаклизм и автообновление: для авто-SS корректный возврат камеры при отмене каста; для Катаклизма повторная проверка живых целей перед Refresher и учет КД Invoke перед ожиданием волны (Катаклизм камеру не двигает); запрет отката обновлений на ветку main",
+			},
+			en = {
+				"Dynamic (Level 13+ Tornado + Meteor): stopped invoking uninvoked EMP on long Invoke cooldown (> 2.2s) during Tornado flight/lift, blocked fallthrough into ground combos, and saved Invoke for Deafening Blast after Chaos Meteor",
+				"Invoke queue & cast tracking: coalesces duplicate invokes, prevents auto-SS from hijacking active combo/manual invokes, checks strict D-slot requirement on cooldown (C04), adds on_fail handling, aligns Auto-Interrupt invoke estimate with actual orb presses (C03), and verifies Hammer channel + sent Tornado pos",
+				"Blink, state cleanup & UI: validates Blink destination traversability/range and guards low-HP dives; 'Smart in Combo' Blink mode skips unnecessary Blink for in-range Tornado/slot spells; cleans queued/cast states on death/disable (C15), orders slot storage by revision with write checks (D02/D05), and guards builder drag/key capture (D06/D07)",
+				"Auto Sun Strike, Cataclysm & auto-updater: cleans up and restores Auto-SS camera on aborted casts; re-verifies live targets before Refresher Cataclysm and gates future wave wait by Invoke readiness (Cataclysm never moves camera); removes main branch fallback from updates",
+			},
+		},
 		{
 			ver = "v3.1.4",
 			ru = {
@@ -5218,11 +5229,12 @@ function H.apply_full_config(parsed, apply_slots)
 end
 
 function H.write_store_file(packed)
-	if not io or type(io.open) ~= "function" then return end
+	if not io or type(io.open) ~= "function" then return false end
 	local f = io.open("invoker_pro_slots.txt", "w")
-	if not f then return end
+	if not f then return false end
 	local out = {
 		"ver=" .. tostring(K.SLOTS_VER),
+		"rev=" .. tostring(state.store_rev or 0),
 		"custom=" .. (state.slots_customized and "1" or "0"),
 		"active=" .. tostring(state.active_slot or 0),
 		"builder=" .. tostring(state.builder_slot or 1),
@@ -5239,8 +5251,10 @@ function H.write_store_file(packed)
 		out[#out + 1] = "bpos=" .. tostring(math.floor(state.builder_pos.x)) .. "," .. tostring(math.floor(state.builder_pos.y))
 	end
 	out[#out + 1] = "pack=" .. tostring(packed or "")
-	f:write(table.concat(out, "\n") .. "\n")
-	f:close()
+	local ok_w = f:write(table.concat(out, "\n") .. "\n")
+	local ok_f = f:flush()
+	local ok_c = f:close()
+	return ok_w ~= nil and ok_f ~= false and ok_c ~= false
 end
 
 function H.read_store_file()
@@ -5258,6 +5272,8 @@ function H.read_store_file()
 			any = true
 			if k == "ver" then
 				res.ver = tonumber(v)
+			elseif k == "rev" then
+				res.rev = tonumber(v)
 			elseif k == "custom" then
 				res.custom = (v == "1")
 			elseif k == "active" then
@@ -5287,6 +5303,7 @@ end
 
 function H.save_store()
 	if not state.store_loaded then return end
+	state.store_rev = (state.store_rev or 0) + 1
 	local packed = H.pack_slots()
 	if type(db) == "userdata" or type(db) == "table" then
 		local raw_slots = {}
@@ -5302,6 +5319,7 @@ function H.save_store()
 		db[K.DB_KEY] = nil
 		db[K.DB_KEY] = {
 			slots_ver = K.SLOTS_VER,
+			store_rev = state.store_rev,
 			customized = state.slots_customized == true,
 			blink_migrated = state.blink_migrated == true,
 			tab_migrated_v2 = state.tab_migrated_v2 == true,
@@ -5317,6 +5335,7 @@ function H.save_store()
 	if Config and Config.WriteString then
 		Config.WriteString("invoker_pro", "slots_pack", packed)
 		Config.WriteInt("invoker_pro", "slots_ver", K.SLOTS_VER)
+		Config.WriteInt("invoker_pro", "slots_rev", state.store_rev)
 		Config.WriteInt("invoker_pro", "slots_custom", state.slots_customized and 1 or 0)
 		Config.WriteInt("invoker_pro", "blink_mig", state.blink_migrated and 1 or 0)
 		Config.WriteInt("invoker_pro", "tab_mig_v2", state.tab_migrated_v2 and 1 or 0)
@@ -5765,7 +5784,11 @@ function H.load_store()
 		if t.blink_migrated == true then state.blink_migrated = true end
 		if t.tab_migrated_v2 == true then state.tab_migrated_v2 = true end
 	end
-	if fdata then
+	local db_rev = (type(t) == "table" and type(t.store_rev) == "number") and t.store_rev or 0
+	local file_rev = (fdata and type(fdata.rev) == "number") and fdata.rev or 0
+	local cfg_rev = (Config and Config.ReadInt) and (Config.ReadInt("invoker_pro", "slots_rev", 0) or 0) or 0
+	state.store_rev = math.max(db_rev, file_rev, cfg_rev)
+	if fdata and file_rev >= db_rev then
 		if type(fdata.active) == "number" then
 			state.active_slot = H.clamp(math.floor(fdata.active), 0, K.MAX_SLOTS)
 		end
@@ -5820,13 +5843,41 @@ function H.load_store()
 
 	local loaded_slots = false
 	local loaded_from_legacy = false
-	if fdata and type(fdata.pack) == "string" and fdata.pack ~= "" then
+	local file_newest = fdata ~= nil and type(fdata.pack) == "string" and fdata.pack ~= "" and file_rev >= math.max(db_rev, cfg_rev)
+	if file_newest then
 		local parsed, cnt = H.unpack_slots(fdata.pack)
 		if parsed and cnt >= 1 and (fdata.custom == true or has_any_actions(parsed)) then
 			for idx, sl in pairs(parsed) do
 				state.slots[idx] = sl
 			end
 			loaded_slots = true
+		end
+	end
+
+	if not loaded_slots then
+		local db_pack = has_db and db[K.DB_KEY .. "_pack"] or nil
+		local cfg_pack = (Config and Config.ReadString) and Config.ReadString("invoker_pro", "slots_pack", "") or nil
+		if type(cfg_pack) == "string" and cfg_pack ~= "" and Config.ReadInt("invoker_pro", "slots_custom", 0) == 1 then
+			state.slots_customized = true
+		end
+		local pack_cands = (cfg_rev > db_rev)
+			and { cfg_pack, db_pack, fdata and fdata.pack or nil }
+			or { db_pack, cfg_pack, fdata and fdata.pack or nil }
+		for ci, pack_str in ipairs(pack_cands) do
+			if type(pack_str) == "string" and pack_str ~= "" then
+				local parsed, cnt = H.unpack_slots(pack_str)
+				if parsed and cnt >= 1 and (state.slots_customized or (fdata and fdata.custom == true) or has_any_actions(parsed)) then
+					for idx, sl in pairs(parsed) do
+						state.slots[idx] = sl
+					end
+					loaded_slots = true
+					loaded_from_legacy = true
+					if ci < 3 and fdata and type(fdata.pack) == "string" and fdata.pack ~= "" and file_rev < math.max(db_rev, cfg_rev) then
+						need_save = true
+					end
+					break
+				end
+			end
 		end
 	end
 
@@ -5839,26 +5890,6 @@ function H.load_store()
 					state.slots[idx] = parsed[idx]
 				end
 				state.slots_customized = true
-				loaded_slots = true
-				loaded_from_legacy = true
-			end
-		end
-	end
-
-	if not loaded_slots then
-		local pack_str = has_db and db[K.DB_KEY .. "_pack"] or nil
-		if (type(pack_str) ~= "string" or pack_str == "") and Config and Config.ReadString then
-			pack_str = Config.ReadString("invoker_pro", "slots_pack", "")
-			if pack_str ~= "" and Config.ReadInt("invoker_pro", "slots_custom", 0) == 1 then
-				state.slots_customized = true
-			end
-		end
-		if type(pack_str) == "string" and pack_str ~= "" then
-			local parsed, cnt = H.unpack_slots(pack_str)
-			if parsed and cnt >= 1 and (state.slots_customized or has_any_actions(parsed)) then
-				for idx, sl in pairs(parsed) do
-					state.slots[idx] = sl
-				end
 				loaded_slots = true
 				loaded_from_legacy = true
 			end
@@ -6394,9 +6425,10 @@ function H.write_full_export_file(code)
 	if io and type(io.open) == "function" then
 		local f = io.open("invoker_pro_full_export.txt", "w")
 		if f then
-			f:write(code .. "\n")
-			f:close()
-			return true
+			local ok_w = f:write(code .. "\n")
+			local ok_f = f:flush()
+			local ok_c = f:close()
+			return ok_w ~= nil and ok_f ~= false and ok_c ~= false
 		end
 	end
 	return false
@@ -7450,7 +7482,7 @@ function H.cast_order(me, id, target, pos, aim_vec, allow_pair)
 			end
 		end
 		Ability.CastPosition(ent, cast_pos, false, false, false, "ivp_cast", false)
-		return true
+		return true, cast_pos
 	end
 	return false
 end
@@ -7503,26 +7535,57 @@ function H.orbs_match_recipe(cur, recipe)
 	return c.Q == r.Q and c.W == r.W and c.E == r.E
 end
 
-function H.queue_invoke(me, spell_id, prefer_primary, on_done, is_auto_ss)
+function H.queue_invoke(me, spell_id, prefer_primary, on_done, is_auto_ss, on_fail)
 	local def = K.SPELLS[spell_id]
-	if not def then return false end
+	if not def then
+		if on_fail then on_fail("bad_spell") end
+		return false
+	end
 	local lv = state.orb_lv or H.orb_levels(me)
-	if not H.recipe_learned(def.recipe, lv) then return false end
-	local inv, slot = H.is_invoked(me, def.ability)
+	if not H.recipe_learned(def.recipe, lv) then
+		if on_fail then on_fail("unlearned") end
+		return false
+	end
 	local want_d = prefer_primary == true
+	local now = GameRules.GetGameTime()
+	local prev_q = state.invoke_q
+	if prev_q and is_auto_ss and not prev_q.is_auto_ss then
+		if on_fail then on_fail("busy") end
+		return false
+	end
+	local inv, slot = H.is_invoked(me, def.ability)
 	if inv and (not want_d or slot == 3) then
 		if on_done then on_done(true) end
 		return true
 	end
+	if prev_q then
+		if prev_q.spell_id == spell_id and prev_q.prefer_primary == want_d and (not prev_q.invoked_sent or now < (prev_q.deadline or (now + 1))) then
+			if on_done and not prev_q.on_done then
+				prev_q.on_done = on_done
+			end
+			if on_fail and not prev_q.on_fail then
+				prev_q.on_fail = on_fail
+			end
+			return true
+		end
+		if prev_q.invoked_sent and not is_auto_ss then
+			if on_fail then on_fail("busy") end
+			return false
+		end
+		if prev_q.on_fail then
+			prev_q.on_fail("replaced")
+		end
+		state.invoke_q = nil
+	end
 	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 	if not inv_ab or Ability.GetCooldown(inv_ab) > 0.05 then
-		if inv and on_done then
+		if inv and (not want_d) and on_done then
 			on_done(true)
 			return true
 		end
+		if on_fail then on_fail("inv_cd") end
 		return false
 	end
-	local now = GameRules.GetGameTime()
 	local cur = H.active_orbs(me)
 	local exact_ready = (now - (state.last_orb_press_at or 0) >= 0.35) and H.orbs_match_recipe(cur, def.recipe)
 	local presses = exact_ready and {} or H.copy_list(def.recipe)
@@ -7539,6 +7602,7 @@ function H.queue_invoke(me, spell_id, prefer_primary, on_done, is_auto_ss)
 		next_at = now,
 		deadline = nil,
 		on_done = on_done,
+		on_fail = on_fail,
 		is_auto_ss = is_auto_ss == true,
 	}
 	H.tick_invoke(me, now)
@@ -7548,21 +7612,23 @@ end
 function H.tick_invoke(me, now)
 	local q = state.invoke_q
 	if not q then return false end
-	if now >= (q.hard_deadline or (now + 1)) or now < (q.started_at or now) - 0.1 then
+	local function abort_q(reason)
 		state.invoke_q = nil
+		if q.on_fail then q.on_fail(reason) end
 		return false
 	end
+	if now >= (q.hard_deadline or (now + 1)) or now < (q.started_at or now) - 0.1 then
+		return abort_q("expired")
+	end
 	if not q.invoked_sent and (NPC.IsStunned(me) or NPC.IsSilenced(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED)) then
-		state.invoke_q = nil
-		return false
+		return abort_q("disabled")
 	end
 	local sp = q.is_auto_ss and { orb_gap = 0.016, inv_gap = 0.022, inv_wait = 0.08, fast_exec = true }
 		or H.combo_speed_profile(state.wave and state.wave.slot or state.active_slot)
 	local lat = NetChannel.GetAvgLatency()
 	local inv, slot = H.is_invoked(me, q.ability)
 	local done_pos = inv and (not q.prefer_primary or slot == 3)
-	local done_no_pref = (not q.prefer_primary) and inv and now >= q.invoked_at + sp.inv_wait
-	if q.invoked_sent and (done_pos or done_no_pref) then
+	if q.invoked_sent and done_pos then
 		state.invoke_q = nil
 		state.last_cast_at = now
 		if q.on_done then q.on_done(true) end
@@ -7573,8 +7639,7 @@ function H.tick_invoke(me, now)
 		if q.idx <= #q.presses then
 			local orb_ab = NPC.GetAbility(me, K.ORBS[q.presses[q.idx]])
 			if not orb_ab or Ability.GetLevel(orb_ab) <= 0 then
-				state.invoke_q = nil
-				return false
+				return abort_q("no_orb")
 			end
 			Ability.CastNoTarget(orb_ab, false, false, sp.fast_exec, "ivp_orb")
 			state.last_orb_press_at = now
@@ -7585,8 +7650,7 @@ function H.tick_invoke(me, now)
 		end
 		local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 		if not inv_ab or Ability.GetCooldown(inv_ab) > 0.05 then
-			state.invoke_q = nil
-			return false
+			return abort_q("inv_cd")
 		end
 		Ability.CastNoTarget(inv_ab, false, false, sp.fast_exec, "ivp_inv")
 		q.invoked_sent = true
@@ -7598,15 +7662,13 @@ function H.tick_invoke(me, now)
 	if now >= q.invoked_at + ping_cd_check then
 		local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 		if inv_ab and Ability.GetCooldown(inv_ab) > 0.15 and not (q.prefer_primary and slot == 3) then
-			state.invoke_q = nil
-			return false
+			return abort_q("cd_fail")
 		end
 	end
 	local max_wait = math.max(0.28, 0.18 + lat * 2.5)
 	if now >= q.invoked_at + max_wait or now >= (q.deadline or 0) then
-		state.invoke_q = nil
 		H.log("invoke timeout for " .. tostring(q.spell_id))
-		return false
+		return abort_q("timeout")
 	end
 	return true
 end
@@ -9934,9 +9996,22 @@ function H.aim_for_action(me, id, target, locked_point, now)
 		if want_jump < 55 then
 			return nil, nil
 		end
-		local b_pt = H.clamp_traversable(tp, Vector(mp.x + nx * want_jump, mp.y + ny * want_jump, tp.z))
-		local in_dz, dz_c, dz_r = H.point_in_danger_zone(me, b_pt)
-		if in_dz and dz_c then
+		local cand = Vector(mp.x + nx * want_jump, mp.y + ny * want_jump, tp.z)
+		local b_pt = H.clamp_traversable(tp, cand)
+		local d_bp = b_pt and H.dist2d(mp, b_pt) or 9999
+		local nav_ok = not GridNav or type(GridNav.IsTraversable) ~= "function"
+		if not b_pt or d_bp < 55 or d_bp > max_jump + 25 or (not nav_ok and not GridNav.IsTraversable(b_pt)) then
+			if (nav_ok or GridNav.IsTraversable(cand)) and H.dist2d(mp, cand) <= max_jump and H.dist2d(mp, cand) >= 55 then
+				b_pt = cand
+			else
+				return nil, nil
+			end
+		end
+		if not H.blink_point_safe(me, b_pt) then
+			local in_dz, dz_c, dz_r = H.point_in_danger_zone(me, b_pt)
+			if not in_dz or not dz_c then
+				return nil, nil
+			end
 			local cx, cy, cd = H.norm2d(dz_c.x - mp.x, dz_c.y - mp.y)
 			if cd <= 1 then return nil, nil end
 			local safe_d = cd - (dz_r + 40)
@@ -9945,7 +10020,7 @@ function H.aim_for_action(me, id, target, locked_point, now)
 			end
 			safe_d = math.min(safe_d, max_jump)
 			local safe_pt = H.clamp_traversable(mp, Vector(mp.x + cx * safe_d, mp.y + cy * safe_d, tp.z))
-			if H.point_in_danger_zone(me, safe_pt) or H.dist2d(mp, safe_pt) < 90 then
+			if not safe_pt or not H.blink_point_safe(me, safe_pt) or H.dist2d(mp, safe_pt) < 90 then
 				return nil, nil
 			end
 			return safe_pt, nil
@@ -9953,6 +10028,28 @@ function H.aim_for_action(me, id, target, locked_point, now)
 		return b_pt, nil
 	end
 	return tp, nil
+end
+
+function H.blink_point_safe(me, pt)
+	if not pt then return false end
+	if H.point_in_danger_zone(me, pt) then return false end
+	local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
+	if hp_pct < 0.60 then
+		local my_team = Entity.GetTeamNum(me)
+		local n_close = 0
+		for _, h in ipairs(Heroes.GetAll()) do
+			if h ~= me and Entity.IsAlive(h) and not NPC.IsIllusion(h) and Entity.GetTeamNum(h) ~= my_team and not Entity.IsDormant(h) then
+				local hp = Entity.GetAbsOrigin(h)
+				if hp and H.dist2d(pt, hp) <= 520 then
+					n_close = n_close + 1
+					if n_close >= 3 then
+						return false
+					end
+				end
+			end
+		end
+	end
+	return true
 end
 
 function H.is_blink_ready(me)
@@ -10296,6 +10393,7 @@ function H.try_self_items(me, now)
 					fire = true
 				end
 				if fire and H.cast_order(me, id, me, mp, nil) then
+					H.mark_auto_order_tick()
 					state.last_order_at = now
 					state.last_cast_at = now
 					state.last_self_item_at = now
@@ -10375,6 +10473,7 @@ function H.try_neutral_saves(me, in_combo, now)
 					fire = nearby > 0 and closest_d <= 450 and hp_pct <= save_hp and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED)
 				end
 				if fire and H.cast_order(me, id, tgt, pos, nil) then
+					H.mark_auto_order_tick()
 					state.last_order_at = now
 					state.last_cast_at = now
 					state.last_neutral_save_at = now
@@ -11866,8 +11965,10 @@ function H.apply_slot2_protection(me, target, tr, chosen_id, info, now)
 			and not H.dyn_mana_skip_filler(me, f_sid, ctx, lv)
 		then
 			local is_f_delayed_raw = (f_sid == "sun_strike" or f_sid == "cataclysm" or f_sid == "emp")
+			local orb_sum_p = (lv.Q or 0) + (lv.W or 0) + (lv.E or 0)
 			local allow_f_override = (chosen_id == nil or chosen_id == "forge_spirit" or chosen_id == "alacrity")
 				or (chosen_id == "tornado" and (not is_f_delayed_raw or ctrl_rem >= 1.40))
+				or (chosen_id == "emp" and (lv.E or 0) >= (lv.W or 0) and orb_sum_p < 16)
 			if allow_f_override and H.slot2_spell_justified_now(me, target, tr, f_sid, dist, now, ctx, cyclone_rem, ctrl_rem, target_hp, overkill_low, ss_free_ok, cata_free_ok, lv) then
 				return f_sid, nil
 			end
@@ -11938,7 +12039,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 	local inv_cd = inv_ab and Ability.GetCooldown(inv_ab) or 99
 	local orb_sum = (lv.Q or 0) + (lv.W or 0) + (lv.E or 0)
-	local slow_invoke = (orb_sum < 15) or (inv_cd > 0.35)
+	local raw_inv_len = (inv_ab and Ability.GetCooldownLength and Ability.GetCooldownLength(inv_ab)) or 0
+	local est_inv_cd = (raw_inv_len > 0.1) and raw_inv_len or math.max(0.7, 7.0 - 0.3 * orb_sum)
+	local slow_invoke = (orb_sum < 15) or (inv_cd > 0.35) or (est_inv_cd > 2.20)
 	if atk_finish_2 then
 		if dyn_info then
 			dyn_info.atk_finish_2 = true
@@ -12138,18 +12241,43 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				return catch_urgent, false
 			end
 		end
-		local raw_inv_len = (inv_ab and Ability.GetCooldownLength and Ability.GetCooldownLength(inv_ab)) or 0
-		local est_inv_cd = (raw_inv_len > 0.1) and raw_inv_len or math.max(0.7, 7.0 - 0.3 * orb_sum)
+		local meteor_is_invoked = H.is_invoked(me, K.SPELLS.chaos_meteor.ability)
+		local ss_is_invoked = H.is_invoked(me, K.SPELLS.sun_strike.ability)
 		local meteor_air_avail = (not overkill_low) and H.dyn_spell_can_use(me, "chaos_meteor") and H.can_cast_action(me, "chaos_meteor", true)
-			and (H.is_invoked(me, K.SPELLS.chaos_meteor.ability) or (inv_ab ~= nil and Ability.GetCooldown(inv_ab) <= math.max(0.15, air_rem - 0.85)))
+			and (meteor_is_invoked or (inv_ab ~= nil and Ability.GetCooldown(inv_ab) <= math.max(0.15, air_rem - 0.85)))
 		local emp_is_invoked = H.is_invoked(me, K.SPELLS.emp.ability)
-		local save_inv_for_meteor = meteor_air_avail and (not H.is_invoked(me, K.SPELLS.chaos_meteor.ability))
+		local ss_in_f = (state.f_name == K.SPELLS.sun_strike.ability)
+		local meteor_ready_slot = meteor_is_invoked and meteor_air_avail
+		local ss_ready_slot = ss_is_invoked and (cata_air_want or (not overkill_low and not ss_air_overkill))
+			and (H.can_dyn_spell(me, "cataclysm", target, tr, false, dist) or H.can_dyn_spell(me, "sun_strike", target, tr, false, dist))
+		local meteor_rolling = state.active_meteor ~= nil and now < (state.active_meteor.end_at or 0)
+		local blast_air_avail = H.dyn_spell_can_use(me, "deafening_blast") and H.can_cast_action(me, "deafening_blast", true) and not H.is_invoked(me, K.SPELLS.deafening_blast.ability)
+		local save_inv_for_blast = meteor_rolling and blast_air_avail and (not emp_is_invoked) and (air_rem < est_inv_cd + 0.85)
+		local slow_emp_block = (not emp_is_invoked) and (lv.E >= 1) and (
+			(est_inv_cd > 2.20 and (meteor_ready_slot or meteor_air_avail or ss_ready_slot or (meteor_rolling and blast_air_avail)))
+			or (meteor_air_avail and air_rem < est_inv_cd + 1.40)
+			or save_inv_for_blast
+		)
+		local save_inv_for_meteor = meteor_air_avail and (not meteor_is_invoked)
 			and (not emp_is_invoked)
 			and (lv.E >= lv.W or (lv.E >= 3 and air_rem <= 2.35))
 			and (air_rem < est_inv_cd + 1.25)
-		local blast_sync_busy = state.active_meteor ~= nil and now < (state.active_meteor.end_at or 0) and H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist)
-		local ss_in_f = (state.f_name == K.SPELLS.sun_strike.ability)
-		local can_fit_emp_first = (not emp_skip) and (not save_inv_for_meteor)
+		local f_holds_burst = false
+		if ((slow_invoke and air_rem <= 2.90) or (est_inv_cd > 2.20 and air_rem < est_inv_cd + 1.15)) and inv_cd <= 0.05 and state.f_name then
+			if state.f_name == K.SPELLS.chaos_meteor.ability then
+				if not overkill_low and H.dyn_spell_can_use(me, "chaos_meteor") and H.can_cast_action(me, "chaos_meteor", true) then
+					f_holds_burst = true
+				end
+			elseif state.f_name == K.SPELLS.sun_strike.ability then
+				if (cata_air_want or (not overkill_low and not ss_air_overkill))
+					and ((H.dyn_spell_can_use(me, "cataclysm") and H.can_cast_action(me, "cataclysm", true))
+						or (H.dyn_spell_can_use(me, "sun_strike") and H.can_cast_action(me, "sun_strike", true)))
+				then
+					f_holds_burst = true
+				end
+			end
+		end
+		local can_fit_emp_first = (not emp_skip) and (not save_inv_for_meteor) and (not slow_emp_block)
 			and lv.W >= 2 and air_rem >= 2.00 and air_rem <= 3.75
 			and H.can_dyn_spell(me, "emp", target, tr, false, dist)
 			and H.emp_has_value(me, target, tr, lv, now)
@@ -12179,21 +12307,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				end
 			end
 		end
-		local f_holds_burst = false
-		if slow_invoke and inv_cd <= 0.05 and air_rem <= 2.90 and state.f_name then
-			if state.f_name == K.SPELLS.chaos_meteor.ability then
-				if not overkill_low and H.can_dyn_spell(me, "chaos_meteor", target, tr, false, dist) then
-					f_holds_burst = true
-				end
-			elseif state.f_name == K.SPELLS.sun_strike.ability then
-				if (cata_air_want or (not overkill_low and not ss_air_overkill))
-					and (H.can_dyn_spell(me, "cataclysm", target, tr, false, dist) or H.can_dyn_spell(me, "sun_strike", target, tr, false, dist))
-				then
-					f_holds_burst = true
-				end
-			end
-		end
-		if not emp_skip and not save_inv_for_meteor
+		if not emp_skip and not save_inv_for_meteor and not slow_emp_block
 			and (emp_is_invoked or not meteor_air_avail or air_rem >= 1.75)
 			and (not f_holds_burst or emp_is_invoked)
 			and H.can_dyn_spell(me, "emp", target, tr, false, dist) and lv.W >= 2 and air_rem >= 0.45 and air_rem <= 3.75 and H.emp_has_value(me, target, tr, lv, now)
@@ -12246,6 +12360,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			local catch_id = H.pick_air_landing_item(me, target, dist, tr, now)
 			if catch_id then return catch_id, false end
 		end
+		return nil, false
 	end
 
 	if invuln or oog then
@@ -12309,7 +12424,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	if tr and tr.immune and not invuln and not oog and not is_cursor then
 		local brem = math.max(0, (tr.bkb_end or 0) - now)
 		if brem > 0 then
-			if brem <= 3.05 and H.can_dyn_spell(me, "emp", target, tr, false, dist) and H.emp_has_value(me, target, tr, lv, now) then
+			local bkb_hold_meteor = (est_inv_cd > 2.20) and (lv.E >= 1) and (not H.is_invoked(me, K.SPELLS.emp.ability))
+				and (state.f_name == K.SPELLS.chaos_meteor.ability) and not overkill_low and H.can_cast_action(me, "chaos_meteor", true)
+			if brem <= 3.05 and not bkb_hold_meteor and H.can_dyn_spell(me, "emp", target, tr, false, dist) and H.emp_has_value(me, target, tr, lv, now) then
 				return "emp", false
 			elseif brem <= 1.85 and not overkill_low and H.can_dyn_spell(me, "chaos_meteor", target, tr, false, dist) then
 				return "chaos_meteor", false
@@ -12341,7 +12458,11 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		free_seq = { "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "sun_strike", "emp", "tornado", "alacrity", "forge_spirit" }
 	elseif ctx and (ctx.is_tanky or ctx.mana_heavy) then
 		if dist > 460 or not state.combo_did_cast then
-			free_seq = { "tornado", "emp", "cold_snap", "chaos_meteor", "deafening_blast", "cataclysm", "sun_strike", "forge_spirit", "alacrity", "ice_wall" }
+			if lv.E >= lv.W and lv.E >= 3 and slow_invoke then
+				free_seq = { "tornado", "cold_snap", "chaos_meteor", "deafening_blast", "ice_wall", "emp", "cataclysm", "sun_strike", "forge_spirit", "alacrity" }
+			else
+				free_seq = { "tornado", "emp", "cold_snap", "chaos_meteor", "deafening_blast", "cataclysm", "sun_strike", "forge_spirit", "alacrity", "ice_wall" }
+			end
 		else
 			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "emp", "forge_spirit", "alacrity", "tornado", "cataclysm", "sun_strike" }
 		end
@@ -12386,7 +12507,12 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 					return sid, false
 				end
 			elseif sid == "emp" and target and not is_cursor then
-				if H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now) then return sid, false end
+				local emp_inv_g = H.is_invoked(me, K.SPELLS.emp.ability)
+				local f_holds_g = (est_inv_cd > 2.20) and (lv.E >= 1) and (not emp_inv_g) and (
+					(state.f_name == K.SPELLS.chaos_meteor.ability and not overkill_low and H.can_cast_action(me, "chaos_meteor", true))
+					or (state.f_name == K.SPELLS.sun_strike.ability and (cata_free_ok or ss_free_ok) and H.can_cast_action(me, "sun_strike", true))
+				)
+				if not f_holds_g and H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now) then return sid, false end
 			elseif sid == "cataclysm" then
 				if cata_free_ok then
 					return sid, false
@@ -13303,10 +13429,10 @@ function H.try_blink_engage(me, target, tr, action_id, cast_range, dist_to_aim, 
 				want_blink = true
 			end
 		elseif fresh_init and dist >= math.max(off + 120, 280) and dist <= 1550 then
-			if action_id == "tornado"
-				or (state.wave and not state.wave.dynamic and action_id ~= "sun_strike" and action_id ~= "cataclysm")
-				or out_of_opener_range({ "hex", "abyssal", "bloodthorn", "orchid" }, true)
-			then
+			local opener_oor = out_of_opener_range({ "hex", "abyssal", "bloodthorn", "orchid" }, true)
+			local slot_oor = (state.wave and not state.wave.dynamic and action_id ~= "sun_strike" and action_id ~= "cataclysm" and need_range_check and cast_range > 0 and cast_range < 50000 and dist_to_aim > cast_range + 35)
+			local torn_oor = (action_id == "tornado" and need_range_check and cast_range > 0 and dist_to_aim > cast_range + 35)
+			if opener_oor or slot_oor or torn_oor then
 				want_blink = true
 			end
 		end
@@ -13348,7 +13474,7 @@ function H.tick_combo(me, target, is_cursor, now)
 	if state.invoke_q then
 		state.status_key = "ivp_st_invoke"
 		state.status_detail = H.action_display_name(state.invoke_q.spell_id)
-		if not is_cursor and target and not state.wall_turn and H.queue_len() < 2 then
+		if not is_cursor and target and not state.wall_turn and H.queue_len() < 2 and now >= (state.manual_pause_until or 0) and not H.is_hero_channelling(me) then
 			H.try_attack_or_move(me, target, now)
 		end
 		return true
@@ -13368,9 +13494,17 @@ function H.tick_combo(me, target, is_cursor, now)
 		local ent = pc.ent
 		local done = false
 		local is_chan_item = (pc.id == "meteor_hammer" or pc.id == "starforge")
-		local fired = is_chan_item or (ent ~= nil and Ability.GetCooldown(ent) > pc.cd + 0.01)
+		local item_cd_started = is_chan_item and ent ~= nil and Ability.GetCooldown(ent) > pc.cd + 0.01
+		local fired = (is_chan_item and (pc.saw_channel or item_cd_started))
+			or (not is_chan_item and ent ~= nil and Ability.GetCooldown(ent) > pc.cd + 0.01)
 		if is_chan_item then
-			if now >= pc.until_at then
+			if pc.saw_channel then
+				if now >= pc.until_at then
+					done = true
+				end
+			elseif ent and (Ability.IsChannelling(ent) or Ability.IsInAbilityPhase(ent)) then
+				return true
+			elseif now >= pc.until_at then
 				done = true
 			end
 		elseif fired then
@@ -13393,7 +13527,7 @@ function H.tick_combo(me, target, is_cursor, now)
 					}
 				end
 			elseif pc.id == "tornado" and pc_target then
-				local tp = H.target_pos(pc_target, state.enemies[pc_target]) or mp
+				local tp = pc.pos or H.target_pos(pc_target, state.enemies[pc_target]) or mp
 				H.record_tornado_flight(me, pc_target, tp, now, false)
 			elseif pc.id == "emp" and pc.pos then
 				local emp_drag = H.emp_drag_speed(me)
@@ -13483,8 +13617,11 @@ function H.tick_combo(me, target, is_cursor, now)
 			end
 		end
 		if not was_smart and state.wave and not state.wave.dynamic then
-			if fired or ((pc.retries or 0) >= 1 and not NPC.IsStunned(me) and not NPC.IsSilenced(me)) then
+			if fired then
 				state.wave.prev_action = finished_id
+				state.wave.idx = state.wave.idx + 1
+				state.wave.retry_idx = nil
+			elseif (pc.retries or 0) >= 1 and not NPC.IsStunned(me) and not NPC.IsSilenced(me) then
 				state.wave.idx = state.wave.idx + 1
 				state.wave.retry_idx = nil
 			else
@@ -13514,8 +13651,10 @@ function H.tick_combo(me, target, is_cursor, now)
 	end
 
 	if not is_cursor then
-		H.try_self_items(me, now)
-		H.try_neutral_saves(me, true, now)
+		local self_used = H.try_self_items(me, now) or H.try_neutral_saves(me, true, now)
+		if self_used and H.queue_len() >= 3 then
+			return true
+		end
 		H.control_units(me, target, now)
 	end
 
@@ -14040,7 +14179,8 @@ function H.tick_combo(me, target, is_cursor, now)
 		H.try_attack_or_move(me, target, now)
 		return true
 	end
-	if H.cast_order(me, action_id, order_tgt, aim_pos, aim_vec, use_pair) then
+	local cast_ok, cast_sent_pos = H.cast_order(me, action_id, order_tgt, aim_pos, aim_vec, use_pair)
+	if cast_ok then
 		H.watch_cast_guard(action_id, ent, def, eff_target, aim_pos, false, now)
 		local turn_t = 0
 		if (def.target == "point" or def.target == "enemy") and aim_pos and action_id ~= "sun_strike" and action_id ~= "cataclysm" then
@@ -14106,7 +14246,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			ent = ent,
 			cd = cd_before,
 			target = eff_target,
-			pos = aim_pos and H.copy_vec(aim_pos) or nil,
+			pos = (cast_sent_pos or aim_pos) and H.copy_vec(cast_sent_pos or aim_pos) or nil,
 			wall_start = (aim_vec and aim_vec.start_pos) and H.copy_vec(aim_vec.start_pos) or nil,
 			wall_dx = w_dx,
 			wall_dy = w_dy,
@@ -14356,7 +14496,7 @@ end
 
 function H.tornado_flight_eta(me, target, tr, now)
 	if not target then return nil, 0, nil end
-	if state.tornado_flight and state.tornado_flight.target == target and (state.tornado_flight.expire_at or 0) > now then
+	if state.tornado_flight and state.tornado_flight.target == target and (state.tornado_flight.expire_at or 0) > now and not (tr and tr.immune) then
 		return state.tornado_flight.hit_at, H.tornado_lift_duration(me, target), state.tornado_flight.hit_pos
 	end
 	local tc = state.auto_tornado_corridor
@@ -15313,8 +15453,8 @@ function H.estimate_invoke_time(me, spell_id, now)
 	if not def then return 0 end
 	if H.is_invoked(me, def.ability) then return 0 end
 	local cur = H.active_orbs(me)
-	local presses = (now - (state.last_orb_press_at or 0) < 0.25) and def.recipe or H.compute_minimal_orbs(cur, def.recipe)
-	local n_orb = presses and #presses or 3
+	local exact_ready = (now - (state.last_orb_press_at or 0) >= 0.35) and H.orbs_match_recipe(cur, def.recipe)
+	local n_orb = exact_ready and 0 or (def.recipe and #def.recipe or 3)
 	local sp = H.combo_speed_profile(state.wave and state.wave.slot or state.active_slot)
 	local lat = H.clamp(NetChannel.GetAvgLatency() or 0, 0.01, 0.25)
 	local orb_t = (n_orb > 0) and ((n_orb - 1) * sp.orb_gap + sp.inv_gap) or 0
@@ -15565,7 +15705,9 @@ function H.tick_automation(me, in_combo, now)
 							local ap = Entity.GetAbsOrigin(best_tgt)
 							local mp_now = Entity.GetAbsOrigin(me)
 							if ap and mp_now and (best_tgt == me or H.dist2d(mp_now, ap) <= cast_r + 60) then
-								H.cast_order(me, "alacrity", best_tgt, ap, nil)
+								if H.cast_order(me, "alacrity", best_tgt, ap, nil) then
+									H.mark_auto_order_tick()
+								end
 							end
 						end
 					end)
@@ -19563,7 +19705,30 @@ end
 function H.tick_ss_camera(me, now)
 	local pend = state.ss_cam_pending_cast
 	local sess = state.ss_cam_session
+	local function abort_cam_session()
+		if ui.ss_cam_return:Get() and sess and sess.return_pos then
+			H.ss_move_camera(sess.return_pos)
+		end
+		state.ss_cam_session = nil
+		state.ss_cam_pending_cast = nil
+	end
 	if pend then
+		if not H.can_issue_auto_order(now)
+			or (pend.kind ~= "manual" and not ui.ss_enable:Get())
+			or NPC.IsStunned(me)
+			or NPC.IsSilenced(me)
+			or (NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) and not ui.ss_in_invis:Get())
+		then
+			abort_cam_session()
+			return
+		end
+		if pend.target and Entity.IsNPC(pend.target) then
+			local tr = state.enemies[pend.target]
+			if not Entity.IsAlive(pend.target) or (tr and (tr.dormant or tr.invuln or tr.out_of_game or tr.immune)) then
+				abort_cam_session()
+				return
+			end
+		end
 		local cam_ok = H.ss_in_camera(pend.pos)
 		local timed_out = now >= (pend.moved_at + 0.65)
 		local ready_fire = (now >= pend.fire_at and (cam_ok or not ui.ss_cam_only:Get()))
@@ -19573,18 +19738,18 @@ function H.tick_ss_camera(me, now)
 			if ok_fire and sess then
 				sess.return_at = now + 1.75 + ui.ss_cam_return_delay:Get()
 			elseif not ok_fire then
-				state.ss_cam_session = nil
+				abort_cam_session()
+				return
 			end
 		elseif timed_out then
-			state.ss_cam_pending_cast = nil
-			state.ss_cam_session = nil
+			abort_cam_session()
+			return
 		end
 	end
 	sess = state.ss_cam_session
 	if not sess then return end
 	if not ui.ss_cam_move:Get() then
-		state.ss_cam_session = nil
-		state.ss_cam_pending_cast = nil
+		abort_cam_session()
 		return
 	end
 	local cam = H.ss_client_cam_pos()
@@ -19609,11 +19774,7 @@ function H.tick_ss_camera(me, now)
 			state.ss_cam_pending_cast = nil
 		end
 	elseif now >= (sess.fail_at or (now + 4.5)) then
-		if ui.ss_cam_return:Get() and sess.return_pos then
-			H.ss_move_camera(sess.return_pos)
-		end
-		state.ss_cam_session = nil
-		state.ss_cam_pending_cast = nil
+		abort_cam_session()
 	end
 end
 
@@ -19710,7 +19871,14 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 	if inv then
 		return do_fire() == true
 	end
-	return H.queue_invoke(me, "sun_strike", false, do_fire, true)
+	return H.queue_invoke(me, "sun_strike", false, do_fire, true, function()
+		local sess = state.ss_cam_session
+		if ui.ss_cam_return:Get() and sess and sess.return_pos then
+			H.ss_move_camera(sess.return_pos)
+		end
+		state.ss_cam_session = nil
+		state.ss_cam_pending_cast = nil
+	end)
 end
 
 function H.tick_auto_ss(me, in_combo, now)
@@ -19747,10 +19915,17 @@ function H.tick_auto_ss(me, in_combo, now)
 			if ss_ab and Ability.GetCooldown(ss_ab) > 2.0 then
 				local ok_r, ref_ent = H.can_cast_action(me, "refresher", false, false)
 				if ok_r and ref_ent then
+					local min_h_r = ui.cata_min_heroes:Get()
+					local need_inv_r = not H.is_invoked(me, "invoker_sun_strike")
+					local one_way_r = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
+					local r_lead = 1.75 + one_way_r + (need_inv_r and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
+					local live_cata = H.eval_cata_targets(me, now, r_lead, ui.cata_mode:Get(), false)
 					state.pending_cata_refresh = nil
-					Ability.CastNoTarget(ref_ent, false, false, false, "ivp_ss")
-					state.ss_last_cast_at = now - 0.55
-					return
+					if live_cata >= min_h_r then
+						Ability.CastNoTarget(ref_ent, false, false, false, "ivp_ss")
+						state.ss_last_cast_at = now - 0.55
+						return
+					end
 				else
 					state.pending_cata_refresh = nil
 				end
@@ -19778,10 +19953,12 @@ function H.tick_auto_ss(me, in_combo, now)
 		local cata_mode = ui.cata_mode:Get()
 		local min_h = ui.cata_min_heroes:Get()
 		local need_inv_c = not H.is_invoked(me, "invoker_sun_strike")
+		local inv_ab_c = NPC.GetAbility(me, "invoker_invoke")
+		local can_inv_c = (not need_inv_c) or (ui.cata_self_invoke:Get() and inv_ab_c ~= nil and Ability.GetCooldown(inv_ab_c) <= 0.05)
 		local one_way_c = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
 		local c_lead = 1.75 + one_way_c + (need_inv_c and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
 		local cata_now, cata_future = H.eval_cata_targets(me, now, c_lead, cata_mode, manual_blocked)
-		if cata_future >= min_h and cata_future > cata_now then
+		if can_inv_c and cata_future >= min_h and cata_future > cata_now then
 			return
 		end
 		if cata_now >= min_h then
@@ -20562,7 +20739,19 @@ local script = {}
 function script.OnUpdate()
 	local me = Heroes.GetLocal()
 	H.sync_hero_binds(me)
-	if not ui.enable:Get() then return end
+	if not ui.enable:Get() then
+		if state.invoke_q then
+			local q = state.invoke_q
+			state.invoke_q = nil
+			if q.on_fail then q.on_fail("disabled") end
+		end
+		state.pending_cast = nil
+		state.wall_turn = nil
+		state.quick_wall = nil
+		state.farm_run = nil
+		state.farm_toggle_on = false
+		return
+	end
 	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
 	H.load_store()
 	H.load_presets()
@@ -20570,8 +20759,17 @@ function script.OnUpdate()
 	H.load_full_presets()
 	H.sync_ss_skill_filters(me, GameRules.GetGameTime())
 	if not Entity.IsAlive(me) then
+		if state.invoke_q then
+			local q = state.invoke_q
+			state.invoke_q = nil
+			if q.on_fail then q.on_fail("dead") end
+		end
+		state.pending_cast = nil
+		state.wall_turn = nil
+		state.quick_wall = nil
 		state.farm_run = nil
 		state.farm_toggle_on = false
+		H.reset_combo_run()
 		return
 	end
 	if GameRules.IsPaused() then return end
@@ -20677,7 +20875,7 @@ function script.OnDraw()
 	local scr = Render.ScreenSize()
 	local mx, my = Input.GetCursorPos()
 	local lmb_down = Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE1, true) == true
-	if lmb_down and not R.lmb_was_down and not R.drag and state.builder_open and R.builder_queue and R.builder_queue.slot == state.builder_slot then
+	if lmb_down and not R.lmb_was_down and not R.drag and state.builder_open and R.builder_queue and R.builder_queue.slot == state.builder_slot and not Input.IsInputCaptured() then
 		local bq = R.builder_queue
 		local sl = state.slots[state.builder_slot]
 		if sl and sl.actions and bq.count == #sl.actions and my >= bq.y0 and my <= bq.y0 + bq.qh then
@@ -21474,6 +21672,8 @@ function H.reset_match_state()
 	R.bar_ab_me = nil
 	R.ss_bar_cache = {}
 	R.ss_bar_cache_at = -1
+	R.drag = nil
+	R.swallow = false
 	state.last_order_at = 0
 	state.last_cast_at = 0
 	state.last_attack_at = 0
@@ -21604,13 +21804,19 @@ function H.upd_script_path()
 		local info = debug.getinfo(1, "S")
 		local src = info and info.source
 		if type(src) == "string" and src:sub(1, 1) == "@" then
-			p = src:sub(2):gsub("\\", "/")
+			local cand = src:sub(2):gsub("\\", "/")
+			if cand ~= "" and cand:find("%.lua$") and H.upd_read_file(cand) ~= nil then
+				p = cand
+			end
 		end
 	end
-	if (not p or p == "" or not p:find("%.lua$")) and Engine and type(Engine.GetCheatDirectory) == "function" then
+	if not p and Engine and type(Engine.GetCheatDirectory) == "function" then
 		local dir = tostring(Engine.GetCheatDirectory() or ""):gsub("\\", "/"):gsub("/+$", "")
 		if dir ~= "" then
-			p = dir .. "/scripts/" .. K.UPD_FILE
+			local cand = dir .. "/scripts/" .. K.UPD_FILE
+			if cand:find("%.lua$") and H.upd_read_file(cand) ~= nil then
+				p = cand
+			end
 		end
 	end
 	if p and p ~= "" then
@@ -21939,7 +22145,7 @@ function H.upd_validate_script(body, target_ver)
 	if body:find("^%s*<") then
 		return false
 	end
-	local rv = body:match('\n%s*VERSION%s*=%s*"([^"]+)"') or body:match('VERSION%s*=%s*"([^"]+)"')
+	local rv = body:match('^%s*VERSION%s*=%s*"([^"]+)"') or body:match('\r?\n%s*VERSION%s*=%s*"([^"]+)"')
 	local rv_t = H.upd_parse_ver(rv)
 	local tv_t = H.upd_parse_ver(target_ver)
 	if not rv_t or not tv_t or H.upd_ver_cmp(rv_t, tv_t) ~= 0 then
@@ -21971,9 +22177,6 @@ function H.upd_install(target_ver, manual)
 	local urls = {}
 	for _, m in ipairs(K.UPD_MIRRORS) do
 		urls[#urls + 1] = H.upd_mirror_url(m, target_ver, K.UPD_FILE)
-	end
-	for _, m in ipairs(K.UPD_MIRRORS) do
-		urls[#urls + 1] = H.upd_mirror_url(m, "main", K.UPD_FILE)
 	end
 	H.upd_fetch(urls, 1, 15, function(body)
 		return H.upd_validate_script(body, target_ver)
@@ -22424,7 +22627,7 @@ function H.upd_on_key(data)
 		end
 		return false
 	end
-	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN and (u.max_scroll or 0) > 0 then
+	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN and (u.max_scroll or 0) > 0 and (inside or not Heroes.GetLocal()) then
 		if data.key == Enum.ButtonCode.KEY_UP or data.key == Enum.ButtonCode.KEY_DOWN
 			or data.key == Enum.ButtonCode.KEY_PAGEUP or data.key == Enum.ButtonCode.KEY_PAGEDOWN
 		then
