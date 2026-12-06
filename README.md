@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.1.10** (`1000384` bytes, SHA-256 `8A6E83E0A362`)
+Latest Version: **v3.1.11** (`1001685` bytes, SHA-256 `4B411A6E716A`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,14 +29,10 @@ Latest Version: **v3.1.10** (`1000384` bytes, SHA-256 `8A6E83E0A362`)
 
 ---
 
-## What's New in v3.1.10 / Что нового в v3.1.10
+## What's New in v3.1.11 / Что нового в v3.1.11
 
 ### Русский
-- Защита от дубликатов скрипта при загрузке: если в папке scripts лежат несколько копий invoker_pro*.lua (например после ручной загрузки с GitHub или синхронизации нового лаунчера Umbrella), запускается только одна самая свежая версия без дублирования меню и потери FPS
-- Автоматическая очистка копий и умный апдейтер: скрипт безопасно сводит дубликаты в единый invoker_pro.lua после проверки целостности файла (другие скрипты не затрагиваются), а автообновление корректно обновляет переименованные копии и чистит старые дубликаты перед перезагрузкой
-- Статус автообновления и сохранение состояния: в режиме Выкл больше не показывается ложная подпись (последняя) без проверки GitHub, а флаги окна Что нового и пропуска версии переведены на надежное хранилище db
+- Исправлена просадка FPS при открытом окне обновления и списка изменений (Что нового): перенос строк и замеры текста всей истории версий теперь кэшируются 1 раз при открытии окна вместо пересчета на каждом кадре, не сбрасывают общий кэш размеров текста HUD, а рендер переведен на легкую отрисовку без тяжелого GPU Blur/Shadow и с мгновенным отсечением невидимых строк при прокрутке
 
 ### English
-- Duplicate script load guard: when multiple invoker_pro*.lua copies exist in scripts/ (e.g. from manual browser downloads or Umbrella launcher sync), only the single newest version runs with zero menu duplication or FPS loss
-- Safe duplicate consolidation & smarter auto-updater: automatically consolidates verified Better Invoker copies into invoker_pro.lua after byte-for-byte validation (never touching unrelated scripts), and auto-update now handles renamed/numbered files and cleans old copies before reload
-- Accurate updater status & persistence: stops displaying a misleading (latest) label when Auto Update is Off or unchecked, and migrates updater state (post-update card and skipped version) to Umbrella's persistent db store
+- Fixed FPS drop while the Update / What's New panel is open: word wrapping and text layout across the full version history are now cached once on open instead of running thousands of Render.TextSize calls per frame and thrashing the shared HUD text-size cache; replaced heavy per-frame Render.Blur/Shadow passes with lightweight rendering and early viewport culling while scrolling

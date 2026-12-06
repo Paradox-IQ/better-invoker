@@ -1750,20 +1750,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.10",
+	VERSION = "v3.1.11",
 	CHANGELOG = {
 		ru = {
-			"Защита от дубликатов скрипта при загрузке: если в папке scripts лежат несколько копий invoker_pro*.lua (например после ручной загрузки с GitHub или синхронизации нового лаунчера Umbrella), запускается только одна самая свежая версия без дублирования меню и потери FPS",
-			"Автоматическая очистка копий и умный апдейтер: скрипт безопасно сводит дубликаты в единый invoker_pro.lua после проверки целостности файла (другие скрипты не затрагиваются), а автообновление корректно обновляет переименованные копии и чистит старые дубликаты перед перезагрузкой",
-			"Статус автообновления и сохранение состояния: в режиме Выкл больше не показывается ложная подпись (последняя) без проверки GitHub, а флаги окна Что нового и пропуска версии переведены на надежное хранилище db",
+			"Исправлена просадка FPS при открытом окне обновления и списка изменений (Что нового): перенос строк и замеры текста всей истории версий теперь кэшируются 1 раз при открытии окна вместо пересчета на каждом кадре, не сбрасывают общий кэш размеров текста HUD, а рендер переведен на легкую отрисовку без тяжелого GPU Blur/Shadow и с мгновенным отсечением невидимых строк при прокрутке",
 		},
 		en = {
-			"Duplicate script load guard: when multiple invoker_pro*.lua copies exist in scripts/ (e.g. from manual browser downloads or Umbrella launcher sync), only the single newest version runs with zero menu duplication or FPS loss",
-			"Safe duplicate consolidation & smarter auto-updater: automatically consolidates verified Better Invoker copies into invoker_pro.lua after byte-for-byte validation (never touching unrelated scripts), and auto-update now handles renamed/numbered files and cleans old copies before reload",
-			"Accurate updater status & persistence: stops displaying a misleading (latest) label when Auto Update is Off or unchecked, and migrates updater state (post-update card and skipped version) to Umbrella's persistent db store",
+			"Fixed FPS drop while the Update / What's New panel is open: word wrapping and text layout across the full version history are now cached once on open instead of running thousands of Render.TextSize calls per frame and thrashing the shared HUD text-size cache; replaced heavy per-frame Render.Blur/Shadow passes with lightweight rendering and early viewport culling while scrolling",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.11",
+			ru = {
+				"Исправлена просадка FPS при открытом окне обновления и списка изменений (Что нового): перенос строк и замеры текста всей истории версий теперь кэшируются 1 раз при открытии окна вместо пересчета на каждом кадре, не сбрасывают общий кэш размеров текста HUD, а рендер переведен на легкую отрисовку без тяжелого GPU Blur/Shadow и с мгновенным отсечением невидимых строк при прокрутке",
+			},
+			en = {
+				"Fixed FPS drop while the Update / What's New panel is open: word wrapping and text layout across the full version history are now cached once on open instead of running thousands of Render.TextSize calls per frame and thrashing the shared HUD text-size cache; replaced heavy per-frame Render.Blur/Shadow passes with lightweight rendering and early viewport culling while scrolling",
+			},
+		},
 		{
 			ver = "v3.1.10",
 			ru = {
@@ -4201,6 +4206,7 @@ local state = {
 		checked_latest = false,
 		dup_warn = nil,
 		dup_reload_at = nil,
+		layout_cache = nil,
 		card_open = false,
 		card_mode = "whatsnew",
 		card_opened_at = 0,
@@ -22885,7 +22891,7 @@ function H.upd_wrap_lines(font, fsz, text, max_w)
 	local cur = ""
 	for word in tostring(text or ""):gmatch("%S+") do
 		local cand = (cur == "") and word or (cur .. " " .. word)
-		if cur ~= "" and H.text_size(font, fsz, cand).x > max_w then
+		if cur ~= "" and Render.TextSize(font, fsz, cand).x > max_w then
 			lines[#lines + 1] = cur
 			cur = word
 		else
@@ -22942,6 +22948,64 @@ function H.upd_sections_for_card()
 		end
 	end
 	return { { ver = K.VERSION, items = H.upd_notes_for_card() } }
+end
+
+function H.upd_get_layout(text_w)
+	local u = state.upd
+	local lang = localization.GetLanguage()
+	local c = u.layout_cache
+	if c
+		and c.mode == u.card_mode
+		and c.latest == u.latest
+		and c.notes == u.remote_notes
+		and c.lang == lang
+		and c.text_w == text_w
+		and c.font_n == R.font_n
+		and c.font_b == R.font_b
+	then
+		return c
+	end
+	local sections = H.upd_sections_for_card()
+	local multi_ver = (#sections > 1)
+	local wrapped_secs = {}
+	local y = 0
+	for s_i = 1, #sections do
+		local sec = sections[s_i]
+		local s_items = sec.items or {}
+		local sy0 = y
+		local v_lbl = tostring(sec.ver or "")
+		local vpw = 0
+		if multi_ver then
+			vpw = Render.TextSize(R.font_b, 11, v_lbl).x + 12
+			y = y + 24
+		end
+		local w_bullets = {}
+		for b_i = 1, #s_items do
+			local lines = H.upd_wrap_lines(R.font_n, 13, s_items[b_i], text_w)
+			local bh = #lines * 17
+			local by0 = y
+			w_bullets[#w_bullets + 1] = { lines = lines, bh = bh, y0 = by0, y1 = by0 + bh }
+			y = y + bh + 6
+		end
+		if multi_ver and s_i < #sections then
+			y = y + 8
+		end
+		wrapped_secs[#wrapped_secs + 1] = { ver = v_lbl, vpw = vpw, y0 = sy0, y1 = y, bullets = w_bullets }
+	end
+	c = {
+		mode = u.card_mode,
+		latest = u.latest,
+		notes = u.remote_notes,
+		lang = lang,
+		text_w = text_w,
+		font_n = R.font_n,
+		font_b = R.font_b,
+		multi_ver = multi_ver,
+		content_h = y,
+		sections = wrapped_secs,
+	}
+	u.layout_cache = c
+	return c
 end
 
 function H.upd_install(target_ver, manual)
@@ -23215,10 +23279,12 @@ end
 function H.upd_draw_card()
 	local u = state.upd
 	if not u.card_open then
-		u.card_rect = nil
-		u.btns = {}
-		u.sb_rect = nil
-		u.sb_drag = nil
+		if u.card_rect ~= nil then
+			u.card_rect = nil
+			u.btns = {}
+			u.sb_rect = nil
+			u.sb_drag = nil
+		end
 		return
 	end
 	local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
@@ -23241,27 +23307,10 @@ function H.upd_draw_card()
 	local w = 368
 	local pad = 16
 	local text_w = w - pad * 2 - 26
-	local sections = H.upd_sections_for_card()
-	local multi_ver = (#sections > 1)
-	local wrapped_secs = {}
-	local content_h = 0
-	for s_i = 1, #sections do
-		local sec = sections[s_i]
-		local s_items = sec.items or {}
-		local w_bullets = {}
-		if multi_ver then
-			content_h = content_h + 24
-		end
-		for b_i = 1, #s_items do
-			local lines = H.upd_wrap_lines(R.font_n, 13, s_items[b_i], text_w)
-			w_bullets[#w_bullets + 1] = lines
-			content_h = content_h + #lines * 17 + 6
-		end
-		if multi_ver and s_i < #sections then
-			content_h = content_h + 8
-		end
-		wrapped_secs[#wrapped_secs + 1] = { ver = sec.ver, bullets = w_bullets }
-	end
+	local layout = H.upd_get_layout(text_w)
+	local wrapped_secs = layout.sections
+	local multi_ver = layout.multi_ver
+	local content_h = layout.content_h
 	local max_view_h = math.max(150, math.min(310, math.floor(scr.y * 0.42)))
 	local view_h = math.min(content_h, max_view_h)
 	u.max_scroll = math.max(0, content_h - view_h)
@@ -23280,9 +23329,8 @@ function H.upd_draw_card()
 	u.card_rect = { x = px, y = py, w = w, h = h }
 	u.btns = {}
 
-	Render.Shadow(Vec2(px, py), Vec2(px + w, py + h), Color(0, 0, 0, math.floor(150 * e)), 18, 10, Enum.DrawFlags.ShadowCutOutShapeBackground, Vec2(0, 4))
-	Render.Blur(Vec2(px, py), Vec2(px + w, py + h), 0.95, 0.95 * e, 10, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(15, 16, 20, math.floor(238 * e)), 10, Enum.DrawFlags.RoundCornersAll)
+	Render.FilledRect(Vec2(px - 2, py + 3), Vec2(px + w + 2, py + h + 5), Color(0, 0, 0, math.floor(110 * e)), 12, Enum.DrawFlags.RoundCornersAll)
+	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(15, 16, 20, math.floor(244 * e)), 10, Enum.DrawFlags.RoundCornersAll)
 	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, math.floor(26 * e)), 10, Enum.DrawFlags.RoundCornersAll, 1)
 	Render.FilledRect(Vec2(px + 12, py), Vec2(px + w - 12, py + 2), Color(ac.r, ac.g, ac.b, math.floor(220 * e)), 1, Enum.DrawFlags.RoundCornersAll)
 
@@ -23365,41 +23413,52 @@ function H.upd_draw_card()
 		u.sb_rect = nil
 		u.sb_drag = nil
 	end
-	local y = body_top - math.floor(u.scroll or 0)
+	local scroll_px = math.floor(u.scroll or 0)
+	local base_y = body_top - scroll_px
+	local vis_top = scroll_px - 24
+	local vis_bot = scroll_px + view_h + 24
+	local col_cur_bg = Color(ac.r, ac.g, ac.b, math.floor(38 * e))
+	local col_cur_fg = Color(ac.r, ac.g, ac.b, math.floor(240 * e))
+	local col_old_bg = Color(255, 255, 255, math.floor(16 * e))
+	local col_old_fg = Color(175, 182, 196, math.floor(225 * e))
+	local col_rule = Color(255, 255, 255, math.floor(14 * e))
+	local col_dot = Color(ac.r, ac.g, ac.b, math.floor(235 * e))
+	local col_txt = Color(224, 228, 236, math.floor(245 * e))
 	Render.PushClip(Vec2(px + pad, body_top), Vec2(px + w - pad, body_bot), false)
 	for s_i = 1, #wrapped_secs do
 		local sec = wrapped_secs[s_i]
-		if multi_ver then
-			if y + 20 >= body_top and y <= body_bot then
-				local v_lbl = tostring(sec.ver or "")
-				local vsz = H.text_size(R.font_b, 11, v_lbl)
-				local vpw = vsz.x + 12
-				local is_cur_v = (s_i == 1)
-				local v_bg = is_cur_v and Color(ac.r, ac.g, ac.b, math.floor(38 * e)) or Color(255, 255, 255, math.floor(16 * e))
-				local v_fg = is_cur_v and Color(ac.r, ac.g, ac.b, math.floor(240 * e)) or Color(175, 182, 196, math.floor(225 * e))
-				Render.FilledRect(Vec2(px + pad, y), Vec2(px + pad + vpw, y + 18), v_bg, 4, Enum.DrawFlags.RoundCornersAll)
-				Render.Text(R.font_b, 11, v_lbl, Vec2(px + pad + 6, y + 2), v_fg)
-				Render.FilledRect(Vec2(px + pad + vpw + 8, y + 9), Vec2(px + w - pad - 10, y + 10), Color(255, 255, 255, math.floor(14 * e)))
-			end
-			y = y + 24
+		if sec.y0 > vis_bot then
+			break
 		end
-		local w_bullets = sec.bullets
-		for b_i = 1, #w_bullets do
-			local lines = w_bullets[b_i]
-			local bh_i = #lines * 17
-			if y + bh_i >= body_top and y <= body_bot then
-				Render.FilledCircle(Vec2(px + pad + 4, y + 8), 2.5, Color(ac.r, ac.g, ac.b, math.floor(235 * e)))
-				for j = 1, #lines do
-					local ly = y + (j - 1) * 17
-					if ly + 17 >= body_top and ly <= body_bot then
-						Render.Text(R.font_n, 13, lines[j], Vec2(px + pad + 14, ly), Color(224, 228, 236, math.floor(245 * e)))
+		if sec.y1 >= vis_top then
+			if multi_ver then
+				local sy = base_y + sec.y0
+				if sy + 20 >= body_top and sy <= body_bot then
+					local vpw = sec.vpw
+					local is_cur_v = (s_i == 1)
+					Render.FilledRect(Vec2(px + pad, sy), Vec2(px + pad + vpw, sy + 18), is_cur_v and col_cur_bg or col_old_bg, 4, Enum.DrawFlags.RoundCornersAll)
+					Render.Text(R.font_b, 11, sec.ver, Vec2(px + pad + 6, sy + 2), is_cur_v and col_cur_fg or col_old_fg)
+					Render.FilledRect(Vec2(px + pad + vpw + 8, sy + 9), Vec2(px + w - pad - 10, sy + 10), col_rule)
+				end
+			end
+			local w_bullets = sec.bullets
+			for b_i = 1, #w_bullets do
+				local b = w_bullets[b_i]
+				if b.y0 > vis_bot then
+					break
+				end
+				if b.y1 >= vis_top then
+					local by = base_y + b.y0
+					Render.FilledCircle(Vec2(px + pad + 4, by + 8), 2.5, col_dot)
+					local lines = b.lines
+					for j = 1, #lines do
+						local ly = by + (j - 1) * 17
+						if ly + 17 >= body_top and ly <= body_bot then
+							Render.Text(R.font_n, 13, lines[j], Vec2(px + pad + 14, ly), col_txt)
+						end
 					end
 				end
 			end
-			y = y + bh_i + 6
-		end
-		if multi_ver and s_i < #wrapped_secs then
-			y = y + 8
 		end
 	end
 	Render.PopClip()
