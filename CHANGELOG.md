@@ -2,6 +2,20 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.1.6
+
+### Русский
+- Авто-сферы (Ghost Walk / инвиз): убрана устаревшая настройка 'Не сбивать Ghost Walk' (еще с патча 7.37b смена сфер и Invoke не снимают невидимость), теперь авто-сферы спокойно переключают Wex/Quas/Exort прямо в Ghost Walk
+- Тайминги Sun Strike и TP (M06, M07): задержка взрыва берется напрямую из способности через ss_impact_delay вместо разрозненных констант, а при срабатывании телепорта глушится только совпадающий по герою или ближайшему окну маркер
+- Предметы, импорт и автообновление (C16, D03, A06, A07): исправлен учет подменного парного предмета (resolved_id) в радиусе и трекере комбо, строгий разбор пресетов IVP1/IVP2 и валидация булевых значений, перенос upd_tick только в OnUpdateEx и защита матча от принудительной перезагрузки скриптов
+- Очистка состояния: удалены неиспользуемые поля таймеров state (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)
+
+### English
+- Auto Orbs (Ghost Walk / Invisibility): removed the obsolete 'Keep Ghost Walk Safe' toggle (since patch 7.37b changing orbs and invoking no longer breaks invisibility), allowing Auto Orbs to switch Wex/Quas/Exort freely during Ghost Walk
+- Sun Strike & TP timing (M06, M07): unified Sun Strike impact delay lookup via ss_impact_delay across Auto-SS/Cataclysm/TP branches and tightened paired TP suppression to match hero or tight creation window
+- Paired items, presets & updater (C16, D03, A06, A07): preserves resolved paired item IDs in combo range/tracking, enforces full-string IVP1/IVP2 matching and boolean validation on import, runs upd_tick strictly in OnUpdateEx, and avoids interrupting live matches on update reload
+- State cleanup: removed write-only dead state fields (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)
+
 ## v3.1.5
 
 ### Русский

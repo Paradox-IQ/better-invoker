@@ -425,8 +425,6 @@ local localization = qLocalization.new({
 		ivp_wex_walk_tip = "Continuous move duration before switching to triple Wex.",
 		ivp_exort_attack = "Exort on Attack",
 		ivp_exort_attack_tip = "Switch to triple Exort immediately when attacking.",
-		ivp_orb_no_invis = "Keep Ghost Walk Safe",
-		ivp_orb_no_invis_tip = "Never switch orbs while invisible.",
 		ivp_orb_mode = "Orb Work Mode",
 		ivp_orb_mode_tip = "Choose when Auto Orbs may change active spheres.",
 		ivp_orb_outside = "Outside Combo",
@@ -1139,8 +1137,6 @@ local localization = qLocalization.new({
 		ivp_wex_walk_tip = "Сколько идти без остановки перед включением трех Wex.",
 		ivp_exort_attack = "Exort при атаке",
 		ivp_exort_attack_tip = "Мгновенно ставить три Exort в момент атаки.",
-		ivp_orb_no_invis = "Не сбивать Ghost Walk",
-		ivp_orb_no_invis_tip = "Никогда не менять сферы под действием невидимости.",
 		ivp_orb_mode = "Тип работы",
 		ivp_orb_mode_tip = "Когда разрешено менять сферы автоматически.",
 		ivp_orb_outside = "Вне комбо",
@@ -1746,22 +1742,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.5",
+	VERSION = "v3.1.6",
 	CHANGELOG = {
 		ru = {
-			"Динамик (уровень 13+, Tornado + Meteor): скрипт больше не заинвокивает EMP на длинном КД Invoke (> 2.2с) во время полета/подъема Tornado, не проваливается в наземный фоллбек и не тратит Invoke на EMP перед Deafening Blast после Chaos Meteor",
-			"Очередь Invoke и трекеры комбо: защита от дублирующего инвока и перехвата авто-SS во время комбо/ручного инвока, проверка слота D при отказе по КД (C04), обработка отказа очереди (on_fail), точная оценка числа орбов в авто-прерывании (C03), подтверждение канала Meteor Hammer/Starforge и реальной позиции Tornado",
-			"Блинк, состояние и интерфейс: проверка проходимости/дистанции блинка и защита от прыжка в толпу на низком HP; в режиме 'Умный в комбо' Tornado и слотовые касты в радиусе не вызывают лишний Blink; чистый сброс состояний при смерти/выключении (C15), ревизии хранилища слотов и проверка записи (D02/D05), защита драга и перехвата стрелок (D06/D07)",
-			"Авто Sun Strike, Катаклизм и автообновление: для авто-SS корректный возврат камеры при отмене каста; для Катаклизма повторная проверка живых целей перед Refresher и учет КД Invoke перед ожиданием волны (Катаклизм камеру не двигает); запрет отката обновлений на ветку main",
+			"Авто-сферы (Ghost Walk / инвиз): убрана устаревшая настройка 'Не сбивать Ghost Walk' (еще с патча 7.37b смена сфер и Invoke не снимают невидимость), теперь авто-сферы спокойно переключают Wex/Quas/Exort прямо в Ghost Walk",
+			"Тайминги Sun Strike и TP (M06, M07): задержка взрыва берется напрямую из способности через ss_impact_delay вместо разрозненных констант, а при срабатывании телепорта глушится только совпадающий по герою или ближайшему окну маркер",
+			"Предметы, импорт и автообновление (C16, D03, A06, A07): исправлен учет подменного парного предмета (resolved_id) в радиусе и трекере комбо, строгий разбор пресетов IVP1/IVP2 и валидация булевых значений, перенос upd_tick только в OnUpdateEx и защита матча от принудительной перезагрузки скриптов",
+			"Очистка состояния: удалены неиспользуемые поля таймеров state (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)",
 		},
 		en = {
-			"Dynamic (Level 13+ Tornado + Meteor): stopped invoking uninvoked EMP on long Invoke cooldown (> 2.2s) during Tornado flight/lift, blocked fallthrough into ground combos, and saved Invoke for Deafening Blast after Chaos Meteor",
-			"Invoke queue & cast tracking: coalesces duplicate invokes, prevents auto-SS from hijacking active combo/manual invokes, checks strict D-slot requirement on cooldown (C04), adds on_fail handling, aligns Auto-Interrupt invoke estimate with actual orb presses (C03), and verifies Hammer channel + sent Tornado pos",
-			"Blink, state cleanup & UI: validates Blink destination traversability/range and guards low-HP dives; 'Smart in Combo' Blink mode skips unnecessary Blink for in-range Tornado/slot spells; cleans queued/cast states on death/disable (C15), orders slot storage by revision with write checks (D02/D05), and guards builder drag/key capture (D06/D07)",
-			"Auto Sun Strike, Cataclysm & auto-updater: cleans up and restores Auto-SS camera on aborted casts; re-verifies live targets before Refresher Cataclysm and gates future wave wait by Invoke readiness (Cataclysm never moves camera); removes main branch fallback from updates",
+			"Auto Orbs (Ghost Walk / Invisibility): removed the obsolete 'Keep Ghost Walk Safe' toggle (since patch 7.37b changing orbs and invoking no longer breaks invisibility), allowing Auto Orbs to switch Wex/Quas/Exort freely during Ghost Walk",
+			"Sun Strike & TP timing (M06, M07): unified Sun Strike impact delay lookup via ss_impact_delay across Auto-SS/Cataclysm/TP branches and tightened paired TP suppression to match hero or tight creation window",
+			"Paired items, presets & updater (C16, D03, A06, A07): preserves resolved paired item IDs in combo range/tracking, enforces full-string IVP1/IVP2 matching and boolean validation on import, runs upd_tick strictly in OnUpdateEx, and avoids interrupting live matches on update reload",
+			"State cleanup: removed write-only dead state fields (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.6",
+			ru = {
+				"Авто-сферы (Ghost Walk / инвиз): убрана устаревшая настройка 'Не сбивать Ghost Walk' (еще с патча 7.37b смена сфер и Invoke не снимают невидимость), теперь авто-сферы спокойно переключают Wex/Quas/Exort прямо в Ghost Walk",
+				"Тайминги Sun Strike и TP (M06, M07): задержка взрыва берется напрямую из способности через ss_impact_delay вместо разрозненных констант, а при срабатывании телепорта глушится только совпадающий по герою или ближайшему окну маркер",
+				"Предметы, импорт и автообновление (C16, D03, A06, A07): исправлен учет подменного парного предмета (resolved_id) в радиусе и трекере комбо, строгий разбор пресетов IVP1/IVP2 и валидация булевых значений, перенос upd_tick только в OnUpdateEx и защита матча от принудительной перезагрузки скриптов",
+				"Очистка состояния: удалены неиспользуемые поля таймеров state (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)",
+			},
+			en = {
+				"Auto Orbs (Ghost Walk / Invisibility): removed the obsolete 'Keep Ghost Walk Safe' toggle (since patch 7.37b changing orbs and invoking no longer breaks invisibility), allowing Auto Orbs to switch Wex/Quas/Exort freely during Ghost Walk",
+				"Sun Strike & TP timing (M06, M07): unified Sun Strike impact delay lookup via ss_impact_delay across Auto-SS/Cataclysm/TP branches and tightened paired TP suppression to match hero or tight creation window",
+				"Paired items, presets & updater (C16, D03, A06, A07): preserves resolved paired item IDs in combo range/tracking, enforces full-string IVP1/IVP2 matching and boolean validation on import, runs upd_tick strictly in OnUpdateEx, and avoids interrupting live matches on update reload",
+				"State cleanup: removed write-only dead state fields (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)",
+			},
+		},
 		{
 			ver = "v3.1.5",
 			ru = {
@@ -3045,8 +3056,6 @@ do
 	ui.wex_walk:ToolTip("ivp_wex_walk_tip")
 	ui.exort_attack = g_orbs_cfg:Switch("ivp_exort_attack", true, "\u{f0e7}")
 	ui.exort_attack:ToolTip("ivp_exort_attack_tip")
-	ui.orb_no_invis = g_orbs_cfg:Switch("ivp_orb_no_invis", true, "\u{f06e}")
-	ui.orb_no_invis:ToolTip("ivp_orb_no_invis_tip")
 
 	ui.orb_mode = g_orbs:Combo("ivp_orb_mode", { "ivp_orb_outside", "ivp_orb_always", "ivp_orb_combo" }, 1)
 	ui.orb_mode:Icon("\u{f1de}")
@@ -3664,7 +3673,6 @@ local state = {
 	last_blink_at = 0,
 	last_self_item_at = 0,
 	last_neutral_save_at = 0,
-	last_forge_spread_at = 0,
 	forge_targets = {},
 	forge_spread_at = {},
 	forge_manual = {},
@@ -3672,7 +3680,6 @@ local state = {
 	was_in_combo = false,
 	combo_did_cast = false,
 	combo_ghost_fired = false,
-	last_orb_switch_at = 0,
 	last_orb_kind = nil,
 	last_orb_kind_at = 0,
 	last_orb_press_at = 0,
@@ -3695,7 +3702,6 @@ local state = {
 	farm_creeps_cache = {},
 	farm_run = nil,
 	farm_toggle_on = false,
-	last_farm_wall_at = 0,
 	ss_shots = {},
 	ss_blocked = {},
 	ss_last_cast_at = 0,
@@ -3820,7 +3826,6 @@ local function refresh_disabled()
 	ui.quas_hp:Disabled(not orbs_on)
 	ui.wex_walk:Disabled(not orbs_on)
 	ui.exort_attack:Disabled(not orbs_on)
-	ui.orb_no_invis:Disabled(not orbs_on)
 	ui.orb_mode:Disabled(not orbs_on)
 	ui.orb_allowed:Disabled(not orbs_on)
 	ui.cd_panel:Disabled(not on)
@@ -4174,7 +4179,6 @@ do
 		{ k = "qh", w = "quas_hp", t = "i", min = 10, max = 95, def = 70 },
 		{ k = "ww", w = "wex_walk", t = "f", min = 0.0, max = 2.0, def = 0.35, prec = 2 },
 		{ k = "ea", w = "exort_attack", t = "b", def = true },
-		{ k = "oi", w = "orb_no_invis", t = "b", def = true },
 		{ k = "om", w = "orb_mode", t = "i", min = 0, max = 2, def = 1 },
 		{ k = "oa", w = "orb_allowed", t = "m", items = { "Quas", "Wex", "Exort" }, def = 7 },
 		{ k = "cp", w = "cd_panel", t = "b", def = true },
@@ -4417,7 +4421,6 @@ K.BUILTIN_FULL_PROFILES = {
 			orb_mode = 2,
 			default_orb = 0,
 			orb_user_delay = 3.0,
-			orb_no_invis = true,
 			target_style = 0,
 			target_radius = 1000,
 			target_unsafe = false,
@@ -4469,7 +4472,6 @@ K.BUILTIN_FULL_PROFILES = {
 			quas_hp = 75,
 			wex_walk = 0.25,
 			exort_attack = true,
-			orb_no_invis = true,
 			ss_enable = true,
 			ss_min_mana = 15,
 			ss_with_scepter = true,
@@ -4967,7 +4969,8 @@ function H.decode_share_code(raw)
 	if type(raw) ~= "string" or raw == "" then
 		return nil, nil, "empty"
 	end
-	local enc_name, data_part, chk = raw:match("IVP1:([%w%%_%-]+):([%w%.~_]+):([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])")
+	local trimmed = raw:gsub("^%s+", ""):gsub("%s+$", "")
+	local enc_name, data_part, chk = trimmed:match("^IVP1:([%w%%_%-]+):([%w%.~_]+):([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])$")
 	if not enc_name then
 		return nil, nil, "invalid"
 	end
@@ -5094,7 +5097,8 @@ function H.decode_full_code(raw)
 	if type(raw) ~= "string" or raw == "" then
 		return nil, "empty"
 	end
-	local enc_name, data_part, chk = raw:match("IVP2:([%w%%_%-]+):([%w%._,~&=%-]*):([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])")
+	local trimmed = raw:gsub("^%s+", ""):gsub("%s+$", "")
+	local enc_name, data_part, chk = trimmed:match("^IVP2:([%w%%_%-]+):([%w%._,~&=%-]*):([0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])$")
 	if not enc_name then
 		return nil, "invalid"
 	end
@@ -5139,7 +5143,9 @@ function H.decode_full_code(raw)
 					local spec = K.CFG_BY_KEY[k]
 					if spec then
 						if spec.t == "b" then
-							vals[spec.w] = (v == "1")
+							if v == "1" or v == "0" then
+								vals[spec.w] = (v == "1")
+							end
 						elseif spec.t == "i" then
 							local n = tonumber(v)
 							if n then
@@ -7294,14 +7300,14 @@ end
 function H.get_action_entity(me, id, allow_pair)
 	if K.SPELLS[id] then
 		local def = K.SPELLS[id]
-		if id == "cataclysm" and not H.has_scepter(me) then return nil, def end
-		return NPC.GetAbility(me, def.ability), def
+		if id == "cataclysm" and not H.has_scepter(me) then return nil, def, id end
+		return NPC.GetAbility(me, def.ability), def, id
 	elseif K.ITEMS[id] then
 		local def = K.ITEMS[id]
 		for _, nm in ipairs(def.names) do
 			local it = NPC.GetItem(me, nm)
 			if it and Item.IsItemEnabled(it) then
-				return it, def
+				return it, def, id
 			end
 		end
 		if allow_pair then
@@ -7314,7 +7320,7 @@ function H.get_action_entity(me, id, allow_pair)
 							for _, nm in ipairs(adef.names) do
 								local it = NPC.GetItem(me, nm)
 								if it and Item.IsItemEnabled(it) then
-									return it, adef
+									return it, adef, alt_id
 								end
 							end
 						end
@@ -7322,9 +7328,9 @@ function H.get_action_entity(me, id, allow_pair)
 				end
 			end
 		end
-		return nil, def
+		return nil, def, id
 	end
-	return nil, nil
+	return nil, nil, id
 end
 
 function H.can_cast_action(me, id, ignore_invoked, allow_pair)
@@ -13131,7 +13137,6 @@ function H.control_units(me, target, now)
 		moved_forges = H.spread_forged_spirits(me, player, state.my_summons.forges, target, now)
 		if next(moved_forges) ~= nil then
 			ordered = true
-			state.last_forge_spread_at = now
 		end
 	end
 	local function order_list(list, moved_map)
@@ -13289,9 +13294,6 @@ function H.tick_forged_utility(me, in_combo, now)
 				end
 			end
 			local moved = H.spread_forged_spirits(me, player, free_forges, nil, now, target_map)
-			if next(moved) ~= nil then
-				state.last_forge_spread_at = now
-			end
 			for _, f in ipairs(free_forges) do
 				local rec = state.forge_targets[f]
 				local ft = rec and rec.target or nil
@@ -13982,8 +13984,11 @@ function H.tick_combo(me, target, is_cursor, now)
 	end
 
 	local use_pair = (not state.wave.dynamic) and (not smart_injected)
-	local ent, def = H.get_action_entity(me, action_id, use_pair)
+	local ent, def, resolved_id = H.get_action_entity(me, action_id, use_pair)
 	if not ent or not def then return false end
+	if resolved_id and resolved_id ~= action_id then
+		action_id = resolved_id
+	end
 	local cast_range = H.spell_cast_range(me, ent, def, action_id)
 	if action_id == "ice_wall" and H.has_quas_scepter(me) and cast_range > 100 then
 		cast_range = cast_range - 15
@@ -14269,7 +14274,6 @@ function H.tick_auto_orbs(me, in_combo, now)
 	if H.is_hero_channelling(me) then return end
 	if H.is_ext_cast_yielding(now) or not H.humanizer_ready() then return end
 	if now < state.manual_pause_until or now < (state.orb_manual_pause_until or 0) or H.queue_len() >= 2 then return end
-	if ui.orb_no_invis:Get() and (NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) or NPC.HasModifier(me, "modifier_invoker_ghost_walk_self") or NPC.HasModifier(me, "modifier_invoker_ghost_walk")) then return end
 	local om = ui.orb_mode:Get()
 	if om == 0 and in_combo then return end
 	if in_combo and (now - (state.last_combo_cast_at or 0)) < 0.80 then return end
@@ -14329,7 +14333,6 @@ function H.tick_auto_orbs(me, in_combo, now)
 			state.last_orb_kind_at = now
 		end
 		state.last_orb_press_at = now
-		state.last_orb_switch_at = now
 	end
 end
 
@@ -18557,7 +18560,6 @@ function H.farm_set_orbs(me, desired, now)
 			state.last_orb_kind_at = now
 		end
 		state.last_orb_press_at = now
-		state.last_orb_switch_at = now
 	end
 end
 
@@ -19060,7 +19062,6 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 							and { start_pos = spot.strip_mid[4], end_pos = spot.strip_mid[7] }
 							or nil
 						H.cast_order(me, "ice_wall", nil, spot.wall_center, aim_v)
-						state.last_farm_wall_at = now
 						state.last_cast_at = now
 						fr.wall_cast_sent_at = now
 						fr.wall_first_sent_at = fr.wall_first_sent_at or now
@@ -19144,7 +19145,6 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 		end
 		if not fr.wall_cast_sent_at or (now - fr.wall_cast_sent_at) >= 0.28 then
 			Ability.CastNoTarget(ent, false, false, true, "ivp_farm")
-			state.last_farm_wall_at = now
 			state.last_cast_at = now
 			fr.wall_cast_sent_at = now
 			fr.wall_first_sent_at = fr.wall_first_sent_at or now
@@ -19881,6 +19881,12 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 	end)
 end
 
+function H.ss_impact_delay(me)
+	local ss_ab = me and NPC.GetAbility(me, "invoker_sun_strike") or nil
+	local d = ss_ab and Ability.GetLevelSpecialValueFor(ss_ab, "delay") or 0
+	return (d and d > 0) and d or 1.70
+end
+
 function H.tick_auto_ss(me, in_combo, now)
 	for i = #state.ss_shots, 1, -1 do
 		local sh = state.ss_shots[i]
@@ -19918,7 +19924,8 @@ function H.tick_auto_ss(me, in_combo, now)
 					local min_h_r = ui.cata_min_heroes:Get()
 					local need_inv_r = not H.is_invoked(me, "invoker_sun_strike")
 					local one_way_r = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
-					local r_lead = 1.75 + one_way_r + (need_inv_r and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
+					local ss_d_r = H.ss_impact_delay(me)
+					local r_lead = ss_d_r + 0.05 + one_way_r + (need_inv_r and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
 					local live_cata = H.eval_cata_targets(me, now, r_lead, ui.cata_mode:Get(), false)
 					state.pending_cata_refresh = nil
 					if live_cata >= min_h_r then
@@ -19948,6 +19955,7 @@ function H.tick_auto_ss(me, in_combo, now)
 
 	local base_dmg = H.ss_raw_damage(me, nil)
 	local scep = H.has_scepter(me)
+	local ss_delay = H.ss_impact_delay(me)
 
 	if scep and ui.cata_enable:Get() and H.ss_mana_ok(me, ui.cata_min_mana:Get()) and (not manual_blocked or ui.cata_tornado:Get()) then
 		local cata_mode = ui.cata_mode:Get()
@@ -19956,7 +19964,7 @@ function H.tick_auto_ss(me, in_combo, now)
 		local inv_ab_c = NPC.GetAbility(me, "invoker_invoke")
 		local can_inv_c = (not need_inv_c) or (ui.cata_self_invoke:Get() and inv_ab_c ~= nil and Ability.GetCooldown(inv_ab_c) <= 0.05)
 		local one_way_c = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
-		local c_lead = 1.75 + one_way_c + (need_inv_c and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
+		local c_lead = ss_delay + 0.05 + one_way_c + (need_inv_c and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
 		local cata_now, cata_future = H.eval_cata_targets(me, now, c_lead, cata_mode, manual_blocked)
 		if can_inv_c and cata_future >= min_h and cata_future > cata_now then
 			return
@@ -19977,7 +19985,7 @@ function H.tick_auto_ss(me, in_combo, now)
 	if not manual_blocked and ui.ss_landing:Get() and ui.ss_land_tp:Get() then
 		local need_inv = not H.is_invoked(me, "invoker_sun_strike")
 		local one_way = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
-		local target_rem = 1.70 + 0.05 + one_way + (need_inv and 0.14 or 0.0) - (ui.ss_time_offset:Get() or 0)
+		local target_rem = ss_delay + 0.05 + one_way + (need_inv and 0.14 or 0.0) - (ui.ss_time_offset:Get() or 0)
 		local my_f = H.find_fountain_pos(me, false)
 		local en_f = H.find_fountain_pos(me, true)
 		if ui.ss_tp_start:Get() then
@@ -20028,7 +20036,7 @@ function H.tick_auto_ss(me, in_combo, now)
 									if H.cast_ss_or_cata(me, false, tp_st.pos, st_hero, "tp", now, allow_inv) then
 										tp_st.fired = true
 										for _, tp_s2 in pairs(state.tp_spots) do
-											if math.abs((tp_s2.created_at or 0) - (tp_st.created_at or 0)) <= 0.45 then
+											if tp_s2.hero == st_hero or (tp_s2.hero == nil and math.abs((tp_s2.created_at or 0) - (tp_st.created_at or 0)) <= 0.25) then
 												tp_s2.fired = true
 											end
 										end
@@ -20085,7 +20093,7 @@ function H.tick_auto_ss(me, in_combo, now)
 
 	local need_inv_s = not H.is_invoked(me, "invoker_sun_strike")
 	local one_way_s = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
-	local s_lead = 1.75 + one_way_s + (need_inv_s and 0.14 or 0.0) - (ui.ss_time_offset:Get() or 0)
+	local s_lead = ss_delay + 0.05 + one_way_s + (need_inv_s and 0.14 or 0.0) - (ui.ss_time_offset:Get() or 0)
 	for h, tr in pairs(state.enemies) do
 		if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable and not H.ss_target_blocked(h) and not H.has_reincarnation_ready(h) and not (ui.umbrella_synergy:Get() and now < (tr.ext_cast_until or 0)) then
 			local pos = H.target_pos(h, tr)
@@ -21454,27 +21462,24 @@ function script.OnPrepareUnitOrders(data)
 	end
 	if me_ord and (data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE) then
 		if ui.auto_orbs:Get() and ui.exort_attack:Get() and ui.orb_allowed:Get("Exort") and (state.orb_lv.E or 0) > 0 then
-			if not (ui.orb_no_invis:Get() and (NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) or NPC.HasModifier(me, "modifier_invoker_ghost_walk_self") or NPC.HasModifier(me, "modifier_invoker_ghost_walk"))) then
-				if not state.invoke_q and not state.pending_cast and not state.wall_turn and not state.quick_wall and now >= state.manual_pause_until and now >= (state.orb_manual_pause_until or 0) then
-					local captured = Input.IsInputCaptured()
-					local in_combo = (not captured) and (ui.combo_key:IsDown() or ui.cursor_key:IsDown())
-					local om = ui.orb_mode:Get()
-					if (om == 1 or (om == 0 and not in_combo) or (om == 2 and in_combo)) and not (in_combo and (now - (state.last_combo_cast_at or 0)) < 0.80) then
-						state.orb_burst = { orb = "E", until_at = now + 0.45 }
-						local cur = H.active_orbs(me)
-						local ec = 0
-						for _, o in ipairs(cur) do
-							if o == "E" then ec = ec + 1 end
-						end
-						if ec < 3 and now - state.last_orb_press_at >= 0.02 and H.queue_len() < 3 then
-							local orb_ab = NPC.GetAbility(me, K.ORBS.E)
-							if orb_ab and Ability.GetLevel(orb_ab) > 0 then
-								Ability.CastNoTarget(orb_ab, false, false, false, "ivp_autoorb")
-								state.last_orb_kind = "E"
-								state.last_orb_kind_at = now
-								state.last_orb_press_at = now
-								state.last_orb_switch_at = now
-							end
+			if not state.invoke_q and not state.pending_cast and not state.wall_turn and not state.quick_wall and now >= state.manual_pause_until and now >= (state.orb_manual_pause_until or 0) then
+				local captured = Input.IsInputCaptured()
+				local in_combo = (not captured) and (ui.combo_key:IsDown() or ui.cursor_key:IsDown())
+				local om = ui.orb_mode:Get()
+				if (om == 1 or (om == 0 and not in_combo) or (om == 2 and in_combo)) and not (in_combo and (now - (state.last_combo_cast_at or 0)) < 0.80) then
+					state.orb_burst = { orb = "E", until_at = now + 0.45 }
+					local cur = H.active_orbs(me)
+					local ec = 0
+					for _, o in ipairs(cur) do
+						if o == "E" then ec = ec + 1 end
+					end
+					if ec < 3 and now - state.last_orb_press_at >= 0.02 and H.queue_len() < 3 then
+						local orb_ab = NPC.GetAbility(me, K.ORBS.E)
+						if orb_ab and Ability.GetLevel(orb_ab) > 0 then
+							Ability.CastNoTarget(orb_ab, false, false, false, "ivp_autoorb")
+							state.last_orb_kind = "E"
+							state.last_orb_kind_at = now
+							state.last_orb_press_at = now
 						end
 					end
 				end
@@ -21684,8 +21689,6 @@ function H.reset_match_state()
 	state.last_blink_at = 0
 	state.last_self_item_at = 0
 	state.last_neutral_save_at = 0
-	state.last_forge_spread_at = 0
-	state.last_orb_switch_at = 0
 	state.last_orb_kind = nil
 	state.last_orb_kind_at = 0
 	state.last_orb_press_at = 0
@@ -21758,7 +21761,6 @@ function H.reset_match_state()
 	state.farm_camp_count = 0
 	state.farm_camp_sig = nil
 	state.farm_creeps_cache = {}
-	state.last_farm_wall_at = 0
 	state.last_combo_cast_at = 0
 	state.atos_flight = nil
 	state.recent_cold_snap = nil
@@ -22205,7 +22207,8 @@ function H.upd_install(target_ver, manual)
 		end
 		u.st = "ready"
 		u.pending_reload = true
-		u.force_reload = manual and true or false
+		local in_game_now = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
+		u.force_reload = (manual and not in_game_now) and true or false
 		u.reload_at = os.clock() + 1.2
 		if u.card_open then
 			u.card_mode = "ready"
@@ -22724,7 +22727,6 @@ if ui.upd_reload then
 end
 
 function script.OnFrame()
-	H.upd_tick()
 	H.upd_draw_card()
 end
 
