@@ -1742,22 +1742,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.7",
+	VERSION = "v3.1.8",
 	CHANGELOG = {
 		ru = {
-			"Авто-SS при своем телепорте: усилена проверка канала/TP (modifier_teleporting), сбрасываются отложенный и камерный авто Sun Strike при запуске TP и отменена стрельба по устаревшей точке после окончания телепорта",
-			"Атос/Глейпнир и комбо-слоты: в фиксированных слотах Tornado больше не поднимает цель в полете или под рутом Атоса/Глейпнира, а в умных предметах Атос не перебивает Tornado только из-за диспела у врага",
-			"Слот 9 (Tornado -> EMP -> SS -> Meteor): ускорен вылет EMP под приземление Tornado в таймингах и убран пропуск Chaos Meteor на длинном КД Invoke посреди уже запущенного комбо",
-			"Автофарм и инвиз: расширен допуск позиции при блоке крипами перед стенкой (без вечной дергатни), а также убрана лишняя блокировка предкаста и задержка комбо сразу после ручного Ghost Walk",
+			"Оптимизация FPS в Авто Sun Strike: кэширование позиций фонтанов 1 раз за матч, перевод подсчета сплита урона (ss_split_count) с полного NPCs.GetAll() на локальный NPCs.InRadius, ранний выход по контролю и летальному урону до тяжелых проверок сетки и союзников, фильтрация Рошана/Торментора по флагам",
+			"Оптимизация FPS в визуалах и рендере: кэширование расчетов ассистента Sun Strike (индикатор HP и круг предикта) на 0.08с с отключением тяжелого поиска пути GridNav.BuildPath в OnDraw, отсечение внеэкранных колец и кемпов до проекции WorldToScreen, кэширование всех Render.TextSize и редкий опрос Panorama HUD",
+			"Оптимизация OnUpdate и частиц: ленивый разбор модификаторов врагов без лишних вызовов API на пассивных баффах, пропуск скана Spirit Bear при отсутствии вражеского Lone Druid, кэш способностей врагов, перевод проверки блинка PA/Riki/Marci на NPCs.InRadius, ускорение кэша строений/саммонов и мгновенный выход колбэков частиц без FFI",
 		},
 		en = {
-			"Auto-SS during Teleport: detects modifier_teleporting in channel checks, aborts queued/camera Auto Sun Strike on manual TP cast, and drops stale shots after teleporting",
-			"Atos/Gleipnir & combo slots: fixed combo slots no longer lift targets already rooted or during Atos flight, and smart items no longer pre-cast Atos before Tornado solely for enemy dispels",
-			"Slot 9 (Tornado -> EMP -> SS -> Meteor): allows EMP to pre-cast cleanly at the end of Tornado flight without stalling and stops skipping Chaos Meteor mid-combo on long Invoke cooldown",
-			"Auto-Farm & invisibility: relaxes stand arrival tolerance when creeps block the farm spot (stopping move jitter), drops obsolete non-Ghost-Walk precast lock, and clears manual cast yield immediately on combo press",
+			"Auto Sun Strike FPS optimization: caches fountain coordinates once per match, replaces full-map NPCs.GetAll() in ss_split_count with local NPCs.InRadius, short-circuits control and moving lethal branches before split/overkill/pathing work, and filters Roshan/Tormentor via native unit flags",
+			"Visuals & render FPS optimization: caches Sun Strike visual assistant math (HP badge & prediction ring) at 0.08s and disables heavy GridNav.BuildPath detours during OnDraw, culls off-screen rings and farm spots before WorldToScreen projection, caches all Render.TextSize calls, and relaxes Panorama HUD rect polling",
+			"OnUpdate & particle callback optimization: lazy modifier ability/caster resolution skipping passive buffs, skips Spirit Bear map scans when no enemy Lone Druid is present, caches enemy Counterspell/Teleportation ability lookups, switches PA/Riki/Marci blink target scan to NPCs.InRadius, speeds up structure/summon scans, and adds zero-FFI fast exits to particle callbacks",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.8",
+			ru = {
+				"Оптимизация FPS в Авто Sun Strike: кэширование позиций фонтанов 1 раз за матч, перевод подсчета сплита урона (ss_split_count) с полного NPCs.GetAll() на локальный NPCs.InRadius, ранний выход по контролю и летальному урону до тяжелых проверок сетки и союзников, фильтрация Рошана/Торментора по флагам",
+				"Оптимизация FPS в визуалах и рендере: кэширование расчетов ассистента Sun Strike (индикатор HP и круг предикта) на 0.08с с отключением тяжелого поиска пути GridNav.BuildPath в OnDraw, отсечение внеэкранных колец и кемпов до проекции WorldToScreen, кэширование всех Render.TextSize и редкий опрос Panorama HUD",
+				"Оптимизация OnUpdate и частиц: ленивый разбор модификаторов врагов без лишних вызовов API на пассивных баффах, пропуск скана Spirit Bear при отсутствии вражеского Lone Druid, кэш способностей врагов, перевод проверки блинка PA/Riki/Marci на NPCs.InRadius, ускорение кэша строений/саммонов и мгновенный выход колбэков частиц без FFI",
+			},
+			en = {
+				"Auto Sun Strike FPS optimization: caches fountain coordinates once per match, replaces full-map NPCs.GetAll() in ss_split_count with local NPCs.InRadius, short-circuits control and moving lethal branches before split/overkill/pathing work, and filters Roshan/Tormentor via native unit flags",
+				"Visuals & render FPS optimization: caches Sun Strike visual assistant math (HP badge & prediction ring) at 0.08s and disables heavy GridNav.BuildPath detours during OnDraw, culls off-screen rings and farm spots before WorldToScreen projection, caches all Render.TextSize calls, and relaxes Panorama HUD rect polling",
+				"OnUpdate & particle callback optimization: lazy modifier ability/caster resolution skipping passive buffs, skips Spirit Bear map scans when no enemy Lone Druid is present, caches enemy Counterspell/Teleportation ability lookups, switches PA/Riki/Marci blink target scan to NPCs.InRadius, speeds up structure/summon scans, and adds zero-FFI fast exits to particle callbacks",
+			},
+		},
 		{
 			ver = "v3.1.7",
 			ru = {
@@ -3760,6 +3771,10 @@ local state = {
 	cast_guard_cd = {},
 	anti_init_cd = {},
 	auto_tornado_corridor = nil,
+	is_invoker_active = false,
+	fountain_cache = nil,
+	farm_sig_at = -1,
+	has_enemy_ld = false,
 	status_key = "ivp_st_idle",
 	status_detail = "",
 }
@@ -3786,6 +3801,12 @@ local R = {
 	bar_ab = {},
 	ss_bar_cache = {},
 	ss_bar_cache_at = -1,
+	ss_assist_cache = {},
+	ss_assist_cache_at = -1,
+	ss_assist_ready = false,
+	ss_assist_cd = 99,
+	ss_ring_20 = nil,
+	ss_ring_12 = nil,
 }
 
 local H = {}
@@ -6848,10 +6869,11 @@ function H.blast_dist_between(eff_dur, t_from, t_to)
 end
 
 function H.get_alive_structures(now)
-	if not state.struct_cache or not state.struct_cache_at or state.struct_cache_at < 0 or (now - state.struct_cache_at) >= 0.50 or now < state.struct_cache_at then
+	if not state.struct_cache or not state.struct_cache_at or state.struct_cache_at < 0 or (now - state.struct_cache_at) >= 2.0 or now < state.struct_cache_at then
 		local out = {}
-		for _, u in ipairs(NPCs.GetAll() or {}) do
-			if Entity.IsAlive(u) and NPC.IsStructure and NPC.IsStructure(u) and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_NO_UNIT_COLLISION) then
+		local sflags = Enum.UnitTypeFlags.TYPE_STRUCTURE | Enum.UnitTypeFlags.TYPE_TOWER | Enum.UnitTypeFlags.TYPE_FORT | Enum.UnitTypeFlags.TYPE_BARRACKS
+		for _, u in ipairs(NPCs.GetAll(sflags) or {}) do
+			if Entity.IsAlive(u) and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_NO_UNIT_COLLISION) then
 				local p = Entity.GetAbsOrigin(u)
 				if p then
 					local r = (NPC.GetPaddedCollisionRadius and NPC.GetPaddedCollisionRadius(u)) or (NPC.GetHullRadius and NPC.GetHullRadius(u)) or 110
@@ -7050,9 +7072,9 @@ function H.is_target_fog_valid(u, me, now)
 	return t_rem > 0 or d_rem > 0 or flight or ((now - (tr.last_seen_at or 0)) <= ui.fog_combo_time:Get())
 end
 
-function H.is_escape_particle(name)
+function H.is_escape_particle(name, is_lower)
 	if not name or name == "" then return false end
-	local n = name:lower()
+	local n = is_lower and name or name:lower()
 	return n:find("blink") or n:find("teleport_end") or n:find("time_walk")
 		or n:find("waveform") or n:find("force_staff") or n:find("ball_lightning")
 end
@@ -7705,7 +7727,8 @@ function H.has_unit_blink_escape_target(target, ab_name)
 	local t_team = Entity.GetTeamNum(target)
 	local d_me_t = mp_l and H.dist2d(mp_l, tp) or 9999
 	local allies_only = (ab_name == "marci_companion_run")
-	for _, u in ipairs(NPCs.GetAll() or {}) do
+	local team_filter = allies_only and Enum.TeamType.TEAM_FRIEND or Enum.TeamType.TEAM_BOTH
+	for _, u in ipairs(NPCs.InRadius(tp, 1200, t_team, team_filter, false, true) or {}) do
 		if u ~= target and u ~= me_l and Entity.IsAlive(u) and not Entity.IsDormant(u)
 			and not NPC.IsStructure(u) and not NPC.IsTower(u)
 			and (not allies_only or Entity.GetTeamNum(u) == t_team)
@@ -7843,8 +7866,9 @@ function H.refresh_my_summons(me, now, force)
 	state.my_summons.at = now
 	local forges, illus = {}, {}
 	local player = Players.GetLocal()
+	local my_team = Entity.GetTeamNum(me)
 	for _, u in ipairs(NPCs.GetAll()) do
-		if u ~= me and Entity.IsAlive(u) and not Entity.IsDormant(u) then
+		if u ~= me and Entity.IsAlive(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) == my_team and not NPC.IsStructure(u) then
 			local owner = Entity.GetOwner(u) or Entity.RecursiveGetOwner(u)
 			if owner == me or (player and owner == player) then
 				local un = NPC.GetUnitName(u)
@@ -7960,17 +7984,25 @@ end
 function H.update_enemies(me, now)
 	local my_team = Entity.GetTeamNum(me)
 	local units = {}
+	local has_enemy_ld = false
 	for _, h in ipairs(Heroes.GetAll()) do
 		if h ~= me and Entity.GetTeamNum(h) ~= my_team then
 			units[#units + 1] = h
+			if not has_enemy_ld and NPC.GetUnitName(h) == "npc_dota_hero_lone_druid" then
+				has_enemy_ld = true
+			end
 		end
 	end
-	if ui.target_works_on:Get("Spirit Bear") then
+	state.has_enemy_ld = has_enemy_ld
+	if has_enemy_ld and ui.target_works_on:Get("Spirit Bear") then
 		if now - state.bears_at >= 0.25 then
 			state.bears_at = now
 			local bears = {}
 			for _, u in ipairs(NPCs.GetAll()) do
-				if Entity.IsAlive(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) ~= my_team and NPC.GetUnitName(u) == "npc_dota_lone_druid_bear" then
+				if Entity.IsAlive(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) ~= my_team
+					and not NPC.IsStructure(u) and not NPC.IsLaneCreep(u)
+					and NPC.GetUnitName(u) == "npc_dota_lone_druid_bear"
+				then
 					bears[#bears + 1] = u
 				end
 			end
@@ -7979,6 +8011,8 @@ function H.update_enemies(me, now)
 		for _, b in ipairs(state.cached_bears) do
 			units[#units + 1] = b
 		end
+	elseif #state.cached_bears > 0 then
+		state.cached_bears = {}
 	end
 	local seen = {}
 	for _, h in ipairs(units) do
@@ -8186,9 +8220,6 @@ function H.update_enemies(me, now)
 				local mn = Modifier.GetName(m)
 				local dt = Modifier.GetDieTime(m) or 0
 				local es = Modifier.GetState(m) or 0
-				local m_caster = Modifier.GetCaster and Modifier.GetCaster(m) or nil
-				local m_ab_src = H.resolve_mod_ability_name(m, mn)
-				local m_ss_ok = H.ss_ally_skill_allowed(m_ab_src, m_caster, me)
 				local m_root = ((es >> Enum.ModifierState.MODIFIER_STATE_ROOTED) & 1) > 0
 				local m_stun = ((es >> Enum.ModifierState.MODIFIER_STATE_STUNNED) & 1) > 0
 				local m_hex = ((es >> Enum.ModifierState.MODIFIER_STATE_HEXED) & 1) > 0
@@ -8197,248 +8228,289 @@ function H.update_enemies(me, now)
 				local m_froz = ((es >> Enum.ModifierState.MODIFIER_STATE_FROZEN) & 1) > 0
 				local m_oog = ((es >> Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) & 1) > 0
 				local m_taunt = ((es >> Enum.ModifierState.MODIFIER_STATE_TAUNTED) & 1) > 0
-				local is_passive_item_cyc = mn ~= nil and (mn == "modifier_item_cyclone" or mn == "modifier_item_wind_waker")
-				local has_active_air = m_inv or m_oog or (dt > now and (dt - now) <= 6.5)
-				local is_cyc = (not is_passive_item_cyc) and has_active_air and (
-					(mn and K.CYCLONE_MODS[mn])
-					or (mn and (m_inv or m_oog or mn:sub(1, 14) ~= "modifier_item_") and (mn:find("cyclone") or mn:find("wind_waker") or mn:find("windwaker")))
-				)
-				local land_kind = ((not is_passive_item_cyc) and has_active_air) and ((mn and K.LANDING_MODS[mn]) or (is_cyc and "cyclone" or nil)) or nil
-				if not land_kind and (m_inv or m_oog) and dt > now and (dt - now) <= 6.5 and (Modifier.IsDebuff(m) or (mn and (mn:find("astral") or mn:find("disruption") or mn:find("imprison") or mn:find("reincarnation")))) then
-					land_kind = "astral"
-				end
-				if K.BKB_MODS[mn] and dt > tr.bkb_end then
-					tr.bkb_end = dt
-				end
-				if mn == "modifier_ice_blast" then
-					local ib_dt = (dt > now) and dt or (now + 10.0)
-					if ib_dt > tr.ice_blast_end then tr.ice_blast_end = ib_dt end
-					local ib_ab = Modifier.GetAbility and Modifier.GetAbility(m) or nil
-					if ib_ab then
-						local kp = Ability.GetLevelSpecialValueFor(ib_ab, "kill_pct") or 0
-						local dp = Ability.GetLevelSpecialValueFor(ib_ab, "damage_per_second") or 0
-						local lv = Ability.GetLevel and Ability.GetLevel(ib_ab) or 0
-						if kp <= 0 and lv >= 1 then kp = 11 + lv end
-						if dp <= 0 and lv >= 1 then dp = lv * 12 end
-						if kp > tr.ice_blast_kill_pct then tr.ice_blast_kill_pct = kp end
-						if dp > tr.ice_blast_dps then tr.ice_blast_dps = dp end
-					elseif tr.ice_blast_kill_pct <= 0 then
-						tr.ice_blast_kill_pct = 12
+				local has_cc_bit = m_root or m_stun or m_hex or m_inv or m_night or m_froz or m_oog or m_taunt
+				local is_item_mod = mn ~= nil and mn:sub(1, 14) == "modifier_item_"
+				local skip_passive = is_item_mod and dt <= now and not has_cc_bit
+					and not K.BKB_MODS[mn]
+					and not K.DISPEL_TARGETS[mn]
+					and not K.UNKILLABLE_MODS[mn]
+					and not K.FORCED_MOVE_MODS[mn]
+					and not K.HARD_LOCK_MODS[mn]
+					and mn ~= "modifier_item_sphere_target"
+					and mn ~= "modifier_item_lotus_orb_active"
+				if not skip_passive then
+					local is_debuff = nil
+					local is_passive_item_cyc = mn ~= nil and (mn == "modifier_item_cyclone" or mn == "modifier_item_wind_waker")
+					local has_active_air = m_inv or m_oog or (dt > now and (dt - now) <= 6.5)
+					local is_cyc = (not is_passive_item_cyc) and has_active_air and (
+						(mn and K.CYCLONE_MODS[mn])
+						or (mn and (m_inv or m_oog or not is_item_mod) and (mn:find("cyclone") or mn:find("wind_waker") or mn:find("windwaker")))
+					)
+					local land_kind = ((not is_passive_item_cyc) and has_active_air) and ((mn and K.LANDING_MODS[mn]) or (is_cyc and "cyclone" or nil)) or nil
+					if not land_kind and (m_inv or m_oog) and dt > now and (dt - now) <= 6.5 then
+						is_debuff = Modifier.IsDebuff(m) == true
+						if is_debuff or (mn and (mn:find("astral") or mn:find("disruption") or mn:find("imprison") or mn:find("reincarnation"))) then
+							land_kind = "astral"
+						end
 					end
-				end
-				if mn == "modifier_item_lotus_orb_active" or mn == "modifier_antimage_counterspell" then
-					local r_dt = (dt > now) and dt or (now + 2.0)
-					if r_dt > tr.reflect_end then tr.reflect_end = r_dt end
-				end
-				if K.DISPEL_TARGETS[mn] then
-					tr.dispel_buff = true
-				end
-				if mn == "modifier_invoker_deafening_blast_knockback" then
-					local kb_dt = (dt > now) and dt or (now + 0.55)
-					if kb_dt > tr.blast_kb_end then tr.blast_kb_end = kb_dt end
-					if kb_dt > tr.forced_move_end then tr.forced_move_end = kb_dt end
-				end
-				if mn == "modifier_batrider_flaming_lasso" then
-					local l_dt = (dt > now) and dt or (now + 2.25)
-					if l_dt > tr.lasso_end then tr.lasso_end = l_dt end
-					if m_ss_ok and l_dt > tr.ss_lasso_end then tr.ss_lasso_end = l_dt end
-					if l_dt > tr.forced_move_end then tr.forced_move_end = l_dt end
-					if l_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = l_dt end
-					tr.lasso_caster = m_caster
-				elseif mn and K.FORCED_MOVE_MODS[mn] then
-					local fm_dt = (dt > now) and dt or (now + 0.90)
-					if fm_dt > tr.forced_move_end then tr.forced_move_end = fm_dt end
-				end
-				local is_allied_curse = false
-				if mn == "modifier_winter_wyvern_winters_curse_aura" or mn == "modifier_winter_wyvern_winters_curse" then
-					is_allied_curse = true
-					local has_exact = dt > now
-					local c_dt = has_exact and dt or (now + 2.5)
-					if has_exact then
-						if not tr.curse_exact or c_dt > tr.curse_end then
+					if K.BKB_MODS[mn] and dt > tr.bkb_end then
+						tr.bkb_end = dt
+					end
+					if mn == "modifier_ice_blast" then
+						local ib_dt = (dt > now) and dt or (now + 10.0)
+						if ib_dt > tr.ice_blast_end then tr.ice_blast_end = ib_dt end
+						local ib_ab = Modifier.GetAbility and Modifier.GetAbility(m) or nil
+						if ib_ab then
+							local kp = Ability.GetLevelSpecialValueFor(ib_ab, "kill_pct") or 0
+							local dp = Ability.GetLevelSpecialValueFor(ib_ab, "damage_per_second") or 0
+							local lv = Ability.GetLevel and Ability.GetLevel(ib_ab) or 0
+							if kp <= 0 and lv >= 1 then kp = 11 + lv end
+							if dp <= 0 and lv >= 1 then dp = lv * 12 end
+							if kp > tr.ice_blast_kill_pct then tr.ice_blast_kill_pct = kp end
+							if dp > tr.ice_blast_dps then tr.ice_blast_dps = dp end
+						elseif tr.ice_blast_kill_pct <= 0 then
+							tr.ice_blast_kill_pct = 12
+						end
+					end
+					if mn == "modifier_item_lotus_orb_active" or mn == "modifier_antimage_counterspell" then
+						local r_dt = (dt > now) and dt or (now + 2.0)
+						if r_dt > tr.reflect_end then tr.reflect_end = r_dt end
+					end
+					if K.DISPEL_TARGETS[mn] then
+						tr.dispel_buff = true
+					end
+					if mn == "modifier_invoker_deafening_blast_knockback" then
+						local kb_dt = (dt > now) and dt or (now + 0.55)
+						if kb_dt > tr.blast_kb_end then tr.blast_kb_end = kb_dt end
+						if kb_dt > tr.forced_move_end then tr.forced_move_end = kb_dt end
+					end
+					if mn == "modifier_batrider_flaming_lasso" then
+						local m_caster = Modifier.GetCaster and Modifier.GetCaster(m) or nil
+						local m_ab_src = H.resolve_mod_ability_name(m, mn)
+						local m_ss_ok = H.ss_ally_skill_allowed(m_ab_src, m_caster, me)
+						local l_dt = (dt > now) and dt or (now + 2.25)
+						if l_dt > tr.lasso_end then tr.lasso_end = l_dt end
+						if m_ss_ok and l_dt > tr.ss_lasso_end then tr.ss_lasso_end = l_dt end
+						if l_dt > tr.forced_move_end then tr.forced_move_end = l_dt end
+						if l_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = l_dt end
+						tr.lasso_caster = m_caster
+					elseif mn and K.FORCED_MOVE_MODS[mn] then
+						local fm_dt = (dt > now) and dt or (now + 0.90)
+						if fm_dt > tr.forced_move_end then tr.forced_move_end = fm_dt end
+					end
+					local is_allied_curse = false
+					if mn == "modifier_winter_wyvern_winters_curse_aura" or mn == "modifier_winter_wyvern_winters_curse" then
+						is_allied_curse = true
+						local has_exact = dt > now
+						local c_dt = has_exact and dt or (now + 2.5)
+						if has_exact then
+							if not tr.curse_exact or c_dt > tr.curse_end then
+								tr.curse_end = c_dt
+							end
+							tr.curse_exact = true
+						elseif c_dt > tr.curse_end then
 							tr.curse_end = c_dt
 						end
-						tr.curse_exact = true
-					elseif c_dt > tr.curse_end then
-						tr.curse_end = c_dt
+						if c_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = c_dt end
+						if mn == "modifier_winter_wyvern_winters_curse_aura" then
+							tr.curse_is_primary = true
+						end
+					elseif (not is_item_mod) and (mn == "modifier_faceless_void_time_zone_effect" or (mn and mn:find("time_zone"))) then
+						local tz_dt = (dt > now) and dt or (now + 1.5)
+						if tz_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = tz_dt end
 					end
-					if c_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = c_dt end
-					if mn == "modifier_winter_wyvern_winters_curse_aura" then
-						tr.curse_is_primary = true
-					end
-				elseif mn == "modifier_faceless_void_time_zone_effect" or (mn and mn:find("time_zone")) then
-					local tz_dt = (dt > now) and dt or (now + 1.5)
-					if tz_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = tz_dt end
-				end
-				local is_debuff = Modifier.IsDebuff(m) == true
-				local is_hl_name = mn ~= nil and (
-					K.HARD_LOCK_MODS[mn]
-					or (mn:find("chronosphere") ~= nil and mn:find("speed") == nil)
-					or (mn:find("legion_commander_duel") ~= nil and mn:find("damage") == nil and mn:find("immune") == nil and mn:find("buff") == nil)
-					or (is_debuff and (mn:find("black_hole") ~= nil or mn:find("reverse_polarity") ~= nil))
-				)
-				local is_cc_name = mn ~= nil and is_debuff
-					and mn:find("duelist") == nil and mn:find("damage") == nil
-					and (dt > now or m_stun or m_hex or m_night or m_froz or m_taunt or m_root)
-					and (mn:find("stun") ~= nil or mn:find("hex") ~= nil or mn == "modifier_sheepstick_debuff" or mn:find("root") ~= nil or mn:find("shackle") ~= nil or mn:find("grip") ~= nil or mn:find("duel") ~= nil or mn:find("sleep") ~= nil or mn:find("pulverize") ~= nil)
-				local is_wk_ghost = mn ~= nil and mn:find("skeleton_king") ~= nil and (mn:find("wraith") ~= nil or mn:find("scepter_active") ~= nil)
-				if mn == "modifier_item_sphere_target" then
-					tr.linken = true
-				elseif mn == "modifier_teleporting" then
-					tr.channel_tp = true
-					local tp_dt = (dt > now and (dt - now) <= 10.0) and dt or 0
-					if tp_dt <= now then
-						local m_ct = Modifier.GetCreationTime and (Modifier.GetCreationTime(m) or 0) or 0
-						local m_dur = Modifier.GetDuration and (Modifier.GetDuration(m) or 0) or 0
-						if m_ct > 0 and m_dur > 0 and m_dur <= 10.0 and (m_ct + m_dur) > now then
-							tp_dt = m_ct + m_dur
-						elseif m_ct > 0 then
-							local def_tp = NPC.GetItem(h, "item_travel_boots_2") and 2.0 or 3.0
-							if (m_ct + def_tp) > now then
-								tp_dt = m_ct + def_tp
+					local is_hl_name = false
+					if mn ~= nil then
+						if K.HARD_LOCK_MODS[mn] then
+							is_hl_name = true
+						elseif not is_item_mod then
+							if (mn:find("chronosphere") ~= nil and mn:find("speed") == nil)
+								or (mn:find("legion_commander_duel") ~= nil and mn:find("damage") == nil and mn:find("immune") == nil and mn:find("buff") == nil)
+							then
+								is_hl_name = true
+							elseif mn:find("black_hole") ~= nil or mn:find("reverse_polarity") ~= nil then
+								if is_debuff == nil then is_debuff = (Modifier.IsDebuff(m) == true) end
+								if is_debuff then is_hl_name = true end
 							end
 						end
 					end
-					if tp_dt > tr.tp_end then tr.tp_end = tp_dt end
-					if tp_dt > tr.disable_end then tr.disable_end = tp_dt end
-				elseif K.UNKILLABLE_MODS[mn] or is_wk_ghost then
-					tr.unkillable = true
-				elseif is_allied_curse then
-				elseif land_kind then
-					local eff_dt = (dt > now) and dt or (now + 0.90)
-					if eff_dt > tr.landing_end then
-						tr.landing_end = eff_dt
-						tr.landing_kind = land_kind
-					end
-					if is_cyc and eff_dt > tr.cyclone_end then
-						tr.cyclone_end = eff_dt
-						if state.tornado_flight and state.tornado_flight.target == h then
-							state.tornado_flight = nil
+					local is_cc_name = false
+					if mn ~= nil and (dt > now or m_stun or m_hex or m_night or m_froz or m_taunt or m_root) then
+						if mn:find("duelist") == nil and mn:find("damage") == nil
+							and (mn:find("stun") ~= nil or mn:find("hex") ~= nil or mn == "modifier_sheepstick_debuff" or mn:find("root") ~= nil or mn:find("shackle") ~= nil or mn:find("grip") ~= nil or mn:find("duel") ~= nil or mn:find("sleep") ~= nil or mn:find("pulverize") ~= nil)
+						then
+							if is_debuff == nil then is_debuff = (Modifier.IsDebuff(m) == true) end
+							if is_debuff then is_cc_name = true end
 						end
 					end
-					if eff_dt > tr.disable_end then tr.disable_end = eff_dt end
-					if (land_kind == "aegis") or m_ss_ok then
-						if eff_dt > tr.ss_landing_end then tr.ss_landing_end = eff_dt end
-						if is_cyc and eff_dt > tr.ss_cyclone_end then tr.ss_cyclone_end = eff_dt end
-						if eff_dt > tr.ss_disable_end then tr.ss_disable_end = eff_dt end
-					else
-						had_blocked_ally_cc = true
-					end
-				elseif not m_inv and not m_oog and (is_hl_name or m_stun or m_hex or m_night or m_froz or m_taunt or m_root or is_cc_name) then
-					local recent_cs_h = state.recent_cold_snap ~= nil and state.recent_cold_snap.target == h and now < (state.recent_cold_snap.until_at or 0)
-					local is_cs_freeze = (m_ab_src == "invoker_cold_snap")
-						or (mn ~= nil and mn:find("cold_snap") ~= nil)
-						or ((tr.cold_snapped or recent_cs_h) and (mn == "modifier_stunned" or mn == "modifier_bashed") and (dt <= now or (dt - now) <= 0.75))
-					local is_hl = is_hl_name
-					local eff_dt = dt
-					if eff_dt <= now then
-						if is_cs_freeze then
-							eff_dt = now + 0.35
-						elseif is_hl then
-							local est_end = nil
-							local m_ab = Modifier.GetAbility and Modifier.GetAbility(m) or nil
-							if m_ab then
-								if Ability.IsChannelling and Ability.IsChannelling(m_ab) then
-									local dur = Ability.GetLevelSpecialValueFor(m_ab, "duration")
-									if not dur or dur <= 0 then
-										dur = Ability.GetLevelSpecialValueFor(m_ab, "channel_time")
-									end
-									if not dur or dur <= 0 then
-										dur = (mn and mn:find("black_hole")) and 4.0 or 5.0
-									end
-									local c_st = (Ability.GetChannelStartTime and Ability.GetChannelStartTime(m_ab)) or 0
-									if c_st <= 0 and Modifier.GetCreationTime then
-										c_st = Modifier.GetCreationTime(m) or 0
-									end
-									if c_st > 0 and now >= c_st and (c_st + dur) > now then
-										est_end = c_st + dur
-									end
-								elseif mn and mn:find("chronosphere") then
-									local dur = Ability.GetLevelSpecialValueFor(m_ab, "duration")
-									if not dur or dur <= 0 then dur = 4.5 end
-									local su = (Ability.SecondsSinceLastUse and Ability.SecondsSinceLastUse(m_ab)) or -1
-									if su and su >= 0 and su < dur then
-										est_end = now + (dur - su)
-									end
+					local is_wk_ghost = (not is_item_mod) and mn ~= nil and mn:find("skeleton_king") ~= nil and (mn:find("wraith") ~= nil or mn:find("scepter_active") ~= nil)
+					if mn == "modifier_item_sphere_target" then
+						tr.linken = true
+					elseif mn == "modifier_teleporting" then
+						tr.channel_tp = true
+						local tp_dt = (dt > now and (dt - now) <= 10.0) and dt or 0
+						if tp_dt <= now then
+							local m_ct = Modifier.GetCreationTime and (Modifier.GetCreationTime(m) or 0) or 0
+							local m_dur = Modifier.GetDuration and (Modifier.GetDuration(m) or 0) or 0
+							if m_ct > 0 and m_dur > 0 and m_dur <= 10.0 and (m_ct + m_dur) > now then
+								tp_dt = m_ct + m_dur
+							elseif m_ct > 0 then
+								local def_tp = NPC.GetItem(h, "item_travel_boots_2") and 2.0 or 3.0
+								if (m_ct + def_tp) > now then
+									tp_dt = m_ct + def_tp
 								end
 							end
-							if not est_end and mn and (mn:find("black_hole") or mn:find("chronosphere")) and Modifier.GetCreationTime then
-								local ct = Modifier.GetCreationTime(m) or 0
-								local def_d = mn:find("black_hole") and 4.0 or 4.5
-								if ct > 0 and now >= ct and (ct + def_d) > now then
-									est_end = ct + def_d
-								end
+						end
+						if tp_dt > tr.tp_end then tr.tp_end = tp_dt end
+						if tp_dt > tr.disable_end then tr.disable_end = tp_dt end
+					elseif K.UNKILLABLE_MODS[mn] or is_wk_ghost then
+						tr.unkillable = true
+					elseif is_allied_curse then
+					elseif land_kind then
+						local eff_dt = (dt > now) and dt or (now + 0.90)
+						if eff_dt > tr.landing_end then
+							tr.landing_end = eff_dt
+							tr.landing_kind = land_kind
+						end
+						if is_cyc and eff_dt > tr.cyclone_end then
+							tr.cyclone_end = eff_dt
+							if state.tornado_flight and state.tornado_flight.target == h then
+								state.tornado_flight = nil
 							end
-							eff_dt = est_end or (now + 2.25)
+						end
+						if eff_dt > tr.disable_end then tr.disable_end = eff_dt end
+						local m_ss_ok = true
+						if land_kind ~= "aegis" then
+							local m_caster = Modifier.GetCaster and Modifier.GetCaster(m) or nil
+							local m_ab_src = H.resolve_mod_ability_name(m, mn)
+							m_ss_ok = H.ss_ally_skill_allowed(m_ab_src, m_caster, me)
+						end
+						if m_ss_ok then
+							if eff_dt > tr.ss_landing_end then tr.ss_landing_end = eff_dt end
+							if is_cyc and eff_dt > tr.ss_cyclone_end then tr.ss_cyclone_end = eff_dt end
+							if eff_dt > tr.ss_disable_end then tr.ss_disable_end = eff_dt end
 						else
-							eff_dt = now + 0.90
+							had_blocked_ally_cc = true
 						end
-					end
-					if eff_dt > tr.cc_end then tr.cc_end = eff_dt end
-					if not is_cs_freeze then
-						has_non_cs_stun = true
-						if eff_dt > tr.non_cs_cc_end then tr.non_cs_cc_end = eff_dt end
-					end
-					if eff_dt > tr.disable_end then tr.disable_end = eff_dt end
-					local is_hard = m_stun or m_hex or m_night or m_froz or m_taunt
-						or (is_hl and not m_root)
-						or (is_cc_name and not m_root and mn:find("root") == nil)
-					if is_hard and eff_dt > tr.hard_disable_end then
-						tr.hard_disable_end = eff_dt
-					end
-					if is_hl then
-						if eff_dt > tr.hard_lock_end then tr.hard_lock_end = eff_dt end
-						if eff_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = eff_dt end
-					end
-					if m_ss_ok then
-						if eff_dt > tr.ss_disable_end then tr.ss_disable_end = eff_dt end
-						if is_hl and not (mn and K.SS_NON_ULT_LOCK_MODS[mn]) and eff_dt > tr.ss_hard_lock_end then
-							tr.ss_hard_lock_end = eff_dt
-						end
-					else
-						had_blocked_ally_cc = true
-					end
-					if m_hex or (is_cc_name and (mn:find("hex") ~= nil or mn == "modifier_sheepstick_debuff")) then
-						if eff_dt > tr.hex_end then tr.hex_end = eff_dt end
-					end
-					if (m_stun or m_froz) and eff_dt > now then
-						local m_ab_st = Modifier.GetAbility and Modifier.GetAbility(m) or nil
-						local m_ab_n = m_ab_st and Ability.GetName(m_ab_st) or nil
-						if m_ab_n == "nyx_assassin_impale" and mn ~= "modifier_nyx_assassin_impale" then
-							if eff_dt > nyx_exact_end then nyx_exact_end = eff_dt end
-							if m_ss_ok and eff_dt > ss_nyx_exact_end then ss_nyx_exact_end = eff_dt end
-						elseif mn == "modifier_nyx_assassin_impale" then
-							if (eff_dt - now) > 0.60 then
-								if eff_dt > nyx_exact_end then nyx_exact_end = eff_dt end
-								if m_ss_ok and eff_dt > ss_nyx_exact_end then ss_nyx_exact_end = eff_dt end
-							else
-								local est_n = eff_dt
-								if m_ab_st then
-									local imp_dur = Ability.GetLevelSpecialValueFor(m_ab_st, "duration") or 0
-									local ct = Modifier.GetCreationTime and (Modifier.GetCreationTime(m) or 0) or 0
-									if imp_dur > 0 and ct > 0 then
-										local has_sr = NPC.GetItem(h, "item_sange") ~= nil
-											or NPC.GetItem(h, "item_sange_and_yasha") ~= nil
-											or NPC.GetItem(h, "item_kaya_and_sange") ~= nil
-											or NPC.GetItem(h, "item_heavens_halberd") ~= nil
-											or NPC.HasModifier(h, "modifier_ursa_enrage")
-											or NPC.HasModifier(h, "modifier_spirit_breaker_bulldoze")
-										local sr_mult = has_sr and 0.72 or 0.94
-										if (ct + imp_dur * sr_mult) > est_n then
-											est_n = ct + imp_dur * sr_mult
+					elseif not m_inv and not m_oog and (is_hl_name or m_stun or m_hex or m_night or m_froz or m_taunt or m_root or is_cc_name) then
+						local m_caster = Modifier.GetCaster and Modifier.GetCaster(m) or nil
+						local m_ab_src = H.resolve_mod_ability_name(m, mn)
+						local m_ss_ok = H.ss_ally_skill_allowed(m_ab_src, m_caster, me)
+						local recent_cs_h = state.recent_cold_snap ~= nil and state.recent_cold_snap.target == h and now < (state.recent_cold_snap.until_at or 0)
+						local is_cs_freeze = (m_ab_src == "invoker_cold_snap")
+							or (mn ~= nil and mn:find("cold_snap") ~= nil)
+							or ((tr.cold_snapped or recent_cs_h) and (mn == "modifier_stunned" or mn == "modifier_bashed") and (dt <= now or (dt - now) <= 0.75))
+						local is_hl = is_hl_name
+						local eff_dt = dt
+						if eff_dt <= now then
+							if is_cs_freeze then
+								eff_dt = now + 0.35
+							elseif is_hl then
+								local est_end = nil
+								local m_ab = Modifier.GetAbility and Modifier.GetAbility(m) or nil
+								if m_ab then
+									if Ability.IsChannelling and Ability.IsChannelling(m_ab) then
+										local dur = Ability.GetLevelSpecialValueFor(m_ab, "duration")
+										if not dur or dur <= 0 then
+											dur = Ability.GetLevelSpecialValueFor(m_ab, "channel_time")
+										end
+										if not dur or dur <= 0 then
+											dur = (mn and mn:find("black_hole")) and 4.0 or 5.0
+										end
+										local c_st = (Ability.GetChannelStartTime and Ability.GetChannelStartTime(m_ab)) or 0
+										if c_st <= 0 and Modifier.GetCreationTime then
+											c_st = Modifier.GetCreationTime(m) or 0
+										end
+										if c_st > 0 and now >= c_st and (c_st + dur) > now then
+											est_end = c_st + dur
+										end
+									elseif mn and mn:find("chronosphere") then
+										local dur = Ability.GetLevelSpecialValueFor(m_ab, "duration")
+										if not dur or dur <= 0 then dur = 4.5 end
+										local su = (Ability.SecondsSinceLastUse and Ability.SecondsSinceLastUse(m_ab)) or -1
+										if su and su >= 0 and su < dur then
+											est_end = now + (dur - su)
 										end
 									end
 								end
-								if est_n > nyx_air_est then nyx_air_est = est_n end
-								if m_ss_ok and est_n > ss_nyx_air_est then ss_nyx_air_est = est_n end
+								if not est_end and mn and (mn:find("black_hole") or mn:find("chronosphere")) and Modifier.GetCreationTime then
+									local ct = Modifier.GetCreationTime(m) or 0
+									local def_d = mn:find("black_hole") and 4.0 or 4.5
+									if ct > 0 and now >= ct and (ct + def_d) > now then
+										est_end = ct + def_d
+									end
+								end
+								eff_dt = est_end or (now + 2.25)
+							else
+								eff_dt = now + 0.90
 							end
-						elseif mn == "modifier_ancientapparition_coldfeet_freeze"
-							or (mn and (mn:find("coldfeet") ~= nil or mn:find("cold_feet") ~= nil))
-							or m_ab_n == "ancient_apparition_ice_blast"
-							or m_ab_n == "ancient_apparition_cold_feet"
-						then
-							if eff_dt > tr.aa_stun_end then tr.aa_stun_end = eff_dt end
-							if m_ss_ok and eff_dt > tr.ss_aa_stun_end then tr.ss_aa_stun_end = eff_dt end
+						end
+						if eff_dt > tr.cc_end then tr.cc_end = eff_dt end
+						if not is_cs_freeze then
+							has_non_cs_stun = true
+							if eff_dt > tr.non_cs_cc_end then tr.non_cs_cc_end = eff_dt end
+						end
+						if eff_dt > tr.disable_end then tr.disable_end = eff_dt end
+						local is_hard = m_stun or m_hex or m_night or m_froz or m_taunt
+							or (is_hl and not m_root)
+							or (is_cc_name and not m_root and mn:find("root") == nil)
+						if is_hard and eff_dt > tr.hard_disable_end then
+							tr.hard_disable_end = eff_dt
+						end
+						if is_hl then
+							if eff_dt > tr.hard_lock_end then tr.hard_lock_end = eff_dt end
+							if eff_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = eff_dt end
+						end
+						if m_ss_ok then
+							if eff_dt > tr.ss_disable_end then tr.ss_disable_end = eff_dt end
+							if is_hl and not (mn and K.SS_NON_ULT_LOCK_MODS[mn]) and eff_dt > tr.ss_hard_lock_end then
+								tr.ss_hard_lock_end = eff_dt
+							end
+						else
+							had_blocked_ally_cc = true
+						end
+						if m_hex or (is_cc_name and (mn:find("hex") ~= nil or mn == "modifier_sheepstick_debuff")) then
+							if eff_dt > tr.hex_end then tr.hex_end = eff_dt end
+						end
+						if (m_stun or m_froz) and eff_dt > now then
+							local m_ab_st = Modifier.GetAbility and Modifier.GetAbility(m) or nil
+							local m_ab_n = m_ab_st and Ability.GetName(m_ab_st) or nil
+							if m_ab_n == "nyx_assassin_impale" and mn ~= "modifier_nyx_assassin_impale" then
+								if eff_dt > nyx_exact_end then nyx_exact_end = eff_dt end
+								if m_ss_ok and eff_dt > ss_nyx_exact_end then ss_nyx_exact_end = eff_dt end
+							elseif mn == "modifier_nyx_assassin_impale" then
+								if (eff_dt - now) > 0.60 then
+									if eff_dt > nyx_exact_end then nyx_exact_end = eff_dt end
+									if m_ss_ok and eff_dt > ss_nyx_exact_end then ss_nyx_exact_end = eff_dt end
+								else
+									local est_n = eff_dt
+									if m_ab_st then
+										local imp_dur = Ability.GetLevelSpecialValueFor(m_ab_st, "duration") or 0
+										local ct = Modifier.GetCreationTime and (Modifier.GetCreationTime(m) or 0) or 0
+										if imp_dur > 0 and ct > 0 then
+											local has_sr = NPC.GetItem(h, "item_sange") ~= nil
+												or NPC.GetItem(h, "item_sange_and_yasha") ~= nil
+												or NPC.GetItem(h, "item_kaya_and_sange") ~= nil
+												or NPC.GetItem(h, "item_heavens_halberd") ~= nil
+												or NPC.HasModifier(h, "modifier_ursa_enrage")
+												or NPC.HasModifier(h, "modifier_spirit_breaker_bulldoze")
+											local sr_mult = has_sr and 0.72 or 0.94
+											if (ct + imp_dur * sr_mult) > est_n then
+												est_n = ct + imp_dur * sr_mult
+											end
+										end
+									end
+									if est_n > nyx_air_est then nyx_air_est = est_n end
+									if m_ss_ok and est_n > ss_nyx_air_est then ss_nyx_air_est = est_n end
+								end
+							elseif mn == "modifier_ancientapparition_coldfeet_freeze"
+								or (mn and (mn:find("coldfeet") ~= nil or mn:find("cold_feet") ~= nil))
+								or m_ab_n == "ancient_apparition_ice_blast"
+								or m_ab_n == "ancient_apparition_cold_feet"
+							then
+								if eff_dt > tr.aa_stun_end then tr.aa_stun_end = eff_dt end
+								if m_ss_ok and eff_dt > tr.ss_aa_stun_end then tr.ss_aa_stun_end = eff_dt end
+							end
 						end
 					end
 				end
@@ -8451,7 +8523,12 @@ function H.update_enemies(me, now)
 				tr.lasso_since = nil
 				tr.lasso_caster = nil
 			end
-			local cs_ab = NPC.GetAbility(h, "antimage_counterspell")
+			if not tr.ab_probe_at or (now - tr.ab_probe_at) >= 1.5 or now < tr.ab_probe_at then
+				tr.ab_probe_at = now
+				tr.cs_ab = NPC.GetAbility(h, "antimage_counterspell")
+				tr.np_tp = NPC.GetAbility(h, "furion_teleportation")
+			end
+			local cs_ab = tr.cs_ab
 			if cs_ab and Ability.SecondsSinceLastUse then
 				local su = Ability.SecondsSinceLastUse(cs_ab)
 				if su and su >= 0 then
@@ -8567,7 +8644,7 @@ function H.update_enemies(me, now)
 					end
 				end
 			else
-				local np_tp = NPC.GetAbility(h, "furion_teleportation")
+				local np_tp = tr.np_tp
 				if np_tp and Ability.IsInAbilityPhase(np_tp) then
 					tr.channel_tp = true
 					local cst = (Ability.GetCastStartTime and Ability.GetCastStartTime(np_tp)) or 0
@@ -9381,7 +9458,7 @@ function H.caster_has_reposition_ready(caster)
 	return false
 end
 
-function H.lasso_ss_aim(me, target, tr, now)
+function H.lasso_ss_aim(me, target, tr, now, allow_detour)
 	local tp = target and H.target_pos(target, tr) or nil
 	if not tp or not tr or (tr.lasso_end or 0) <= now then return nil, false, false end
 	local l_rem = tr.lasso_end - now
@@ -9419,16 +9496,17 @@ function H.lasso_ss_aim(me, target, tr, now)
 	local drag_t = math.min(ss_t, l_rem)
 	local out = Vector(tp.x + dx * spd * drag_t, tp.y + dy * spd * drag_t, tp.z)
 	if not bat_firefly then
-		out = H.clamp_traversable(tp, out)
+		out = H.clamp_traversable(tp, out, nil, allow_detour)
 	end
 	local ok_drag = (l_rem >= 1.55) and (l_el >= 0.55) and (not bat_force) and (not bat_turning)
 		and vlen >= 120 and H.enemy_motion_steady(tr, now)
 	return out, ok_drag, false
 end
 
-function H.sun_strike_aim(me, target, tr, now)
+function H.sun_strike_aim(me, target, tr, now, allow_detour)
 	local tp = H.target_pos(target, tr)
 	if not tp then return nil end
+	local pred_opts = (allow_detour == false) and { allow_detour = false } or nil
 	local lat = NetChannel.GetAvgLatency()
 	local ss_t = H.action_delay(me, "sun_strike", 0) + math.min(lat, 0.08) * 0.35
 	local ab = state.active_blast
@@ -9444,13 +9522,13 @@ function H.sun_strike_aim(me, target, tr, now)
 			local kb_c = H.blast_dist_between(dur_c, 0, t_to_c)
 			local out_c = Vector(tp.x + ab.dir_x * kb_c, tp.y + ab.dir_y * kb_c, tp.z)
 			out_c = H.apply_emp_pull(out_c, tr, hit_c + dur_c, now + ss_t)
-			return H.clamp_traversable(tp, out_c, target)
+			return H.clamp_traversable(tp, out_c, target, allow_detour)
 		end
 		return tp
 	end
 	if state.tornado_flight and state.tornado_flight.target == target and state.tornado_flight.hit_at > now then
 		local fl_t = math.max(0, state.tornado_flight.hit_at - now)
-		return H.predict_enemy_pos(target, fl_t, now) or tp
+		return H.predict_enemy_pos(target, fl_t, now, pred_opts) or tp
 	end
 	local sw = state.active_scepter_wall
 	local sw_phase = H.scepter_wall_state(me, target, tr, now)
@@ -9494,14 +9572,14 @@ function H.sun_strike_aim(me, target, tr, now)
 			local step = math.min(140, 0.28 * post_t * (tr.ms or 310))
 			out = Vector(out.x + dx * step, out.y + dy * step, out.z)
 		end
-		return H.clamp_traversable(tp, out, target)
+		return H.clamp_traversable(tp, out, target, allow_detour)
 	end
 	if (tr.lasso_end or 0) > now then
-		local l_aim = H.lasso_ss_aim(me, target, tr, now)
+		local l_aim = H.lasso_ss_aim(me, target, tr, now, allow_detour)
 		return l_aim or tp
 	end
 	if tr.rooted and (tr.disable_end or 0) >= now + 0.80 then
-		return H.clamp_traversable(tp, H.apply_emp_pull(tp, tr, now, now + ss_t), target)
+		return H.clamp_traversable(tp, H.apply_emp_pull(tp, tr, now, now + ss_t), target, allow_detour)
 	end
 	if tr.ice_walled and (tr.disable_end or 0) <= now then
 		local rvx, rvy = tr.vx or 0, tr.vy or 0
@@ -9530,7 +9608,7 @@ function H.sun_strike_aim(me, target, tr, now)
 			walk_out = Vector(tp.x + vx * spd * eff_t, tp.y + vy * spd * eff_t, tp.z)
 		end
 		walk_out = H.apply_emp_pull(walk_out, tr, now, now + ss_t)
-		return H.clamp_traversable(tp, walk_out, target)
+		return H.clamp_traversable(tp, walk_out, target, allow_detour)
 	end
 	local dis_rem = math.max(0, (tr.disable_end or 0) - now)
 	local hard_rem = math.max(0, (tr.hard_lock_end or 0) - now)
@@ -9579,10 +9657,10 @@ function H.sun_strike_aim(me, target, tr, now)
 		else
 			lead_dist = spd * math.max(0, ss_t - dis_rem) * 0.90
 		end
-		return H.clamp_traversable(tp, Vector(tp.x + vx * lead_dist, tp.y + vy * lead_dist, tp.z), target)
+		return H.clamp_traversable(tp, Vector(tp.x + vx * lead_dist, tp.y + vy * lead_dist, tp.z), target, allow_detour)
 	end
 	if tr.is_hex or (tr.disable_end or 0) > now then
-		return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t, now) or tp, target)
+		return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t, now, pred_opts) or tp, target, allow_detour)
 	end
 	local vx, vy, vlen = H.norm2d(tr.vx, tr.vy)
 	local tfx, tfy = nil, nil
@@ -9603,7 +9681,7 @@ function H.sun_strike_aim(me, target, tr, now)
 		end
 		local spd_s = math.min(vlen, tr.ms)
 		local eff_t = ss_t * ((turning or dot_s < 0.72) and 0.62 or 0.94)
-		return H.clamp_traversable(tp, Vector(tp.x + bx * spd_s * eff_t, tp.y + by * spd_s * eff_t, tp.z), target)
+		return H.clamp_traversable(tp, Vector(tp.x + bx * spd_s * eff_t, tp.y + by * spd_s * eff_t, tp.z), target, allow_detour)
 	end
 	if vlen < 25 then
 		if not tr.dormant and Entity.IsNPC(target) and NPC.IsRunning(target) and tfx then
@@ -9624,15 +9702,15 @@ function H.sun_strike_aim(me, target, tr, now)
 		local pre_t = math.min(ss_t, math.max(0, sw.erupt_at - now))
 		local post_t = math.max(0, ss_t - pre_t)
 		local lead = (spd_r * pre_t * 0.92 + math.min(spd_r, 165) * post_t) * turn_fac
-		return H.clamp_traversable(tp, Vector(tp.x + bx * lead, tp.y + by * lead, tp.z), target)
+		return H.clamp_traversable(tp, Vector(tp.x + bx * lead, tp.y + by * lead, tp.z), target, allow_detour)
 	end
 	if turning or dot < 0.72 then
 		local bx, by = H.norm2d(vx * 0.5 + (tfx or vx) * 0.5, vy * 0.5 + (tfy or vy) * 0.5)
 		local spd = math.min(vlen, (tr.ms and tr.ms > 40) and tr.ms or vlen)
 		local lead = spd * ss_t * 0.58
-		return H.clamp_traversable(tp, Vector(tp.x + bx * lead, tp.y + by * lead, tp.z), target)
+		return H.clamp_traversable(tp, Vector(tp.x + bx * lead, tp.y + by * lead, tp.z), target, allow_detour)
 	end
-	return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t * 0.90, now) or tp, target)
+	return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t * 0.90, now, pred_opts) or tp, target, allow_detour)
 end
 
 function H.point_in_danger_zone(me, pos)
@@ -16286,6 +16364,23 @@ function H.ensure_render()
 		R.font_b = Render.LoadFont("Inter", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.BOLD)
 		R.font_n = Render.LoadFont("Inter", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.NORMAL)
 	end
+	if not R.ss_ring_20 then
+		local r20 = {}
+		for k = 0, 20 do
+			local ang = (k / 20) * (math.pi * 2)
+			r20[k] = { c = math.cos(ang), s = math.sin(ang) }
+		end
+		R.ss_ring_20 = r20
+	end
+	if not R.ss_ring_12 then
+		local r12 = {}
+		for k = 0, 11 do
+			local a1 = (k / 12) * (math.pi * 2)
+			local a2 = ((k + 0.52) / 12) * (math.pi * 2)
+			r12[k] = { c1 = math.cos(a1), s1 = math.sin(a1), c2 = math.cos(a2), s2 = math.sin(a2) }
+		end
+		R.ss_ring_12 = r12
+	end
 end
 
 function H.img(path)
@@ -16346,7 +16441,7 @@ function H.draw_action_icon(aid, x, y, sz, rounding, gray, alpha)
 			end
 			if sz >= 18 and R.font_b then
 				local bsz = math.max(9, math.floor(sz * 0.34))
-				local ts = Render.TextSize(R.font_b, bsz, "2x")
+				local ts = H.text_size(R.font_b, bsz, "2x")
 				local bx1 = x + sz - math.floor(ts.x + 5)
 				local by1 = y + sz - math.floor(ts.y + 3)
 				local alp = alpha or 255
@@ -16374,7 +16469,9 @@ function H.register_hit(x, y, w, h, kind, payload)
 end
 
 function H.refresh_inv_rects(scr, now)
-	if (now - R.inv_rects_at < 0.65) and R.inv_rects_w == scr.x then return end
+	local has_inv = next(R.inv_rects) ~= nil
+	local ttl = has_inv and 2.5 or 0.65
+	if (now >= (R.inv_rects_at or 0)) and (now - (R.inv_rects_at or 0) < ttl) and R.inv_rects_w == scr.x then return end
 	R.inv_rects_at = now
 	R.inv_rects_w = scr.x
 	R.inv_rects = {}
@@ -16718,7 +16815,7 @@ function H.draw_switch_toast(scr)
 	local acts = (sl and sl.actions) or {}
 	local show_n = math.min(#acts, 6)
 	local lbl = st.slot == 0 and ("[D] " .. L("ivp_hud_dyn")) or (show_n > 0 and ("[" .. st.slot .. "]") or ("[" .. st.slot .. "] " .. L("ivp_hud_slot") .. " " .. st.slot))
-	local tsz = Render.TextSize(R.font_b, 12, lbl)
+	local tsz = H.text_size(R.font_b, 12, lbl)
 	local icons_w = show_n > 0 and (6 + show_n * isz + (show_n - 1) * igap) or 0
 	local tw = pad * 2 + tsz.x + icons_w
 	local th = math.max(24, math.ceil(tsz.y) + 10)
@@ -16837,7 +16934,7 @@ function H.draw_builder(me, scr)
 		Render.FilledRect(Vec2(tx, y), Vec2(tx + tw, y + th), t_bg, 5, Enum.DrawFlags.RoundCornersAll)
 		Render.Rect(Vec2(tx, y), Vec2(tx + tw, y + th), t_bdr, 5, Enum.DrawFlags.RoundCornersAll, 1)
 		local lbl = is_dyn and "D" or tostring(i)
-		local ls = Render.TextSize(R.font_b, math.floor(11 * sc), lbl)
+		local ls = H.text_size(R.font_b, math.floor(11 * sc), lbl)
 		Render.Text(R.font_b, math.floor(11 * sc), lbl, Vec2(tx + (tw - ls.x) * 0.5, y + (th - ls.y) * 0.5), Color(240, 240, 242, 255))
 		H.register_hit(tx, y, tw, th, "builder_tab", i)
 	end
@@ -16857,7 +16954,7 @@ function H.draw_builder(me, scr)
 		local all_x = px + w - pad - all_w
 		local cd_on = ui.cast_crafted_disabled:Get() == true
 		local cd_txt = cd_on and L("ivp_hud_dyn_crafted_on") or L("ivp_hud_dyn_crafted_off")
-		local cd_ts = Render.TextSize(R.font_b, math.floor(11 * sc), cd_txt)
+		local cd_ts = H.text_size(R.font_b, math.floor(11 * sc), cd_txt)
 		local cd_w = math.max(math.floor(96 * sc), math.floor(cd_ts.x + 14 * sc))
 		local cd_x = all_x - cd_w - math.floor(6 * sc)
 		Render.PushClip(Vec2(px + pad, y), Vec2(cd_x - math.floor(4 * sc), y + mh), false)
@@ -16870,7 +16967,7 @@ function H.draw_builder(me, scr)
 		local need_all = on_cnt < #K.DYN_SPELLS
 		Render.FilledRect(Vec2(all_x, y), Vec2(all_x + all_w, y + mh), need_all and Color(111, 214, 111, 75) or Color(255, 255, 255, 14), 5, Enum.DrawFlags.RoundCornersAll)
 		Render.Rect(Vec2(all_x, y), Vec2(all_x + all_w, y + mh), need_all and Color(111, 214, 111, 210) or Color(255, 255, 255, 28), 5, Enum.DrawFlags.RoundCornersAll, 1)
-		local als = Render.TextSize(R.font_b, math.floor(11 * sc), L("ivp_hud_dyn_all"))
+		local als = H.text_size(R.font_b, math.floor(11 * sc), L("ivp_hud_dyn_all"))
 		Render.Text(R.font_b, math.floor(11 * sc), L("ivp_hud_dyn_all"), Vec2(all_x + (all_w - als.x) * 0.5, y + (mh - als.y) * 0.5), need_all and Color(240, 240, 242, 255) or Color(150, 154, 162, 220))
 		H.register_hit(all_x, y, all_w, mh, "dyn_enable_all", true)
 		y = y + mh + math.floor(6 * sc)
@@ -16906,7 +17003,7 @@ function H.draw_builder(me, scr)
 			local iy = by + math.floor(6 * sc)
 			H.draw_action_icon(entry.id, ix, iy, dsz, 5, on and 0 or 0.92, on and 255 or 95)
 			local btxt = on and L("ivp_badge_on") or L("ivp_badge_off")
-			local bsz = Render.TextSize(R.font_b, f_bdg, btxt)
+			local bsz = H.text_size(R.font_b, f_bdg, btxt)
 			local bw = bsz.x + math.floor(6 * sc)
 			local bh = bsz.y + math.floor(2 * sc)
 			local bpx = ix + dsz - bw + math.floor(2 * sc)
@@ -16914,7 +17011,7 @@ function H.draw_builder(me, scr)
 			Render.FilledRect(Vec2(bpx, bpy), Vec2(bpx + bw, bpy + bh), on and Color(30, 128, 56, 225) or Color(155, 42, 42, 225), 3, Enum.DrawFlags.RoundCornersAll)
 			Render.Text(R.font_b, f_bdg, btxt, Vec2(bpx + math.floor(3 * sc), bpy + math.floor(1 * sc)), Color(245, 245, 248, 255))
 			local sname = L("ivp_act_" .. entry.id)
-			local nsz = Render.TextSize(R.font_n, f_lbl, sname)
+			local nsz = H.text_size(R.font_n, f_lbl, sname)
 			local ly = iy + dsz + math.floor(5 * sc)
 			Render.PushClip(Vec2(bx + 2, ly - 1), Vec2(bx + cw - 2, by + ch - 2), false)
 			Render.Text(R.font_n, f_lbl, sname, Vec2(bx + math.max(3, math.floor((cw - nsz.x) * 0.5)), ly), on and Color(235, 238, 242, 255) or Color(145, 148, 156, 220))
@@ -16965,7 +17062,7 @@ function H.draw_builder(me, scr)
 	local cl_w = math.floor(66 * sc)
 	local cl_x = px + w - pad - cl_w
 	Render.FilledRect(Vec2(cl_x, y), Vec2(cl_x + cl_w, y + mh), Color(232, 98, 90, 65), 5, Enum.DrawFlags.RoundCornersAll)
-	local cls = Render.TextSize(R.font_b, math.floor(11 * sc), L("ivp_hud_clear"))
+	local cls = H.text_size(R.font_b, math.floor(11 * sc), L("ivp_hud_clear"))
 	Render.Text(R.font_b, math.floor(11 * sc), L("ivp_hud_clear"), Vec2(cl_x + (cl_w - cls.x) * 0.5, y + math.floor(4 * sc)), Color(240, 240, 242, 255))
 	H.register_hit(cl_x, y, cl_w, mh, "clear_slot", state.builder_slot)
 
@@ -17825,6 +17922,10 @@ function H.farm_camp_signature()
 end
 
 function H.ensure_farm_spots(now)
+	local has_spots = state.farm_spots ~= nil and #state.farm_spots > 0
+	local sig_ttl = has_spots and 5.0 or 0.50
+	if state.farm_sig_at and now >= state.farm_sig_at and (now - state.farm_sig_at) < sig_ttl then return end
+	state.farm_sig_at = now
 	local sig, max_cnt = H.farm_camp_signature()
 	if state.farm_spots ~= nil and state.farm_camp_sig == sig and max_cnt <= (state.farm_camp_count or 0) then return end
 	if now - (state.farm_build_at or 0) < 1.5 then return end
@@ -17894,6 +17995,11 @@ function H.draw_ice_wall_farm(me, scr, now)
 		local is_active = active_fr and active_fr.spot and active_fr.spot.id == spot.id
 		local d = H.dist2d(mp, spot.stand)
 		if (d <= show_r and (not only_alive or H.farm_spot_has_alive_creeps(me, spot, now))) or is_active then
+			local wc_sp = spot.wall_center and Render.WorldToScreen(spot.wall_center) or nil
+			local st_sp = spot.stand_draw and Render.WorldToScreen(spot.stand_draw) or nil
+			local wc_near = wc_sp ~= nil and wc_sp.x >= -750 and wc_sp.x <= scr.x + 750 and wc_sp.y >= -750 and wc_sp.y <= scr.y + 750
+			local st_near = st_sp ~= nil and st_sp.x >= -750 and st_sp.x <= scr.x + 750 and st_sp.y >= -750 and st_sp.y <= scr.y + 750
+			if wc_near or st_near then
 			local fade = is_active and 1.0 or (H.clamp((show_r - d) / math.max(150, show_r * 0.35), 0.08, 1.0) * alpha_mul)
 			local on_stand = d <= 24
 			local aligned = on_stand and hfx ~= nil and ((hfx * spot.fx + hfy * spot.fy) >= 0.992)
@@ -18006,7 +18112,7 @@ function H.draw_ice_wall_farm(me, scr, now)
 								lbl = L("ivp_farm_ready")
 							end
 						end
-						local lsz = Render.TextSize(R.font_b, 11, lbl)
+						local lsz = H.text_size(R.font_b, 11, lbl)
 						local pw = math.floor(lsz.x + 12)
 						local ph = math.floor(lsz.y + 4)
 						local px = math.floor(sc.x - pw * 0.5)
@@ -18024,6 +18130,7 @@ function H.draw_ice_wall_farm(me, scr, now)
 						end
 					end
 				end
+			end
 			end
 		end
 	end
@@ -19374,8 +19481,8 @@ function H.ss_split_count(me, pos, target)
 	if not pos then return 1 end
 	local my_team = Entity.GetTeamNum(me)
 	local cnt = 0
-	for _, u in ipairs(NPCs.GetAll() or {}) do
-		if u and Entity.IsAlive(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) ~= my_team
+	for _, u in ipairs(NPCs.InRadius(pos, 195, my_team, Enum.TeamType.TEAM_ENEMY, false, true) or {}) do
+		if u and Entity.IsAlive(u) and not Entity.IsDormant(u)
 			and not NPC.IsWaitingToSpawn(u) and not NPC.IsStructure(u)
 			and (Entity.IsHero(u) or NPC.IsCreep(u))
 			and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
@@ -19415,17 +19522,38 @@ function H.ss_eff_hp(target, delay_s)
 end
 
 function H.find_fountain_pos(me, want_enemy)
+	if not me then return nil end
+	local my_team = Entity.GetTeamNum(me)
+	local fc = state.fountain_cache
+	if fc and fc.team == my_team then
+		local cached = want_enemy and fc.en or fc.my
+		if cached then return cached end
+		local now = GameRules.GetGameTime()
+		if fc.at and now >= fc.at and (now - fc.at) < 2.0 then
+			return nil
+		end
+	end
+	local now = GameRules.GetGameTime()
+	local my_pos = fc and fc.team == my_team and fc.my or nil
+	local en_pos = fc and fc.team == my_team and fc.en or nil
 	for _, u in ipairs(NPCs.GetAll() or {}) do
 		if u and Entity.IsAlive(u) then
 			local un = NPC.GetUnitName(u)
 			if un and (un == "dota_fountain" or un:find("fountain")) then
-				if Entity.IsSameTeam(u, me) ~= want_enemy then
-					return Entity.GetAbsOrigin(u)
+				local up = Entity.GetAbsOrigin(u)
+				if up then
+					if Entity.GetTeamNum(u) == my_team then
+						my_pos = H.copy_vec(up)
+					else
+						en_pos = H.copy_vec(up)
+					end
+					if my_pos and en_pos then break end
 				end
 			end
 		end
 	end
-	return nil
+	state.fountain_cache = { team = my_team, my = my_pos, en = en_pos, at = now }
+	return want_enemy and en_pos or my_pos
 end
 
 function H.ss_fog_eff_hp(hero, rem, now)
@@ -20029,7 +20157,7 @@ function H.tick_auto_ss(me, in_combo, now)
 	if not H.ss_safe_around_me(me, now) then return end
 
 	local allow_inv = ui.ss_self_invoke:Get()
-	if not manual_blocked and ui.ss_landing:Get() and ui.ss_land_tp:Get() then
+	if not manual_blocked and ui.ss_landing:Get() and ui.ss_land_tp:Get() and (next(state.tp_starts) ~= nil or next(state.tp_spots) ~= nil) then
 		local need_inv = not H.is_invoked(me, "invoker_sun_strike")
 		local one_way = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
 		local target_rem = ss_delay + 0.05 + one_way + (need_inv and 0.14 or 0.0) - (ui.ss_time_offset:Get() or 0)
@@ -20168,13 +20296,17 @@ function H.tick_auto_ss(me, in_combo, now)
 				if ui.ss_landing:Get() and ui.ss_land_cyclone:Get() and (tr.ss_landing_end or 0) > now and (not manual_blocked or (tr.ss_cyclone_end or 0) > now) then
 					local rem = (tr.ss_landing_end or 0) - now
 					if rem <= s_lead - 0.04 and rem >= s_lead - 0.26 then
-						local split = H.ss_split_count(me, pos, h)
-						local dmg = raw_dmg / split
-						local int_sync_ok = now < (tr.auto_int_tornado_until or 0) and ui.ss_controlled:Get() and ui.ss_channel:Get() and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg)
-						if (not ui.ss_land_lethal:Get() or dmg >= eff or int_sync_ok) and not H.ss_allies_overkilling(me, h, dmg) then
-							if H.cast_ss_or_cata(me, false, pos, h, "landing", now, allow_inv) then
-								tr.auto_int_tornado_until = nil
-								return
+						local land_lethal = ui.ss_land_lethal:Get()
+						local int_cand = now < (tr.auto_int_tornado_until or 0) and ui.ss_controlled:Get() and ui.ss_channel:Get() and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, raw_dmg)
+						if (not land_lethal) or raw_dmg >= eff or int_cand then
+							local split = H.ss_split_count(me, pos, h)
+							local dmg = raw_dmg / split
+							local int_sync_ok = int_cand and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg)
+							if (not land_lethal or dmg >= eff or int_sync_ok) and not H.ss_allies_overkilling(me, h, dmg) then
+								if H.cast_ss_or_cata(me, false, pos, h, "landing", now, allow_inv) then
+									tr.auto_int_tornado_until = nil
+									return
+								end
 							end
 						end
 					end
@@ -20195,30 +20327,31 @@ function H.tick_auto_ss(me, in_combo, now)
 							end
 						end
 					elseif (tr.forced_move_end or 0) <= now then
-						local split = H.ss_split_count(me, pos, h)
-						local dmg = raw_dmg / split
-						if not H.ss_allies_overkilling(me, h, dmg) then
-							local short_end = math.max(tr.ss_aa_stun_end or 0, tr.ss_nyx_stun_end or 0)
-							local fire_ctrl = false
-							if ui.ss_hard_always:Get() and ((tr.ss_hard_lock_end or 0) - now) >= 1.55 then
-								fire_ctrl = true
-							elseif ui.ss_channel:Get() and tr.ss_channel_spell and not tr.channel_tp and not int_pending and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) then
-								fire_ctrl = true
-							elseif ((tr.ss_disable_end or 0) - now) >= 1.60 and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) then
-								fire_ctrl = true
-							elseif short_end > now and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, dmg) and H.short_stun_ss_safe(h, tr, short_end, s_lead, now) then
-								fire_ctrl = true
-							end
-							if fire_ctrl then
-								if H.cast_ss_or_cata(me, false, pos, h, "ctrl", now, allow_inv) then
-									return
+						local short_end = math.max(tr.ss_aa_stun_end or 0, tr.ss_nyx_stun_end or 0)
+						local cand_hard = ui.ss_hard_always:Get() and ((tr.ss_hard_lock_end or 0) - now) >= 1.55
+						local cand_chan = ui.ss_channel:Get() and tr.ss_channel_spell and not tr.channel_tp and not int_pending
+						local cand_dis = ((tr.ss_disable_end or 0) - now) >= 1.60
+						local cand_short = short_end > now
+						if cand_hard or cand_chan or cand_dis or cand_short then
+							local ctrl_mode = ui.ss_ctrl_mode:Get()
+							if cand_hard or H.ss_mode_allows(ctrl_mode, eff, raw_dmg) then
+								local split = H.ss_split_count(me, pos, h)
+								local dmg = raw_dmg / split
+								local fire_ctrl = cand_hard
+									or (cand_chan and H.ss_mode_allows(ctrl_mode, eff, dmg))
+									or (cand_dis and H.ss_mode_allows(ctrl_mode, eff, dmg))
+									or (cand_short and H.ss_mode_allows(ctrl_mode, eff, dmg) and H.short_stun_ss_safe(h, tr, short_end, s_lead, now))
+								if fire_ctrl and not H.ss_allies_overkilling(me, h, dmg) then
+									if H.cast_ss_or_cata(me, false, pos, h, "ctrl", now, allow_inv) then
+										return
+									end
 								end
 							end
 						end
 					end
 				end
 
-				if not manual_blocked and ui.ss_moving:Get() and not tr.invuln and not torn_in and (tr.cyclone_end or 0) <= now and (tr.forced_move_end or 0) <= now then
+				if not manual_blocked and ui.ss_moving:Get() and raw_dmg >= eff and not tr.invuln and not torn_in and (tr.cyclone_end or 0) <= now and (tr.forced_move_end or 0) <= now then
 					local dodge_ok = not ui.ss_dodge_pause:Get() or now >= (tr.ss_paused_until or 0)
 					if dodge_ok and now >= (tr.zigzag_until or 0) then
 						local steady_ok = (not ui.ss_steady_check:Get()) or H.enemy_motion_steady(tr, now)
@@ -20256,13 +20389,16 @@ function H.tick_auto_ss(me, in_combo, now)
 		end
 	end
 
-	if ui.ss_roshan:Get() or ui.ss_tormentor:Get() then
+	local want_rosh = ui.ss_roshan:Get()
+	local want_torm = ui.ss_tormentor:Get()
+	if want_rosh or want_torm then
 		if not state._boss_scan_at or now - state._boss_scan_at >= 0.25 then
 			state._boss_scan_at = now
-			for _, u in ipairs(NPCs.GetAll() or {}) do
+			local bmask = (want_rosh and Enum.UnitTypeFlags.TYPE_ROSHAN or 0) | (want_torm and Enum.UnitTypeFlags.TYPE_TORMENTOR or 0)
+			for _, u in ipairs(NPCs.GetAll(bmask) or {}) do
 				if Entity.IsAlive(u) then
-					local is_rosh = ui.ss_roshan:Get() and NPC.IsRoshan and NPC.IsRoshan(u)
-					local is_torm = ui.ss_tormentor:Get() and NPC.IsTormentor and NPC.IsTormentor(u)
+					local is_rosh = want_rosh and NPC.IsRoshan and NPC.IsRoshan(u)
+					local is_torm = want_torm and NPC.IsTormentor and NPC.IsTormentor(u)
 					if is_rosh or is_torm then
 						if Entity.IsDormant(u) then
 							state.boss_dps[u] = nil
@@ -20300,8 +20436,8 @@ end
 
 function H.refresh_topbar_rects(me, scr, now)
 	local has_any = R.topbar_rects and R.topbar_rects[0] ~= nil
-	local ttl = has_any and 0.75 or 0.45
-	if (now - (R.topbar_rects_at or 0) < ttl) and R.topbar_rects_w == scr.x then return end
+	local ttl = has_any and 3.0 or 0.50
+	if (now >= (R.topbar_rects_at or 0)) and (now - (R.topbar_rects_at or 0) < ttl) and R.topbar_rects_w == scr.x then return end
 	R.topbar_rects_at = now
 	R.topbar_rects_w = scr.x
 	R.topbar_rects = {}
@@ -20441,9 +20577,38 @@ function H.draw_ss_assist(me, scr, now)
 	local show_ring = ui.ss_predict_ring:Get()
 	if not show_hp and not show_ring then return end
 
-	local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
-	local ss_cd = ss_ab and Ability.GetCooldown(ss_ab) or 99
-	local ss_ready = ss_cd <= 0.1 and (NPC.GetMana(me) or 0) >= 175
+	if (not R.ss_assist_cache_at) or R.ss_assist_cache_at < 0 or (now - R.ss_assist_cache_at) >= 0.08 or now < R.ss_assist_cache_at then
+		local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
+		local ss_cd = ss_ab and Ability.GetCooldown(ss_ab) or 99
+		R.ss_assist_cd = ss_cd
+		R.ss_assist_ready = ss_cd <= 0.1 and (NPC.GetMana(me) or 0) >= 175
+		local new_cache = {}
+		for h, tr in pairs(state.enemies) do
+			if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable then
+				local pos = H.target_pos(h, tr)
+				if pos then
+					local aim = H.sun_strike_aim(me, h, tr, now, false) or pos
+					local split = H.ss_split_count(me, aim, h)
+					local dmg = H.ss_raw_damage(me, h) / split
+					local eff = H.ss_eff_hp(h, 1.75)
+					local hbo = (NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(h, true)) or 210
+					hbo = H.clamp(tonumber(hbo) or 210, 140, 360)
+					new_cache[h] = {
+						aim = aim,
+						dmg = dmg,
+						eff = eff,
+						lethal = dmg >= eff,
+						hbo = hbo,
+					}
+				end
+			end
+		end
+		R.ss_assist_cache = new_cache
+		R.ss_assist_cache_at = now
+	end
+
+	local ss_cd = R.ss_assist_cd or 99
+	local ss_ready = R.ss_assist_ready == true
 	local ss_img = H.img(H.spell_icon("sun_strike"))
 	local sc = (ui.ss_hp_scale:Get() or 100) / 100
 	local icon_sz = math.max(10, math.floor(14 * sc + 0.5))
@@ -20455,88 +20620,94 @@ function H.draw_ss_assist(me, scr, now)
 	local only_hp_lethal = ui.ss_hp_only_lethal:Get()
 	local only_ring_lethal = ui.ss_predict_only_lethal:Get()
 	local y_off = ui.ss_hp_off_y:Get() or -38
+	local r20 = R.ss_ring_20
+	local r12 = R.ss_ring_12
 
 	for h, tr in pairs(state.enemies) do
 		if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable then
-			local pos = H.target_pos(h, tr)
-			if pos then
-				local aim = H.sun_strike_aim(me, h, tr, now) or pos
-				local split = H.ss_split_count(me, aim, h)
-				local dmg = H.ss_raw_damage(me, h) / split
-				local eff = H.ss_eff_hp(h, 1.75)
-				local lethal = dmg >= eff
+			local rec = R.ss_assist_cache[h]
+			if rec then
+				local aim = rec.aim
+				local dmg = rec.dmg
+				local eff = rec.eff
+				local lethal = rec.lethal
 				if show_ring and (not only_ring_lethal or lethal) then
-					if ring_style == 2 then
-						for k = 0, 11 do
-							local a1 = (k / 12) * (math.pi * 2)
-							local a2 = ((k + 0.52) / 12) * (math.pi * 2)
-							local sp1 = Render.WorldToScreen(Vector(aim.x + math.cos(a1) * 175, aim.y + math.sin(a1) * 175, aim.z + 10))
-							local sp2 = Render.WorldToScreen(Vector(aim.x + math.cos(a2) * 175, aim.y + math.sin(a2) * 175, aim.z + 10))
-							if sp1 and sp2 then
-								Render.PolyLine({ sp1, sp2 }, ring_col, 2.0)
-							end
-						end
-					else
-						local pts = {}
-						local pts_ok = true
-						for k = 0, 20 do
-							local ang = (k / 20) * (math.pi * 2)
-							local sp_r = Render.WorldToScreen(Vector(aim.x + math.cos(ang) * 175, aim.y + math.sin(ang) * 175, aim.z + 10))
-							if not sp_r then pts_ok = false; break end
-							pts[k + 1] = sp_r
-						end
-						if pts_ok then
-							if ring_style == 1 then
-								Render.PolyLine(pts, Color(ring_col.r, ring_col.g, ring_col.b, math.max(20, math.floor(ring_col.a * 0.30))), 4.5)
-								Render.PolyLine(pts, ring_col, 1.8)
-								local csp, cvis = Render.WorldToScreen(Vector(aim.x, aim.y, aim.z + 10))
-								if csp and cvis then
-									Render.FilledCircle(csp, 3.0, ring_col)
+					local csp, cvis = Render.WorldToScreen(Vector(aim.x, aim.y, aim.z + 10))
+					if csp and csp.x >= -260 and csp.x <= scr.x + 260 and csp.y >= -260 and csp.y <= scr.y + 260 then
+						if ring_style == 2 then
+							for k = 0, 11 do
+								local rk = r12 and r12[k]
+								local c1, s1 = rk and rk.c1 or math.cos((k / 12) * (math.pi * 2)), rk and rk.s1 or math.sin((k / 12) * (math.pi * 2))
+								local c2, s2 = rk and rk.c2 or math.cos(((k + 0.52) / 12) * (math.pi * 2)), rk and rk.s2 or math.sin(((k + 0.52) / 12) * (math.pi * 2))
+								local sp1 = Render.WorldToScreen(Vector(aim.x + c1 * 175, aim.y + s1 * 175, aim.z + 10))
+								local sp2 = Render.WorldToScreen(Vector(aim.x + c2 * 175, aim.y + s2 * 175, aim.z + 10))
+								if sp1 and sp2 then
+									Render.PolyLine({ sp1, sp2 }, ring_col, 2.0)
 								end
-							else
-								Render.PolyLine(pts, ring_col, 2.0)
+							end
+						else
+							local pts = {}
+							local pts_ok = true
+							for k = 0, 20 do
+								local rk = r20 and r20[k]
+								local c, s = rk and rk.c or math.cos((k / 20) * (math.pi * 2)), rk and rk.s or math.sin((k / 20) * (math.pi * 2))
+								local sp_r = Render.WorldToScreen(Vector(aim.x + c * 175, aim.y + s * 175, aim.z + 10))
+								if not sp_r then pts_ok = false; break end
+								pts[k + 1] = sp_r
+							end
+							if pts_ok then
+								if ring_style == 1 then
+									Render.PolyLine(pts, Color(ring_col.r, ring_col.g, ring_col.b, math.max(20, math.floor(ring_col.a * 0.30))), 4.5)
+									Render.PolyLine(pts, ring_col, 1.8)
+									if cvis then
+										Render.FilledCircle(csp, 3.0, ring_col)
+									end
+								else
+									Render.PolyLine(pts, ring_col, 2.0)
+								end
 							end
 						end
 					end
 				end
 
 				if show_hp and (not only_hp_lethal or lethal) then
-					local hbo = (NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(h, true)) or 210
-					hbo = H.clamp(tonumber(hbo) or 210, 140, 360)
-					local sp, vis = Render.WorldToScreen(Vector(pos.x, pos.y, pos.z + hbo))
-					if vis and sp then
-						local txt, bg_c, bd_c, fg_c
-						if lethal and ss_ready then
-							txt = "LETHAL"
-							bg_c = Color(16, 48, 26, 228)
-							bd_c = Color(95, 235, 130, 245)
-							fg_c = Color(125, 250, 160, 255)
-						elseif lethal then
-							txt = ss_cd > 0.1 and string.format("LETHAL %.0fs", math.ceil(ss_cd)) or "LETHAL"
-							bg_c = Color(42, 30, 14, 224)
-							bd_c = Color(255, 195, 90, 225)
-							fg_c = Color(255, 215, 130, 255)
-						else
-							txt = string.format("+%d", math.max(1, math.ceil(eff - dmg)))
-							bg_c = Color(14, 16, 22, 215)
-							bd_c = Color(255, 255, 255, 42)
-							fg_c = Color(224, 228, 236, 240)
+					local pos = H.target_pos(h, tr)
+					if pos then
+						local sp, vis = Render.WorldToScreen(Vector(pos.x, pos.y, pos.z + rec.hbo))
+						if vis and sp then
+							local txt, bg_c, bd_c, fg_c
+							if lethal and ss_ready then
+								txt = "LETHAL"
+								bg_c = Color(16, 48, 26, 228)
+								bd_c = Color(95, 235, 130, 245)
+								fg_c = Color(125, 250, 160, 255)
+							elseif lethal then
+								txt = ss_cd > 0.1 and string.format("LETHAL %.0fs", math.ceil(ss_cd)) or "LETHAL"
+								bg_c = Color(42, 30, 14, 224)
+								bd_c = Color(255, 195, 90, 225)
+								fg_c = Color(255, 215, 130, 255)
+							else
+								txt = string.format("+%d", math.max(1, math.ceil(eff - dmg)))
+								bg_c = Color(14, 16, 22, 215)
+								bd_c = Color(255, 255, 255, 42)
+								fg_c = Color(224, 228, 236, 240)
+							end
+							local tsz = H.text_size(R.font_b, fsz, txt)
+							local gap = math.max(3, math.floor(4 * sc + 0.5))
+							local bw = pad_x * 2 + (ss_img and (icon_sz + gap) or 0) + tsz.x
+							local bh = math.max(icon_sz, tsz.y) + pad_y * 2
+							local bx = math.floor(sp.x - bw * 0.5)
+							local by = math.floor(sp.y + y_off)
+							Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), bg_c, 4, Enum.DrawFlags.RoundCornersAll)
+							Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), bd_c, 4, Enum.DrawFlags.RoundCornersAll, lethal and 1.4 or 1.0)
+							local tx_x = bx + pad_x
+							if ss_img then
+								local iy = by + math.floor((bh - icon_sz) * 0.5)
+								Render.Image(ss_img, Vec2(tx_x, iy), Vec2(icon_sz, icon_sz), Color(255, 255, 255, ss_ready and 255 or 160), 3, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+								tx_x = tx_x + icon_sz + gap
+							end
+							Render.Text(R.font_b, fsz, txt, Vec2(tx_x, by + math.floor((bh - tsz.y) * 0.5)), fg_c)
 						end
-						local tsz = H.text_size(R.font_b, fsz, txt)
-						local gap = math.max(3, math.floor(4 * sc + 0.5))
-						local bw = pad_x * 2 + (ss_img and (icon_sz + gap) or 0) + tsz.x
-						local bh = math.max(icon_sz, tsz.y) + pad_y * 2
-						local bx = math.floor(sp.x - bw * 0.5)
-						local by = math.floor(sp.y + y_off)
-						Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), bg_c, 4, Enum.DrawFlags.RoundCornersAll)
-						Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), bd_c, 4, Enum.DrawFlags.RoundCornersAll, lethal and 1.4 or 1.0)
-						local tx_x = bx + pad_x
-						if ss_img then
-							local iy = by + math.floor((bh - icon_sz) * 0.5)
-							Render.Image(ss_img, Vec2(tx_x, iy), Vec2(icon_sz, icon_sz), Color(255, 255, 255, ss_ready and 255 or 160), 3, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
-							tx_x = tx_x + icon_sz + gap
-						end
-						Render.Text(R.font_b, fsz, txt, Vec2(tx_x, by + math.floor((bh - tsz.y) * 0.5)), fg_c)
 					end
 				end
 			end
@@ -20548,24 +20719,26 @@ function H.draw_auto_ss(me, scr, now)
 	local ss_exp = state.active_ss and (state.active_ss.end_at or state.active_ss.expire_at)
 	if ui.ss_visual:Get() and ss_exp and state.active_ss.pos and now < ss_exp then
 		local pos = state.active_ss.pos
-		local ring = {}
-		local ring_ok = true
-		for k = 0, 16 do
-			local ang = (k / 16) * (math.pi * 2)
-			local px, py = pos.x + math.cos(ang) * 175, pos.y + math.sin(ang) * 175
-			local sp = Render.WorldToScreen(Vector(px, py, pos.z + 10))
-			if not sp then ring_ok = false; break end
-			ring[k + 1] = sp
-		end
-		if ring_ok then
-			Render.PolyLine(ring, Color(255, 168, 64, 220), 2.2)
-		end
 		local c_sp, c_vis = Render.WorldToScreen(Vector(pos.x, pos.y, pos.z + 16))
-		if c_sp and c_vis then
-			local rem = math.max(0, ss_exp - now)
-			local txt = string.format("%.1fs", rem)
-			local tsz = Render.TextSize(R.font_b, 12, txt)
-			Render.Text(R.font_b, 12, txt, Vec2(c_sp.x - tsz.x * 0.5, c_sp.y - tsz.y * 0.5), Color(255, 224, 150, 255))
+		if c_sp and c_sp.x >= -260 and c_sp.x <= scr.x + 260 and c_sp.y >= -260 and c_sp.y <= scr.y + 260 then
+			local ring = {}
+			local ring_ok = true
+			for k = 0, 16 do
+				local ang = (k / 16) * (math.pi * 2)
+				local px, py = pos.x + math.cos(ang) * 175, pos.y + math.sin(ang) * 175
+				local sp = Render.WorldToScreen(Vector(px, py, pos.z + 10))
+				if not sp then ring_ok = false; break end
+				ring[k + 1] = sp
+			end
+			if ring_ok then
+				Render.PolyLine(ring, Color(255, 168, 64, 220), 2.2)
+			end
+			if c_vis then
+				local rem = math.max(0, ss_exp - now)
+				local txt = string.format("%.1fs", rem)
+				local tsz = H.text_size(R.font_b, 12, txt)
+				Render.Text(R.font_b, 12, txt, Vec2(c_sp.x - tsz.x * 0.5, c_sp.y - tsz.y * 0.5), Color(255, 224, 150, 255))
+			end
 		end
 	end
 
@@ -20577,7 +20750,7 @@ function H.draw_auto_ss(me, scr, now)
 
 	H.refresh_topbar_rects(me, scr, now)
 	local cache = R.ss_bar_cache
-	if (not cache) or not R.ss_bar_cache_at or R.ss_bar_cache_at < 0 or (now - R.ss_bar_cache_at >= 0.10) or (now < R.ss_bar_cache_at) then
+	if (not cache) or not R.ss_bar_cache_at or R.ss_bar_cache_at < 0 or (now - R.ss_bar_cache_at >= 0.14) or (now < R.ss_bar_cache_at) then
 		local enemy_players = {}
 		for _, player in ipairs(Players.GetAll()) do
 			local ah = Player.GetAssignedHero(player)
@@ -20795,6 +20968,7 @@ function script.OnUpdate()
 	local me = Heroes.GetLocal()
 	H.sync_hero_binds(me)
 	if not ui.enable:Get() then
+		state.is_invoker_active = false
 		if state.invoke_q then
 			local q = state.invoke_q
 			state.invoke_q = nil
@@ -20807,7 +20981,11 @@ function script.OnUpdate()
 		state.farm_toggle_on = false
 		return
 	end
-	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
+	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then
+		state.is_invoker_active = false
+		return
+	end
+	state.is_invoker_active = true
 	H.load_store()
 	H.load_presets()
 	H.load_ss_filter_prefs()
@@ -21597,95 +21775,90 @@ function script.OnEntityHurt(data)
 end
 
 function script.OnParticleCreate(data)
-	if not ui.enable:Get() then return end
-	local me = Heroes.GetLocal()
-	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
+	if not state.is_invoker_active then return end
 	local fn = data and (data.fullName or data.name) or nil
-	if fn and H.is_escape_particle(fn) then
+	if not fn or fn == "" then return end
+	local lfn = tostring(fn):lower()
+	local is_esc = H.is_escape_particle(lfn, true)
+	local is_tp_end = lfn:find("teleport_end") ~= nil
+	local is_tp_start = (not is_tp_end) and (lfn:find("teleport_start") ~= nil)
+	if not is_esc and not is_tp_end and not is_tp_start then return end
+	local me = Heroes.GetLocal()
+	if not me then return end
+	local now = GameRules.GetGameTime()
+	if is_esc then
 		local ent = data.entity or data.entityForModifiers
 		if ent ~= me then
-			local now = GameRules.GetGameTime()
 			state.fog_escapes[data.index] = { ent = ent, until_at = now + 2.5 }
 			H.mark_fog_escape(nil, ent)
 		end
 	end
-	if fn then
-		local lfn = tostring(fn):lower()
-		if lfn:find("teleport_end") then
-			local ent = data.entity or data.entityForModifiers
-			if not ent or not Entity.IsSameTeam(ent, me) then
-				local now = GameRules.GetGameTime()
-				local tp_e = {
-					pos = nil,
-					hero = (ent and Entity.IsHero(ent)) and ent or nil,
-					created_at = now,
-					end_at = now + 3.0,
-					fired = false,
-				}
-				H.set_tp_pos(tp_e, data.position, true)
-				state.tp_spots[data.index] = tp_e
-			end
-		elseif lfn:find("teleport_start") then
-			local ent = data.entity or data.entityForModifiers
-			if not ent or not Entity.IsSameTeam(ent, me) then
-				local now = GameRules.GetGameTime()
-				local tp_b = {
-					pos = nil,
-					hero = (ent and Entity.IsHero(ent)) and ent or nil,
-					created_at = now,
-					end_at = now + 3.0,
-				}
-				H.set_tp_pos(tp_b, data.position, false)
-				state.tp_starts[data.index] = tp_b
-			end
+	if is_tp_end then
+		local ent = data.entity or data.entityForModifiers
+		if not ent or not Entity.IsSameTeam(ent, me) then
+			local tp_e = {
+				pos = nil,
+				hero = (ent and Entity.IsHero(ent)) and ent or nil,
+				created_at = now,
+				end_at = now + 3.0,
+				fired = false,
+			}
+			H.set_tp_pos(tp_e, data.position, true)
+			state.tp_spots[data.index] = tp_e
+		end
+	elseif is_tp_start then
+		local ent = data.entity or data.entityForModifiers
+		if not ent or not Entity.IsSameTeam(ent, me) then
+			local tp_b = {
+				pos = nil,
+				hero = (ent and Entity.IsHero(ent)) and ent or nil,
+				created_at = now,
+				end_at = now + 3.0,
+			}
+			H.set_tp_pos(tp_b, data.position, false)
+			state.tp_starts[data.index] = tp_b
 		end
 	end
 end
 
 function script.OnParticleUpdate(data)
-	if not ui.enable:Get() then return end
-	local me = Heroes.GetLocal()
-	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
-	if data and data.controlPoint == 0 and data.position then
-		local esc = state.fog_escapes[data.index]
-		if esc and GameRules.GetGameTime() <= esc.until_at then
-			H.mark_fog_escape(data.position, esc.ent)
-		end
-		local tp_s = state.tp_spots[data.index]
-		if tp_s and not tp_s.pos then
-			H.set_tp_pos(tp_s, data.position, true)
-		end
-		local tp_st = state.tp_starts[data.index]
-		if tp_st and not tp_st.pos then
-			H.set_tp_pos(tp_st, data.position, false)
-		end
+	if not state.is_invoker_active or not data or data.controlPoint ~= 0 or not data.position or not data.index then return end
+	local idx = data.index
+	local esc = state.fog_escapes[idx]
+	local tp_s = state.tp_spots[idx]
+	local tp_st = state.tp_starts[idx]
+	if not esc and not tp_s and not tp_st then return end
+	if esc and GameRules.GetGameTime() <= esc.until_at then
+		H.mark_fog_escape(data.position, esc.ent)
+	end
+	if tp_s and not tp_s.pos then
+		H.set_tp_pos(tp_s, data.position, true)
+	end
+	if tp_st and not tp_st.pos then
+		H.set_tp_pos(tp_st, data.position, false)
 	end
 end
 
 function script.OnParticleUpdateFallback(data)
-	if not ui.enable:Get() then return end
-	local me = Heroes.GetLocal()
-	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
-	if data and data.controlPoint == 0 and data.position then
-		local tp_s = state.tp_spots[data.index]
-		if tp_s and not tp_s.pos then
-			H.set_tp_pos(tp_s, data.position, true)
-		end
-		local tp_st = state.tp_starts[data.index]
-		if tp_st and not tp_st.pos then
-			H.set_tp_pos(tp_st, data.position, false)
-		end
+	if not state.is_invoker_active or not data or data.controlPoint ~= 0 or not data.position or not data.index then return end
+	local idx = data.index
+	local tp_s = state.tp_spots[idx]
+	local tp_st = state.tp_starts[idx]
+	if tp_s and not tp_s.pos then
+		H.set_tp_pos(tp_s, data.position, true)
+	end
+	if tp_st and not tp_st.pos then
+		H.set_tp_pos(tp_st, data.position, false)
 	end
 end
 
 function script.OnParticleUpdateEntity(data)
-	if not ui.enable:Get() then return end
-	local me = Heroes.GetLocal()
-	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
-	if not data or not data.index then return end
+	if not state.is_invoker_active or not data or not data.index then return end
 	local tp_s = state.tp_spots[data.index]
 	local tp_st = state.tp_starts[data.index]
 	if not tp_s and not tp_st then return end
+	local me = Heroes.GetLocal()
+	if not me then return end
 	local ent = data.entity
 	if ent and Entity.IsNPC(ent) then
 		if Entity.IsSameTeam(ent, me) then
@@ -21705,14 +21878,10 @@ function script.OnParticleUpdateEntity(data)
 end
 
 function script.OnParticleDestroy(data)
-	if not ui.enable:Get() then return end
-	local me = Heroes.GetLocal()
-	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
-	if data and data.index then
-		state.fog_escapes[data.index] = nil
-		state.tp_spots[data.index] = nil
-		state.tp_starts[data.index] = nil
-	end
+	if not state.is_invoker_active or not data or not data.index then return end
+	state.fog_escapes[data.index] = nil
+	state.tp_spots[data.index] = nil
+	state.tp_starts[data.index] = nil
 end
 
 function H.reset_match_state()
@@ -21734,6 +21903,14 @@ function H.reset_match_state()
 	R.bar_ab_me = nil
 	R.ss_bar_cache = {}
 	R.ss_bar_cache_at = -1
+	R.ss_assist_cache = {}
+	R.ss_assist_cache_at = -1
+	R.ss_assist_ready = false
+	R.ss_assist_cd = 99
+	state.is_invoker_active = false
+	state.fountain_cache = nil
+	state.farm_sig_at = -1
+	state.has_enemy_ld = false
 	R.drag = nil
 	R.swallow = false
 	state.last_order_at = 0
