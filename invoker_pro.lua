@@ -1750,16 +1750,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.11",
+	VERSION = "v3.1.12",
 	CHANGELOG = {
 		ru = {
-			"Исправлена просадка FPS при открытом окне обновления и списка изменений (Что нового): перенос строк и замеры текста всей истории версий теперь кэшируются 1 раз при открытии окна вместо пересчета на каждом кадре, не сбрасывают общий кэш размеров текста HUD, а рендер переведен на легкую отрисовку без тяжелого GPU Blur/Shadow и с мгновенным отсечением невидимых строк при прокрутке",
+			"Исправлен пропуск Авто Sun Strike после перевода камеры и самоинвока: убрана ошибочная отмена каста по целям в циклоне, астрале, Disruption, Аегисе, TP в тумане войны и под BKB (чистый урон пробивает невосприимчивость к эффектам), убран сброс выстрела при занятом серверном тике авто-ордеров и улучшено ожидание синхронизации серверной камеры перед кастом",
+			"Исправлена ошибка записи при автообновлении (в том числе на Windows с кириллицей в имени пользователя и при блокировке .tmp/.backup/переименования): добавлен автоматический переход на относительный путь scripts/ и резервная прямая запись файла с побайтовой проверкой и откатом",
 		},
 		en = {
-			"Fixed FPS drop while the Update / What's New panel is open: word wrapping and text layout across the full version history are now cached once on open instead of running thousands of Render.TextSize calls per frame and thrashing the shared HUD text-size cache; replaced heavy per-frame Render.Blur/Shadow passes with lightweight rendering and early viewport culling while scrolling",
+			"Fixed Auto Sun Strike cancelling after camera movement or self-invoke: removed false target invalidation on cyclones, Astral/Disruption, Aegis, fog TPs, and Debuff/Magic Immunity (Sun Strike Pure damage pierces BKB), stopped same-tick auto-order throttling from aborting a pending camera shot, and improved server camera bounds waiting before firing",
+			"Fixed Auto-Update write error (including Cyrillic Windows usernames and restricted .tmp/.backup/rename environments): added automatic relative scripts/ path fallback, best-effort backups, and direct write fallback with byte-for-byte verification and rollback",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.12",
+			ru = {
+				"Исправлен пропуск Авто Sun Strike после перевода камеры и самоинвока: убрана ошибочная отмена каста по целям в циклоне, астрале, Disruption, Аегисе, TP в тумане войны и под BKB (чистый урон пробивает невосприимчивость к эффектам), убран сброс выстрела при занятом серверном тике авто-ордеров и улучшено ожидание синхронизации серверной камеры перед кастом",
+				"Исправлена ошибка записи при автообновлении (в том числе на Windows с кириллицей в имени пользователя и при блокировке .tmp/.backup/переименования): добавлен автоматический переход на относительный путь scripts/ и резервная прямая запись файла с побайтовой проверкой и откатом",
+			},
+			en = {
+				"Fixed Auto Sun Strike cancelling after camera movement or self-invoke: removed false target invalidation on cyclones, Astral/Disruption, Aegis, fog TPs, and Debuff/Magic Immunity (Sun Strike Pure damage pierces BKB), stopped same-tick auto-order throttling from aborting a pending camera shot, and improved server camera bounds waiting before firing",
+				"Fixed Auto-Update write error (including Cyrillic Windows usernames and restricted .tmp/.backup/rename environments): added automatic relative scripts/ path fallback, best-effort backups, and direct write fallback with byte-for-byte verification and rollback",
+			},
+		},
 		{
 			ver = "v3.1.11",
 			ru = {
@@ -2959,71 +2972,66 @@ function H.upd_write_file(path, content)
 	local orig = H.upd_read_file(path)
 	local bak = path .. ".backup"
 	local tmp = path .. ".tmp"
+	local bak_ok = false
 	if orig and #orig > 0 then
 		local fb = io.open(bak, "wb")
-		if not fb then
-			return false
-		end
-		local ok_bw = fb:write(orig)
-		local ok_bf = fb:flush()
-		local ok_bc = fb:close()
-		if not ok_bw or ok_bf == false or ok_bc == false or H.upd_read_file(bak) ~= orig then
-			return false
+		if fb then
+			local ok_bw = fb:write(orig)
+			local ok_bf = fb:flush()
+			local ok_bc = fb:close()
+			if ok_bw and ok_bf ~= false and ok_bc ~= false and H.upd_read_file(bak) == orig then
+				bak_ok = true
+			end
 		end
 	end
+	local has_rm = os and type(os.remove) == "function"
+	local has_rn = os and type(os.rename) == "function"
 	local ft = io.open(tmp, "wb")
-	if not ft then
-		return false
-	end
-	local ok_tw = ft:write(content)
-	local ok_tf = ft:flush()
-	local ok_tc = ft:close()
-	local verify = H.upd_read_file(tmp)
-	if not ok_tw or ok_tf == false or ok_tc == false or verify ~= content then
-		if os and type(os.remove) == "function" then
-			os.remove(tmp)
-		end
-		return false
-	end
-	if os and type(os.remove) == "function" and type(os.rename) == "function" then
-		local ok_ren = os.rename(tmp, path)
-		if not ok_ren then
-			os.remove(path)
-			ok_ren = os.rename(tmp, path)
-		end
-		if ok_ren and H.upd_read_file(path) == content then
-			return true
-		end
-		if orig then
-			if not os.rename(bak, path) then
-				local fr = io.open(path, "wb")
-				if fr then
-					fr:write(orig)
-					fr:flush()
-					fr:close()
+	if ft then
+		local ok_tw = ft:write(content)
+		local ok_tf = ft:flush()
+		local ok_tc = ft:close()
+		local verify = H.upd_read_file(tmp)
+		if ok_tw and ok_tf ~= false and ok_tc ~= false and verify == content then
+			if has_rm and has_rn then
+				local ok_ren = os.rename(tmp, path)
+				if not ok_ren then
+					os.remove(path)
+					ok_ren = os.rename(tmp, path)
+				end
+				if ok_ren and H.upd_read_file(path) == content then
+					return true
 				end
 			end
 		end
-		os.remove(tmp)
-		return false
-	end
-	local fw = io.open(path, "wb")
-	if not fw then
-		if os and type(os.remove) == "function" then
+		if has_rm then
 			os.remove(tmp)
 		end
-		return false
 	end
-	local ok_fw = fw:write(content)
-	local ok_ff = fw:flush()
-	local ok_fc = fw:close()
-	if os and type(os.remove) == "function" then
-		os.remove(tmp)
+	local fw = io.open(path, "wb")
+	if fw then
+		local ok_fw = fw:write(content)
+		local ok_ff = fw:flush()
+		local ok_fc = fw:close()
+		if ok_fw and ok_ff ~= false and ok_fc ~= false and H.upd_read_file(path) == content then
+			return true
+		end
 	end
-	if not ok_fw or ok_ff == false or ok_fc == false then
-		return false
+	if orig and #orig > 0 and H.upd_read_file(path) ~= orig then
+		local restored = false
+		if bak_ok and has_rn then
+			restored = os.rename(bak, path) == true and H.upd_read_file(path) == orig
+		end
+		if not restored then
+			local fr = io.open(path, "wb")
+			if fr then
+				fr:write(orig)
+				fr:flush()
+				fr:close()
+			end
+		end
 	end
-	return H.upd_read_file(path) == content
+	return false
 end
 
 function H.upd_validate_script(body, target_ver)
@@ -3083,15 +3091,33 @@ function H.upd_kv_set(key, val)
 	end
 end
 
+function H.upd_can_open(path)
+	if not path or not io or type(io.open) ~= "function" then
+		return false
+	end
+	local f = io.open(path, "rb")
+	if not f then
+		return false
+	end
+	f:close()
+	return true
+end
+
 function H.upd_scripts_dir()
-	if not Engine or type(Engine.GetCheatDirectory) ~= "function" then
-		return nil, nil
+	local dir = ""
+	if Engine and type(Engine.GetCheatDirectory) == "function" then
+		dir = tostring(Engine.GetCheatDirectory() or ""):gsub("\\", "/"):gsub("/+$", "")
 	end
-	local dir = tostring(Engine.GetCheatDirectory() or ""):gsub("\\", "/"):gsub("/+$", "")
-	if dir == "" then
-		return nil, nil
+	if dir ~= "" and (H.upd_can_open(dir .. "/scripts/" .. K.UPD_FILE) or H.upd_can_open(dir .. "/debug.log") or H.upd_can_open(dir .. "/gui.json")) then
+		return dir .. "/scripts", dir
 	end
-	return dir .. "/scripts", dir
+	if H.upd_can_open("scripts/" .. K.UPD_FILE) or H.upd_can_open("debug.log") or H.upd_can_open("gui.json") then
+		return "scripts", "."
+	end
+	if dir ~= "" then
+		return dir .. "/scripts", dir
+	end
+	return nil, nil
 end
 
 function H.upd_is_browser_dup_name(fname)
@@ -3116,7 +3142,8 @@ function H.upd_read_log_scripts(cheat_dir)
 	if not cheat_dir or not io or type(io.open) ~= "function" then
 		return out
 	end
-	local f = io.open(cheat_dir .. "/debug.log", "rb")
+	local log_path = (cheat_dir == "." or cheat_dir == "") and "debug.log" or (cheat_dir .. "/debug.log")
+	local f = io.open(log_path, "rb")
 	if not f then
 		return out
 	end
@@ -20505,6 +20532,41 @@ function H.ss_move_camera(pos)
 	return true
 end
 
+function H.ss_target_still_valid(target, kind)
+	if not target or kind == "manual" or kind == "boss" or kind == "cata" then
+		return true
+	end
+	if not Entity.IsNPC(target) then
+		return false
+	end
+	local tr = state.enemies[target]
+	if kind == "tp" then
+		if (tr and tr.dormant) or Entity.IsDormant(target) then
+			return true
+		end
+		return Entity.IsAlive(target) == true
+	end
+	if kind == "landing" then
+		if (tr and tr.dormant) or Entity.IsDormant(target) then
+			return false
+		end
+		if not Entity.IsAlive(target) then
+			return (tr ~= nil and tr.landing_kind == "aegis") or NPC.HasModifier(target, "modifier_aegis_reincarnation_debuff") == true
+		end
+		return true
+	end
+	if not Entity.IsAlive(target) then
+		return false
+	end
+	if tr and (tr.dormant or tr.invuln or tr.out_of_game) then
+		return false
+	end
+	if not tr and Entity.IsDormant(target) then
+		return false
+	end
+	return true
+end
+
 function H.tick_ss_camera(me, now)
 	local pend = state.ss_cam_pending_cast
 	local sess = state.ss_cam_session
@@ -20516,26 +20578,21 @@ function H.tick_ss_camera(me, now)
 		state.ss_cam_pending_cast = nil
 	end
 	if pend then
-		if not H.can_issue_auto_order(now)
-			or (pend.kind ~= "manual" and not ui.ss_enable:Get())
+		state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.25)
+		if (pend.kind ~= "manual" and not ui.ss_enable:Get())
 			or H.is_hero_channelling(me)
 			or NPC.IsStunned(me)
 			or NPC.IsSilenced(me)
 			or (NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) and not ui.ss_in_invis:Get())
+			or not H.ss_target_still_valid(pend.target, pend.kind)
 		then
 			abort_cam_session()
 			return
 		end
-		if pend.target and Entity.IsNPC(pend.target) then
-			local tr = state.enemies[pend.target]
-			if not Entity.IsAlive(pend.target) or (tr and (tr.dormant or tr.invuln or tr.out_of_game or tr.immune)) then
-				abort_cam_session()
-				return
-			end
-		end
 		local cam_ok = H.ss_in_camera(pend.pos)
-		local timed_out = now >= (pend.moved_at + 0.65)
-		local ready_fire = (now >= pend.fire_at and (cam_ok or not ui.ss_cam_only:Get()))
+		local soft_ready = cam_ok or (not ui.ss_cam_only:Get() and now >= (pend.cam_wait_until or (pend.moved_at + 0.32)))
+		local timed_out = now >= (pend.moved_at + 0.75)
+		local ready_fire = (now >= pend.fire_at) and soft_ready and H.can_issue_auto_order(now)
 		if ready_fire then
 			state.ss_cam_pending_cast = nil
 			local ok_fire = H.cast_ss_or_cata(pend.me, pend.is_cata, pend.pos, pend.target, pend.kind, now, pend.allow_invoke, true)
@@ -20583,11 +20640,28 @@ function H.tick_ss_camera(me, now)
 end
 
 function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, bypass_cam)
-	local inv, _ = H.is_invoked(me, "invoker_sun_strike")
-	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
-	if not inv and (not allow_invoke or not inv_ab or Ability.GetCooldown(inv_ab) > 0.05) then
+	local ss_ent = NPC.GetAbility(me, "invoker_sun_strike")
+	if not ss_ent or Ability.GetCooldown(ss_ent) > 0.05 then
 		return false
 	end
+	local cur_mana = NPC.GetMana(me)
+	local inv, _ = H.is_invoked(me, "invoker_sun_strike")
+	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
+	if inv then
+		if not Ability.IsCastable(ss_ent, cur_mana) then
+			return false
+		end
+	else
+		if not allow_invoke or not inv_ab or Ability.GetCooldown(inv_ab) > 0.05 or not Ability.IsCastable(inv_ab, cur_mana) then
+			return false
+		end
+		local ss_cost = (Ability.GetManaCost and Ability.GetManaCost(ss_ent)) or 175
+		local inv_cost = (Ability.GetManaCost and Ability.GetManaCost(inv_ab)) or 0
+		if cur_mana < (ss_cost + inv_cost) then
+			return false
+		end
+	end
+	local cam_moved = false
 	if not bypass_cam and not is_cata and kind ~= "manual" and pos and not H.ss_in_camera(pos) then
 		if not ui.ss_cam_move:Get() then
 			if ui.ss_cam_only:Get() then return false end
@@ -20596,6 +20670,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		else
 			local before = H.ss_client_cam_pos()
 			if H.ss_move_camera(pos) then
+				cam_moved = true
 				state.ss_cam_last_at = now
 				state.ss_cam_session = {
 					return_pos = before and H.copy_vec(before) or nil,
@@ -20614,9 +20689,10 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 						kind = kind,
 						allow_invoke = allow_invoke,
 						moved_at = now,
-						fire_at = now + 0.10,
+						fire_at = now + 0.06,
+						cam_wait_until = now + 0.32,
 					}
-					state.ss_priority_until = now + 0.55
+					state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.65)
 					return true
 				end
 			elseif ui.ss_cam_only:Get() then
@@ -20624,7 +20700,18 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			end
 		end
 	end
-	state.ss_priority_until = now + 0.55
+	state.ss_priority_until = math.max(state.ss_priority_until or 0, now + (inv and 0.55 or 0.85))
+	local function cancel_cam()
+		if not cam_moved then
+			return
+		end
+		local sess = state.ss_cam_session
+		if ui.ss_cam_return:Get() and sess and sess.return_pos then
+			H.ss_move_camera(sess.return_pos)
+		end
+		state.ss_cam_session = nil
+		state.ss_cam_pending_cast = nil
+	end
 	local function do_fire()
 		local ent = NPC.GetAbility(me, "invoker_sun_strike")
 		if not ent or Ability.GetCooldown(ent) > 0.05 or not Ability.IsCastable(ent, NPC.GetMana(me)) then
@@ -20648,11 +20735,8 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			if (t_now - now) > 0.85 then
 				return false
 			end
-			if target and state.enemies[target] then
-				local tr_chk = state.enemies[target]
-				if not Entity.IsAlive(target) or tr_chk.dormant or tr_chk.invuln or tr_chk.out_of_game then
-					return false
-				end
+			if not H.ss_target_still_valid(target, kind) then
+				return false
 			end
 		end
 		local aim = pos
@@ -20687,16 +20771,38 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		return true
 	end
 	if inv then
-		return do_fire() == true
-	end
-	return H.queue_invoke(me, "sun_strike", false, do_fire, true, function()
-		local sess = state.ss_cam_session
-		if ui.ss_cam_return:Get() and sess and sess.return_pos then
-			H.ss_move_camera(sess.return_pos)
+		local ok_fire = do_fire() == true
+		if not ok_fire and cam_moved then
+			cancel_cam()
 		end
-		state.ss_cam_session = nil
-		state.ss_cam_pending_cast = nil
-	end)
+		return ok_fire
+	end
+	return H.queue_invoke(me, "sun_strike", false, function()
+		local t_now = GameRules.GetGameTime()
+		if cam_moved and not is_cata and kind ~= "manual" and pos then
+			local cam_ready = H.ss_in_camera(pos) or (not ui.ss_cam_only:Get() and t_now >= (now + 0.35))
+			if not cam_ready or (t_now - now) < 0.06 or not H.can_issue_auto_order(t_now) then
+				state.ss_cam_pending_cast = {
+					me = me,
+					is_cata = false,
+					pos = H.copy_vec(pos),
+					target = target,
+					kind = kind,
+					allow_invoke = false,
+					moved_at = now,
+					fire_at = math.max(t_now, now + 0.06),
+					cam_wait_until = now + 0.35,
+				}
+				state.ss_priority_until = math.max(state.ss_priority_until or 0, t_now + 0.45)
+				return true
+			end
+		end
+		local ok_fire = do_fire() == true
+		if not ok_fire and cam_moved then
+			cancel_cam()
+		end
+		return ok_fire
+	end, true, cancel_cam)
 end
 
 function H.ss_impact_delay(me)
@@ -20760,7 +20866,7 @@ function H.tick_auto_ss(me, in_combo, now)
 		end
 	end
 
-	if in_combo or state.farm_run or state.invoke_q or state.pending_cast then return end
+	if in_combo or state.farm_run or state.invoke_q or state.pending_cast or state.ss_cam_pending_cast then return end
 	if not H.can_issue_auto_order(now) then return end
 	local manual_blocked = now < state.manual_pause_until
 	local own_torn_active = (now - (state.own_tornado_cast_at or -99)) <= 4.5
@@ -23039,7 +23145,19 @@ function H.upd_install(target_ver, manual)
 			body = body:sub(4)
 		end
 		local path = H.upd_script_path()
-		if not path or not H.upd_write_file(path, body) or H.upd_read_file(path) ~= body then
+		local wrote = path ~= nil and H.upd_write_file(path, body) and H.upd_read_file(path) == body
+		if not wrote then
+			local fname = (path and path:match("([^/]+)$")) or K.UPD_FILE
+			local rel_path = "scripts/" .. fname
+			if rel_path ~= path and H.upd_write_file(rel_path, body) and H.upd_read_file(rel_path) == body then
+				path = rel_path
+				wrote = true
+			end
+		end
+		if not wrote then
+			if Log and type(Log.Write) == "function" then
+				Log.Write("[Better Invoker] Update write failed: " .. tostring(path or "nil"))
+			end
 			u.st = "nowrite"
 			u.err = "write"
 			H.upd_refresh_ui()

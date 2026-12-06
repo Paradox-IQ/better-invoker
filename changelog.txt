@@ -1,5 +1,7 @@
-[v3.1.11]
+[v3.1.12]
 ru:
-- Исправлена просадка FPS при открытом окне обновления и списка изменений (Что нового): перенос строк и замеры текста всей истории версий теперь кэшируются 1 раз при открытии окна вместо пересчета на каждом кадре, не сбрасывают общий кэш размеров текста HUD, а рендер переведен на легкую отрисовку без тяжелого GPU Blur/Shadow и с мгновенным отсечением невидимых строк при прокрутке
+- Исправлен пропуск Авто Sun Strike после перевода камеры и самоинвока: убрана ошибочная отмена каста по целям в циклоне, астрале, Disruption, Аегисе, TP в тумане войны и под BKB (чистый урон пробивает невосприимчивость к эффектам), убран сброс выстрела при занятом серверном тике авто-ордеров и улучшено ожидание синхронизации серверной камеры перед кастом
+- Исправлена ошибка записи при автообновлении (в том числе на Windows с кириллицей в имени пользователя и при блокировке .tmp/.backup/переименования): добавлен автоматический переход на относительный путь scripts/ и резервная прямая запись файла с побайтовой проверкой и откатом
 en:
-- Fixed FPS drop while the Update / What's New panel is open: word wrapping and text layout across the full version history are now cached once on open instead of running thousands of Render.TextSize calls per frame and thrashing the shared HUD text-size cache; replaced heavy per-frame Render.Blur/Shadow passes with lightweight rendering and early viewport culling while scrolling
+- Fixed Auto Sun Strike cancelling after camera movement or self-invoke: removed false target invalidation on cyclones, Astral/Disruption, Aegis, fog TPs, and Debuff/Magic Immunity (Sun Strike Pure damage pierces BKB), stopped same-tick auto-order throttling from aborting a pending camera shot, and improved server camera bounds waiting before firing
+- Fixed Auto-Update write error (including Cyrillic Windows usernames and restricted .tmp/.backup/rename environments): added automatic relative scripts/ path fallback, best-effort backups, and direct write fallback with byte-for-byte verification and rollback
