@@ -1750,18 +1750,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.12",
+	VERSION = "v3.1.13",
 	CHANGELOG = {
 		ru = {
-			"Исправлен пропуск Авто Sun Strike после перевода камеры и самоинвока: убрана ошибочная отмена каста по целям в циклоне, астрале, Disruption, Аегисе, TP в тумане войны и под BKB (чистый урон пробивает невосприимчивость к эффектам), убран сброс выстрела при занятом серверном тике авто-ордеров и улучшено ожидание синхронизации серверной камеры перед кастом",
-			"Исправлена ошибка записи при автообновлении (в том числе на Windows с кириллицей в имени пользователя и при блокировке .tmp/.backup/переименования): добавлен автоматический переход на относительный путь scripts/ и резервная прямая запись файла с побайтовой проверкой и откатом",
+			"Исправлен каст EMP в Хускара и цели без маны: Динамическое комбо, слотовые комбо, Smart Precast, оценка урона и каст готовых спеллов из D/F больше не тратят EMP на Хускара и цели с нулевой маной (даже с высоким Wex или Shard), если рядом в радиусе EMP нет других врагов с маной",
 		},
 		en = {
-			"Fixed Auto Sun Strike cancelling after camera movement or self-invoke: removed false target invalidation on cyclones, Astral/Disruption, Aegis, fog TPs, and Debuff/Magic Immunity (Sun Strike Pure damage pierces BKB), stopped same-tick auto-order throttling from aborting a pending camera shot, and improved server camera bounds waiting before firing",
-			"Fixed Auto-Update write error (including Cyrillic Windows usernames and restricted .tmp/.backup/rename environments): added automatic relative scripts/ path fallback, best-effort backups, and direct write fallback with byte-for-byte verification and rollback",
+			"Fixed casting EMP on Huskar and manaless/zero-mana targets: Dynamic combo, custom slots, Smart Precast, damage estimation, and cast-crafted fallback no longer waste EMP on Huskar or 0-mana targets (even with high Wex or Aghanim's Shard) unless another nearby enemy hero in EMP AoE has mana",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.13",
+			ru = {
+				"Исправлен каст EMP в Хускара и цели без маны: Динамическое комбо, слотовые комбо, Smart Precast, оценка урона и каст готовых спеллов из D/F больше не тратят EMP на Хускара и цели с нулевой маной (даже с высоким Wex или Shard), если рядом в радиусе EMP нет других врагов с маной",
+			},
+			en = {
+				"Fixed casting EMP on Huskar and manaless/zero-mana targets: Dynamic combo, custom slots, Smart Precast, damage estimation, and cast-crafted fallback no longer waste EMP on Huskar or 0-mana targets (even with high Wex or Aghanim's Shard) unless another nearby enemy hero in EMP AoE has mana",
+			},
+		},
 		{
 			ver = "v3.1.12",
 			ru = {
@@ -11370,17 +11377,20 @@ function H.should_cast_tornado(me, target, dist, tr, now, crafted_force)
 			local lift_d = H.tornado_lift_duration(me, target)
 			local has_followup = false
 			for _, fsid in ipairs({ "sun_strike", "cataclysm", "chaos_meteor", "emp", "deafening_blast", "ice_wall", "refresher" }) do
-				local ok_f = H.can_cast_action(me, fsid, true)
-				if ok_f then
-					if fsid == "refresher" or H.dyn_spell_can_use(me, fsid) then
-						has_followup = true
-						break
-					end
-				else
-					local ent_f = H.get_action_entity(me, fsid)
-					if ent_f and Ability.GetCooldown(ent_f) <= lift_d and (fsid == "refresher" or H.dyn_spell_can_use(me, fsid)) then
-						has_followup = true
-						break
+				local f_valid = (fsid ~= "emp") or H.emp_has_value(me, target, tr, state.orb_lv or H.orb_levels(me), now)
+				if f_valid then
+					local ok_f = H.can_cast_action(me, fsid, true)
+					if ok_f then
+						if fsid == "refresher" or H.dyn_spell_can_use(me, fsid) then
+							has_followup = true
+							break
+						end
+					else
+						local ent_f = H.get_action_entity(me, fsid)
+						if ent_f and Ability.GetCooldown(ent_f) <= lift_d and (fsid == "refresher" or H.dyn_spell_can_use(me, fsid)) then
+							has_followup = true
+							break
+						end
 					end
 				end
 			end
@@ -11953,6 +11963,12 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 			if not can_ally then return false end
 		end
 	end
+	if sid == "emp" and not is_cursor and target then
+		local lv_e = state.orb_lv or H.orb_levels(me)
+		if not H.emp_has_value(me, target, tr or state.enemies[target], lv_e, GameRules.GetGameTime()) then
+			return false
+		end
+	end
 	if sid == "alacrity" then
 		if not target then return true end
 		local atk_r_a = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
@@ -12194,8 +12210,10 @@ function H.pick_smart_slot_item(me, target, sl, start_idx, now)
 			local ab = K.SPELLS.emp and select(1, H.get_action_entity(me, "emp"))
 			if ab and H.can_cast_action(me, "emp", true) and H.is_invoked(me, K.SPELLS.emp.ability) then
 				local tr_e = state.enemies[target]
+				local lv_e = state.orb_lv or H.orb_levels(me)
+				local emp_skip_ml = H.target_is_manaless(target) and not H.emp_has_value(me, target, tr_e, lv_e, now)
 				local air_e = tr_e and math.max(math.max(0, (tr_e.cyclone_end or 0) - now), math.max(0, (tr_e.landing_end or 0) - now)) or 0
-				if air_e >= 2.85 then
+				if not emp_skip_ml and air_e >= 2.85 then
 					defer_hammer = true
 				end
 			end
@@ -12404,17 +12422,39 @@ function H.dyn_heavy_spell_ready(me, sid)
 	return inv_ab ~= nil and Ability.GetCooldown(inv_ab) <= 0.05
 end
 
+function H.target_is_manaless(u)
+	if not u or not Entity.IsNPC(u) then
+		return false
+	end
+	if NPC.GetUnitName(u) == "npc_dota_hero_huskar" then
+		return true
+	end
+	if not Entity.IsDormant(u) and (NPC.GetMaxMana(u) or 0) <= 0 then
+		return true
+	end
+	return false
+end
+
 function H.emp_has_value(me, target, tr, lv, now)
-	if lv.W >= 5 or H.has_emp_shard(me) then return true end
-	if target and tr and not tr.dormant and Entity.IsNPC(target) then
-		if (NPC.GetMana(target) or 0) >= 120 then return true end
+	local manaless = target ~= nil and H.target_is_manaless(target)
+	if not manaless then
+		if target and tr and not tr.dormant and Entity.IsNPC(target) then
+			local t_mana = NPC.GetMana(target) or 0
+			if t_mana >= 120 then return true end
+			if ((lv and lv.W or 0) >= 5 or H.has_emp_shard(me)) and t_mana >= 60 then return true end
+		elseif (lv and lv.W or 0) >= 5 or H.has_emp_shard(me) then
+			return true
+		end
 	end
 	local tp = target and H.target_pos(target, tr)
 	if tp then
 		local my_team = Entity.GetTeamNum(me)
 		for _, h in ipairs(Heroes.GetAll()) do
-			if h ~= me and h ~= target and Entity.GetTeamNum(h) ~= my_team and H.is_target_eligible(h, me) and H.dist2d(tp, Entity.GetAbsOrigin(h)) <= 650 then
-				if (NPC.GetMana(h) or 0) >= 180 then return true end
+			if h ~= me and h ~= target and Entity.GetTeamNum(h) ~= my_team and not Entity.IsDormant(h) and not NPC.IsIllusion(h) and H.is_target_eligible(h, me) and not H.target_is_manaless(h) then
+				local hp = Entity.GetAbsOrigin(h)
+				if hp and H.dist2d(tp, hp) <= 650 and (NPC.GetMana(h) or 0) >= 150 then
+					return true
+				end
 			end
 		end
 	end
@@ -12475,7 +12515,13 @@ function H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_
 	local mm = mag_mult * amp_m
 	local dmg_ss = (ev > 0) and (135 + 40 * H.clamp(ev, 1, 9)) * amp_m or 0
 	local dmg_meteor = (ev > 0 and wv > 0) and (150 + 55 * H.clamp(ev, 1, 9) + 35 * H.clamp(wv, 1, 9)) * mm or 0
-	local dmg_emp = (wv > 0) and (75 * H.clamp(wv, 1, 9)) * mm or 0
+	local emp_burn = (wv > 0) and (25 + 75 * H.clamp(wv, 1, 9)) or 0
+	if target and H.target_is_manaless(target) then
+		emp_burn = 0
+	elseif visible then
+		emp_burn = math.min(emp_burn, math.max(0, NPC.GetMana(target) or 0))
+	end
+	local dmg_emp = emp_burn * (H.has_emp_shard(me) and 1.10 or 0.60) * mm
 	local dmg_blast = (qv > 0 and wv > 0 and ev > 0) and (30 + 40 * H.clamp(ev, 1, 9)) * mm or 0
 	local dmg_torn = (qv > 0 and wv > 0) and (50 + 45 * H.clamp(wv, 1, 9)) * mm or 0
 	local dmg_snap = (qv > 0) and (120 + 25 * H.clamp(qv, 1, 9)) * mm or 0
@@ -14493,6 +14539,8 @@ function H.tick_combo(me, target, is_cursor, now)
 					elseif def.target == "enemy" and target and state.enemies[target] and state.enemies[target].dormant then
 						state.wave.idx = state.wave.idx + 1
 					elseif state.wave.timed and cand == "sun_strike" and not is_cursor and target and H.should_skip_ss_after_tornado_miss(target, state.enemies[target], now) then
+						state.wave.idx = state.wave.idx + 1
+					elseif cand == "emp" and not is_cursor and target and H.target_is_manaless(target) and not H.emp_has_value(me, target, state.enemies[target], lv, now) then
 						state.wave.idx = state.wave.idx + 1
 					elseif cand == "tornado" and not is_cursor and target and ui.smart_tornado:Get() and state.enemies[target] then
 						local tp_t = H.target_pos(target, state.enemies[target])
@@ -16603,9 +16651,10 @@ function H.dynamic_opener_pair(me, target)
 	end
 	local want = {}
 	local good_abs = {}
+	local skip_emp_pre = target ~= nil and H.target_is_manaless(target) and not H.emp_has_value(me, target, state.enemies[target], lv, GameRules.GetGameTime())
 	for _, sid in ipairs(pref) do
 		local def = K.SPELLS[sid]
-		if def and H.recipe_learned(def.recipe, lv) and H.dyn_spell_allowed(sid) then
+		if def and not (skip_emp_pre and sid == "emp") and H.recipe_learned(def.recipe, lv) and H.dyn_spell_allowed(sid) then
 			good_abs[def.ability] = true
 			local ab = NPC.GetAbility(me, def.ability)
 			if ab and Ability.GetCooldown(ab) <= 0.20 and want[1] ~= sid and want[2] ~= sid then
@@ -16617,7 +16666,7 @@ function H.dynamic_opener_pair(me, target)
 	if #want < 2 then
 		for _, sid in ipairs(pref) do
 			local def = K.SPELLS[sid]
-			if def and H.recipe_learned(def.recipe, lv) and H.dyn_spell_allowed(sid) then
+			if def and not (skip_emp_pre and sid == "emp") and H.recipe_learned(def.recipe, lv) and H.dyn_spell_allowed(sid) then
 				good_abs[def.ability] = true
 				if want[1] ~= sid and want[2] ~= sid then
 					want[#want + 1] = sid
