@@ -130,7 +130,7 @@ Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) gl
 - **Ability Cooldown Panel:** displays all 10 Invoker spells and cooldowns; click any icon to invoke that spell immediately (`Tornado`, `Meteor`, `Sun Strike`, etc.). Supports **`Classic`** / **`Immortal`** spell icon styles across HUD panels, Builder, Ability Indicator, and alerts, plus dragging (with optional Ctrl-drag lock).
 - **Hero HUD Indicators:** shows your current `D`/`F` spells, queued next invoke, and active item toggles.
 - **Quick Spell Binds:** dedicated hotkeys for every spell + Cataclysm (either `Invoke Only` or `Invoke + Cast`) and instant self-cast Ghost Walk / Alacrity keys.
-- **Built-in Auto-Updater:** checks GitHub releases automatically, opens a scrollable **What's New** window (mouse wheel, draggable scrollbar, track click, and arrow keys) with version history, and updates/reloads inside Dota 2 in one click.
+- **Built-in Auto-Updater:** checks GitHub releases automatically, opens a scrollable **What's New** window (mouse wheel, draggable scrollbar, track click, and arrow keys) with version history, updates/reloads inside Dota 2 in one click, and automatically guards against duplicate `invoker_pro*.lua` copies in `scripts/`.
 
 ---
 

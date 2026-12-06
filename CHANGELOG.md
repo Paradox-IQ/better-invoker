@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.1.10
+
+### Русский
+- Защита от дубликатов скрипта при загрузке: если в папке scripts лежат несколько копий invoker_pro*.lua (например после ручной загрузки с GitHub или синхронизации нового лаунчера Umbrella), запускается только одна самая свежая версия без дублирования меню и потери FPS
+- Автоматическая очистка копий и умный апдейтер: скрипт безопасно сводит дубликаты в единый invoker_pro.lua после проверки целостности файла (другие скрипты не затрагиваются), а автообновление корректно обновляет переименованные копии и чистит старые дубликаты перед перезагрузкой
+- Статус автообновления и сохранение состояния: в режиме Выкл больше не показывается ложная подпись (последняя) без проверки GitHub, а флаги окна Что нового и пропуска версии переведены на надежное хранилище db
+
+### English
+- Duplicate script load guard: when multiple invoker_pro*.lua copies exist in scripts/ (e.g. from manual browser downloads or Umbrella launcher sync), only the single newest version runs with zero menu duplication or FPS loss
+- Safe duplicate consolidation & smarter auto-updater: automatically consolidates verified Better Invoker copies into invoker_pro.lua after byte-for-byte validation (never touching unrelated scripts), and auto-update now handles renamed/numbered files and cleans old copies before reload
+- Accurate updater status & persistence: stops displaying a misleading (latest) label when Auto Update is Off or unchecked, and migrates updater state (post-update card and skipped version) to Umbrella's persistent db store
+
 ## v3.1.9
 
 ### Русский

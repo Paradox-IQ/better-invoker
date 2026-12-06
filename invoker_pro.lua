@@ -967,6 +967,8 @@ local localization = qLocalization.new({
 		ivp_upd_st_ready = "Installed %s (reload)",
 		ivp_upd_st_err = "%s (no response)",
 		ivp_upd_st_nowrite = "%s (write error)",
+		ivp_upd_st_off = "%s (auto off)",
+		ivp_upd_st_dup = "%s (duplicates: %d)",
 		ivp_upd_card_title = "Better Invoker",
 		ivp_upd_card_sub_avail = "Update available",
 		ivp_upd_card_sub_done = "Updated",
@@ -982,6 +984,8 @@ local localization = qLocalization.new({
 		ivp_upd_toast_ready = "[Better Invoker] Updated to %s! Reloading...",
 		ivp_upd_toast_avail = "[Better Invoker] New version %s is available",
 		ivp_upd_toast_latest = "[Better Invoker] Already on the latest version (%s)",
+		ivp_upd_toast_dedup = "[Better Invoker] Removed %d duplicate copy(ies), kept invoker_pro.lua. If they return, clean C:\\Umbrella\\scripts",
+		ivp_upd_toast_dedup_lock = "[Better Invoker] Found %d duplicate script file(s) in scripts/ that could not be removed automatically. Delete extra invoker_pro*.lua files manually.",
 		ivp_items_before_tornado = "Use Before Tornado",
 		ivp_items_before_tornado_tip = "Always cast checked items before Tornado instead of saving them for landing catch or waiting behind Tornado.",
 		ivp_root_in_hex = "Use Root in Hex",
@@ -1679,6 +1683,8 @@ local localization = qLocalization.new({
 		ivp_upd_st_ready = "Готова %s (релоад)",
 		ivp_upd_st_err = "%s (нет ответа)",
 		ivp_upd_st_nowrite = "%s (ошибка записи)",
+		ivp_upd_st_off = "%s (авто выкл)",
+		ivp_upd_st_dup = "%s (дубликаты: %d)",
 		ivp_upd_card_title = "Better Invoker",
 		ivp_upd_card_sub_avail = "Доступно обновление",
 		ivp_upd_card_sub_done = "Установлено",
@@ -1694,6 +1700,8 @@ local localization = qLocalization.new({
 		ivp_upd_toast_ready = "[Better Invoker] Обновлён до %s! Перезагрузка...",
 		ivp_upd_toast_avail = "[Better Invoker] Доступна новая версия %s",
 		ivp_upd_toast_latest = "[Better Invoker] У вас уже последняя версия (%s)",
+		ivp_upd_toast_dedup = "[Better Invoker] Удалены дубликаты скрипта (%d шт.), оставлен invoker_pro.lua. Если вернутся, очистите C:\\Umbrella\\scripts",
+		ivp_upd_toast_dedup_lock = "[Better Invoker] Найдены дубликаты скрипта (%d шт.) в папке scripts/, не удалось удалить автоматически. Удалите лишние invoker_pro*.lua вручную.",
 		ivp_items_before_tornado = "Юзать до Tornado",
 		ivp_items_before_tornado_tip = "Всегда применять отмеченные предметы до Tornado, не придерживая их под приземление или за Торнадо.",
 		ivp_root_in_hex = "Рут поверх Hex",
@@ -1742,20 +1750,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.9",
+	VERSION = "v3.1.10",
 	CHANGELOG = {
 		ru = {
-			"Синхронизация фонового OnUpdate с тиком сервера Dota 2 (30 Гц): тяжелые проверки врагов, Авто-SS и фоновых помощников больше не гоняются вхолостую по 3-8 раз на один и тот же серверный тик, при этом бинды, активное комбо, Invoke и Cast Guard остаются на полной частоте кадров без задержек",
-			"Ускорение авто-прерывания, нейтральных сейвов и трекера врагов: в Auto Interrupt проверка союзных ульт теперь идет только при реальном TP/ченнеле врага, в нейтральных сейвах кэшируется наличие активной защитной нейтралки до скана героев, убраны лишние аллокации таблиц в enemy_hp_mem и расширен запас радиуса ss_split_count (195 -> 240) для перепадов высот",
-			"Облегчение OnDraw и HUD-панелей: вдвое меньше треугольников и проекций WorldToScreen в визуализаторе двойных кемпов, O(1) поиск способностей и кэш смещения HP-бара над головой, кэш кулдаунов панели спеллов (0.05с) и бейджей инвентаря (0.08с с мгновенным обновлением по клику/смене слота)",
+			"Защита от дубликатов скрипта при загрузке: если в папке scripts лежат несколько копий invoker_pro*.lua (например после ручной загрузки с GitHub или синхронизации нового лаунчера Umbrella), запускается только одна самая свежая версия без дублирования меню и потери FPS",
+			"Автоматическая очистка копий и умный апдейтер: скрипт безопасно сводит дубликаты в единый invoker_pro.lua после проверки целостности файла (другие скрипты не затрагиваются), а автообновление корректно обновляет переименованные копии и чистит старые дубликаты перед перезагрузкой",
+			"Статус автообновления и сохранение состояния: в режиме Выкл больше не показывается ложная подпись (последняя) без проверки GitHub, а флаги окна Что нового и пропуска версии переведены на надежное хранилище db",
 		},
 		en = {
-			"Synced background OnUpdate loops with Dota 2's 30 Hz server tick: enemy tracking, Auto-SS, and background assists no longer run redundantly 3-8x on the same server tick, while keybinds, active combos, Invoke, and Cast Guard remain at full frame rate with zero added latency",
-			"Faster Auto-Interrupt, neutral saves & enemy tracker: Auto-Interrupt now checks ally teamfight locks only when an enemy is actually channeling/TPing, neutral saves cache owned defensive neutrals before scanning heroes, enemy_hp_mem updates in place with less GC churn, and ss_split_count widens its InRadius pre-filter (195 -> 240) for cliff elevation safety",
-			"Lighter OnDraw & HUD panels: halved WorldToScreen projections and triangles in the Double-Camp Visualizer, O(1) ability-to-spell lookup and cached overhead HP-bar offset, 0.05s spell bar cooldown cache, and 0.08s inventory badge cache with instant invalidation on click or inventory change",
+			"Duplicate script load guard: when multiple invoker_pro*.lua copies exist in scripts/ (e.g. from manual browser downloads or Umbrella launcher sync), only the single newest version runs with zero menu duplication or FPS loss",
+			"Safe duplicate consolidation & smarter auto-updater: automatically consolidates verified Better Invoker copies into invoker_pro.lua after byte-for-byte validation (never touching unrelated scripts), and auto-update now handles renamed/numbered files and cleans old copies before reload",
+			"Accurate updater status & persistence: stops displaying a misleading (latest) label when Auto Update is Off or unchecked, and migrates updater state (post-update card and skipped version) to Umbrella's persistent db store",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.10",
+			ru = {
+				"Защита от дубликатов скрипта при загрузке: если в папке scripts лежат несколько копий invoker_pro*.lua (например после ручной загрузки с GitHub или синхронизации нового лаунчера Umbrella), запускается только одна самая свежая версия без дублирования меню и потери FPS",
+				"Автоматическая очистка копий и умный апдейтер: скрипт безопасно сводит дубликаты в единый invoker_pro.lua после проверки целостности файла (другие скрипты не затрагиваются), а автообновление корректно обновляет переименованные копии и чистит старые дубликаты перед перезагрузкой",
+				"Статус автообновления и сохранение состояния: в режиме Выкл больше не показывается ложная подпись (последняя) без проверки GitHub, а флаги окна Что нового и пропуска версии переведены на надежное хранилище db",
+			},
+			en = {
+				"Duplicate script load guard: when multiple invoker_pro*.lua copies exist in scripts/ (e.g. from manual browser downloads or Umbrella launcher sync), only the single newest version runs with zero menu duplication or FPS loss",
+				"Safe duplicate consolidation & smarter auto-updater: automatically consolidates verified Better Invoker copies into invoker_pro.lua after byte-for-byte validation (never touching unrelated scripts), and auto-update now handles renamed/numbered files and cleans old copies before reload",
+				"Accurate updater status & persistence: stops displaying a misleading (latest) label when Auto Update is Off or unchecked, and migrates updater state (post-update card and skipped version) to Umbrella's persistent db store",
+			},
+		},
 		{
 			ver = "v3.1.9",
 			ru = {
@@ -2054,6 +2075,7 @@ local K = {
 		{ name = "jsDelivr CDN", base = "https://cdn.jsdelivr.net/gh/Paradox-IQ/better-invoker@", bust = false },
 	},
 	UPD_FILE = "invoker_pro.lua",
+	DUP_GUARD_MIN_VER = { 3, 1, 10 },
 	UPD_MIN_BYTES = 200000,
 	UPD_CHECK_SEC = 1800,
 	SLOTS_VER = 7,
@@ -2892,6 +2914,537 @@ for id, def in pairs(K.SPELLS) do
 	end
 end
 
+local H = {}
+
+function H.upd_parse_ver(s)
+	local t = tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	local a, b, c = t:match("^v?(%d+)%.(%d+)%.(%d+)$")
+	if not a then
+		return nil
+	end
+	return { tonumber(a), tonumber(b), tonumber(c) }
+end
+
+function H.upd_ver_cmp(va, vb)
+	if not va or not vb then return nil end
+	for i = 1, 3 do
+		if va[i] < vb[i] then return -1 end
+		if va[i] > vb[i] then return 1 end
+	end
+	return 0
+end
+
+function H.upd_read_file(path)
+	if not path or not io or type(io.open) ~= "function" then
+		return nil
+	end
+	local f = io.open(path, "rb")
+	if not f then
+		return nil
+	end
+	local data = f:read("*a")
+	f:close()
+	return data
+end
+
+function H.upd_write_file(path, content)
+	if not path or type(content) ~= "string" or not io or type(io.open) ~= "function" then
+		return false
+	end
+	local orig = H.upd_read_file(path)
+	local bak = path .. ".backup"
+	local tmp = path .. ".tmp"
+	if orig and #orig > 0 then
+		local fb = io.open(bak, "wb")
+		if not fb then
+			return false
+		end
+		local ok_bw = fb:write(orig)
+		local ok_bf = fb:flush()
+		local ok_bc = fb:close()
+		if not ok_bw or ok_bf == false or ok_bc == false or H.upd_read_file(bak) ~= orig then
+			return false
+		end
+	end
+	local ft = io.open(tmp, "wb")
+	if not ft then
+		return false
+	end
+	local ok_tw = ft:write(content)
+	local ok_tf = ft:flush()
+	local ok_tc = ft:close()
+	local verify = H.upd_read_file(tmp)
+	if not ok_tw or ok_tf == false or ok_tc == false or verify ~= content then
+		if os and type(os.remove) == "function" then
+			os.remove(tmp)
+		end
+		return false
+	end
+	if os and type(os.remove) == "function" and type(os.rename) == "function" then
+		local ok_ren = os.rename(tmp, path)
+		if not ok_ren then
+			os.remove(path)
+			ok_ren = os.rename(tmp, path)
+		end
+		if ok_ren and H.upd_read_file(path) == content then
+			return true
+		end
+		if orig then
+			if not os.rename(bak, path) then
+				local fr = io.open(path, "wb")
+				if fr then
+					fr:write(orig)
+					fr:flush()
+					fr:close()
+				end
+			end
+		end
+		os.remove(tmp)
+		return false
+	end
+	local fw = io.open(path, "wb")
+	if not fw then
+		if os and type(os.remove) == "function" then
+			os.remove(tmp)
+		end
+		return false
+	end
+	local ok_fw = fw:write(content)
+	local ok_ff = fw:flush()
+	local ok_fc = fw:close()
+	if os and type(os.remove) == "function" then
+		os.remove(tmp)
+	end
+	if not ok_fw or ok_ff == false or ok_fc == false then
+		return false
+	end
+	return H.upd_read_file(path) == content
+end
+
+function H.upd_validate_script(body, target_ver)
+	if type(body) ~= "string" or #body < K.UPD_MIN_BYTES then
+		return false
+	end
+	if body:sub(1, 3) == "\239\187\191" then
+		body = body:sub(4)
+	end
+	if body:find("^%s*<") then
+		return false
+	end
+	local rv = body:match('^%s*VERSION%s*=%s*"([^"]+)"') or body:match('\r?\n%s*VERSION%s*=%s*"([^"]+)"')
+	local rv_t = H.upd_parse_ver(rv)
+	local tv_t = H.upd_parse_ver(target_ver)
+	if not rv_t or not tv_t or H.upd_ver_cmp(rv_t, tv_t) ~= 0 then
+		return false
+	end
+	if not body:find("return%s+script%s*$") then
+		return false
+	end
+	if type(load) == "function" then
+		local chunk = load(body, "invoker_pro_upd", "t")
+		if not chunk then
+			return false
+		end
+	end
+	return true
+end
+
+function H.upd_kv_get(key, def)
+	if type(db) == "userdata" or type(db) == "table" then
+		local v = db[K.DB_KEY .. "_" .. key]
+		if v ~= nil and v ~= "" then
+			return v
+		end
+	end
+	if Config and type(Config.ReadString) == "function" then
+		local cv = Config.ReadString("invoker_pro", key, "")
+		if cv ~= nil and cv ~= "" then
+			return cv
+		end
+	end
+	return def
+end
+
+function H.upd_kv_set(key, val)
+	if type(db) == "userdata" or type(db) == "table" then
+		if val == nil or val == "" then
+			db[K.DB_KEY .. "_" .. key] = nil
+		else
+			db[K.DB_KEY .. "_" .. key] = val
+		end
+	end
+	if Config and type(Config.WriteString) == "function" then
+		Config.WriteString("invoker_pro", key, val == nil and "" or tostring(val))
+	end
+end
+
+function H.upd_scripts_dir()
+	if not Engine or type(Engine.GetCheatDirectory) ~= "function" then
+		return nil, nil
+	end
+	local dir = tostring(Engine.GetCheatDirectory() or ""):gsub("\\", "/"):gsub("/+$", "")
+	if dir == "" then
+		return nil, nil
+	end
+	return dir .. "/scripts", dir
+end
+
+function H.upd_is_browser_dup_name(fname)
+	local low = tostring(fname or ""):lower()
+	if low == "" or low == K.UPD_FILE:lower() then
+		return false
+	end
+	if low:match("^invoker_pro%s*%(%d+%)") then
+		return true
+	end
+	if low:match("^invoker_pro[_%-]%d+%.lua$") then
+		return true
+	end
+	if low:match("^invoker_pro%s*%-") then
+		return true
+	end
+	return false
+end
+
+function H.upd_read_log_scripts(cheat_dir)
+	local out = {}
+	if not cheat_dir or not io or type(io.open) ~= "function" then
+		return out
+	end
+	local f = io.open(cheat_dir .. "/debug.log", "rb")
+	if not f then
+		return out
+	end
+	local txt = nil
+	if type(f.seek) == "function" then
+		local sz = f:seek("end")
+		if type(sz) == "number" then
+			f:seek("set", math.max(0, sz - 65536))
+			txt = f:read(65536)
+		end
+	end
+	if not txt then
+		txt = f:read("*a")
+	end
+	f:close()
+	if type(txt) ~= "string" or #txt == 0 then
+		return out
+	end
+	local last_pos = nil
+	local from = 1
+	while true do
+		local p = txt:find("loaded userscripts:", from, true)
+		if not p then
+			break
+		end
+		last_pos = p + 19
+		from = last_pos
+	end
+	if not last_pos then
+		return out
+	end
+	local chunk = txt:sub(last_pos)
+	local started = false
+	for raw in chunk:gmatch("([^\r\n]*)[\r\n]?") do
+		local line = raw:gsub("^%s+", ""):gsub("%s+$", "")
+		if line == "" then
+			if started then
+				break
+			end
+		else
+			local valid = line:find("%.lua$") and (not line:find('[/\\:%*%?"<>|]')) and (not line:find("..", 1, true))
+			if not valid then
+				if started then
+					break
+				end
+			else
+				started = true
+				out[#out + 1] = line
+			end
+		end
+	end
+	return out
+end
+
+function H.upd_inspect_file(path, fname)
+	if not path or not io or type(io.open) ~= "function" then
+		return nil
+	end
+	local f = io.open(path, "rb")
+	if not f then
+		return nil
+	end
+	local sz = nil
+	local head_txt, tail_txt = nil, nil
+	if type(f.seek) == "function" then
+		sz = f:seek("end")
+		if type(sz) == "number" then
+			if sz < K.UPD_MIN_BYTES then
+				f:close()
+				return nil
+			end
+			f:seek("set", 0)
+			head_txt = f:read(math.min(sz, 393216))
+			f:seek("set", math.max(0, sz - 128))
+			tail_txt = f:read(128)
+		end
+	end
+	if not head_txt then
+		head_txt = f:read("*a")
+		tail_txt = head_txt and head_txt:sub(-128) or ""
+		sz = head_txt and #head_txt or 0
+	end
+	f:close()
+	if type(head_txt) ~= "string" or #head_txt < K.UPD_MIN_BYTES or type(tail_txt) ~= "string" then
+		return nil
+	end
+	if not head_txt:find("ivp_group_hero", 1, true) then
+		return nil
+	end
+	if not head_txt:find('HERO_NAME%s*=%s*"npc_dota_hero_invoker"') then
+		return nil
+	end
+	if not head_txt:find('DB_KEY%s*=%s*"invoker_pro"') then
+		return nil
+	end
+	if not tail_txt:find("return%s+script%s*$") then
+		return nil
+	end
+	local ver = head_txt:match('\r?\n%s*VERSION%s*=%s*"(v?%d+%.%d+%.%d+)"') or head_txt:match('^%s*VERSION%s*=%s*"(v?%d+%.%d+%.%d+)"')
+	local ver_t = H.upd_parse_ver(ver) or { 0, 0, 0 }
+	return {
+		name = fname,
+		path = path,
+		size = sz,
+		ver = ver or "v0.0.0",
+		ver_t = ver_t,
+		is_canon = (fname:lower() == K.UPD_FILE:lower()),
+	}
+end
+
+function H.upd_scan_files(include_log)
+	local sdir, cdir = H.upd_scripts_dir()
+	if not sdir then
+		return {}
+	end
+	local cands = {}
+	local seen = {}
+	local function add_cand(nm)
+		if type(nm) ~= "string" or nm == "" then
+			return
+		end
+		local low = nm:lower()
+		if not seen[low] then
+			seen[low] = true
+			cands[#cands + 1] = nm
+		end
+	end
+	if include_log and cdir then
+		local logged = H.upd_read_log_scripts(cdir)
+		for i = 1, #logged do
+			add_cand(logged[i])
+		end
+	end
+	add_cand(K.UPD_FILE)
+	for i = 1, 25 do
+		add_cand("invoker_pro (" .. tostring(i) .. ").lua")
+	end
+	for i = 1, 15 do
+		add_cand("invoker_pro(" .. tostring(i) .. ").lua")
+		add_cand("invoker_pro_" .. tostring(i) .. ".lua")
+		add_cand("invoker_pro-" .. tostring(i) .. ".lua")
+	end
+	add_cand("invoker_pro (1) (1).lua")
+	add_cand("invoker_pro (2) (1).lua")
+	add_cand("invoker_pro - Copy.lua")
+	add_cand("invoker_pro - копия.lua")
+	local found = {}
+	for i = 1, #cands do
+		local nm = cands[i]
+		local rec = H.upd_inspect_file(sdir .. "/" .. nm, nm)
+		if rec then
+			found[#found + 1] = rec
+		end
+	end
+	return found
+end
+
+function H.upd_consolidate_files()
+	local sdir = H.upd_scripts_dir()
+	if not sdir then
+		return 0, 0, false
+	end
+	local files = H.upd_scan_files(true)
+	if #files <= 1 then
+		return 0, 0, false
+	end
+	local best = nil
+	local canon = nil
+	local had_prefix_old = false
+	for i = 1, #files do
+		local f = files[i]
+		if f.is_canon then
+			canon = f
+		end
+		if H.upd_ver_cmp(f.ver_t, K.DUP_GUARD_MIN_VER) < 0 then
+			had_prefix_old = true
+		end
+		if not best then
+			best = f
+		else
+			local cmp = H.upd_ver_cmp(f.ver_t, best.ver_t)
+			if cmp > 0 or (cmp == 0 and f.is_canon and not best.is_canon) then
+				best = f
+			end
+		end
+	end
+	local my_ver_t = H.upd_parse_ver(K.VERSION)
+	if not best or (my_ver_t and H.upd_ver_cmp(best.ver_t, my_ver_t) < 0) then
+		return 0, #files, false
+	end
+	local canon_path = sdir .. "/" .. K.UPD_FILE
+	local canon_ok = false
+	if canon and H.upd_ver_cmp(canon.ver_t, best.ver_t) == 0 then
+		local cb = H.upd_read_file(canon.path)
+		if cb and H.upd_validate_script(cb, canon.ver) then
+			canon_ok = true
+			canon_path = canon.path
+		end
+	end
+	if not canon_ok then
+		local src_bytes = H.upd_read_file(best.path)
+		if src_bytes and H.upd_validate_script(src_bytes, best.ver) then
+			if src_bytes:sub(1, 3) == "\239\187\191" then
+				src_bytes = src_bytes:sub(4)
+			end
+			if H.upd_write_file(canon_path, src_bytes) and H.upd_read_file(canon_path) == src_bytes then
+				canon_ok = true
+			end
+		end
+	end
+	if not canon_ok then
+		return 0, #files - 1, false
+	end
+	local canon_low = canon_path:lower()
+	local removed = 0
+	local locked = 0
+	for i = 1, #files do
+		local f = files[i]
+		if f.path:lower() ~= canon_low and not f.is_canon then
+			if os and type(os.remove) == "function" then
+				os.remove(f.path)
+			end
+			if H.upd_read_file(f.path) == nil then
+				removed = removed + 1
+				if Log and type(Log.Write) == "function" then
+					Log.Write("[Better Invoker] Removed duplicate script: " .. f.name .. " (" .. f.ver .. ")")
+				end
+			else
+				locked = locked + 1
+				if Log and type(Log.Write) == "function" then
+					Log.Write("[Better Invoker] Failed to remove duplicate script: " .. f.name)
+				end
+			end
+		end
+	end
+	local need_reload = had_prefix_old or (my_ver_t ~= nil and H.upd_ver_cmp(best.ver_t, my_ver_t) > 0)
+	return removed, locked, need_reload
+end
+
+do
+	local cb_mgr = _G and _G["CallbacksManager"]
+	local load_gen = (type(cb_mgr) == "table" and tonumber(cb_mgr.load_count)) or 0
+	local now_clk = (os and type(os.clock) == "function") and os.clock() or 0
+	local prev = _G and _G["__ivp_inst"] or nil
+	local same_pass = type(prev) == "table" and prev.loaded == false and prev.gen == load_gen and math.abs(now_clk - (prev.at or 0)) < 15.0
+	if same_pass then
+		prev.blocked = (prev.blocked or 0) + 1
+		if Log and type(Log.Write) == "function" then
+			Log.Write("[Better Invoker] Skipped duplicate instance (" .. K.VERSION .. "), primary " .. tostring(prev.ver or "") .. " is already active")
+		end
+		return {}
+	end
+	local scan = _G and _G["__ivp_scan"] or nil
+	local disk_files = nil
+	if type(scan) == "table" and scan.gen == load_gen and math.abs(now_clk - (scan.at or 0)) < 15.0 and type(scan.files) == "table" then
+		disk_files = scan.files
+	else
+		disk_files = H.upd_scan_files(true)
+		if _G then
+			_G["__ivp_scan"] = { gen = load_gen, at = now_clk, files = disk_files }
+		end
+	end
+	local my_ver_t = H.upd_parse_ver(K.VERSION)
+	if my_ver_t and #disk_files >= 2 then
+		for i = 1, #disk_files do
+			local f = disk_files[i]
+			if H.upd_ver_cmp(f.ver_t, my_ver_t) > 0 then
+				if Log and type(Log.Write) == "function" then
+					Log.Write("[Better Invoker] Yielding " .. K.VERSION .. " to newer file " .. f.name .. " (" .. f.ver .. ")")
+				end
+				return {}
+			end
+		end
+	end
+	local prev_menu = Menu and type(Menu.Find) == "function" and Menu.Find("Heroes", "Hero List", "Invoker Pro", "Main Settings", "ivp_group_hero", "ivp_enable") ~= nil
+	if prev_menu and #disk_files >= 2 then
+		local shim_inst = { gen = load_gen, loaded = false, ver = K.VERSION, at = now_clk, cleanup_only = true }
+		if _G then
+			_G["__ivp_inst"] = shim_inst
+		end
+		local shim_done = false
+		local shim_reload_at = nil
+		return {
+			OnScriptsLoaded = function()
+				shim_inst.loaded = true
+				if shim_done then
+					return
+				end
+				shim_done = true
+				if _G then
+					_G["__ivp_scan"] = nil
+				end
+				local removed, locked = H.upd_consolidate_files()
+				if removed > 0 then
+					H.upd_kv_set("dup_cleaned", tostring(removed))
+					local now_ts = (os and type(os.time) == "function") and os.time() or 0
+					local last_ts = tonumber(H.upd_kv_get("dup_reload_at", 0)) or 0
+					if now_ts == 0 or (now_ts - last_ts) >= 60 then
+						shim_reload_at = ((os and type(os.clock) == "function") and os.clock() or 0) + 1.0
+					elseif Render and type(Render.CenteredNotification) == "function" then
+						Render.CenteredNotification(string.format(L("ivp_upd_toast_dedup"), removed), 7.0)
+					end
+				elseif locked > 0 and Render and type(Render.CenteredNotification) == "function" then
+					Render.CenteredNotification(string.format(L("ivp_upd_toast_dedup_lock"), locked), 9.0)
+				end
+			end,
+			OnUpdateEx = function()
+				if not shim_reload_at then
+					return
+				end
+				local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
+				if in_game then
+					return
+				end
+				local clk = (os and type(os.clock) == "function") and os.clock() or 0
+				if clk >= shim_reload_at then
+					shim_reload_at = nil
+					local now_ts = (os and type(os.time) == "function") and os.time() or 0
+					if now_ts > 0 then
+						H.upd_kv_set("dup_reload_at", now_ts)
+					end
+					if Engine and type(Engine.ReloadScriptSystem) == "function" then
+						Engine.ReloadScriptSystem()
+					end
+				end
+			end,
+		}
+	end
+	if _G then
+		_G["__ivp_inst"] = { gen = load_gen, loaded = false, ver = K.VERSION, at = now_clk, cleanup_only = false }
+	end
+end
+
 local ui = {}
 
 do
@@ -3644,6 +4197,10 @@ local state = {
 		auto_shown = nil,
 		path = nil,
 		last_lang = nil,
+		last_mode = nil,
+		checked_latest = false,
+		dup_warn = nil,
+		dup_reload_at = nil,
 		card_open = false,
 		card_mode = "whatsnew",
 		card_opened_at = 0,
@@ -3832,8 +4389,6 @@ local R = {
 	inv_badge_cache = {},
 	inv_badge_cache_at = -1,
 }
-
-local H = {}
 
 local function refresh_disabled()
 	local on = ui.enable:Get()
@@ -22128,133 +22683,27 @@ function H.reset_match_state()
 	R.topbar_rects_at = 0
 end
 
-function H.upd_parse_ver(s)
-	local t = tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")
-	local a, b, c = t:match("^v?(%d+)%.(%d+)%.(%d+)$")
-	if not a then
-		return nil
-	end
-	return { tonumber(a), tonumber(b), tonumber(c) }
-end
-
-function H.upd_ver_cmp(va, vb)
-	if not va or not vb then return nil end
-	for i = 1, 3 do
-		if va[i] < vb[i] then return -1 end
-		if va[i] > vb[i] then return 1 end
-	end
-	return 0
-end
-
 function H.upd_script_path()
-	if state.upd.path then
-		return state.upd.path
-	end
-	local p = nil
+	local sdir = H.upd_scripts_dir()
 	if debug and type(debug.getinfo) == "function" then
 		local info = debug.getinfo(1, "S")
 		local src = info and info.source
 		if type(src) == "string" and src:sub(1, 1) == "@" then
 			local cand = src:sub(2):gsub("\\", "/")
-			if cand ~= "" and cand:find("%.lua$") and H.upd_read_file(cand) ~= nil then
-				p = cand
+			local base = cand:match("([^/]+)$")
+			if cand ~= "" and cand:find("%.lua$") and base and not H.upd_is_browser_dup_name(base) and H.upd_read_file(cand) ~= nil then
+				return cand
 			end
 		end
 	end
-	if not p and Engine and type(Engine.GetCheatDirectory) == "function" then
-		local dir = tostring(Engine.GetCheatDirectory() or ""):gsub("\\", "/"):gsub("/+$", "")
-		if dir ~= "" then
-			local cand = dir .. "/scripts/" .. K.UPD_FILE
-			if cand:find("%.lua$") and H.upd_read_file(cand) ~= nil then
-				p = cand
-			end
-		end
+	local files = H.upd_scan_files(true)
+	if #files == 1 and not H.upd_is_browser_dup_name(files[1].name) then
+		return files[1].path
 	end
-	if p and p ~= "" then
-		state.upd.path = p
+	if sdir then
+		return sdir .. "/" .. K.UPD_FILE
 	end
-	return p
-end
-
-function H.upd_read_file(path)
-	if not path or not io or type(io.open) ~= "function" then
-		return nil
-	end
-	local f = io.open(path, "rb")
-	if not f then
-		return nil
-	end
-	local data = f:read("*a")
-	f:close()
-	return data
-end
-
-function H.upd_write_file(path, content)
-	if not path or type(content) ~= "string" or not io or type(io.open) ~= "function" then
-		return false
-	end
-	local orig = H.upd_read_file(path)
-	local bak = path .. ".backup"
-	local tmp = path .. ".tmp"
-	if orig and #orig > 0 then
-		local fb = io.open(bak, "wb")
-		if not fb then
-			return false
-		end
-		local ok_bw = fb:write(orig)
-		local ok_bf = fb:flush()
-		local ok_bc = fb:close()
-		if not ok_bw or ok_bf == false or ok_bc == false or H.upd_read_file(bak) ~= orig then
-			return false
-		end
-	end
-	local ft = io.open(tmp, "wb")
-	if not ft then
-		return false
-	end
-	local ok_tw = ft:write(content)
-	local ok_tf = ft:flush()
-	local ok_tc = ft:close()
-	local verify = H.upd_read_file(tmp)
-	if not ok_tw or ok_tf == false or ok_tc == false or verify ~= content then
-		if os and type(os.remove) == "function" then
-			os.remove(tmp)
-		end
-		return false
-	end
-	if os and type(os.remove) == "function" and type(os.rename) == "function" then
-		local ok_ren = os.rename(tmp, path)
-		if not ok_ren then
-			os.remove(path)
-			ok_ren = os.rename(tmp, path)
-		end
-		if ok_ren and H.upd_read_file(path) == content then
-			return true
-		end
-		if orig then
-			if not os.rename(bak, path) then
-				local fr = io.open(path, "wb")
-				if fr then
-					fr:write(orig)
-					fr:flush()
-					fr:close()
-				end
-			end
-		end
-		os.remove(tmp)
-		return false
-	end
-	local fw = io.open(path, "wb")
-	if not fw then
-		return false
-	end
-	local ok_fw = fw:write(content)
-	local ok_ff = fw:flush()
-	local ok_fc = fw:close()
-	if not ok_fw or ok_ff == false or ok_fc == false then
-		return false
-	end
-	return H.upd_read_file(path) == content
+	return nil
 end
 
 function H.upd_refresh_ui()
@@ -22265,7 +22714,15 @@ function H.upd_refresh_ui()
 	local st = u.st
 	local cur = K.VERSION
 	local lat = u.latest or cur
-	local text = string.format(L("ivp_upd_st_idle"), cur)
+	local mode = ui.upd_mode and ui.upd_mode:Get() or 0
+	local text = cur
+	if (u.dup_warn or 0) > 0 then
+		text = string.format(L("ivp_upd_st_dup"), cur, u.dup_warn)
+	elseif u.checked_latest then
+		text = string.format(L("ivp_upd_st_idle"), cur)
+	elseif mode == 2 then
+		text = string.format(L("ivp_upd_st_off"), cur)
+	end
 	if st == "checking" then
 		text = string.format(L("ivp_upd_st_checking"), cur)
 	elseif st == "downloading" then
@@ -22280,10 +22737,11 @@ function H.upd_refresh_ui()
 		text = string.format(L("ivp_upd_st_nowrite"), lat)
 	end
 	u.last_lang = localization.GetLanguage()
+	u.last_mode = mode
 	ui.upd_status:ForceLocalization(text)
 	ui.upd_status:Name(text)
 	if ui.upd_reload then
-		ui.upd_reload:Visible(u.pending_reload == true)
+		ui.upd_reload:Visible(u.pending_reload == true or u.dup_reload_at ~= nil)
 	end
 end
 
@@ -22486,34 +22944,6 @@ function H.upd_sections_for_card()
 	return { { ver = K.VERSION, items = H.upd_notes_for_card() } }
 end
 
-function H.upd_validate_script(body, target_ver)
-	if type(body) ~= "string" or #body < K.UPD_MIN_BYTES then
-		return false
-	end
-	if body:sub(1, 3) == "\239\187\191" then
-		body = body:sub(4)
-	end
-	if body:find("^%s*<") then
-		return false
-	end
-	local rv = body:match('^%s*VERSION%s*=%s*"([^"]+)"') or body:match('\r?\n%s*VERSION%s*=%s*"([^"]+)"')
-	local rv_t = H.upd_parse_ver(rv)
-	local tv_t = H.upd_parse_ver(target_ver)
-	if not rv_t or not tv_t or H.upd_ver_cmp(rv_t, tv_t) ~= 0 then
-		return false
-	end
-	if not body:find("return%s+script%s*$") then
-		return false
-	end
-	if type(load) == "function" then
-		local chunk = load(body, "invoker_pro_upd", "t")
-		if not chunk then
-			return false
-		end
-	end
-	return true
-end
-
 function H.upd_install(target_ver, manual)
 	local u = state.upd
 	if u.st == "downloading" and (os.clock() - (u.busy_since or 0)) <= 125 then
@@ -22545,15 +22975,26 @@ function H.upd_install(target_ver, manual)
 			body = body:sub(4)
 		end
 		local path = H.upd_script_path()
-		if not path or not H.upd_write_file(path, body) then
+		if not path or not H.upd_write_file(path, body) or H.upd_read_file(path) ~= body then
 			u.st = "nowrite"
 			u.err = "write"
 			H.upd_refresh_ui()
 			return
 		end
-		if Config and type(Config.WriteString) == "function" then
-			Config.WriteString("invoker_pro", "upd_post_ver", target_ver)
+		local path_low = path:lower()
+		local all_files = H.upd_scan_files(true)
+		for i = 1, #all_files do
+			local f = all_files[i]
+			if f.path:lower() ~= path_low then
+				if os and type(os.remove) == "function" then
+					os.remove(f.path)
+				end
+				if H.upd_read_file(f.path) == nil and Log and type(Log.Write) == "function" then
+					Log.Write("[Better Invoker] Cleaned duplicate after update: " .. f.name)
+				end
+			end
 		end
+		H.upd_kv_set("upd_post_ver", target_ver)
 		u.st = "ready"
 		u.pending_reload = true
 		local in_game_now = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
@@ -22614,6 +23055,7 @@ function H.upd_check(manual)
 		end
 		local rv = string.format("v%d.%d.%d", rv_t[1], rv_t[2], rv_t[3])
 		if H.upd_ver_cmp(rv_t, cv_t) <= 0 then
+			u.checked_latest = true
 			u.st = u.pending_reload and "ready" or "idle"
 			H.upd_refresh_ui()
 			if manual and not u.pending_reload and Render and type(Render.CenteredNotification) == "function" then
@@ -22634,7 +23076,7 @@ function H.upd_check(manual)
 				return
 			end
 			u.remote_notes = notes
-			local skip_ver = (Config and type(Config.ReadString) == "function") and Config.ReadString("invoker_pro", "upd_skip_ver", "") or ""
+			local skip_ver = tostring(H.upd_kv_get("upd_skip_ver", "") or "")
 			local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
 			if manual or ((not in_game) and rv ~= skip_ver and u.auto_shown ~= rv) then
 				u.auto_shown = rv
@@ -22651,6 +23093,44 @@ function H.upd_check(manual)
 	end)
 end
 
+function H.upd_dedup_on_load()
+	local inst = _G and _G["__ivp_inst"] or nil
+	if type(inst) == "table" then
+		inst.loaded = true
+	end
+	if _G then
+		_G["__ivp_scan"] = nil
+	end
+	local u = state.upd
+	local removed, locked, need_reload = H.upd_consolidate_files()
+	u.dup_warn = (locked > 0) and locked or nil
+	if locked > 0 and Render and type(Render.CenteredNotification) == "function" then
+		Render.CenteredNotification(string.format(L("ivp_upd_toast_dedup_lock"), locked), 9.0)
+	end
+	if removed > 0 then
+		if need_reload then
+			H.upd_kv_set("dup_cleaned", tostring(removed))
+			local now_ts = (os and type(os.time) == "function") and os.time() or 0
+			local last_ts = tonumber(H.upd_kv_get("dup_reload_at", 0)) or 0
+			if now_ts == 0 or (now_ts - last_ts) >= 60 then
+				u.dup_reload_at = os.clock() + 1.0
+				u.pending_reload = true
+			elseif Render and type(Render.CenteredNotification) == "function" then
+				Render.CenteredNotification(string.format(L("ivp_upd_toast_dedup"), removed), 7.0)
+			end
+		elseif Render and type(Render.CenteredNotification) == "function" then
+			Render.CenteredNotification(string.format(L("ivp_upd_toast_dedup"), removed), 7.0)
+		end
+	end
+	local prev_cleaned = tonumber(H.upd_kv_get("dup_cleaned", "")) or 0
+	if prev_cleaned > 0 and not u.dup_reload_at then
+		H.upd_kv_set("dup_cleaned", nil)
+		if Render and type(Render.CenteredNotification) == "function" then
+			Render.CenteredNotification(string.format(L("ivp_upd_toast_dedup"), prev_cleaned), 7.0)
+		end
+	end
+end
+
 function H.upd_tick()
 	local u = state.upd
 	local clk = os.clock()
@@ -22659,17 +23139,29 @@ function H.upd_tick()
 	end
 	u.last_tick = clk
 	local lang = localization.GetLanguage()
-	if u.last_lang ~= lang then
+	local cur_mode_ui = ui.upd_mode and ui.upd_mode:Get() or 0
+	if u.last_lang ~= lang or u.last_mode ~= cur_mode_ui then
 		H.upd_refresh_ui()
 	end
 	local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
 	if (not u.post_checked) and not in_game then
 		u.post_checked = true
-		local pv = (Config and type(Config.ReadString) == "function") and Config.ReadString("invoker_pro", "upd_post_ver", "") or ""
+		local pv = tostring(H.upd_kv_get("upd_post_ver", "") or "")
 		if pv == K.VERSION then
-			Config.WriteString("invoker_pro", "upd_post_ver", "")
+			H.upd_kv_set("upd_post_ver", nil)
 			H.upd_open_card("done")
 		end
+	end
+	if u.dup_reload_at and clk >= u.dup_reload_at and not in_game then
+		u.dup_reload_at = nil
+		local now_ts = (os and type(os.time) == "function") and os.time() or 0
+		if now_ts > 0 then
+			H.upd_kv_set("dup_reload_at", now_ts)
+		end
+		if Engine and type(Engine.ReloadScriptSystem) == "function" then
+			Engine.ReloadScriptSystem()
+		end
+		return
 	end
 	if u.pending_reload and u.reload_at and clk >= u.reload_at then
 		if (not in_game) or u.force_reload then
@@ -22680,8 +23172,7 @@ function H.upd_tick()
 			return
 		end
 	end
-	local mode = ui.upd_mode and ui.upd_mode:Get() or 0
-	if mode == 2 then
+	if cur_mode_ui == 2 then
 		return
 	end
 	if u.first then
@@ -23029,8 +23520,8 @@ function H.upd_on_key(data)
 					if b.id == "close" or b.id == "later" or b.id == "ok" then
 						u.card_open = false
 					elseif b.id == "skip" then
-						if u.latest and Config and type(Config.WriteString) == "function" then
-							Config.WriteString("invoker_pro", "upd_skip_ver", u.latest)
+						if u.latest then
+							H.upd_kv_set("upd_skip_ver", u.latest)
 						end
 						u.card_open = false
 					elseif b.id == "update" then
@@ -23092,6 +23583,7 @@ function script.OnScriptsLoaded()
 	H.load_presets()
 	H.load_ss_filter_prefs()
 	H.load_full_presets()
+	H.upd_dedup_on_load()
 	H.upd_refresh_ui()
 end
 
