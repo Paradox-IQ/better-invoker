@@ -1750,16 +1750,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.13",
+	VERSION = "v3.1.14",
 	CHANGELOG = {
 		ru = {
-			"Исправлен каст EMP в Хускара и цели без маны: Динамическое комбо, слотовые комбо, Smart Precast, оценка урона и каст готовых спеллов из D/F больше не тратят EMP на Хускара и цели с нулевой маной (даже с высоким Wex или Shard), если рядом в радиусе EMP нет других врагов с маной",
+			"Уточнена логика EMP против Хускара и целей без маны: в слотовых комбо EMP всегда кастуется как задано в слоте, а в Динамическом комбо при тимфайте рядом с врагами с маной EMP кастуется и наводится прямо на врагов с маной в радиусе взрыва (в соло-Хускара в динамике по-прежнему не тратится)",
 		},
 		en = {
-			"Fixed casting EMP on Huskar and manaless/zero-mana targets: Dynamic combo, custom slots, Smart Precast, damage estimation, and cast-crafted fallback no longer waste EMP on Huskar or 0-mana targets (even with high Wex or Aghanim's Shard) unless another nearby enemy hero in EMP AoE has mana",
+			"Refined EMP vs Huskar / manaless targets: Custom combo slots now always cast EMP as configured, while Dynamic combo casts EMP during teamfights when mana-using enemies are nearby and aims EMP directly onto those mana targets/clusters (still never wastes EMP on solo Huskar in Dynamic)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.14",
+			ru = {
+				"Уточнена логика EMP против Хускара и целей без маны: в слотовых комбо EMP всегда кастуется как задано в слоте, а в Динамическом комбо при тимфайте рядом с врагами с маной EMP кастуется и наводится прямо на врагов с маной в радиусе взрыва (в соло-Хускара в динамике по-прежнему не тратится)",
+			},
+			en = {
+				"Refined EMP vs Huskar / manaless targets: Custom combo slots now always cast EMP as configured, while Dynamic combo casts EMP during teamfights when mana-using enemies are nearby and aims EMP directly onto those mana targets/clusters (still never wastes EMP on solo Huskar in Dynamic)",
+			},
+		},
 		{
 			ver = "v3.1.13",
 			ru = {
@@ -10424,6 +10433,25 @@ function H.aim_for_action(me, id, target, locked_point, now)
 		return H.cluster_aim(me, target, p, 200, nil, false, true), nil
 	elseif id == "emp" then
 		local d = H.action_delay(me, "emp", 0) + lat
+		if H.target_is_manaless(target) then
+			local mh = H.emp_find_mana_target(me, target, tr, now)
+			if mh then
+				local p_m = H.predict_enemy_pos(mh, d, now) or Entity.GetAbsOrigin(mh)
+				if p_m then
+					p_m = H.cluster_aim(me, mh, p_m, 360)
+					local emp_ab = NPC.GetAbility(me, "invoker_emp")
+					local emp_r = H.spell_cast_range(me, emp_ab, K.SPELLS.emp, "emp")
+					local mx_d = math.max(500, emp_r - 15)
+					local dx_e, dy_e, de_e = H.norm2d(p_m.x - mp.x, p_m.y - mp.y)
+					if de_e > mx_d then
+						local cx_e = mp.x + dx_e * mx_d
+						local cy_e = mp.y + dy_e * mx_d
+						p_m = Vector(cx_e, cy_e, H.ground_z(cx_e, cy_e, p_m.z))
+					end
+					return p_m, nil
+				end
+			end
+		end
 		local p = H.predict_enemy_pos(target, d, now) or tp
 		return H.cluster_aim(me, target, p, 360), nil
 	elseif id == "sun_strike" then
@@ -11741,6 +11769,9 @@ end
 function H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now)
 	if not target or not tr then return false end
 	if not H.emp_has_value(me, target, tr, lv, now) then return false end
+	if H.target_is_manaless(target) and H.emp_find_mana_target(me, target, tr, now) ~= nil then
+		return true
+	end
 	if ctrl_rem >= 0.70 or tr.ice_walled or tr.cold_snapped or (tr.ms and tr.ms <= 265) then return true end
 	if tr.channel_tp or tr.channel_spell then return true end
 	local tp = H.target_pos(target, tr)
@@ -12210,10 +12241,8 @@ function H.pick_smart_slot_item(me, target, sl, start_idx, now)
 			local ab = K.SPELLS.emp and select(1, H.get_action_entity(me, "emp"))
 			if ab and H.can_cast_action(me, "emp", true) and H.is_invoked(me, K.SPELLS.emp.ability) then
 				local tr_e = state.enemies[target]
-				local lv_e = state.orb_lv or H.orb_levels(me)
-				local emp_skip_ml = H.target_is_manaless(target) and not H.emp_has_value(me, target, tr_e, lv_e, now)
 				local air_e = tr_e and math.max(math.max(0, (tr_e.cyclone_end or 0) - now), math.max(0, (tr_e.landing_end or 0) - now)) or 0
-				if not emp_skip_ml and air_e >= 2.85 then
+				if air_e >= 2.85 then
 					defer_hammer = true
 				end
 			end
@@ -12435,6 +12464,46 @@ function H.target_is_manaless(u)
 	return false
 end
 
+function H.emp_find_mana_target(me, target, tr, now)
+	local tp = target and H.target_pos(target, tr)
+	if not tp then return nil end
+	local mp = Entity.GetAbsOrigin(me)
+	local emp_ab = NPC.GetAbility(me, "invoker_emp")
+	local emp_r = H.spell_cast_range(me, emp_ab, K.SPELLS.emp, "emp")
+	local t_now = now or GameRules.GetGameTime()
+	local my_team = Entity.GetTeamNum(me)
+	local best_h, best_score = nil, -1
+	for _, h in ipairs(Heroes.GetAll()) do
+		if h ~= me and h ~= target and Entity.GetTeamNum(h) ~= my_team
+			and not Entity.IsDormant(h) and not NPC.IsIllusion(h)
+			and H.is_target_eligible(h, me) and not H.target_is_manaless(h)
+		then
+			local hm = NPC.GetMana(h) or 0
+			if hm >= 150 then
+				local hp = Entity.GetAbsOrigin(h)
+				if hp then
+					local htr = state.enemies[h]
+					local imm = htr and htr.immune and not (htr.bkb_end and (htr.bkb_end - t_now) <= 3.05)
+					if not imm then
+						local h_locked = htr ~= nil and ((htr.disable_end or 0) > t_now + 0.35 or (htr.cyclone_end or 0) > t_now or htr.ice_walled == true)
+						local max_tp_d = h_locked and 620 or 540
+						local d_tp = H.dist2d(tp, hp)
+						local d_mp = mp and H.dist2d(mp, hp) or 0
+						if d_tp <= max_tp_d and d_mp <= emp_r + 220 then
+							local sc = hm - d_tp * 0.4 + (h_locked and 300 or 0)
+							if sc > best_score then
+								best_score = sc
+								best_h = h
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return best_h
+end
+
 function H.emp_has_value(me, target, tr, lv, now)
 	local manaless = target ~= nil and H.target_is_manaless(target)
 	if not manaless then
@@ -12446,19 +12515,7 @@ function H.emp_has_value(me, target, tr, lv, now)
 			return true
 		end
 	end
-	local tp = target and H.target_pos(target, tr)
-	if tp then
-		local my_team = Entity.GetTeamNum(me)
-		for _, h in ipairs(Heroes.GetAll()) do
-			if h ~= me and h ~= target and Entity.GetTeamNum(h) ~= my_team and not Entity.IsDormant(h) and not NPC.IsIllusion(h) and H.is_target_eligible(h, me) and not H.target_is_manaless(h) then
-				local hp = Entity.GetAbsOrigin(h)
-				if hp and H.dist2d(tp, hp) <= 650 and (NPC.GetMana(h) or 0) >= 150 then
-					return true
-				end
-			end
-		end
-	end
-	return false
+	return H.emp_find_mana_target(me, target, tr, now) ~= nil
 end
 
 function H.pick_air_landing_item(me, target, dist, tr, now, explicit_skip)
@@ -14539,8 +14596,6 @@ function H.tick_combo(me, target, is_cursor, now)
 					elseif def.target == "enemy" and target and state.enemies[target] and state.enemies[target].dormant then
 						state.wave.idx = state.wave.idx + 1
 					elseif state.wave.timed and cand == "sun_strike" and not is_cursor and target and H.should_skip_ss_after_tornado_miss(target, state.enemies[target], now) then
-						state.wave.idx = state.wave.idx + 1
-					elseif cand == "emp" and not is_cursor and target and H.target_is_manaless(target) and not H.emp_has_value(me, target, state.enemies[target], lv, now) then
 						state.wave.idx = state.wave.idx + 1
 					elseif cand == "tornado" and not is_cursor and target and ui.smart_tornado:Get() and state.enemies[target] then
 						local tp_t = H.target_pos(target, state.enemies[target])

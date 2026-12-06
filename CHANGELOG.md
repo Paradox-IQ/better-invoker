@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.1.14
+
+### Русский
+- Уточнена логика EMP против Хускара и целей без маны: в слотовых комбо EMP всегда кастуется как задано в слоте, а в Динамическом комбо при тимфайте рядом с врагами с маной EMP кастуется и наводится прямо на врагов с маной в радиусе взрыва (в соло-Хускара в динамике по-прежнему не тратится)
+
+### English
+- Refined EMP vs Huskar / manaless targets: Custom combo slots now always cast EMP as configured, while Dynamic combo casts EMP during teamfights when mana-using enemies are nearby and aims EMP directly onto those mana targets/clusters (still never wastes EMP on solo Huskar in Dynamic)
+
 ## v3.1.13
 
 ### Русский

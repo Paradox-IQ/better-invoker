@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.1.13** (`1009494` bytes, SHA-256 `33293792C050`)
+Latest Version: **v3.1.14** (`1011886` bytes, SHA-256 `5895606C20FE`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,10 +29,10 @@ Latest Version: **v3.1.13** (`1009494` bytes, SHA-256 `33293792C050`)
 
 ---
 
-## What's New in v3.1.13 / Что нового в v3.1.13
+## What's New in v3.1.14 / Что нового в v3.1.14
 
 ### Русский
-- Исправлен каст EMP в Хускара и цели без маны: Динамическое комбо, слотовые комбо, Smart Precast, оценка урона и каст готовых спеллов из D/F больше не тратят EMP на Хускара и цели с нулевой маной (даже с высоким Wex или Shard), если рядом в радиусе EMP нет других врагов с маной
+- Уточнена логика EMP против Хускара и целей без маны: в слотовых комбо EMP всегда кастуется как задано в слоте, а в Динамическом комбо при тимфайте рядом с врагами с маной EMP кастуется и наводится прямо на врагов с маной в радиусе взрыва (в соло-Хускара в динамике по-прежнему не тратится)
 
 ### English
-- Fixed casting EMP on Huskar and manaless/zero-mana targets: Dynamic combo, custom slots, Smart Precast, damage estimation, and cast-crafted fallback no longer waste EMP on Huskar or 0-mana targets (even with high Wex or Aghanim's Shard) unless another nearby enemy hero in EMP AoE has mana
+- Refined EMP vs Huskar / manaless targets: Custom combo slots now always cast EMP as configured, while Dynamic combo casts EMP during teamfights when mana-using enemies are nearby and aims EMP directly onto those mana targets/clusters (still never wastes EMP on solo Huskar in Dynamic)

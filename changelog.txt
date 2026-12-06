@@ -1,5 +1,5 @@
-[v3.1.13]
+[v3.1.14]
 ru:
-- Исправлен каст EMP в Хускара и цели без маны: Динамическое комбо, слотовые комбо, Smart Precast, оценка урона и каст готовых спеллов из D/F больше не тратят EMP на Хускара и цели с нулевой маной (даже с высоким Wex или Shard), если рядом в радиусе EMP нет других врагов с маной
+- Уточнена логика EMP против Хускара и целей без маны: в слотовых комбо EMP всегда кастуется как задано в слоте, а в Динамическом комбо при тимфайте рядом с врагами с маной EMP кастуется и наводится прямо на врагов с маной в радиусе взрыва (в соло-Хускара в динамике по-прежнему не тратится)
 en:
-- Fixed casting EMP on Huskar and manaless/zero-mana targets: Dynamic combo, custom slots, Smart Precast, damage estimation, and cast-crafted fallback no longer waste EMP on Huskar or 0-mana targets (even with high Wex or Aghanim's Shard) unless another nearby enemy hero in EMP AoE has mana
+- Refined EMP vs Huskar / manaless targets: Custom combo slots now always cast EMP as configured, while Dynamic combo casts EMP during teamfights when mana-using enemies are nearby and aims EMP directly onto those mana targets/clusters (still never wastes EMP on solo Huskar in Dynamic)
