@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.1.9
+
+### Русский
+- Синхронизация фонового OnUpdate с тиком сервера Dota 2 (30 Гц): тяжелые проверки врагов, Авто-SS и фоновых помощников больше не гоняются вхолостую по 3-8 раз на один и тот же серверный тик, при этом бинды, активное комбо, Invoke и Cast Guard остаются на полной частоте кадров без задержек
+- Ускорение авто-прерывания, нейтральных сейвов и трекера врагов: в Auto Interrupt проверка союзных ульт теперь идет только при реальном TP/ченнеле врага, в нейтральных сейвах кэшируется наличие активной защитной нейтралки до скана героев, убраны лишние аллокации таблиц в enemy_hp_mem и расширен запас радиуса ss_split_count (195 -> 240) для перепадов высот
+- Облегчение OnDraw и HUD-панелей: вдвое меньше треугольников и проекций WorldToScreen в визуализаторе двойных кемпов, O(1) поиск способностей и кэш смещения HP-бара над головой, кэш кулдаунов панели спеллов (0.05с) и бейджей инвентаря (0.08с с мгновенным обновлением по клику/смене слота)
+
+### English
+- Synced background OnUpdate loops with Dota 2's 30 Hz server tick: enemy tracking, Auto-SS, and background assists no longer run redundantly 3-8x on the same server tick, while keybinds, active combos, Invoke, and Cast Guard remain at full frame rate with zero added latency
+- Faster Auto-Interrupt, neutral saves & enemy tracker: Auto-Interrupt now checks ally teamfight locks only when an enemy is actually channeling/TPing, neutral saves cache owned defensive neutrals before scanning heroes, enemy_hp_mem updates in place with less GC churn, and ss_split_count widens its InRadius pre-filter (195 -> 240) for cliff elevation safety
+- Lighter OnDraw & HUD panels: halved WorldToScreen projections and triangles in the Double-Camp Visualizer, O(1) ability-to-spell lookup and cached overhead HP-bar offset, 0.05s spell bar cooldown cache, and 0.08s inventory badge cache with instant invalidation on click or inventory change
+
 ## v3.1.8
 
 ### Русский

@@ -1742,20 +1742,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.8",
+	VERSION = "v3.1.9",
 	CHANGELOG = {
 		ru = {
-			"Оптимизация FPS в Авто Sun Strike: кэширование позиций фонтанов 1 раз за матч, перевод подсчета сплита урона (ss_split_count) с полного NPCs.GetAll() на локальный NPCs.InRadius, ранний выход по контролю и летальному урону до тяжелых проверок сетки и союзников, фильтрация Рошана/Торментора по флагам",
-			"Оптимизация FPS в визуалах и рендере: кэширование расчетов ассистента Sun Strike (индикатор HP и круг предикта) на 0.08с с отключением тяжелого поиска пути GridNav.BuildPath в OnDraw, отсечение внеэкранных колец и кемпов до проекции WorldToScreen, кэширование всех Render.TextSize и редкий опрос Panorama HUD",
-			"Оптимизация OnUpdate и частиц: ленивый разбор модификаторов врагов без лишних вызовов API на пассивных баффах, пропуск скана Spirit Bear при отсутствии вражеского Lone Druid, кэш способностей врагов, перевод проверки блинка PA/Riki/Marci на NPCs.InRadius, ускорение кэша строений/саммонов и мгновенный выход колбэков частиц без FFI",
+			"Синхронизация фонового OnUpdate с тиком сервера Dota 2 (30 Гц): тяжелые проверки врагов, Авто-SS и фоновых помощников больше не гоняются вхолостую по 3-8 раз на один и тот же серверный тик, при этом бинды, активное комбо, Invoke и Cast Guard остаются на полной частоте кадров без задержек",
+			"Ускорение авто-прерывания, нейтральных сейвов и трекера врагов: в Auto Interrupt проверка союзных ульт теперь идет только при реальном TP/ченнеле врага, в нейтральных сейвах кэшируется наличие активной защитной нейтралки до скана героев, убраны лишние аллокации таблиц в enemy_hp_mem и расширен запас радиуса ss_split_count (195 -> 240) для перепадов высот",
+			"Облегчение OnDraw и HUD-панелей: вдвое меньше треугольников и проекций WorldToScreen в визуализаторе двойных кемпов, O(1) поиск способностей и кэш смещения HP-бара над головой, кэш кулдаунов панели спеллов (0.05с) и бейджей инвентаря (0.08с с мгновенным обновлением по клику/смене слота)",
 		},
 		en = {
-			"Auto Sun Strike FPS optimization: caches fountain coordinates once per match, replaces full-map NPCs.GetAll() in ss_split_count with local NPCs.InRadius, short-circuits control and moving lethal branches before split/overkill/pathing work, and filters Roshan/Tormentor via native unit flags",
-			"Visuals & render FPS optimization: caches Sun Strike visual assistant math (HP badge & prediction ring) at 0.08s and disables heavy GridNav.BuildPath detours during OnDraw, culls off-screen rings and farm spots before WorldToScreen projection, caches all Render.TextSize calls, and relaxes Panorama HUD rect polling",
-			"OnUpdate & particle callback optimization: lazy modifier ability/caster resolution skipping passive buffs, skips Spirit Bear map scans when no enemy Lone Druid is present, caches enemy Counterspell/Teleportation ability lookups, switches PA/Riki/Marci blink target scan to NPCs.InRadius, speeds up structure/summon scans, and adds zero-FFI fast exits to particle callbacks",
+			"Synced background OnUpdate loops with Dota 2's 30 Hz server tick: enemy tracking, Auto-SS, and background assists no longer run redundantly 3-8x on the same server tick, while keybinds, active combos, Invoke, and Cast Guard remain at full frame rate with zero added latency",
+			"Faster Auto-Interrupt, neutral saves & enemy tracker: Auto-Interrupt now checks ally teamfight locks only when an enemy is actually channeling/TPing, neutral saves cache owned defensive neutrals before scanning heroes, enemy_hp_mem updates in place with less GC churn, and ss_split_count widens its InRadius pre-filter (195 -> 240) for cliff elevation safety",
+			"Lighter OnDraw & HUD panels: halved WorldToScreen projections and triangles in the Double-Camp Visualizer, O(1) ability-to-spell lookup and cached overhead HP-bar offset, 0.05s spell bar cooldown cache, and 0.08s inventory badge cache with instant invalidation on click or inventory change",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.9",
+			ru = {
+				"Синхронизация фонового OnUpdate с тиком сервера Dota 2 (30 Гц): тяжелые проверки врагов, Авто-SS и фоновых помощников больше не гоняются вхолостую по 3-8 раз на один и тот же серверный тик, при этом бинды, активное комбо, Invoke и Cast Guard остаются на полной частоте кадров без задержек",
+				"Ускорение авто-прерывания, нейтральных сейвов и трекера врагов: в Auto Interrupt проверка союзных ульт теперь идет только при реальном TP/ченнеле врага, в нейтральных сейвах кэшируется наличие активной защитной нейтралки до скана героев, убраны лишние аллокации таблиц в enemy_hp_mem и расширен запас радиуса ss_split_count (195 -> 240) для перепадов высот",
+				"Облегчение OnDraw и HUD-панелей: вдвое меньше треугольников и проекций WorldToScreen в визуализаторе двойных кемпов, O(1) поиск способностей и кэш смещения HP-бара над головой, кэш кулдаунов панели спеллов (0.05с) и бейджей инвентаря (0.08с с мгновенным обновлением по клику/смене слота)",
+			},
+			en = {
+				"Synced background OnUpdate loops with Dota 2's 30 Hz server tick: enemy tracking, Auto-SS, and background assists no longer run redundantly 3-8x on the same server tick, while keybinds, active combos, Invoke, and Cast Guard remain at full frame rate with zero added latency",
+				"Faster Auto-Interrupt, neutral saves & enemy tracker: Auto-Interrupt now checks ally teamfight locks only when an enemy is actually channeling/TPing, neutral saves cache owned defensive neutrals before scanning heroes, enemy_hp_mem updates in place with less GC churn, and ss_split_count widens its InRadius pre-filter (195 -> 240) for cliff elevation safety",
+				"Lighter OnDraw & HUD panels: halved WorldToScreen projections and triangles in the Double-Camp Visualizer, O(1) ability-to-spell lookup and cached overhead HP-bar offset, 0.05s spell bar cooldown cache, and 0.08s inventory badge cache with instant invalidation on click or inventory change",
+			},
+		},
 		{
 			ver = "v3.1.8",
 			ru = {
@@ -3775,6 +3788,10 @@ local state = {
 	fountain_cache = nil,
 	farm_sig_at = -1,
 	has_enemy_ld = false,
+	last_sim_tick = nil,
+	last_sim_now = nil,
+	owned_neu_def_at = -1,
+	owned_neu_def_list = nil,
 	status_key = "ivp_st_idle",
 	status_detail = "",
 }
@@ -3807,6 +3824,13 @@ local R = {
 	ss_assist_cd = 99,
 	ss_ring_20 = nil,
 	ss_ring_12 = nil,
+	ab_to_spell = nil,
+	me_hbo_ent = nil,
+	me_hbo = 210,
+	bar_cd_cache = {},
+	bar_cd_cache_at = -1,
+	inv_badge_cache = {},
+	inv_badge_cache_at = -1,
 }
 
 local H = {}
@@ -7276,6 +7300,7 @@ function H.toggle_hud_item(id, kind)
 			ui.neutral_off:Set(def.menu, nv)
 		end
 	elseif kind == "neu_def" then
+		state.owned_neu_def_at = -1
 		if not ui.neutrals_enable:Get() then
 			ui.neutrals_enable:Set(true)
 			ui.neutral_def:Set(def.menu, true)
@@ -7300,6 +7325,7 @@ function H.toggle_hud_item(id, kind)
 			ui.items:Set(def.menu, nv)
 		end
 	end
+	R.inv_badge_cache_at = -1
 	H.log("toggled HUD item " .. tostring(id))
 end
 
@@ -8132,18 +8158,25 @@ function H.update_enemies(me, now)
 				tr.fog_escaped = false
 			end
 			if not NPC.IsIllusion(h) then
-				local bar_m = NPC.GetBarriers and NPC.GetBarriers(h) or nil
-				local b_all_m = (bar_m and bar_m.all and bar_m.all.current) or 0
-				local reg_m = (NPC.GetHealthRegen and NPC.GetHealthRegen(h)) or 0
-				state.enemy_hp_mem[h] = {
-					hp = Entity.GetHealth(h),
-					max_hp = math.max(1, Entity.GetMaxHealth(h)),
-					regen = math.max(0, reg_m),
-					barrier = math.max(0, b_all_m),
-					pos = H.copy_vec(pos),
-					at = now,
-					in_fountain = NPC.HasModifier(h, "modifier_fountain_aura_buff") == true,
-				}
+				local mem = state.enemy_hp_mem[h]
+				if not mem then
+					mem = { pos = H.copy_vec(pos), meta_at = -1 }
+					state.enemy_hp_mem[h] = mem
+				else
+					mem.pos.x, mem.pos.y, mem.pos.z = pos.x, pos.y, pos.z
+				end
+				mem.hp = Entity.GetHealth(h)
+				mem.max_hp = math.max(1, Entity.GetMaxHealth(h))
+				mem.at = now
+				if (not mem.meta_at) or mem.meta_at < 0 or (now - mem.meta_at) >= 0.15 or now < mem.meta_at then
+					mem.meta_at = now
+					local bar_m = NPC.GetBarriers and NPC.GetBarriers(h) or nil
+					local b_all_m = (bar_m and bar_m.all and bar_m.all.current) or 0
+					local reg_m = (NPC.GetHealthRegen and NPC.GetHealthRegen(h)) or 0
+					mem.regen = math.max(0, reg_m)
+					mem.barrier = math.max(0, b_all_m)
+					mem.in_fountain = NPC.HasModifier(h, "modifier_fountain_aura_buff") == true
+				end
 			end
 			local is_hex = NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_HEXED)
 			local cur_ms = NPC.GetMoveSpeed(h)
@@ -10514,6 +10547,27 @@ function H.try_neutral_saves(me, in_combo, now)
 	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then return false end
 	if not in_combo and NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) then return false end
 
+	local owned = state.owned_neu_def_list
+	if not owned or not state.owned_neu_def_at or state.owned_neu_def_at < 0 or (now - state.owned_neu_def_at) >= 0.75 or now < state.owned_neu_def_at then
+		owned = {}
+		for _, menu_name in ipairs(ui.neutral_def:ListEnabled()) do
+			local id = H.find_item_by_menu(menu_name)
+			if id and H.get_action_entity(me, id) then
+				owned[#owned + 1] = id
+			end
+		end
+		state.owned_neu_def_list = owned
+		state.owned_neu_def_at = now
+	end
+	if #owned == 0 then return false end
+	local ready_ids = {}
+	for _, id in ipairs(owned) do
+		if H.can_cast_action(me, id, false) then
+			ready_ids[#ready_ids + 1] = id
+		end
+	end
+	if #ready_ids == 0 then return false end
+
 	local mp = Entity.GetAbsOrigin(me)
 	local my_team = Entity.GetTeamNum(me)
 	local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me)) * 100
@@ -10539,50 +10593,44 @@ function H.try_neutral_saves(me, in_combo, now)
 		end
 	end
 
-	for _, menu_name in ipairs(ui.neutral_def:ListEnabled()) do
-		local id = H.find_item_by_menu(menu_name)
-		if id then
-			local ok = H.can_cast_action(me, id, false)
-			if ok then
-				local fire = false
-				local tgt = me
-				local pos = mp
-				if id == "minotaur_horn" then
-					fire = nearby > 0 and (nearby >= ui.bkb_enemies:Get() or hp_pct <= save_hp) and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
-				elseif id == "psychic_headband" then
-					if closest_enemy and closest_d <= 340 then
-						local ctr = state.enemies[closest_enemy]
-						local c_safe = ctr and (not ctr.immune and not ctr.invuln and not ctr.out_of_game and not ctr.lotus and not ctr.linken and not ctr.dormant)
-						if c_safe and (hp_pct <= save_hp or (closest_d <= 260 and NPC.IsAttacking(closest_enemy))) then
-							fire = true
-							tgt = closest_enemy
-							pos = Entity.GetAbsOrigin(closest_enemy)
-						end
-					end
-				elseif id == "idol_of_screeauk" then
-					fire = nearby > 0 and (hp_pct <= save_hp + 20 or enemy_attacking_me)
-				elseif id == "ash_legion_shield" then
-					fire = nearby > 0 and hp_pct <= save_hp + 25
-				elseif id == "metamorphic_mandible" then
-					fire = nearby > 0 and hp_pct <= save_hp
-				elseif id == "seeds_of_serenity" then
-					fire = (nearby > 0 and hp_pct <= save_hp + 15) or hp_pct <= math.min(50, save_hp)
-					tgt = nil
-				elseif id == "polliwog_charm" then
-					fire = (nearby > 0 and hp_pct <= save_hp + 20) or hp_pct <= math.min(55, save_hp)
-				elseif id == "mana_draught" then
-					fire = mana_pct <= 60
-				elseif id == "flicker" then
-					fire = nearby > 0 and closest_d <= 450 and hp_pct <= save_hp and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED)
-				end
-				if fire and H.cast_order(me, id, tgt, pos, nil) then
-					H.mark_auto_order_tick()
-					state.last_order_at = now
-					state.last_cast_at = now
-					state.last_neutral_save_at = now
-					return true
+	for _, id in ipairs(ready_ids) do
+		local fire = false
+		local tgt = me
+		local pos = mp
+		if id == "minotaur_horn" then
+			fire = nearby > 0 and (nearby >= ui.bkb_enemies:Get() or hp_pct <= save_hp) and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+		elseif id == "psychic_headband" then
+			if closest_enemy and closest_d <= 340 then
+				local ctr = state.enemies[closest_enemy]
+				local c_safe = ctr and (not ctr.immune and not ctr.invuln and not ctr.out_of_game and not ctr.lotus and not ctr.linken and not ctr.dormant)
+				if c_safe and (hp_pct <= save_hp or (closest_d <= 260 and NPC.IsAttacking(closest_enemy))) then
+					fire = true
+					tgt = closest_enemy
+					pos = Entity.GetAbsOrigin(closest_enemy)
 				end
 			end
+		elseif id == "idol_of_screeauk" then
+			fire = nearby > 0 and (hp_pct <= save_hp + 20 or enemy_attacking_me)
+		elseif id == "ash_legion_shield" then
+			fire = nearby > 0 and hp_pct <= save_hp + 25
+		elseif id == "metamorphic_mandible" then
+			fire = nearby > 0 and hp_pct <= save_hp
+		elseif id == "seeds_of_serenity" then
+			fire = (nearby > 0 and hp_pct <= save_hp + 15) or hp_pct <= math.min(50, save_hp)
+			tgt = nil
+		elseif id == "polliwog_charm" then
+			fire = (nearby > 0 and hp_pct <= save_hp + 20) or hp_pct <= math.min(55, save_hp)
+		elseif id == "mana_draught" then
+			fire = mana_pct <= 60
+		elseif id == "flicker" then
+			fire = nearby > 0 and closest_d <= 450 and hp_pct <= save_hp and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED)
+		end
+		if fire and H.cast_order(me, id, tgt, pos, nil) then
+			H.mark_auto_order_tick()
+			state.last_order_at = now
+			state.last_cast_at = now
+			state.last_neutral_save_at = now
+			return true
 		end
 	end
 	return false
@@ -15696,14 +15744,14 @@ function H.tick_automation(me, in_combo, now)
 				if ok and ent then
 					for enemy, tr in pairs(state.enemies) do
 						local need_cancel = (want_tp and tr.channel_tp) or (want_ch and tr.channel_spell)
-						local torn_safe = sid ~= "tornado" or (
-							(tr.teamfight_lock_end or 0) <= now + 0.15
-							and (tr.curse_end or 0) <= now + 0.15
-							and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now)
-							and (tr.channel_tp or not H.enemy_under_active_ss(enemy, tr, now))
-						)
-						if need_cancel and torn_safe and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.dormant and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.15 then
-							if sid ~= "cold_snap" or (not tr.linken and not tr.lotus) then
+						if need_cancel and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.dormant and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.15 then
+							local torn_safe = sid ~= "tornado" or (
+								(tr.teamfight_lock_end or 0) <= now + 0.15
+								and (tr.curse_end or 0) <= now + 0.15
+								and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now)
+								and (tr.channel_tp or not H.enemy_under_active_ss(enemy, tr, now))
+							)
+							if torn_safe and (sid ~= "cold_snap" or (not tr.linken and not tr.lotus)) then
 								local can_hit = H.interrupt_can_reach(me, sid, ent, def, enemy, tr, want_tp, want_ch, now, false)
 								if can_hit then
 									local was_chan = tr.channel_spell == true
@@ -15993,7 +16041,7 @@ function H.dynamic_opener_pair(me, target)
 	return want, good_abs
 end
 
-function H.tick_precast(me, in_combo, now)
+function H.tick_precast(me, in_combo, now, new_sim_tick)
 	local pm = ui.precast_mode:Get()
 	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 	local inv_cd_p = inv_ab and Ability.GetCooldown(inv_ab) or 0
@@ -16029,6 +16077,7 @@ function H.tick_precast(me, in_combo, now)
 		state.precast_target = H.pick_precast_target(me, true, now)
 	end
 	local manual_pre = key_down or now < (state.precast_req_until or 0)
+	if (not manual_pre) and (new_sim_tick == false) then return end
 	if (pm == 0 or pm == 1) and not manual_pre then return end
 	if not manual_pre and now < (state.precast_manual_lock_until or 0) then return end
 	if H.queue_len() >= 2 then return end
@@ -16381,6 +16430,15 @@ function H.ensure_render()
 		end
 		R.ss_ring_12 = r12
 	end
+	if not R.ab_to_spell then
+		local map = {}
+		for id, def in pairs(K.SPELLS) do
+			if id ~= "cataclysm" and def.ability then
+				map[def.ability] = id
+			end
+		end
+		R.ab_to_spell = map
+	end
 end
 
 function H.img(path)
@@ -16491,6 +16549,22 @@ end
 function H.draw_inventory_badges(me, scr, now)
 	if not ui.inv_item_badges:Get() or Menu.Opened() then return end
 	H.refresh_inv_rects(scr, now)
+	local need_cache = (not R.inv_badge_cache_at) or R.inv_badge_cache_at < 0 or (now - R.inv_badge_cache_at) >= 0.08 or now < R.inv_badge_cache_at
+	if need_cache then
+		R.inv_badge_cache_at = now
+		local nc = {}
+		for slot = 0, 5 do
+			local it = NPC.GetItemByIndex(me, slot)
+			if it then
+				local info = K.HUD_ITEM_MAP[Ability.GetName(it)]
+				if info then
+					nc[slot] = { info = info, on = H.is_hud_item_enabled(info.id, info.kind) }
+				end
+			end
+		end
+		R.inv_badge_cache = nc
+	end
+	if not R.inv_badge_cache or next(R.inv_badge_cache) == nil then return end
 	local accent = H.primary_color()
 	local fsz = math.max(10, math.floor(scr.y / 96))
 	local on_lbl = L("ivp_badge_on")
@@ -16501,33 +16575,31 @@ function H.draw_inventory_badges(me, scr, now)
 	local alt_down = (not ctrl_req) and ui.inv_hotkey_toggle:Get() and Input.IsKeyDown(Enum.ButtonCode.KEY_LALT)
 	for slot = 0, 5 do
 		local b = R.inv_rects[slot]
-		local it = NPC.GetItemByIndex(me, slot)
-		if b and it then
-			local info = K.HUD_ITEM_MAP[Ability.GetName(it)]
-			if info then
-				local on = H.is_hud_item_enabled(info.id, info.kind)
-				local lbl = on and on_lbl or off_lbl
-				local tsz = H.text_size(R.font_b, fsz, lbl)
-				local bw = bw_fixed
-				local bh = math.max(14, math.floor(tsz.y + 3))
-				local bx = math.floor(b.x + b.w - bw - 1)
-				local by = math.floor(b.y + 1)
-				local hov = ctrl_req and (ctrl_down and Input.IsCursorInRect(b.x, b.y, b.w, b.h)) or ((not ctrl_req) and Input.IsCursorInRect(bx - 2, by - 2, bw + 4, bh + 4))
-				Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), Color(10, 12, 16, 230), 3, Enum.DrawFlags.RoundCornersAll)
-				if hov then
-					Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), accent, 3, Enum.DrawFlags.RoundCornersAll, 1)
-				end
-				local tc = on and accent or Color(235, 235, 240, 235)
-				Render.Text(R.font_b, fsz, lbl, Vec2(bx + (bw - tsz.x) * 0.5, by + (bh - tsz.y) * 0.5), tc)
-				if ctrl_req then
-					if ctrl_down then
-						H.register_hit(b.x, b.y, b.w, b.h, "toggle_inv_item", { id = info.id, kind = info.kind })
-					end
-				elseif alt_down then
+		local entry = R.inv_badge_cache[slot]
+		if b and entry then
+			local info = entry.info
+			local on = entry.on
+			local lbl = on and on_lbl or off_lbl
+			local tsz = H.text_size(R.font_b, fsz, lbl)
+			local bw = bw_fixed
+			local bh = math.max(14, math.floor(tsz.y + 3))
+			local bx = math.floor(b.x + b.w - bw - 1)
+			local by = math.floor(b.y + 1)
+			local hov = ctrl_req and (ctrl_down and Input.IsCursorInRect(b.x, b.y, b.w, b.h)) or ((not ctrl_req) and Input.IsCursorInRect(bx - 2, by - 2, bw + 4, bh + 4))
+			Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), Color(10, 12, 16, 230), 3, Enum.DrawFlags.RoundCornersAll)
+			if hov then
+				Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), accent, 3, Enum.DrawFlags.RoundCornersAll, 1)
+			end
+			local tc = on and accent or Color(235, 235, 240, 235)
+			Render.Text(R.font_b, fsz, lbl, Vec2(bx + (bw - tsz.x) * 0.5, by + (bh - tsz.y) * 0.5), tc)
+			if ctrl_req then
+				if ctrl_down then
 					H.register_hit(b.x, b.y, b.w, b.h, "toggle_inv_item", { id = info.id, kind = info.kind })
-				else
-					H.register_hit(bx - 2, by - 2, bw + 4, bh + 4, "toggle_inv_item", { id = info.id, kind = info.kind })
 				end
+			elseif alt_down then
+				H.register_hit(b.x, b.y, b.w, b.h, "toggle_inv_item", { id = info.id, kind = info.kind })
+			else
+				H.register_hit(bx - 2, by - 2, bw + 4, bh + 4, "toggle_inv_item", { id = info.id, kind = info.kind })
 			end
 		end
 	end
@@ -16545,18 +16617,18 @@ function H.draw_ability_indicator(me)
 	if not d_name and not f_name then
 		d_name, f_name = H.slot_names(me)
 	end
-	local d_id, f_id = nil, nil
-	for id, def in pairs(K.SPELLS) do
-		if id ~= "cataclysm" then
-			if def.ability == d_name then d_id = id end
-			if def.ability == f_name then f_id = id end
-		end
-	end
+	local map = R.ab_to_spell
+	local d_id = (map and d_name) and map[d_name] or nil
+	local f_id = (map and f_name) and map[f_name] or nil
 	local q_id = (ui.hud_ind_show_queue:Get() and state.invoke_q) and state.invoke_q.spell_id or nil
 	if not d_id and not f_id and not q_id then return end
 	local mp = Entity.GetAbsOrigin(me)
-	local hbo = (NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(me, true)) or 210
-	hbo = H.clamp(tonumber(hbo) or 210, 140, 360)
+	if R.me_hbo_ent ~= me then
+		local raw_hbo = (NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(me, true)) or 210
+		R.me_hbo = H.clamp(tonumber(raw_hbo) or 210, 140, 360)
+		R.me_hbo_ent = me
+	end
+	local hbo = R.me_hbo or 210
 	local sp, vis = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + hbo))
 	if not vis or not sp then return end
 	local sc = (ui.hud_ind_scale:Get() or 100) / 100
@@ -16594,7 +16666,7 @@ function H.draw_ability_indicator(me)
 	end
 end
 
-function H.draw_spell_bar(me, scr)
+function H.draw_spell_bar(me, scr, now)
 	if not ui.cd_panel:Get() then return end
 	if ui.hide_under_menu:Get() and Menu.Opened() then return end
 	local sc = ui.cd_scale:Get() / 100
@@ -16610,20 +16682,29 @@ function H.draw_spell_bar(me, scr)
 	local only_cd = ui.cd_filter:Get() == 1
 	local d_nm, f_nm = state.d_name, state.f_name
 
+	local cur_now = now or GameRules.GetGameTime()
+	local need_cd_refresh = (R.bar_ab_me ~= me) or (not R.bar_cd_cache_at) or R.bar_cd_cache_at < 0 or (cur_now - R.bar_cd_cache_at) >= 0.05 or cur_now < R.bar_cd_cache_at
 	if R.bar_ab_me ~= me then
 		R.bar_ab = {}
 		R.bar_ab_me = me
+		R.bar_cd_cache = {}
+	end
+	if need_cd_refresh then
+		R.bar_cd_cache_at = cur_now
+		for _, id in ipairs(K.BAR_SPELLS) do
+			local def = K.SPELLS[id]
+			local ab = R.bar_ab[def.ability]
+			if not ab then
+				ab = NPC.GetAbility(me, def.ability)
+				if ab then R.bar_ab[def.ability] = ab end
+			end
+			R.bar_cd_cache[id] = ab and Ability.GetCooldown(ab) or 0
+		end
 	end
 	local visible_spells = {}
 	local visible_cds = {}
 	for _, id in ipairs(K.BAR_SPELLS) do
-		local def = K.SPELLS[id]
-		local ab = R.bar_ab[def.ability]
-		if not ab then
-			ab = NPC.GetAbility(me, def.ability)
-			if ab then R.bar_ab[def.ability] = ab end
-		end
-		local cd = ab and Ability.GetCooldown(ab) or 0
+		local cd = R.bar_cd_cache[id] or 0
 		if not only_cd or cd > 0.05 then
 			local idx_v = #visible_spells + 1
 			visible_spells[idx_v] = id
@@ -18018,17 +18099,18 @@ function H.draw_ice_wall_farm(me, scr, now)
 
 			local sn, sf, sm = {}, {}, {}
 			local any_vis = false
-			for i = 1, 7 do
-				local p1, v1 = proj_ok(spot.strip_near[i])
-				local p2, v2 = proj_ok(spot.strip_far[i])
-				local p3, v3 = proj_ok(spot.strip_mid[i])
-				sn[i], sf[i], sm[i] = p1, p2, p3
+			for k = 1, 4 do
+				local idx = (k - 1) * 2 + 1
+				local p1, v1 = proj_ok(spot.strip_near[idx])
+				local p2, v2 = proj_ok(spot.strip_far[idx])
+				local p3, v3 = proj_ok(spot.strip_mid[idx])
+				sn[k], sf[k], sm[k] = p1, p2, p3
 				if v1 or v2 or v3 then any_vis = true end
 			end
 
 			if any_vis then
 				local lw = (aligned or is_active) and 2.5 or 1.8
-				for i = 1, 6 do
+				for i = 1, 3 do
 					if sn[i] and sn[i + 1] and sf[i] and sf[i + 1] then
 						Render.FilledTriangle({ sn[i], sn[i + 1], sf[i + 1] }, wall_fill)
 						Render.FilledTriangle({ sn[i], sf[i + 1], sf[i] }, wall_fill)
@@ -18038,7 +18120,7 @@ function H.draw_ice_wall_farm(me, scr, now)
 					if sm[i] and sm[i + 1] then Render.Line(sm[i], sm[i + 1], wall_mid, 1.0) end
 				end
 				if sn[1] and sf[1] then Render.Line(sn[1], sf[1], wall_line, lw) end
-				if sn[7] and sf[7] then Render.Line(sn[7], sf[7], wall_line, lw) end
+				if sn[4] and sf[4] then Render.Line(sn[4], sf[4], wall_line, lw) end
 				local ca_sp, ca_v = proj_ok(spot.camp_a_draw)
 				local cb_sp, cb_v = proj_ok(spot.camp_b_draw)
 				if ca_sp and ca_v then
@@ -18058,13 +18140,13 @@ function H.draw_ice_wall_farm(me, scr, now)
 					local stand_line = Color(sr, sg, sb, line_a)
 					local s_ring = {}
 					local ring_ok = true
-					for i = 1, 19 do
-						local rp = proj_ok(spot.ring_pts[i])
+					for k = 1, 10 do
+						local rp = proj_ok(spot.ring_pts[(k - 1) * 2 + 1])
 						if not rp then ring_ok = false; break end
-						s_ring[i] = rp
+						s_ring[k] = rp
 					end
 					if sc and ring_ok then
-						for i = 1, 18 do
+						for i = 1, 9 do
 							Render.FilledTriangle({ sc, s_ring[i], s_ring[i + 1] }, stand_fill)
 						end
 						Render.PolyLine(s_ring, stand_line, on_stand and 2.4 or 1.8)
@@ -19481,7 +19563,7 @@ function H.ss_split_count(me, pos, target)
 	if not pos then return 1 end
 	local my_team = Entity.GetTeamNum(me)
 	local cnt = 0
-	for _, u in ipairs(NPCs.InRadius(pos, 195, my_team, Enum.TeamType.TEAM_ENEMY, false, true) or {}) do
+	for _, u in ipairs(NPCs.InRadius(pos, 240, my_team, Enum.TeamType.TEAM_ENEMY, false, true) or {}) do
 		if u and Entity.IsAlive(u) and not Entity.IsDormant(u)
 			and not NPC.IsWaitingToSpawn(u) and not NPC.IsStructure(u)
 			and (Entity.IsHero(u) or NPC.IsCreep(u))
@@ -20633,7 +20715,7 @@ function H.draw_ss_assist(me, scr, now)
 				local lethal = rec.lethal
 				if show_ring and (not only_ring_lethal or lethal) then
 					local csp, cvis = Render.WorldToScreen(Vector(aim.x, aim.y, aim.z + 10))
-					if csp and csp.x >= -260 and csp.x <= scr.x + 260 and csp.y >= -260 and csp.y <= scr.y + 260 then
+					if csp and csp.x >= -360 and csp.x <= scr.x + 360 and csp.y >= -360 and csp.y <= scr.y + 360 then
 						if ring_style == 2 then
 							for k = 0, 11 do
 								local rk = r12 and r12[k]
@@ -20720,7 +20802,7 @@ function H.draw_auto_ss(me, scr, now)
 	if ui.ss_visual:Get() and ss_exp and state.active_ss.pos and now < ss_exp then
 		local pos = state.active_ss.pos
 		local c_sp, c_vis = Render.WorldToScreen(Vector(pos.x, pos.y, pos.z + 16))
-		if c_sp and c_sp.x >= -260 and c_sp.x <= scr.x + 260 and c_sp.y >= -260 and c_sp.y <= scr.y + 260 then
+		if c_sp and c_sp.x >= -360 and c_sp.x <= scr.x + 360 and c_sp.y >= -360 and c_sp.y <= scr.y + 360 then
 			local ring = {}
 			local ring_ok = true
 			for k = 0, 16 do
@@ -21012,10 +21094,23 @@ function script.OnUpdate()
 		H.reset_match_state()
 	end
 	state.last_game_time = now
-	state.orb_lv = H.orb_levels(me)
-	state.d_name, state.f_name = H.slot_names(me)
-	H.update_enemies(me, now)
-	H.sync_alacrity_targets(me, now)
+	local srv_tick = (GlobalVars and type(GlobalVars.GetServerTick) == "function") and GlobalVars.GetServerTick() or nil
+	local new_sim_tick
+	if srv_tick and srv_tick > 0 then
+		new_sim_tick = (srv_tick ~= state.last_sim_tick) or (state.last_sim_now == nil) or (now < state.last_sim_now) or ((now - state.last_sim_now) >= 0.04)
+	else
+		new_sim_tick = (state.last_sim_now == nil) or (now ~= state.last_sim_now)
+	end
+	if new_sim_tick then
+		state.last_sim_tick = srv_tick
+		state.last_sim_now = now
+		state.orb_lv = H.orb_levels(me)
+		state.d_name, state.f_name = H.slot_names(me)
+		H.update_enemies(me, now)
+		H.sync_alacrity_targets(me, now)
+	elseif state.invoke_q ~= nil then
+		state.d_name, state.f_name = H.slot_names(me)
+	end
 	H.tick_cast_guard(me, now)
 	H.tick_binds(me, now)
 	H.tick_invoke(me, now)
@@ -21055,6 +21150,9 @@ function script.OnUpdate()
 	end
 
 	if in_combo then
+		if not new_sim_tick and state.invoke_q == nil then
+			state.d_name, state.f_name = H.slot_names(me)
+		end
 		state.was_in_combo = true
 		if cursor_down then
 			if ui.cursor_follow:Get() or not state.locked_cursor then
@@ -21082,17 +21180,21 @@ function script.OnUpdate()
 		end
 	end
 
-	H.tick_automation(me, in_combo, now)
 	H.tick_ss_camera(me, now)
-	H.tick_ss_lethal_notif(me, now)
-	H.tick_auto_ss(me, in_combo, now)
-	if ui.iw_farm_enable:Get() then
-		H.ensure_farm_spots(now)
-	end
 	H.tick_ice_wall_farm(me, in_combo, now)
-	H.tick_precast(me, in_combo, now)
-	H.tick_auto_orbs(me, in_combo, now)
-	H.tick_forged_utility(me, in_combo, now)
+	H.tick_precast(me, in_combo, now, new_sim_tick)
+	if new_sim_tick then
+		H.tick_automation(me, in_combo, now)
+		H.tick_ss_lethal_notif(me, now)
+		H.tick_auto_ss(me, in_combo, now)
+		if ui.iw_farm_enable:Get() then
+			H.ensure_farm_spots(now)
+		end
+		H.tick_auto_orbs(me, in_combo, now)
+		H.tick_forged_utility(me, in_combo, now)
+	elseif state.orb_burst ~= nil then
+		H.tick_auto_orbs(me, in_combo, now)
+	end
 end
 
 function script.OnDraw()
@@ -21155,7 +21257,7 @@ function script.OnDraw()
 	H.draw_target_ring(me)
 	H.draw_ability_indicator(me)
 	H.draw_inventory_badges(me, scr, now)
-	H.draw_spell_bar(me, scr)
+	H.draw_spell_bar(me, scr, now)
 	H.draw_combo_bar(me, scr)
 	H.draw_builder(me, scr)
 	H.draw_switch_toast(scr)
@@ -21741,9 +21843,12 @@ function script.OnProjectile(data)
 end
 
 function script.OnUnitInventoryUpdated(npc)
+	if not state.is_invoker_active then return end
 	local me = Heroes.GetLocal()
 	if me and npc == me then
 		R.inv_rects_at = 0
+		R.inv_badge_cache_at = -1
+		state.owned_neu_def_at = -1
 	end
 end
 
@@ -21911,6 +22016,16 @@ function H.reset_match_state()
 	state.fountain_cache = nil
 	state.farm_sig_at = -1
 	state.has_enemy_ld = false
+	state.last_sim_tick = nil
+	state.last_sim_now = nil
+	state.owned_neu_def_at = -1
+	state.owned_neu_def_list = nil
+	R.me_hbo_ent = nil
+	R.me_hbo = 210
+	R.bar_cd_cache = {}
+	R.bar_cd_cache_at = -1
+	R.inv_badge_cache = {}
+	R.inv_badge_cache_at = -1
 	R.drag = nil
 	R.swallow = false
 	state.last_order_at = 0
