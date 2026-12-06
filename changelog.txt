@@ -1,5 +1,5 @@
-[v3.1.14]
+[v3.1.15]
 ru:
-- Уточнена логика EMP против Хускара и целей без маны: в слотовых комбо EMP всегда кастуется как задано в слоте, а в Динамическом комбо при тимфайте рядом с врагами с маной EMP кастуется и наводится прямо на врагов с маной в радиусе взрыва (в соло-Хускара в динамике по-прежнему не тратится)
+- Учтен Mana Shield Медузы в расчете эффективного HP: Авто Sun Strike, HUD-индикатор летальности, трекер TP в тумане и Динамическое комбо больше не считают Медузу с маной ваншотной целью по ее низкому HP
 en:
-- Refined EMP vs Huskar / manaless targets: Custom combo slots now always cast EMP as configured, while Dynamic combo casts EMP during teamfights when mana-using enemies are nearby and aims EMP directly onto those mana targets/clusters (still never wastes EMP on solo Huskar in Dynamic)
+- Accounted for Medusa's Mana Shield in effective HP calculations: Auto Sun Strike, lethality HUD, fog TP tracking, and Dynamic combo no longer treat a Medusa with mana as lethal based on her raw low HP

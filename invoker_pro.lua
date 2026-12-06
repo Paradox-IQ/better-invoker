@@ -1750,16 +1750,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.14",
+	VERSION = "v3.1.15",
 	CHANGELOG = {
 		ru = {
-			"Уточнена логика EMP против Хускара и целей без маны: в слотовых комбо EMP всегда кастуется как задано в слоте, а в Динамическом комбо при тимфайте рядом с врагами с маной EMP кастуется и наводится прямо на врагов с маной в радиусе взрыва (в соло-Хускара в динамике по-прежнему не тратится)",
+			"Учтен Mana Shield Медузы в расчете эффективного HP: Авто Sun Strike, HUD-индикатор летальности, трекер TP в тумане и Динамическое комбо больше не считают Медузу с маной ваншотной целью по ее низкому HP",
 		},
 		en = {
-			"Refined EMP vs Huskar / manaless targets: Custom combo slots now always cast EMP as configured, while Dynamic combo casts EMP during teamfights when mana-using enemies are nearby and aims EMP directly onto those mana targets/clusters (still never wastes EMP on solo Huskar in Dynamic)",
+			"Accounted for Medusa's Mana Shield in effective HP calculations: Auto Sun Strike, lethality HUD, fog TP tracking, and Dynamic combo no longer treat a Medusa with mana as lethal based on her raw low HP",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.15",
+			ru = {
+				"Учтен Mana Shield Медузы в расчете эффективного HP: Авто Sun Strike, HUD-индикатор летальности, трекер TP в тумане и Динамическое комбо больше не считают Медузу с маной ваншотной целью по ее низкому HP",
+			},
+			en = {
+				"Accounted for Medusa's Mana Shield in effective HP calculations: Auto Sun Strike, lethality HUD, fog TP tracking, and Dynamic combo no longer treat a Medusa with mana as lethal based on her raw low HP",
+			},
+		},
 		{
 			ver = "v3.1.14",
 			ru = {
@@ -8771,13 +8780,17 @@ function H.update_enemies(me, now)
 				end
 				mem.hp = Entity.GetHealth(h)
 				mem.max_hp = math.max(1, Entity.GetMaxHealth(h))
+				mem.mana = math.max(0, NPC.GetMana(h) or 0)
+				mem.max_mana = math.max(mem.mana, NPC.GetMaxMana(h) or mem.mana)
 				mem.at = now
 				if (not mem.meta_at) or mem.meta_at < 0 or (now - mem.meta_at) >= 0.15 or now < mem.meta_at then
 					mem.meta_at = now
 					local bar_m = NPC.GetBarriers and NPC.GetBarriers(h) or nil
 					local b_all_m = (bar_m and bar_m.all and bar_m.all.current) or 0
 					local reg_m = (NPC.GetHealthRegen and NPC.GetHealthRegen(h)) or 0
+					local mreg_m = (NPC.GetManaRegen and NPC.GetManaRegen(h)) or 0
 					mem.regen = math.max(0, reg_m)
+					mem.mana_regen = math.max(0, mreg_m)
 					mem.barrier = math.max(0, b_all_m)
 					mem.in_fountain = NPC.HasModifier(h, "modifier_fountain_aura_buff") == true
 				end
@@ -12562,7 +12575,7 @@ function H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_
 		local bar = NPC.GetBarriers and NPC.GetBarriers(target) or nil
 		local b_all = (bar and bar.all and bar.all.current) or 0
 		local b_mag = (bar and bar.magic and bar.magic.current) or 0
-		target_eff_hp = Entity.GetHealth(target) + math.max(0, b_all) + math.max(0, b_mag)
+		target_eff_hp = H.apply_medusa_mana_shield(target, Entity.GetHealth(target) + math.max(0, b_all) + math.max(0, b_mag), 0)
 		mag_mult = H.clamp(NPC.GetMagicalArmorDamageMultiplier(target) or 0.75, 0.15, 1.5)
 	end
 	local spell_amp = (NPC.GetModifierProperty(me, Enum.ModifierFunction.MODIFIER_PROPERTY_SPELL_AMPLIFY_PERCENTAGE) or 0)
@@ -20270,6 +20283,42 @@ function H.ss_split_count(me, pos, target)
 	return math.max(1, cnt)
 end
 
+function H.medusa_shield_params(target)
+	if not target or not Entity.IsNPC(target) or NPC.GetUnitName(target) ~= "npc_dota_hero_medusa" then
+		return nil, nil
+	end
+	local ms_ab = NPC.GetAbility(target, "medusa_mana_shield")
+	local absorb_pct = ms_ab and Ability.GetLevelSpecialValueFor(ms_ab, "absorption_pct") or 98
+	if not absorb_pct or absorb_pct <= 0 then absorb_pct = 98 end
+	local absorb = H.clamp(absorb_pct / 100, 0.5, 0.99)
+	local lvl = math.max(1, (NPC.GetCurrentLevel and NPC.GetCurrentLevel(target)) or 1)
+	local dpm_base = 2.0 + 0.1 * (lvl - 1)
+	local dpm_api = ms_ab and Ability.GetLevelSpecialValueFor(ms_ab, "damage_per_mana") or 0
+	local dpm = math.max(dpm_base, dpm_api or 0)
+	return absorb, dpm
+end
+
+function H.apply_medusa_mana_shield(target, hp_eff, delay_s, mana_override, regen_override)
+	local absorb, dpm = H.medusa_shield_params(target)
+	if not absorb then
+		return hp_eff
+	end
+	local d_s = math.max(0, delay_s or 0)
+	local cur_m = mana_override
+	if cur_m == nil then
+		cur_m = math.max(0, NPC.GetMana(target) or 0)
+	end
+	local m_reg = regen_override
+	if m_reg == nil then
+		m_reg = math.max(0, (NPC.GetManaRegen and NPC.GetManaRegen(target)) or 0)
+	end
+	local max_m = math.max(cur_m, NPC.GetMaxMana(target) or cur_m)
+	local est_m = math.min(max_m, cur_m + m_reg * d_s)
+	local max_absorb = est_m * dpm
+	local bleed_lethal = hp_eff / math.max(0.01, 1 - absorb)
+	return math.min(bleed_lethal, hp_eff + max_absorb)
+end
+
 function H.ss_eff_hp(target, delay_s)
 	local hp = Entity.GetHealth(target)
 	local d_s = delay_s or 1.7
@@ -20290,9 +20339,9 @@ function H.ss_eff_hp(target, delay_s)
 			local mhp = Entity.GetMaxHealth(target) or 0
 			shatter = mhp * (tr.ice_blast_kill_pct / 100)
 		end
-		return math.max(1, hp + reg_part + math.max(0, b_all) - dot_dmg - shatter)
+		return H.apply_medusa_mana_shield(target, math.max(1, hp + reg_part + math.max(0, b_all) - dot_dmg - shatter), d_s)
 	end
-	return hp + math.max(0, regen) * d_s + math.max(0, b_all)
+	return H.apply_medusa_mana_shield(target, hp + math.max(0, regen) * d_s + math.max(0, b_all), d_s)
 end
 
 function H.find_fountain_pos(me, want_enemy)
@@ -20341,6 +20390,7 @@ function H.ss_fog_eff_hp(hero, rem, now)
 	end
 	local elapsed = math.max(0, now - mem.at) + math.max(0, rem or 1.7)
 	local est_hp = math.min(mem.max_hp, mem.hp + (mem.regen + 1.5) * elapsed) + mem.barrier + 15
+	est_hp = H.apply_medusa_mana_shield(hero, est_hp, elapsed, mem.mana or 0, (mem.mana_regen or 0) + 0.5)
 	return est_hp, true
 end
 
@@ -20419,7 +20469,7 @@ function H.resolve_tp_hero(me, tp_s, base_dmg, now)
 		local single_h, cnt = nil, 0
 		for h, mem in pairs(state.enemy_hp_mem) do
 			if Entity.IsNPC(h) and Entity.IsAlive(h) and Entity.IsDormant(h) and not mem.in_fountain then
-				if (now - (mem.at or 0)) <= 25.0 and mem.hp <= base_dmg * 1.15 then
+				if (now - (mem.at or 0)) <= 25.0 and H.apply_medusa_mana_shield(h, mem.hp, 0, mem.mana or 0, 0) <= base_dmg * 1.15 then
 					single_h = h
 					cnt = cnt + 1
 				end
@@ -20519,7 +20569,7 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 	local hp = Entity.GetHealth(target)
 	local bar = NPC.GetBarriers and NPC.GetBarriers(target) or nil
 	local phys_bar = ((bar and bar.physical and bar.physical.current) or 0) + ((bar and bar.all and bar.all.current) or 0)
-	local hp_phys = hp + phys_bar
+	local hp_phys = H.apply_medusa_mana_shield(target, hp + phys_bar, 0)
 	local arm_mult = H.clamp((NPC.GetArmorDamageMultiplier and NPC.GetArmorDamageMultiplier(target)) or 0.72, 0.15, 1.35)
 	local lock_rem = tr and math.max(0, math.max(tr.hard_disable_end or 0, tr.disable_end or 0) - now) or 0
 	local is_locked = (lock_rem >= 0.45) or (tr ~= nil and (tr.stunned or tr.rooted or tr.is_hex or tr.ice_walled))
