@@ -1742,22 +1742,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.6",
+	VERSION = "v3.1.7",
 	CHANGELOG = {
 		ru = {
-			"Авто-сферы (Ghost Walk / инвиз): убрана устаревшая настройка 'Не сбивать Ghost Walk' (еще с патча 7.37b смена сфер и Invoke не снимают невидимость), теперь авто-сферы спокойно переключают Wex/Quas/Exort прямо в Ghost Walk",
-			"Тайминги Sun Strike и TP (M06, M07): задержка взрыва берется напрямую из способности через ss_impact_delay вместо разрозненных констант, а при срабатывании телепорта глушится только совпадающий по герою или ближайшему окну маркер",
-			"Предметы, импорт и автообновление (C16, D03, A06, A07): исправлен учет подменного парного предмета (resolved_id) в радиусе и трекере комбо, строгий разбор пресетов IVP1/IVP2 и валидация булевых значений, перенос upd_tick только в OnUpdateEx и защита матча от принудительной перезагрузки скриптов",
-			"Очистка состояния: удалены неиспользуемые поля таймеров state (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)",
+			"Авто-SS при своем телепорте: усилена проверка канала/TP (modifier_teleporting), сбрасываются отложенный и камерный авто Sun Strike при запуске TP и отменена стрельба по устаревшей точке после окончания телепорта",
+			"Атос/Глейпнир и комбо-слоты: в фиксированных слотах Tornado больше не поднимает цель в полете или под рутом Атоса/Глейпнира, а в умных предметах Атос не перебивает Tornado только из-за диспела у врага",
+			"Слот 9 (Tornado -> EMP -> SS -> Meteor): ускорен вылет EMP под приземление Tornado в таймингах и убран пропуск Chaos Meteor на длинном КД Invoke посреди уже запущенного комбо",
+			"Автофарм и инвиз: расширен допуск позиции при блоке крипами перед стенкой (без вечной дергатни), а также убрана лишняя блокировка предкаста и задержка комбо сразу после ручного Ghost Walk",
 		},
 		en = {
-			"Auto Orbs (Ghost Walk / Invisibility): removed the obsolete 'Keep Ghost Walk Safe' toggle (since patch 7.37b changing orbs and invoking no longer breaks invisibility), allowing Auto Orbs to switch Wex/Quas/Exort freely during Ghost Walk",
-			"Sun Strike & TP timing (M06, M07): unified Sun Strike impact delay lookup via ss_impact_delay across Auto-SS/Cataclysm/TP branches and tightened paired TP suppression to match hero or tight creation window",
-			"Paired items, presets & updater (C16, D03, A06, A07): preserves resolved paired item IDs in combo range/tracking, enforces full-string IVP1/IVP2 matching and boolean validation on import, runs upd_tick strictly in OnUpdateEx, and avoids interrupting live matches on update reload",
-			"State cleanup: removed write-only dead state fields (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)",
+			"Auto-SS during Teleport: detects modifier_teleporting in channel checks, aborts queued/camera Auto Sun Strike on manual TP cast, and drops stale shots after teleporting",
+			"Atos/Gleipnir & combo slots: fixed combo slots no longer lift targets already rooted or during Atos flight, and smart items no longer pre-cast Atos before Tornado solely for enemy dispels",
+			"Slot 9 (Tornado -> EMP -> SS -> Meteor): allows EMP to pre-cast cleanly at the end of Tornado flight without stalling and stops skipping Chaos Meteor mid-combo on long Invoke cooldown",
+			"Auto-Farm & invisibility: relaxes stand arrival tolerance when creeps block the farm spot (stopping move jitter), drops obsolete non-Ghost-Walk precast lock, and clears manual cast yield immediately on combo press",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.7",
+			ru = {
+				"Авто-SS при своем телепорте: усилена проверка канала/TP (modifier_teleporting), сбрасываются отложенный и камерный авто Sun Strike при запуске TP и отменена стрельба по устаревшей точке после окончания телепорта",
+				"Атос/Глейпнир и комбо-слоты: в фиксированных слотах Tornado больше не поднимает цель в полете или под рутом Атоса/Глейпнира, а в умных предметах Атос не перебивает Tornado только из-за диспела у врага",
+				"Слот 9 (Tornado -> EMP -> SS -> Meteor): ускорен вылет EMP под приземление Tornado в таймингах и убран пропуск Chaos Meteor на длинном КД Invoke посреди уже запущенного комбо",
+				"Автофарм и инвиз: расширен допуск позиции при блоке крипами перед стенкой (без вечной дергатни), а также убрана лишняя блокировка предкаста и задержка комбо сразу после ручного Ghost Walk",
+			},
+			en = {
+				"Auto-SS during Teleport: detects modifier_teleporting in channel checks, aborts queued/camera Auto Sun Strike on manual TP cast, and drops stale shots after teleporting",
+				"Atos/Gleipnir & combo slots: fixed combo slots no longer lift targets already rooted or during Atos flight, and smart items no longer pre-cast Atos before Tornado solely for enemy dispels",
+				"Slot 9 (Tornado -> EMP -> SS -> Meteor): allows EMP to pre-cast cleanly at the end of Tornado flight without stalling and stops skipping Chaos Meteor mid-combo on long Invoke cooldown",
+				"Auto-Farm & invisibility: relaxes stand arrival tolerance when creeps block the farm spot (stopping move jitter), drops obsolete non-Ghost-Walk precast lock, and clears manual cast yield immediately on combo press",
+			},
+		},
 		{
 			ver = "v3.1.6",
 			ru = {
@@ -6657,6 +6672,9 @@ function H.is_hero_channelling(me)
 	if NPC.IsChannellingAbility(me) or NPC.GetChannellingAbility(me) ~= nil then
 		return true
 	end
+	if NPC.HasModifier(me, "modifier_teleporting") then
+		return true
+	end
 	for slot = 0, 5 do
 		local it = NPC.GetItemByIndex(me, slot)
 		if it and Ability.IsChannelling(it) then
@@ -10211,7 +10229,8 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 		local t_now_pos = H.target_pos(target, tr)
 		local torn_on_track = t_now_pos and tf_pos and H.dist2d(t_now_pos, tf_pos) <= 120
 		local ss_pre = ((id == "sun_strike" or id == "cataclysm") and lift_dur < 1.65 and flight_rem <= 0.08 and torn_on_track)
-		if ss_pre or mh_pre then
+		local emp_pre = (id == "emp") and (flight_rem <= 0.45) and torn_on_track
+		if ss_pre or mh_pre or emp_pre then
 			lift_end = tf_hit + lift_dur
 		elseif flight_rem > 0.02 then
 			return math.max(0.05, flight_rem)
@@ -10742,6 +10761,14 @@ function H.should_cast_slot_tornado(me, target, dist, tr, now, prev_action, wave
 		return false
 	end
 	if not ui.smart_tornado:Get() then return true end
+	if state.atos_flight and state.atos_flight.target == target and now < (state.atos_flight.until_at or 0) then
+		H.log("slot tornado skip: atos flight")
+		return false
+	end
+	if tr.rooted and (tr.non_cs_cc_end or 0) > now + 0.35 and not (tr.channel_tp or tr.channel_spell) then
+		H.log("slot tornado skip: rooted")
+		return false
+	end
 	if H.tornado_unsafe_for_ally_lock(me, target, H.target_pos(target, tr), now) then
 		H.log("slot tornado skip: ally lock")
 		return false
@@ -11326,7 +11353,7 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 									item_ok = false
 								end
 							elseif id == "atos" or id == "gleipnir" then
-								if defer_for_tornado and not force_pre_torn and not (tr and (tr.ready_escape or tr.ready_dispel or tr.channel_tp or tr.channel_spell)) then
+								if defer_for_tornado and not force_pre_torn and not (tr and ((tr.ready_mobility and not tr.ready_dispel) or tr.channel_tp or tr.channel_spell)) then
 									item_ok = false
 								elseif air_rem > 0.25 or (cc_rem > 0.35 and not allow_root_in_hex) then
 									item_ok = false
@@ -13701,6 +13728,12 @@ function H.tick_combo(me, target, is_cursor, now)
 					then
 						return false
 					end
+				elseif cand == "chaos_meteor" and Ability.GetCooldown(inv_ab) <= 2.50 then
+					if (state.active_ss and now < (state.active_ss.land_at or 0) + 0.25)
+						or (state.active_emp and now < (state.active_emp.explode_at or 0) - 0.50)
+					then
+						return false
+					end
 				end
 				for j = state.wave.idx + 1, #acts do
 					local nxt, ndef = H.resolve_slot_spell(me, acts[j])
@@ -15922,9 +15955,8 @@ function H.tick_precast(me, in_combo, now)
 	if not manual_pre and now < (state.precast_manual_lock_until or 0) then return end
 	if H.queue_len() >= 2 then return end
 	if not manual_pre and (now < state.manual_pause_until or now < (state.orb_manual_pause_until or 0) or now < (state.precast_pause_until or 0)) then return end
-	if NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) and not manual_pre then
-		if not (NPC.HasModifier(me, "modifier_invoker_ghost_walk_self") or NPC.HasModifier(me, "modifier_invoker_ghost_walk")) then return end
-		if now - (state.ghost_cast_at or 0) < 0.45 then return end
+	if not manual_pre and now - (state.ghost_cast_at or 0) < 0.45 then
+		return
 	end
 	local auto_tgt = nil
 	if pm == 3 and not manual_pre then
@@ -18919,7 +18951,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				return
 			end
 		end
-		local arrived = (d_st <= 18) or (fr.hammer_done and (now - fr.move_stand_started_at) >= 0.80 and d_st <= 105)
+		local arrived = (d_st <= 18) or ((now - fr.move_stand_started_at) >= 0.85 and d_st <= (fr.hammer_done and 105 or 95))
 		if arrived then
 			local player = Players.GetLocal()
 			if player and H.queue_len() < 3 then
@@ -19715,6 +19747,7 @@ function H.tick_ss_camera(me, now)
 	if pend then
 		if not H.can_issue_auto_order(now)
 			or (pend.kind ~= "manual" and not ui.ss_enable:Get())
+			or H.is_hero_channelling(me)
 			or NPC.IsStunned(me)
 			or NPC.IsSilenced(me)
 			or (NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) and not ui.ss_in_invis:Get())
@@ -19826,6 +19859,9 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		if not ent or Ability.GetCooldown(ent) > 0.05 or not Ability.IsCastable(ent, NPC.GetMana(me)) then
 			return false
 		end
+		if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.IsSilenced(me) then
+			return false
+		end
 		local t_now = GameRules.GetGameTime()
 		if is_cata then
 			Ability.CastTarget(ent, me, false, false, true, "ivp_ss")
@@ -19836,6 +19872,17 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 				state.pending_cata_refresh = { at = t_now + 0.24, expire_at = t_now + 0.90 }
 			end
 			return true
+		end
+		if kind ~= "manual" then
+			if (t_now - now) > 0.85 then
+				return false
+			end
+			if target and state.enemies[target] then
+				local tr_chk = state.enemies[target]
+				if not Entity.IsAlive(target) or tr_chk.dormant or tr_chk.invuln or tr_chk.out_of_game then
+					return false
+				end
+			end
 		end
 		local aim = pos
 		if target and state.enemies[target] and (kind == "moving" or kind == "manual" or kind == "lasso") then
@@ -20823,6 +20870,7 @@ function script.OnUpdate()
 		state.farm_run = nil
 		state.farm_toggle_on = false
 		state.pending_cast = nil
+		state.manual_cast_yield_until = 0
 		state.wave = nil
 		state.tornado_missed = nil
 		state.combo_ghost_fired = false
@@ -21392,6 +21440,15 @@ function script.OnPrepareUnitOrders(data)
 				local cp_m = (data.ability and Ability.GetCastPoint(data.ability)) or 0.05
 				state.manual_cast_yield_until = math.max(state.manual_cast_yield_until or 0, now + math.max(0.28, cp_m + 0.24))
 				state.wall_turn = nil
+				if ab_name == "item_tpscroll" or ab_name == "item_travel_boots" or ab_name == "item_travel_boots_2" then
+					state.ss_cam_pending_cast = nil
+					state.ss_cam_session = nil
+					if state.invoke_q and state.invoke_q.is_auto_ss then
+						local q = state.invoke_q
+						state.invoke_q = nil
+						if q.on_fail then q.on_fail("tp") end
+					end
+				end
 				if combo_down and state.invoke_q and not state.invoke_q.is_auto_ss then
 					state.invoke_q = nil
 				end

@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.1.6** (`963450` bytes, SHA-256 `745DDC3108A9`)
+Latest Version: **v3.1.7** (`966901` bytes, SHA-256 `D56D69F5919D`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,16 +29,16 @@ Latest Version: **v3.1.6** (`963450` bytes, SHA-256 `745DDC3108A9`)
 
 ---
 
-## What's New in v3.1.6 / Что нового в v3.1.6
+## What's New in v3.1.7 / Что нового в v3.1.7
 
 ### Русский
-- Авто-сферы (Ghost Walk / инвиз): убрана устаревшая настройка 'Не сбивать Ghost Walk' (еще с патча 7.37b смена сфер и Invoke не снимают невидимость), теперь авто-сферы спокойно переключают Wex/Quas/Exort прямо в Ghost Walk
-- Тайминги Sun Strike и TP (M06, M07): задержка взрыва берется напрямую из способности через ss_impact_delay вместо разрозненных констант, а при срабатывании телепорта глушится только совпадающий по герою или ближайшему окну маркер
-- Предметы, импорт и автообновление (C16, D03, A06, A07): исправлен учет подменного парного предмета (resolved_id) в радиусе и трекере комбо, строгий разбор пресетов IVP1/IVP2 и валидация булевых значений, перенос upd_tick только в OnUpdateEx и защита матча от принудительной перезагрузки скриптов
-- Очистка состояния: удалены неиспользуемые поля таймеров state (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)
+- Авто-SS при своем телепорте: усилена проверка канала/TP (modifier_teleporting), сбрасываются отложенный и камерный авто Sun Strike при запуске TP и отменена стрельба по устаревшей точке после окончания телепорта
+- Атос/Глейпнир и комбо-слоты: в фиксированных слотах Tornado больше не поднимает цель в полете или под рутом Атоса/Глейпнира, а в умных предметах Атос не перебивает Tornado только из-за диспела у врага
+- Слот 9 (Tornado -> EMP -> SS -> Meteor): ускорен вылет EMP под приземление Tornado в таймингах и убран пропуск Chaos Meteor на длинном КД Invoke посреди уже запущенного комбо
+- Автофарм и инвиз: расширен допуск позиции при блоке крипами перед стенкой (без вечной дергатни), а также убрана лишняя блокировка предкаста и задержка комбо сразу после ручного Ghost Walk
 
 ### English
-- Auto Orbs (Ghost Walk / Invisibility): removed the obsolete 'Keep Ghost Walk Safe' toggle (since patch 7.37b changing orbs and invoking no longer breaks invisibility), allowing Auto Orbs to switch Wex/Quas/Exort freely during Ghost Walk
-- Sun Strike & TP timing (M06, M07): unified Sun Strike impact delay lookup via ss_impact_delay across Auto-SS/Cataclysm/TP branches and tightened paired TP suppression to match hero or tight creation window
-- Paired items, presets & updater (C16, D03, A06, A07): preserves resolved paired item IDs in combo range/tracking, enforces full-string IVP1/IVP2 matching and boolean validation on import, runs upd_tick strictly in OnUpdateEx, and avoids interrupting live matches on update reload
-- State cleanup: removed write-only dead state fields (last_forge_spread_at, last_orb_switch_at, last_farm_wall_at)
+- Auto-SS during Teleport: detects modifier_teleporting in channel checks, aborts queued/camera Auto Sun Strike on manual TP cast, and drops stale shots after teleporting
+- Atos/Gleipnir & combo slots: fixed combo slots no longer lift targets already rooted or during Atos flight, and smart items no longer pre-cast Atos before Tornado solely for enemy dispels
+- Slot 9 (Tornado -> EMP -> SS -> Meteor): allows EMP to pre-cast cleanly at the end of Tornado flight without stalling and stops skipping Chaos Meteor mid-combo on long Invoke cooldown
+- Auto-Farm & invisibility: relaxes stand arrival tolerance when creeps block the farm spot (stopping move jitter), drops obsolete non-Ghost-Walk precast lock, and clears manual cast yield immediately on combo press
