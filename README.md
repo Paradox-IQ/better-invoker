@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.1.15** (`1014278` bytes, SHA-256 `979018E1AD0F`)
+Latest Version: **v3.1.16** (`1016756` bytes, SHA-256 `A4CAD6E11DA5`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,10 +29,10 @@ Latest Version: **v3.1.15** (`1014278` bytes, SHA-256 `979018E1AD0F`)
 
 ---
 
-## What's New in v3.1.15 / Что нового в v3.1.15
+## What's New in v3.1.16 / Что нового в v3.1.16
 
 ### Русский
-- Учтен Mana Shield Медузы в расчете эффективного HP: Авто Sun Strike, HUD-индикатор летальности, трекер TP в тумане и Динамическое комбо больше не считают Медузу с маной ваншотной целью по ее низкому HP
+- Исправлен Авто Sun Strike по телепортам без вижена: скрипт больше никогда не кидает Sun Strike в прилеты TP на вышки в тумане войны (в том числе при выключенной опции летального урона или в пресете Rage) и всегда игнорирует TP врагов с базы/фонтана
 
 ### English
-- Accounted for Medusa's Mana Shield in effective HP calculations: Auto Sun Strike, lethality HUD, fog TP tracking, and Dynamic combo no longer treat a Medusa with mana as lethal based on her raw low HP
+- Fixed Auto Sun Strike firing on unseen lane TPs: the script now never casts Sun Strike onto fogged lane/tower TP landings without vision (even with Lethal Only off or in the Rage preset), always skips TPs originating from the enemy base/fountain, and requires lethal damage for fountain TP snipes

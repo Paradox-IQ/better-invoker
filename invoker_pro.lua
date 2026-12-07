@@ -687,6 +687,7 @@ local localization = qLocalization.new({
 		ivp_ss_tp_start_tip = "Cast lethal Sun Strike directly on an enemy's teleport start point (including in Fog of War) using passive HP regen estimation, instead of waiting for fountain arrival.",
 		ivp_ss_land_cyclone = "Cyclones / Astral / Aegis",
 		ivp_ss_land_lethal = "Cyclone Lethal Only",
+		ivp_ss_land_lethal_tip = "When enabled, Auto Sun Strike on Cyclone, Astral, and TP landings fires only if lethal. Non-fountain TP landings in Fog of War without vision are always skipped.",
 		ivp_ss_controlled = "Controlled & Channeling",
 		ivp_gear_ss_ctrl = "Control Rules",
 		ivp_ss_ctrl_mode = "Control Condition",
@@ -1403,6 +1404,7 @@ local localization = qLocalization.new({
 		ivp_ss_tp_start_tip = "Кидает летальный Sun Strike прямо в точку начала телепорта врага (включая туман войны) с учетом пассивного регена ХП, не дожидаясь прилета на фонтан.",
 		ivp_ss_land_cyclone = "Ветра / Еул / Астрал / Аегис",
 		ivp_ss_land_lethal = "Ветра только под летальный урон",
+		ivp_ss_land_lethal_tip = "Если включено, Авто Sun Strike в приземление после ветров, астрала и TP срабатывает только под летальный урон. Прилеты TP на вышки в тумане войны без вижена всегда пропускаются.",
 		ivp_ss_controlled = "Цели в контроле и ченнелинге",
 		ivp_gear_ss_ctrl = "Правила по контролю",
 		ivp_ss_ctrl_mode = "Условие по контролю",
@@ -1750,16 +1752,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.15",
+	VERSION = "v3.1.16",
 	CHANGELOG = {
 		ru = {
-			"Учтен Mana Shield Медузы в расчете эффективного HP: Авто Sun Strike, HUD-индикатор летальности, трекер TP в тумане и Динамическое комбо больше не считают Медузу с маной ваншотной целью по ее низкому HP",
+			"Исправлен Авто Sun Strike по телепортам без вижена: скрипт больше никогда не кидает Sun Strike в прилеты TP на вышки в тумане войны (в том числе при выключенной опции летального урона или в пресете Rage) и всегда игнорирует TP врагов с базы/фонтана",
 		},
 		en = {
-			"Accounted for Medusa's Mana Shield in effective HP calculations: Auto Sun Strike, lethality HUD, fog TP tracking, and Dynamic combo no longer treat a Medusa with mana as lethal based on her raw low HP",
+			"Fixed Auto Sun Strike firing on unseen lane TPs: the script now never casts Sun Strike onto fogged lane/tower TP landings without vision (even with Lethal Only off or in the Rage preset), always skips TPs originating from the enemy base/fountain, and requires lethal damage for fountain TP snipes",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.16",
+			ru = {
+				"Исправлен Авто Sun Strike по телепортам без вижена: скрипт больше никогда не кидает Sun Strike в прилеты TP на вышки в тумане войны (в том числе при выключенной опции летального урона или в пресете Rage) и всегда игнорирует TP врагов с базы/фонтана",
+			},
+			en = {
+				"Fixed Auto Sun Strike firing on unseen lane TPs: the script now never casts Sun Strike onto fogged lane/tower TP landings without vision (even with Lethal Only off or in the Rage preset), always skips TPs originating from the enemy base/fountain, and requires lethal damage for fountain TP snipes",
+			},
+		},
 		{
 			ver = "v3.1.15",
 			ru = {
@@ -3857,6 +3868,7 @@ do
 	ui.ss_tp_start:ToolTip("ivp_ss_tp_start_tip")
 	ui.ss_land_cyclone = g_ssl:Switch("ivp_ss_land_cyclone", true, "\u{f72e}")
 	ui.ss_land_lethal = g_ssl:Switch("ivp_ss_land_lethal", true, "\u{f0e7}")
+	ui.ss_land_lethal:ToolTip("ivp_ss_land_lethal_tip")
 
 	ui.ss_controlled = g_ss:Switch("ivp_ss_controlled", true, "\u{f05b}")
 	local g_ssc = ui.ss_controlled:Gear("ivp_gear_ss_ctrl")
@@ -20394,6 +20406,14 @@ function H.ss_fog_eff_hp(hero, rem, now)
 	return est_hp, true
 end
 
+function H.pos_has_vision(pos)
+	if not pos or not FogOfWar or type(FogOfWar.IsPointVisible) ~= "function" then
+		return false
+	end
+	local z = H.ground_z(pos.x, pos.y, pos.z) + 32
+	return FogOfWar.IsPointVisible(Vector(pos.x, pos.y, z)) == true
+end
+
 function H.resolve_tp_hero(me, tp_s, base_dmg, now)
 	local my_f = H.find_fountain_pos(me, false)
 	if my_f and tp_s.pos and H.dist2d(my_f, tp_s.pos) <= 1500 then
@@ -20402,7 +20422,7 @@ function H.resolve_tp_hero(me, tp_s, base_dmg, now)
 	local en_f = H.find_fountain_pos(me, true)
 	for _, tp_st in pairs(state.tp_starts) do
 		if math.abs((tp_st.created_at or 0) - (tp_s.created_at or 0)) <= 0.45 then
-			if en_f and tp_st.pos and H.dist2d(en_f, tp_st.pos) <= 1650 then
+			if en_f and tp_st.pos and H.dist2d(en_f, tp_st.pos) <= 2400 then
 				tp_s.from_fountain = true
 				if tp_st.hero and state.enemy_hp_mem[tp_st.hero] then
 					state.enemy_hp_mem[tp_st.hero].in_fountain = true
@@ -20413,6 +20433,10 @@ function H.resolve_tp_hero(me, tp_s, base_dmg, now)
 	if tp_s.hero and Entity.IsNPC(tp_s.hero) and Entity.IsHero(tp_s.hero) then
 		if Entity.IsSameTeam(tp_s.hero, me) then
 			return nil, true
+		end
+		local mem_f = state.enemy_hp_mem[tp_s.hero]
+		if mem_f and mem_f.in_fountain then
+			tp_s.from_fountain = true
 		end
 		if not Entity.IsDormant(tp_s.hero) then
 			local htr = state.enemies[tp_s.hero]
@@ -21135,19 +21159,24 @@ function H.tick_auto_ss(me, in_combo, now)
 				else
 					local rem = tp_s.end_at - now
 					if rem <= target_rem + 0.04 and rem >= target_rem - 0.18 and (now - tp_s.created_at) >= 0.70 then
-						local allow_tp = true
-						if ui.ss_land_lethal:Get() then
+						local to_en_fountain = (en_f ~= nil and H.dist2d(en_f, tp_s.pos) <= 1500)
+						local tp_visible = H.pos_has_vision(tp_s.pos)
+						local allow_tp = false
+						if tp_s.from_fountain then
 							allow_tp = false
-							if not tp_s.from_fountain and tp_hero and Entity.IsNPC(tp_hero) and Entity.IsAlive(tp_hero) and not NPC.IsIllusion(tp_hero) and not H.ss_target_blocked(tp_hero) and not H.has_reincarnation_ready(tp_hero) then
+						elseif not to_en_fountain and not tp_visible then
+							allow_tp = false
+						elseif ui.ss_land_lethal:Get() or to_en_fountain then
+							if tp_hero and Entity.IsNPC(tp_hero) and Entity.IsAlive(tp_hero) and not NPC.IsIllusion(tp_hero) and not H.ss_target_blocked(tp_hero) and not H.has_reincarnation_ready(tp_hero) then
 								local htr = state.enemies[tp_hero]
 								if not (htr and htr.unkillable) then
 									local split = H.ss_split_count(me, tp_s.pos, tp_hero)
 									local dmg = H.ss_raw_damage(me, tp_hero) / split
 									local eff, is_fog = H.ss_fog_eff_hp(tp_hero, rem, now)
 									local fog_lane_ok = true
-									if is_fog and not (en_f and H.dist2d(en_f, tp_s.pos) <= 1500) then
+									if is_fog and not to_en_fountain then
 										local mem = state.enemy_hp_mem[tp_hero]
-										if not mem or (now - (mem.at or 0)) > 8.0 or (en_f and mem.pos and H.dist2d(mem.pos, en_f) <= 2200) then
+										if not mem or (now - (mem.at or 0)) > 8.0 or (en_f and mem.pos and H.dist2d(mem.pos, en_f) <= 2400) then
 											fog_lane_ok = false
 										end
 									end
@@ -21156,8 +21185,15 @@ function H.tick_auto_ss(me, in_combo, now)
 									end
 								end
 							end
-						elseif tp_hero and H.ss_target_blocked(tp_hero) then
-							allow_tp = false
+						else
+							if not tp_hero then
+								allow_tp = true
+							elseif Entity.IsNPC(tp_hero) and Entity.IsAlive(tp_hero) and not NPC.IsIllusion(tp_hero) and not H.ss_target_blocked(tp_hero) and not H.has_reincarnation_ready(tp_hero) then
+								local htr = state.enemies[tp_hero]
+								if not (htr and htr.unkillable) then
+									allow_tp = true
+								end
+							end
 						end
 						if allow_tp and H.cast_ss_or_cata(me, false, tp_s.pos, tp_hero, "tp", now, allow_inv) then
 							tp_s.fired = true
