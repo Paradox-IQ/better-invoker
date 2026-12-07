@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.1.17
+
+### Русский
+- Исправлен Авто Sun Strike по TP в тумане без вижена без урезания Rage: убран слепой нелетальный спам по фулл-ХП врагам с базы на вышки без вижена (включая пресет Rage и выключенную галку летального урона), при этом сохранены летальные рейдж-снайпы по свежему треку лоу-ХП врага в тумане (при включенной опции SS в старт TP), летальные снайпы фонтана и нелетальные удары по видимым TP
+
+### English
+- Fixed blind Auto Sun Strike spam on unseen base-to-tower TPs without nerfing Rage: blocked non-lethal/blind casts on fogged lane towers and TPs from the enemy base (even with Lethal Only off or in Rage preset), while preserving lethal fog-TP snipes on recently tracked low-HP targets (when Fog TP is enabled), lethal fountain snipes, and non-lethal casts on visible TPs
+
 ## v3.1.16
 
 ### Русский

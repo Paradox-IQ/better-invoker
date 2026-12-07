@@ -687,7 +687,7 @@ local localization = qLocalization.new({
 		ivp_ss_tp_start_tip = "Cast lethal Sun Strike directly on an enemy's teleport start point (including in Fog of War) using passive HP regen estimation, instead of waiting for fountain arrival.",
 		ivp_ss_land_cyclone = "Cyclones / Astral / Aegis",
 		ivp_ss_land_lethal = "Cyclone Lethal Only",
-		ivp_ss_land_lethal_tip = "When enabled, Auto Sun Strike on Cyclone, Astral, and TP landings fires only if lethal. Non-fountain TP landings in Fog of War without vision are always skipped.",
+		ivp_ss_land_lethal_tip = "When enabled, Auto Sun Strike on Cyclone, Astral, and TP landings fires only if lethal. TPs from enemy base are always skipped, and unseen lane TPs in Fog of War only fire on lethal kills when Fog TP is enabled.",
 		ivp_ss_controlled = "Controlled & Channeling",
 		ivp_gear_ss_ctrl = "Control Rules",
 		ivp_ss_ctrl_mode = "Control Condition",
@@ -1404,7 +1404,7 @@ local localization = qLocalization.new({
 		ivp_ss_tp_start_tip = "Кидает летальный Sun Strike прямо в точку начала телепорта врага (включая туман войны) с учетом пассивного регена ХП, не дожидаясь прилета на фонтан.",
 		ivp_ss_land_cyclone = "Ветра / Еул / Астрал / Аегис",
 		ivp_ss_land_lethal = "Ветра только под летальный урон",
-		ivp_ss_land_lethal_tip = "Если включено, Авто Sun Strike в приземление после ветров, астрала и TP срабатывает только под летальный урон. Прилеты TP на вышки в тумане войны без вижена всегда пропускаются.",
+		ivp_ss_land_lethal_tip = "Если включено, Авто Sun Strike в приземление после ветров, астрала и TP срабатывает только под летальный урон. TP с вражеской базы всегда пропускаются, а по прилетам на вышки в тумане без вижена каст идет только под летальный килл при включенной опции TP в тумане.",
 		ivp_ss_controlled = "Цели в контроле и ченнелинге",
 		ivp_gear_ss_ctrl = "Правила по контролю",
 		ivp_ss_ctrl_mode = "Условие по контролю",
@@ -1752,16 +1752,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.16",
+	VERSION = "v3.1.17",
 	CHANGELOG = {
 		ru = {
-			"Исправлен Авто Sun Strike по телепортам без вижена: скрипт больше никогда не кидает Sun Strike в прилеты TP на вышки в тумане войны (в том числе при выключенной опции летального урона или в пресете Rage) и всегда игнорирует TP врагов с базы/фонтана",
+			"Исправлен Авто Sun Strike по TP в тумане без вижена без урезания Rage: убран слепой нелетальный спам по фулл-ХП врагам с базы на вышки без вижена (включая пресет Rage и выключенную галку летального урона), при этом сохранены летальные рейдж-снайпы по свежему треку лоу-ХП врага в тумане (при включенной опции SS в старт TP), летальные снайпы фонтана и нелетальные удары по видимым TP",
 		},
 		en = {
-			"Fixed Auto Sun Strike firing on unseen lane TPs: the script now never casts Sun Strike onto fogged lane/tower TP landings without vision (even with Lethal Only off or in the Rage preset), always skips TPs originating from the enemy base/fountain, and requires lethal damage for fountain TP snipes",
+			"Fixed blind Auto Sun Strike spam on unseen base-to-tower TPs without nerfing Rage: blocked non-lethal/blind casts on fogged lane towers and TPs from the enemy base (even with Lethal Only off or in Rage preset), while preserving lethal fog-TP snipes on recently tracked low-HP targets (when Fog TP is enabled), lethal fountain snipes, and non-lethal casts on visible TPs",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.17",
+			ru = {
+				"Исправлен Авто Sun Strike по TP в тумане без вижена без урезания Rage: убран слепой нелетальный спам по фулл-ХП врагам с базы на вышки без вижена (включая пресет Rage и выключенную галку летального урона), при этом сохранены летальные рейдж-снайпы по свежему треку лоу-ХП врага в тумане (при включенной опции SS в старт TP), летальные снайпы фонтана и нелетальные удары по видимым TP",
+			},
+			en = {
+				"Fixed blind Auto Sun Strike spam on unseen base-to-tower TPs without nerfing Rage: blocked non-lethal/blind casts on fogged lane towers and TPs from the enemy base (even with Lethal Only off or in Rage preset), while preserving lethal fog-TP snipes on recently tracked low-HP targets (when Fog TP is enabled), lethal fountain snipes, and non-lethal casts on visible TPs",
+			},
+		},
 		{
 			ver = "v3.1.16",
 			ru = {
@@ -21161,12 +21170,13 @@ function H.tick_auto_ss(me, in_combo, now)
 					if rem <= target_rem + 0.04 and rem >= target_rem - 0.18 and (now - tp_s.created_at) >= 0.70 then
 						local to_en_fountain = (en_f ~= nil and H.dist2d(en_f, tp_s.pos) <= 1500)
 						local tp_visible = H.pos_has_vision(tp_s.pos)
+						local need_lethal = ui.ss_land_lethal:Get() or to_en_fountain or (not tp_visible)
 						local allow_tp = false
 						if tp_s.from_fountain then
 							allow_tp = false
-						elseif not to_en_fountain and not tp_visible then
+						elseif not to_en_fountain and not tp_visible and not ui.ss_tp_start:Get() then
 							allow_tp = false
-						elseif ui.ss_land_lethal:Get() or to_en_fountain then
+						elseif need_lethal then
 							if tp_hero and Entity.IsNPC(tp_hero) and Entity.IsAlive(tp_hero) and not NPC.IsIllusion(tp_hero) and not H.ss_target_blocked(tp_hero) and not H.has_reincarnation_ready(tp_hero) then
 								local htr = state.enemies[tp_hero]
 								if not (htr and htr.unkillable) then
@@ -21174,7 +21184,7 @@ function H.tick_auto_ss(me, in_combo, now)
 									local dmg = H.ss_raw_damage(me, tp_hero) / split
 									local eff, is_fog = H.ss_fog_eff_hp(tp_hero, rem, now)
 									local fog_lane_ok = true
-									if is_fog and not to_en_fountain then
+									if (is_fog or not tp_visible) and not to_en_fountain then
 										local mem = state.enemy_hp_mem[tp_hero]
 										if not mem or (now - (mem.at or 0)) > 8.0 or (en_f and mem.pos and H.dist2d(mem.pos, en_f) <= 2400) then
 											fog_lane_ok = false
