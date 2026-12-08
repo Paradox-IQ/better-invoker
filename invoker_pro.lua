@@ -1752,20 +1752,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.18",
+	VERSION = "v3.1.19",
 	CHANGELOG = {
 		ru = {
-			"Защита комбо от каскадных промахов после промаха или пропуска Tornado: в Динамическом комбо и слотах с таймингом ветров скрипт больше не сливает вслепую Chaos Meteor, Sun Strike, Cataclysm и EMP в бегущую или ушедшую в туман цель без контроля сразу после промаха/пропуска ветров, а сначала добирает контроль (Cold Snap, Ice Wall, предметы) или переключается с ушедшей в туман цели на видимого врага",
-			"Точнее предикт Tornado и защита от срыва траектории: скорость врага сразу обнуляется при остановке/атаке/касте вместо фантомной инерции, ограничен максимальный вынос перехвата (включая Charge of Darkness и резкие развороты), а смещение Multi-Target AoE для Tornado уменьшено с 48% до 30% радиуса, чтобы не стаскивать ветра с основной цели",
-			"Каст Meteor Hammer и Starforge по краю радиуса взрыва (400 + бонус AoE): если цель в ветрах или контроле стоит дальше дальности каста (600), но достает краем круга до ~910 юнитов, предмет ставится мгновенно на максимальной дистанции каста без лишней пробежки в упор",
+			"Исправлены бейджи Вкл/Выкл в инвентаре: индикаторы и их клики теперь показываются только когда выбран сам Invoker, и больше не висят поверх инвентаря врагов, союзников, курьера или саммонов",
+			"Исправлено открытие билдера и переключение слотов на мертвом герое (и на паузе): бинд панели билдера и хоткеи смены слотов теперь работают и во время смерти/паузы",
+			"Исправлен каст Авто-Алакрити и авто-функций из инвиза: скрипт учитывает сам инвиз, окно ухода в Ghost Walk / Shadow Blade / Silver Edge / Glimmer / Shadow Amulet и отменяет отложенный авто-инвок (Алакрити, авто-прекаст, авто-сбив и диспел), чтобы не сбивать невидимость",
 		},
 		en = {
-			"Anti-whiff guard after Tornado miss or Smart-Tornado skip: Dynamic combo and timed custom slots no longer blindly dump Chaos Meteor, Sun Strike, Cataclysm, or EMP onto an uncontrolled moving/fogged target right after Tornado misses or gets skipped; instead they re-establish control (Cold Snap, Ice Wall, items) or unlock off a missed fogged target onto visible enemies",
-			"Cleaner Tornado prediction & AoE aim: enemy velocity zeroes immediately on stop/attack/channel instead of carrying stale inertia, intercept lead distance is capped (including against high-speed charges and sudden stops), and Tornado Multi-Target AoE shift is tightened from 48% to 30% so it never pulls Tornado off the primary target",
-			"Meteor Hammer & Starforge edge-casting: uses the 400 impact radius (+ AoE bonuses) to cast immediately at max cast range toward a lifted/controlled target up to ~910 range instead of walking into 600 range first",
+			"Fixed HUD inventory On/Off badges lingering on other units: badges and their click hitboxes now render only while your own Invoker is selected, never over enemy, ally, courier, or summon inventories",
+			"Fixed Combo Builder hotkey and slot-switch hotkeys while dead or paused: UI hotkeys now run before alive/pause checks so you can open the Builder and switch slots while dead or paused",
+			"Fixed Auto-Alacrity and auto-utilities casting out of invisibility: added full invis/fade detection (Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape, Shadow Amulet, Rune) and abort-on-invis for queued auto-invokes (Auto-Alacrity, Auto-Precast, Auto-Interrupt, Auto-Dispel) so invisibility is never broken",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.19",
+			ru = {
+				"Исправлены бейджи Вкл/Выкл в инвентаре: индикаторы и их клики теперь показываются только когда выбран сам Invoker, и больше не висят поверх инвентаря врагов, союзников, курьера или саммонов",
+				"Исправлено открытие билдера и переключение слотов на мертвом герое (и на паузе): бинд панели билдера и хоткеи смены слотов теперь работают и во время смерти/паузы",
+				"Исправлен каст Авто-Алакрити и авто-функций из инвиза: скрипт учитывает сам инвиз, окно ухода в Ghost Walk / Shadow Blade / Silver Edge / Glimmer / Shadow Amulet и отменяет отложенный авто-инвок (Алакрити, авто-прекаст, авто-сбив и диспел), чтобы не сбивать невидимость",
+			},
+			en = {
+				"Fixed HUD inventory On/Off badges lingering on other units: badges and their click hitboxes now render only while your own Invoker is selected, never over enemy, ally, courier, or summon inventories",
+				"Fixed Combo Builder hotkey and slot-switch hotkeys while dead or paused: UI hotkeys now run before alive/pause checks so you can open the Builder and switch slots while dead or paused",
+				"Fixed Auto-Alacrity and auto-utilities casting out of invisibility: added full invis/fade detection (Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape, Shadow Amulet, Rune) and abort-on-invis for queued auto-invokes (Auto-Alacrity, Auto-Precast, Auto-Interrupt, Auto-Dispel) so invisibility is never broken",
+			},
+		},
 		{
 			ver = "v3.1.18",
 			ru = {
@@ -4463,6 +4476,9 @@ local R = {
 	inv_rects = {},
 	inv_rects_at = 0,
 	inv_rects_w = 0,
+	inv_panels = {},
+	lower_hud_panel = nil,
+	team_player_buf = nil,
 	topbar_rects = {},
 	topbar_rects_at = 0,
 	topbar_rects_w = 0,
@@ -8332,6 +8348,29 @@ function H.queue_invoke(me, spell_id, prefer_primary, on_done, is_auto_ss, on_fa
 	return true
 end
 
+function H.is_invis_or_fading(me, now)
+	if not me then return false end
+	if NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) then
+		return true
+	end
+	if NPC.HasModifier(me, "modifier_invoker_ghost_walk_self")
+		or NPC.HasModifier(me, "modifier_item_invisibility_edge_windwalk")
+		or NPC.HasModifier(me, "modifier_item_silver_edge_windwalk")
+		or NPC.HasModifier(me, "modifier_item_glimmer_cape_fade")
+		or NPC.HasModifier(me, "modifier_item_shadow_amulet_fade")
+		or NPC.HasModifier(me, "modifier_rune_invis")
+		or NPC.HasModifier(me, "modifier_invisible")
+		or NPC.HasModifier(me, "modifier_mirana_moonlight_shadow")
+	then
+		return true
+	end
+	local t = now or GameRules.GetGameTime()
+	if (state.ghost_cast_at or 0) > 0 and t >= state.ghost_cast_at and (t - state.ghost_cast_at) < 1.0 then
+		return true
+	end
+	return false
+end
+
 function H.tick_invoke(me, now)
 	local q = state.invoke_q
 	if not q then return false end
@@ -8345,6 +8384,9 @@ function H.tick_invoke(me, now)
 	end
 	if not q.invoked_sent and (NPC.IsStunned(me) or NPC.IsSilenced(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED)) then
 		return abort_q("disabled")
+	end
+	if q.abort_on_invis and H.is_invis_or_fading(me, now) then
+		return abort_q("invis")
 	end
 	local sp = q.is_auto_ss and { orb_gap = 0.016, inv_gap = 0.022, inv_wait = 0.08, fast_exec = true }
 		or H.combo_speed_profile(state.wave and state.wave.slot or state.active_slot)
@@ -11275,7 +11317,7 @@ function H.try_neutral_saves(me, in_combo, now)
 	if not ui.neutrals_enable:Get() then return false end
 	if now - (state.last_neutral_save_at or 0) < 0.35 or H.queue_len() >= 3 then return false end
 	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then return false end
-	if not in_combo and NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) then return false end
+	if not in_combo and H.is_invis_or_fading(me, now) then return false end
 
 	local owned = state.owned_neu_def_list
 	if not owned or not state.owned_neu_def_at or state.owned_neu_def_at < 0 or (now - state.owned_neu_def_at) >= 0.75 or now < state.owned_neu_def_at then
@@ -16536,7 +16578,7 @@ function H.tick_automation(me, in_combo, now)
 	if in_combo or state.farm_run or state.invoke_q or state.pending_cast then return end
 	if H.is_hero_channelling(me) or NPC.IsStunned(me) then return end
 	if H.is_ss_priority_active(now) or not H.can_issue_auto_order(now) then return end
-	local is_invis = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE)
+	local is_invis = H.is_invis_or_fading(me, now)
 	local is_silenced = NPC.IsSilenced(me)
 	local mp = Entity.GetAbsOrigin(me)
 	local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me)) * 100
@@ -16587,9 +16629,10 @@ function H.tick_automation(me, in_combo, now)
 				local ok = H.can_cast_action(me, "tornado", true)
 				if ok then
 					H.queue_invoke(me, "tornado", false, function()
+						local t_now = GameRules.GetGameTime()
+						if H.is_invis_or_fading(me, t_now) then return end
 						if H.is_target_eligible(chaser, me) then
 							local cp = Entity.GetAbsOrigin(chaser)
-							local t_now = GameRules.GetGameTime()
 							if H.tornado_unsafe_for_ally_lock(me, chaser, cp, t_now) then
 								return
 							end
@@ -16599,6 +16642,7 @@ function H.tick_automation(me, in_combo, now)
 							end
 						end
 					end)
+					if state.invoke_q then state.invoke_q.abort_on_invis = true end
 					return
 				end
 			end
@@ -16629,6 +16673,10 @@ function H.tick_automation(me, in_combo, now)
 									local queued = H.queue_invoke(me, sid, false, function()
 										local t_now = GameRules.GetGameTime()
 										local tr_now = state.enemies[enemy]
+										if H.is_invis_or_fading(me, t_now) then
+											if tr_now then tr_now.interrupt_sent_until = 0 end
+											return
+										end
 										local w_tp = ui.interrupt_tp:Get()
 										local w_ch = ui.interrupt_channels:Get()
 										local still_need = tr_now and ((w_tp and tr_now.channel_tp) or (w_ch and tr_now.channel_spell))
@@ -16660,6 +16708,7 @@ function H.tick_automation(me, in_combo, now)
 									end)
 									if queued then
 										if state.invoke_q then
+											state.invoke_q.abort_on_invis = true
 											tr.interrupt_sent_until = now + 0.75
 										end
 										return
@@ -16681,8 +16730,9 @@ function H.tick_automation(me, in_combo, now)
 			for enemy, tr in pairs(state.enemies) do
 				if tr.dispel_buff and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.25 and (tr.teamfight_lock_end or 0) <= now + 0.15 and (tr.curse_end or 0) <= now + 0.15 and (tr.cc_end or 0) <= now + 0.35 and not H.enemy_under_active_ss(enemy, tr, now) and not tr.dormant and H.dist2d(mp, Entity.GetAbsOrigin(enemy)) <= r and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now) then
 					H.queue_invoke(me, "tornado", false, function()
+						local t_now = GameRules.GetGameTime()
+						if H.is_invis_or_fading(me, t_now) then return end
 						if H.is_target_eligible(enemy, me) then
-							local t_now = GameRules.GetGameTime()
 							local aim = H.predict_intercept(me, enemy, 1000, 0.05 + lat, t_now) or Entity.GetAbsOrigin(enemy)
 							if H.tornado_unsafe_for_ally_lock(me, enemy, aim, t_now) then
 								return
@@ -16694,6 +16744,7 @@ function H.tick_automation(me, in_combo, now)
 							end
 						end
 					end)
+					if state.invoke_q then state.invoke_q.abort_on_invis = true end
 					return
 				end
 			end
@@ -16734,6 +16785,7 @@ function H.tick_automation(me, in_combo, now)
 				end
 				if best_tgt then
 					H.queue_invoke(me, "alacrity", false, function()
+						if H.is_invis_or_fading(me, GameRules.GetGameTime()) then return end
 						if Entity.IsAlive(best_tgt) then
 							local ap = Entity.GetAbsOrigin(best_tgt)
 							local mp_now = Entity.GetAbsOrigin(me)
@@ -16744,6 +16796,7 @@ function H.tick_automation(me, in_combo, now)
 							end
 						end
 					end)
+					if state.invoke_q then state.invoke_q.abort_on_invis = true end
 					return
 				end
 			end
@@ -16954,7 +17007,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	if not manual_pre and now < (state.precast_manual_lock_until or 0) then return end
 	if H.queue_len() >= 2 then return end
 	if not manual_pre and (now < state.manual_pause_until or now < (state.orb_manual_pause_until or 0) or now < (state.precast_pause_until or 0)) then return end
-	if not manual_pre and now - (state.ghost_cast_at or 0) < 0.45 then
+	if not manual_pre and H.is_invis_or_fading(me, now) then
 		return
 	end
 	local auto_tgt = nil
@@ -16963,6 +17016,13 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		if not auto_tgt then return end
 	end
 	if not inv_ab or inv_cd_p > 0.05 then return end
+
+	local function pre_invoke(sid, want_d)
+		H.queue_invoke(me, sid, want_d)
+		if not manual_pre and state.invoke_q then
+			state.invoke_q.abort_on_invis = true
+		end
+	end
 
 	local lv = state.orb_lv or H.orb_levels(me)
 	local want = {}
@@ -16981,7 +17041,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 			if slot_ready_opener(d_name) and slot_ready_opener(f_name) then return end
 			for _, sid in ipairs(dyn_want) do
 				if not H.is_invoked(me, K.SPELLS[sid].ability) then
-					H.queue_invoke(me, sid, false)
+					pre_invoke(sid, false)
 					return
 				end
 			end
@@ -17007,7 +17067,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	if #want == 1 then
 		local inv, sidx = H.is_invoked(me, K.SPELLS[want[1]].ability)
 		if not inv or (ui.precast_d:Get() and sidx ~= 3) then
-			H.queue_invoke(me, want[1], ui.precast_d:Get())
+			pre_invoke(want[1], ui.precast_d:Get())
 		else
 			state.precast_req_until = 0
 			state.precast_target = nil
@@ -17026,14 +17086,14 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 			return
 		end
 		if d_name ~= a2 and d_name ~= a1 then
-			H.queue_invoke(me, s2, false)
+			pre_invoke(s2, false)
 			if (state.precast_req_until or 0) > now then
 				state.precast_req_until = math.max(state.precast_req_until, now + inv_wait_s)
 			end
 		elseif d_name == a2 then
-			H.queue_invoke(me, s1, true)
+			pre_invoke(s1, true)
 		elseif f_name ~= a2 then
-			H.queue_invoke(me, s2, false)
+			pre_invoke(s2, false)
 			if (state.precast_req_until or 0) > now then
 				state.precast_req_until = math.max(state.precast_req_until, now + inv_wait_s)
 			end
@@ -17045,12 +17105,12 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 			return
 		end
 		if d_name ~= a1 and f_name ~= a1 then
-			H.queue_invoke(me, s1, false)
+			pre_invoke(s1, false)
 			if (state.precast_req_until or 0) > now then
 				state.precast_req_until = math.max(state.precast_req_until, now + inv_wait_s)
 			end
 		elseif d_name ~= a2 and f_name ~= a2 then
-			H.queue_invoke(me, s2, false)
+			pre_invoke(s2, false)
 		end
 	end
 end
@@ -17136,7 +17196,7 @@ function H.step_combo_slot(dir, now)
 	return true
 end
 
-function H.tick_binds(me, now)
+function H.tick_ui_binds(now)
 	if (state.switch_save_at or 0) > 0 and now >= state.switch_save_at then
 		state.switch_save_at = 0
 		H.save_store()
@@ -17195,6 +17255,10 @@ function H.tick_binds(me, now)
 			H.save_store()
 		end
 	end
+end
+
+function H.tick_binds(me, now)
+	if Input.IsInputCaptured() then return end
 	if ui.bind_self_ghost:IsPressed() then
 		state.farm_toggle_on = false
 		state.farm_run = nil
@@ -17398,6 +17462,27 @@ function H.register_hit(x, y, w, h, kind, payload)
 	R.hitboxes[#R.hitboxes + 1] = { x = x, y = y, w = w, h = h, kind = kind, payload = payload }
 end
 
+function H.is_my_hero_hud_active(me)
+	if not me then return false end
+	local pl = Players.GetLocal()
+	if not pl then return false end
+	local sel = Player.GetSelectedUnits(pl)
+	if type(sel) ~= "table" or #sel == 0 or sel[1] ~= me then
+		return false
+	end
+	if Player.GetTeamPlayer then
+		R.team_player_buf = R.team_player_buf or {}
+		local tp = Player.GetTeamPlayer(pl, R.team_player_buf)
+		if tp and tp.override_selection_entity and Entity.IsNPC(tp.override_selection_entity) and tp.override_selection_entity ~= me then
+			return false
+		end
+	end
+	if R.lower_hud_panel and R.lower_hud_panel:IsValid() and not R.lower_hud_panel:IsVisible() then
+		return false
+	end
+	return true
+end
+
 function H.refresh_inv_rects(scr, now)
 	local has_inv = next(R.inv_rects) ~= nil
 	local ttl = has_inv and 2.5 or 0.65
@@ -17405,7 +17490,9 @@ function H.refresh_inv_rects(scr, now)
 	R.inv_rects_at = now
 	R.inv_rects_w = scr.x
 	R.inv_rects = {}
+	R.inv_panels = {}
 	local hud = Panorama.GetPanelByPath({ "DotaHud", "Hud", "HUDElements", "lower_hud" })
+	R.lower_hud_panel = hud
 	for slot = 0, 5 do
 		local name = "inventory_slot_" .. slot
 		local p = hud and hud:FindChildTraverse(name) or Panorama.GetPanelByName(name, false)
@@ -17413,6 +17500,7 @@ function H.refresh_inv_rects(scr, now)
 			local b = p:GetBounds()
 			if b and b.w and b.w > 12 and b.h > 12 and b.x >= 0 and b.x < scr.x and b.y >= 0 and b.y < scr.y then
 				R.inv_rects[slot] = { x = b.x, y = b.y, w = b.w, h = b.h }
+				R.inv_panels[slot] = p
 			end
 		end
 	end
@@ -17420,6 +17508,7 @@ end
 
 function H.draw_inventory_badges(me, scr, now)
 	if not ui.inv_item_badges:Get() or Menu.Opened() then return end
+	if not H.is_my_hero_hud_active(me) then return end
 	H.refresh_inv_rects(scr, now)
 	local need_cache = (not R.inv_badge_cache_at) or R.inv_badge_cache_at < 0 or (now - R.inv_badge_cache_at) >= 0.08 or now < R.inv_badge_cache_at
 	if need_cache then
@@ -17448,7 +17537,9 @@ function H.draw_inventory_badges(me, scr, now)
 	for slot = 0, 5 do
 		local b = R.inv_rects[slot]
 		local entry = R.inv_badge_cache[slot]
-		if b and entry then
+		local sp = R.inv_panels and R.inv_panels[slot]
+		local sp_vis = (not sp) or (not sp:IsValid()) or sp:IsVisible()
+		if b and entry and sp_vis then
 			local info = entry.info
 			local on = entry.on
 			local lbl = on and on_lbl or off_lbl
@@ -20916,7 +21007,7 @@ function H.tick_ss_camera(me, now)
 			or H.is_hero_channelling(me)
 			or NPC.IsStunned(me)
 			or NPC.IsSilenced(me)
-			or (NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) and not ui.ss_in_invis:Get())
+			or (H.is_invis_or_fading(me, now) and not ui.ss_in_invis:Get())
 			or not H.ss_target_still_valid(pend.target, pend.kind)
 		then
 			abort_cam_session()
@@ -21205,7 +21296,7 @@ function H.tick_auto_ss(me, in_combo, now)
 	local own_torn_active = (now - (state.own_tornado_cast_at or -99)) <= 4.5
 	if (manual_blocked and not own_torn_active) or now - (state.ss_last_cast_at or 0) < 0.75 or H.queue_len() >= 3 then return end
 	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.IsSilenced(me) then return end
-	if NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) and not ui.ss_in_invis:Get() then return end
+	if H.is_invis_or_fading(me, now) and not ui.ss_in_invis:Get() then return end
 	if (state.orb_lv and state.orb_lv.E or 0) <= 0 then return end
 	local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
 	if not ss_ab or Ability.GetCooldown(ss_ab) > 0.08 then return end
@@ -22086,6 +22177,7 @@ function script.OnUpdate()
 	H.load_ss_filter_prefs()
 	H.load_full_presets()
 	H.sync_ss_skill_filters(me, GameRules.GetGameTime())
+	H.tick_ui_binds(GameRules.GetGameTime())
 	if not Entity.IsAlive(me) then
 		if state.invoke_q then
 			local q = state.invoke_q
@@ -22733,6 +22825,12 @@ function script.OnPrepareUnitOrders(data)
 				local cp_m = (data.ability and Ability.GetCastPoint(data.ability)) or 0.05
 				state.manual_cast_yield_until = math.max(state.manual_cast_yield_until or 0, now + math.max(0.28, cp_m + 0.24))
 				state.wall_turn = nil
+				if ab_name == "invoker_ghost_walk" or ab_name == "item_invis_sword" or ab_name == "item_silver_edge" or ab_name == "item_glimmer_cape" or ab_name == "item_shadow_amulet" then
+					state.ghost_cast_at = now
+					if state.invoke_q and not state.invoke_q.is_auto_ss then
+						state.invoke_q = nil
+					end
+				end
 				if ab_name == "item_tpscroll" or ab_name == "item_travel_boots" or ab_name == "item_travel_boots_2" then
 					state.ss_cam_pending_cast = nil
 					state.ss_cam_session = nil
