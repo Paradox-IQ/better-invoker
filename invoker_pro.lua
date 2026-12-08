@@ -1752,16 +1752,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.17",
+	VERSION = "v3.1.18",
 	CHANGELOG = {
 		ru = {
-			"Исправлен Авто Sun Strike по TP в тумане без вижена без урезания Rage: убран слепой нелетальный спам по фулл-ХП врагам с базы на вышки без вижена (включая пресет Rage и выключенную галку летального урона), при этом сохранены летальные рейдж-снайпы по свежему треку лоу-ХП врага в тумане (при включенной опции SS в старт TP), летальные снайпы фонтана и нелетальные удары по видимым TP",
+			"Защита комбо от каскадных промахов после промаха или пропуска Tornado: в Динамическом комбо и слотах с таймингом ветров скрипт больше не сливает вслепую Chaos Meteor, Sun Strike, Cataclysm и EMP в бегущую или ушедшую в туман цель без контроля сразу после промаха/пропуска ветров, а сначала добирает контроль (Cold Snap, Ice Wall, предметы) или переключается с ушедшей в туман цели на видимого врага",
+			"Точнее предикт Tornado и защита от срыва траектории: скорость врага сразу обнуляется при остановке/атаке/касте вместо фантомной инерции, ограничен максимальный вынос перехвата (включая Charge of Darkness и резкие развороты), а смещение Multi-Target AoE для Tornado уменьшено с 48% до 30% радиуса, чтобы не стаскивать ветра с основной цели",
+			"Каст Meteor Hammer и Starforge по краю радиуса взрыва (400 + бонус AoE): если цель в ветрах или контроле стоит дальше дальности каста (600), но достает краем круга до ~910 юнитов, предмет ставится мгновенно на максимальной дистанции каста без лишней пробежки в упор",
 		},
 		en = {
-			"Fixed blind Auto Sun Strike spam on unseen base-to-tower TPs without nerfing Rage: blocked non-lethal/blind casts on fogged lane towers and TPs from the enemy base (even with Lethal Only off or in Rage preset), while preserving lethal fog-TP snipes on recently tracked low-HP targets (when Fog TP is enabled), lethal fountain snipes, and non-lethal casts on visible TPs",
+			"Anti-whiff guard after Tornado miss or Smart-Tornado skip: Dynamic combo and timed custom slots no longer blindly dump Chaos Meteor, Sun Strike, Cataclysm, or EMP onto an uncontrolled moving/fogged target right after Tornado misses or gets skipped; instead they re-establish control (Cold Snap, Ice Wall, items) or unlock off a missed fogged target onto visible enemies",
+			"Cleaner Tornado prediction & AoE aim: enemy velocity zeroes immediately on stop/attack/channel instead of carrying stale inertia, intercept lead distance is capped (including against high-speed charges and sudden stops), and Tornado Multi-Target AoE shift is tightened from 48% to 30% so it never pulls Tornado off the primary target",
+			"Meteor Hammer & Starforge edge-casting: uses the 400 impact radius (+ AoE bonuses) to cast immediately at max cast range toward a lifted/controlled target up to ~910 range instead of walking into 600 range first",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.18",
+			ru = {
+				"Защита комбо от каскадных промахов после промаха или пропуска Tornado: в Динамическом комбо и слотах с таймингом ветров скрипт больше не сливает вслепую Chaos Meteor, Sun Strike, Cataclysm и EMP в бегущую или ушедшую в туман цель без контроля сразу после промаха/пропуска ветров, а сначала добирает контроль (Cold Snap, Ice Wall, предметы) или переключается с ушедшей в туман цели на видимого врага",
+				"Точнее предикт Tornado и защита от срыва траектории: скорость врага сразу обнуляется при остановке/атаке/касте вместо фантомной инерции, ограничен максимальный вынос перехвата (включая Charge of Darkness и резкие развороты), а смещение Multi-Target AoE для Tornado уменьшено с 48% до 30% радиуса, чтобы не стаскивать ветра с основной цели",
+				"Каст Meteor Hammer и Starforge по краю радиуса взрыва (400 + бонус AoE): если цель в ветрах или контроле стоит дальше дальности каста (600), но достает краем круга до ~910 юнитов, предмет ставится мгновенно на максимальной дистанции каста без лишней пробежки в упор",
+			},
+			en = {
+				"Anti-whiff guard after Tornado miss or Smart-Tornado skip: Dynamic combo and timed custom slots no longer blindly dump Chaos Meteor, Sun Strike, Cataclysm, or EMP onto an uncontrolled moving/fogged target right after Tornado misses or gets skipped; instead they re-establish control (Cold Snap, Ice Wall, items) or unlock off a missed fogged target onto visible enemies",
+				"Cleaner Tornado prediction & AoE aim: enemy velocity zeroes immediately on stop/attack/channel instead of carrying stale inertia, intercept lead distance is capped (including against high-speed charges and sudden stops), and Tornado Multi-Target AoE shift is tightened from 48% to 30% so it never pulls Tornado off the primary target",
+				"Meteor Hammer & Starforge edge-casting: uses the 400 impact radius (+ AoE bonuses) to cast immediately at max cast range toward a lifted/controlled target up to ~910 range instead of walking into 600 range first",
+			},
+		},
 		{
 			ver = "v3.1.17",
 			ru = {
@@ -8751,7 +8768,11 @@ function H.update_enemies(me, now)
 							tr.hp_hist = { { t = now, hp = Entity.GetHealth(h) } }
 						end
 					elseif d < 2 then
-						tr.vx, tr.vy = tr.vx * 0.4, tr.vy * 0.4
+						if Entity.IsNPC(h) and not NPC.IsRunning(h) then
+							tr.vx, tr.vy = 0, 0
+						else
+							tr.vx, tr.vy = tr.vx * 0.4, tr.vy * 0.4
+						end
 					else
 						local nvx = (pos.x - tr.pos.x) / dt
 						local nvy = (pos.y - tr.pos.y) / dt
@@ -9521,44 +9542,49 @@ function H.predict_enemy_pos(target, seconds, now, opts)
 			end
 		end
 	elseif move_t > 0.02 then
-		local rvx, rvy = tr.vx or 0, tr.vy or 0
-		if emp_in_vel then
-			local px_e, py_e, pd_e = H.norm2d(emp.pos.x - pos.x, emp.pos.y - pos.y)
-			if pd_e > 5 then
-				rvx = rvx - px_e * emp_drag
-				rvy = rvy - py_e * emp_drag
+		local is_forced_p = (tr.forced_move_end or 0) > now or (not tr.dormant and Entity.IsNPC(target) and NPC.HasModifier(target, "modifier_spirit_breaker_charge_of_darkness") == true)
+		local is_stopped_p = (not tr.dormant) and Entity.IsNPC(target) and (not is_forced_p)
+			and ((not NPC.IsRunning(target)) or NPC.IsAttacking(target) or H.is_hero_channelling(target))
+		if not is_stopped_p then
+			local rvx, rvy = tr.vx or 0, tr.vy or 0
+			if emp_in_vel then
+				local px_e, py_e, pd_e = H.norm2d(emp.pos.x - pos.x, emp.pos.y - pos.y)
+				if pd_e > 5 then
+					rvx = rvx - px_e * emp_drag
+					rvy = rvy - py_e * emp_drag
+				end
 			end
-		end
-		local nx, ny, vlen = H.norm2d(rvx, rvy)
-		if vlen < 25 and not tr.dormant and Entity.IsNPC(target) and NPC.IsRunning(target) then
-			local fx, fy = H.hero_forward_2d(target)
-			if fx and fy then
-				nx, ny, vlen = fx, fy, (tr.ms or NPC.GetMoveSpeed(target) or 300)
+			local nx, ny, vlen = H.norm2d(rvx, rvy)
+			if vlen < 25 and not tr.dormant and Entity.IsNPC(target) and NPC.IsRunning(target) then
+				local fx, fy = H.hero_forward_2d(target)
+				if fx and fy then
+					nx, ny, vlen = fx, fy, (tr.ms or NPC.GetMoveSpeed(target) or 300)
+				end
 			end
-		end
-		local eff_move_t = move_t
-		if vlen >= 25 and not tr.dormant and Entity.IsNPC(target) then
-			local tfx, tfy = H.hero_forward_2d(target)
-			local turning = NPC.IsTurning(target) == true
-			if tfx and tfy then
-				local dot_f = nx * tfx + ny * tfy
-				if turning or dot_f < 0.72 then
-					if dot_f < 0.25 and NPC.IsRunning(target) then
-						nx, ny = tfx, tfy
-					else
-						nx, ny = H.norm2d(nx * 0.35 + tfx * 0.65, ny * 0.35 + tfy * 0.65)
+			local eff_move_t = move_t
+			if vlen >= 25 and not tr.dormant and Entity.IsNPC(target) then
+				local tfx, tfy = H.hero_forward_2d(target)
+				local turning = NPC.IsTurning(target) == true
+				if tfx and tfy then
+					local dot_f = nx * tfx + ny * tfy
+					if turning or dot_f < 0.72 then
+						if dot_f < 0.25 and NPC.IsRunning(target) then
+							nx, ny = tfx, tfy
+						else
+							nx, ny = H.norm2d(nx * 0.35 + tfx * 0.65, ny * 0.35 + tfy * 0.65)
+						end
+						eff_move_t = eff_move_t * ((now < (tr.zigzag_until or 0)) and 0.45 or 0.60)
+					elseif now < (tr.zigzag_until or 0) then
+						eff_move_t = eff_move_t * 0.58
 					end
-					eff_move_t = eff_move_t * ((now < (tr.zigzag_until or 0)) and 0.45 or 0.60)
 				elseif now < (tr.zigzag_until or 0) then
 					eff_move_t = eff_move_t * 0.58
 				end
-			elseif now < (tr.zigzag_until or 0) then
-				eff_move_t = eff_move_t * 0.58
 			end
-		end
-		if vlen >= 25 then
-			local use_spd = math.min(vlen, tr.ms > 40 and tr.ms * 1.05 or vlen)
-			out = Vector(pos.x + nx * use_spd * eff_move_t, pos.y + ny * use_spd * eff_move_t, pos.z)
+			if vlen >= 25 then
+				local use_spd = math.min(vlen, tr.ms > 40 and tr.ms * 1.05 or vlen)
+				out = Vector(pos.x + nx * use_spd * eff_move_t, pos.y + ny * use_spd * eff_move_t, pos.z)
+			end
 		end
 	end
 	if emp_pull_live then
@@ -9580,30 +9606,40 @@ function H.predict_intercept(me, target, proj_speed, cast_delay, now)
 	local t_pos = H.target_pos(target, state.enemies[target])
 	if not my_pos or not t_pos then return t_pos, cast_delay end
 	local d = H.dist2d(my_pos, t_pos)
-	local t = math.min(1.40, cast_delay + d / proj_speed)
+	local t = math.min(1.05, cast_delay + d / proj_speed)
 	local pred_opts = { fog_cap = 0.68, allow_detour = false }
 	for _ = 1, 2 do
 		local p = H.predict_enemy_pos(target, t, now, pred_opts)
 		if p then
 			d = H.dist2d(my_pos, p)
-			t = math.min(1.40, cast_delay + d / proj_speed)
+			t = math.min(1.05, cast_delay + d / proj_speed)
 		end
 	end
 	local p = H.predict_enemy_pos(target, t, now, pred_opts) or t_pos
 	p = H.clamp_traversable(t_pos, p, target, false) or t_pos
 	local tr = state.enemies[target]
-	if tr and (tr.dormant or now < (tr.zigzag_until or 0) or (not tr.dormant and Entity.IsNPC(target) and NPC.IsTurning(target))) then
-		local shift = H.dist2d(t_pos, p)
-		if shift > 260 then
-			local sx, sy = H.norm2d(p.x - t_pos.x, p.y - t_pos.y)
-			p = Vector(t_pos.x + sx * 260, t_pos.y + sy * 260, t_pos.z)
-		end
-		if H.dist2d(my_pos, t_pos) >= 160 then
-			local ux, uy = H.norm2d(t_pos.x - my_pos.x, t_pos.y - my_pos.y)
-			local px, py = H.norm2d(p.x - my_pos.x, p.y - my_pos.y)
-			if (ux * px + uy * py) < 0.76 then
-				p = Vector(t_pos.x + (p.x - t_pos.x) * 0.45, t_pos.y + (p.y - t_pos.y) * 0.45, t_pos.z)
-			end
+	local _, _, vlen_i = 0, 0, 0
+	if tr then
+		_, _, vlen_i = H.norm2d(tr.vx or 0, tr.vy or 0)
+	end
+	local erratic = tr ~= nil and (
+		tr.dormant
+		or now < (tr.zigzag_until or 0)
+		or (not tr.dormant and Entity.IsNPC(target) and NPC.IsTurning(target))
+		or vlen_i > 580
+	)
+	local max_shift = erratic and 205 or 310
+	local shift = H.dist2d(t_pos, p)
+	if shift > max_shift then
+		local sx, sy = H.norm2d(p.x - t_pos.x, p.y - t_pos.y)
+		p = Vector(t_pos.x + sx * max_shift, t_pos.y + sy * max_shift, t_pos.z)
+		p = H.clamp_traversable(t_pos, p, target, false) or p
+	end
+	if erratic and H.dist2d(my_pos, t_pos) >= 160 then
+		local ux, uy = H.norm2d(t_pos.x - my_pos.x, t_pos.y - my_pos.y)
+		local px, py = H.norm2d(p.x - my_pos.x, p.y - my_pos.y)
+		if (ux * px + uy * py) < 0.76 then
+			p = Vector(t_pos.x + (p.x - t_pos.x) * 0.45, t_pos.y + (p.y - t_pos.y) * 0.45, t_pos.z)
 		end
 	end
 	return p, t
@@ -10114,6 +10150,28 @@ function H.should_skip_ss_after_tornado_miss(target, tr, now)
 	return vlen >= 45 or (not tr.dormant and Entity.IsNPC(target) and NPC.IsRunning(target))
 end
 
+function H.should_skip_delayed_after_tornado_fail(target, tr, now, wave)
+	if not target or not tr then return false end
+	local miss = state.tornado_missed
+	local missed = miss ~= nil and miss.target == target and now < (miss.until_at or 0)
+	local skipped = wave ~= nil and wave.tornado_skipped_at ~= nil and (now - wave.tornado_skipped_at) <= 2.0
+	if not missed and not skipped then
+		return false
+	end
+	if (tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now then
+		return false
+	end
+	local controlled = math.max((tr.cc_end or 0) - now, (tr.disable_end or 0) - now, (tr.hard_lock_end or 0) - now) > 0.50
+	if controlled or tr.ice_walled or tr.cold_snapped or tr.channel_tp or tr.channel_spell or (tr.ms or 320) < 265 then
+		return false
+	end
+	if tr.dormant then
+		return true
+	end
+	local _, _, vlen = H.norm2d(tr.vx, tr.vy)
+	return vlen >= 40 or (Entity.IsNPC(target) and NPC.IsRunning(target)) or tr.ready_mobility == true
+end
+
 function H.caster_has_reposition_ready(caster)
 	if not caster or not Entity.IsNPC(caster) or not Entity.IsAlive(caster) or Entity.IsDormant(caster) then return false end
 	if NPC.IsStunned(caster) or NPC.HasState(caster, Enum.ModifierState.MODIFIER_STATE_HEXED) or NPC.HasState(caster, Enum.ModifierState.MODIFIER_STATE_MUTED) then
@@ -10464,7 +10522,7 @@ function H.aim_for_action(me, id, target, locked_point, now)
 	local lat = NetChannel.GetAvgLatency()
 	if id == "tornado" then
 		local p = H.predict_intercept(me, target, 1000, 0.05 + lat, now) or tp
-		return H.cluster_aim(me, target, p, 200, nil, false, true), nil
+		return H.cluster_aim(me, target, p, 200, 0.30, false, true), nil
 	elseif id == "emp" then
 		local d = H.action_delay(me, "emp", 0) + lat
 		if H.target_is_manaless(target) then
@@ -10764,10 +10822,11 @@ function H.aim_for_action(me, id, target, locked_point, now)
 	elseif id == "gleipnir" then
 		return H.predict_enemy_pos(target, 0.20 + lat, now) or tp, nil
 	elseif id == "meteor_hammer" or id == "starforge" then
-		if tr and ((tr.cyclone_end or 0) > now or (tr.hard_disable_end or 0) > now or (tr.cc_end or 0) > now) then
-			return tp, nil
+		local base_mh = tp
+		if not (tr and ((tr.cyclone_end or 0) > now or (tr.hard_disable_end or 0) > now or (tr.cc_end or 0) > now)) then
+			base_mh = H.predict_enemy_pos(target, 0.45 + lat, now) or tp
 		end
-		return H.predict_enemy_pos(target, 0.45 + lat, now) or tp, nil
+		return H.hammer_edge_aim(me, id, base_mh), nil
 	elseif id == "bloodslinger" then
 		local bs_p = H.predict_intercept(me, target, 1400, 0.20 + lat, now)
 		return bs_p or tp, nil
@@ -10887,7 +10946,21 @@ function H.select_target(me)
 		local l_torn = l_tr and ((l_tr.cyclone_end or 0) > now or H.is_tornado_incoming(state.locked_target, l_tr, now))
 		local l_max = l_torn and math.max(eff_rad + 350, 2200) or (eff_rad + 350)
 		if lpos and H.dist2d(my_pos, lpos) <= l_max then
-			return state.locked_target
+			local keep_lock = true
+			if l_tr and l_tr.dormant and state.tornado_missed and state.tornado_missed.target == state.locked_target and now < (state.tornado_missed.until_at or 0) then
+				for h, htr in pairs(state.enemies) do
+					if h ~= state.locked_target and not htr.dormant and H.is_target_fog_valid(h, me, now) then
+						local hp = H.target_pos(h, htr)
+						if hp and H.dist2d(my_pos, hp) <= eff_rad then
+							keep_lock = false
+							break
+						end
+					end
+				end
+			end
+			if keep_lock then
+				return state.locked_target
+			end
 		end
 	end
 	local cpos = Input.GetWorldCursorPos()
@@ -11759,6 +11832,7 @@ function H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now,
 	if ctrl_rem >= 0.55 or tr.ice_walled then return true end
 	if tr.ms < 250 or tr.channel_tp or tr.channel_spell then return true end
 	local t_now = now or GameRules.GetGameTime()
+	if H.should_skip_delayed_after_tornado_fail(target, tr, t_now, nil) then return false end
 	local land_t = H.action_delay(me, "chaos_meteor", 0) + NetChannel.GetAvgLatency()
 	local max_land_r = meteor_r - 15
 	local v_away, v_side = H.meteor_target_motion(me, target, tr)
@@ -11781,7 +11855,7 @@ function H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now,
 		return true
 	end
 	local tp = H.target_pos(target, tr)
-	if tp and dist <= meteor_r and H.count_enemies_near_pos(me, tp, 350) >= 2 then
+	if tp and not tr.dormant and dist <= meteor_r and H.count_enemies_near_pos(me, tp, 350) >= 2 then
 		return true
 	end
 	if not has_setup and not tr.dormant and dist <= meteor_r then
@@ -11808,8 +11882,9 @@ function H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now)
 	end
 	if ctrl_rem >= 0.70 or tr.ice_walled or tr.cold_snapped or (tr.ms and tr.ms <= 265) then return true end
 	if tr.channel_tp or tr.channel_spell then return true end
+	if H.should_skip_delayed_after_tornado_fail(target, tr, now, nil) then return false end
 	local tp = H.target_pos(target, tr)
-	if tp and H.count_enemies_near_pos(me, tp, 550) >= 2 then return true end
+	if tp and not tr.dormant and H.count_enemies_near_pos(me, tp, 550) >= 2 then return true end
 	local has_setup = H.dyn_has_setup_ready(me, target, tr, dist, now)
 	if H.target_is_fighting_or_still(me, target, tr, now) and dist <= 850 and (not has_setup or dist <= 650) then
 		return true
@@ -12070,6 +12145,35 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 	return false
 end
 
+function H.hammer_edge_reach(me, ent, def, id)
+	local r = H.spell_cast_range(me, ent, def, id)
+	local rad = (ent and Ability.GetLevelSpecialValueFor(ent, "impact_radius")) or 400
+	if not rad or rad <= 0 then rad = 400 end
+	local aoe_b = 0
+	if me and NPC.GetModifierProperty and Enum.ModifierFunction and Enum.ModifierFunction.MODIFIER_PROPERTY_AOE_BONUS_CONSTANT then
+		aoe_b = math.max(0, NPC.GetModifierProperty(me, Enum.ModifierFunction.MODIFIER_PROPERTY_AOE_BONUS_CONSTANT) or 0)
+	end
+	rad = rad + aoe_b
+	local safe_rad = math.max(0, rad - 75)
+	return r, math.max(r, r - 12 + safe_rad), rad
+end
+
+function H.hammer_edge_aim(me, id, target_pos)
+	if not me or not target_pos then return target_pos end
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return target_pos end
+	local ent, def = H.get_action_entity(me, id)
+	local r, edge_r = H.hammer_edge_reach(me, ent, def, id)
+	local max_cast = math.max(200, r - 12)
+	local dx, dy, dist = H.norm2d(target_pos.x - mp.x, target_pos.y - mp.y)
+	if dist <= max_cast or dist > edge_r + 60 then
+		return target_pos
+	end
+	local cx = mp.x + dx * max_cast
+	local cy = mp.y + dy * max_cast
+	return Vector(cx, cy, H.ground_z(cx, cy, target_pos.z))
+end
+
 function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, hard_rem, cc_rem)
 	local confirmed_air = (tr ~= nil and ((tr.cyclone_end or 0) > now or ((tr.landing_end or 0) > now and (tr.invuln or tr.out_of_game)))) or false
 	local me_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
@@ -12080,14 +12184,16 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 	local invuln = tr and tr.invuln or false
 	local oog = tr and tr.out_of_game or false
 	local mh_d = H.hammer_total_delay(me, id)
-	local walk_t = math.max(0, dist - (r - 15)) / math.max(200, NPC.GetMoveSpeed(me) or 300)
+	local ent_mh, def_mh = H.get_action_entity(me, id)
+	local _, edge_r = H.hammer_edge_reach(me, ent_mh, def_mh or K.ITEMS[id], id)
+	local walk_t = math.max(0, dist - edge_r) / math.max(200, NPC.GetMoveSpeed(me) or 300)
 	local flight_rem = (state.tornado_flight and state.tornado_flight.target == target and state.tornado_flight.hit_at > now) and (state.tornado_flight.hit_at - now) or nil
 	local lift_dur = H.tornado_lift_duration(me, target)
 	local tgt_esc = tr ~= nil and (tr.ready_escape or tr.ready_bkb_immune or tr.ready_dispel)
 	local pre_torn_ok = (not confirmed_air) and flight_rem ~= nil and flight_rem <= 0.35 and (lift_dur >= 1.15) and (lift_dur < mh_d + 0.15) and not (tr and tr.ready_bkb_immune)
 	if confirmed_air or pre_torn_ok then
 		if not ui.mhammer_control_only:Get() then return true end
-		local air_slack = tgt_esc and 0.30 or 0.95
+		local air_slack = tgt_esc and 0.35 or 1.15
 		return (air_rem - walk_t) >= (mh_d - air_slack) and air_rem <= mh_d + 1.25
 	elseif not flight_rem then
 		if not ui.mhammer_control_only:Get() then
@@ -12097,8 +12203,8 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 		local c_slack = tgt_esc and 0.30 or 0.70
 		return (hard_rem - walk_t >= mh_d - c_slack)
 			or ((cc_rem - walk_t >= mh_d - 0.85) and not (tr and tr.ready_bkb_immune))
-			or (tr and tr.ice_walled and dist <= r + 40)
-			or (tr and tr.cold_snapped and not tgt_esc and dist <= r + 40)
+			or (tr and tr.ice_walled and dist <= edge_r + 40)
+			or (tr and tr.cold_snapped and not tgt_esc and dist <= edge_r + 40)
 			or (tr and (tr.channel_tp or tr.channel_spell))
 	end
 	return false
@@ -12131,7 +12237,13 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 					local ok, ent = H.can_cast_action(me, id, false)
 					if ok and ent and not H.shield_blocks_action(me, id, ent, def, target, tr, now) and not (def.target == "enemy" and tr and tr.dormant) then
 						local r = H.spell_cast_range(me, ent, def, id)
-						if dist <= r + 40 then
+						local is_ch_hammer = (id == "meteor_hammer" or id == "starforge")
+						local eff_reach = r + 40
+						if is_ch_hammer then
+							local _, edge_r = H.hammer_edge_reach(me, ent, def, id)
+							eff_reach = edge_r + 80
+						end
+						if dist <= eff_reach then
 							local item_ok = true
 							local force_pre_torn = defer_for_tornado and ui.items_before_tornado and ui.items_before_tornado:Get(def.menu) == true
 							local allow_root_in_hex = (id == "atos" or id == "gleipnir") and ui.root_in_hex and ui.root_in_hex:Get() and tr and tr.is_hex and hard_rem > 0.20
@@ -12964,6 +13076,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		cata_free_ok = want_cata
 	elseif target ~= nil then
 		cata_free_ok = (not sw_phase) and (not curse_hold) and want_cata and not (ctx and ctx.is_squishy)
+			and (not H.should_skip_delayed_after_tornado_fail(target, tr, now, nil))
 			and (not ui.smart_dyn_ss:Get() or ctrl_rem >= 1.40 or (target_held_or_still and is_stationary and not tr.ready_escape))
 	end
 	local cata_blocks_ss = cata_free_ok and H.can_dyn_spell(me, "cataclysm", target, tr, is_cursor, dist)
@@ -13011,9 +13124,12 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		for _, hid in ipairs({ "starforge", "meteor_hammer" }) do
 			if H.is_hud_item_enabled(hid, "off") then
 				local ok_h, ent_h, def_h = H.can_cast_action(me, hid, false)
-				if ok_h and ent_h and dist <= H.spell_cast_range(me, ent_h, def_h, hid) + 320 then
-					has_ready_hammer = true
-					break
+				if ok_h and ent_h then
+					local _, edge_h = H.hammer_edge_reach(me, ent_h, def_h, hid)
+					if dist <= edge_h + 260 then
+						has_ready_hammer = true
+						break
+					end
 				end
 			end
 		end
@@ -13087,11 +13203,11 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				if H.is_hud_item_enabled(hid, "off") then
 					local ok_h, ent_h, def_h = H.can_cast_action(me, hid, false)
 					if ok_h and ent_h then
-						local r_h = H.spell_cast_range(me, ent_h, def_h, hid)
-						if dist <= r_h + walk_reach and H.hammer_ready_for_target(me, hid, target, tr, dist, r_h, now, air_rem, hard_rem, ctrl_rem) then
+						local r_h, edge_h = H.hammer_edge_reach(me, ent_h, def_h, hid)
+						if dist <= edge_h + walk_reach and H.hammer_ready_for_target(me, hid, target, tr, dist, r_h, now, air_rem, hard_rem, ctrl_rem) then
 							ready_hammer = hid
 							ready_hammer_d = H.hammer_total_delay(me, hid)
-							ready_hammer_walk = math.max(0, dist - (r_h - 15)) / math.max(200, NPC.GetMoveSpeed(me) or 300)
+							ready_hammer_walk = math.max(0, dist - edge_h) / math.max(200, NPC.GetMoveSpeed(me) or 300)
 							break
 						end
 					end
@@ -13292,8 +13408,8 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				if H.is_hud_item_enabled(hid, "off") then
 					local ok_h, ent_h, def_h = H.can_cast_action(me, hid, false)
 					if ok_h and ent_h then
-						local r_h = H.spell_cast_range(me, ent_h, def_h, hid)
-						if dist <= r_h + 40 and H.hammer_ready_for_target(me, hid, target, tr, dist, r_h, now, air_rem, hard_rem, ctrl_rem) then
+						local r_h, edge_h = H.hammer_edge_reach(me, ent_h, def_h, hid)
+						if dist <= edge_h + 40 and H.hammer_ready_for_target(me, hid, target, tr, dist, r_h, now, air_rem, hard_rem, ctrl_rem) then
 							local mh_d = H.hammer_total_delay(me, hid)
 							if not defer_mh or hard_rem >= mh_d + 0.65 then
 								return hid, false
@@ -13425,6 +13541,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				elseif curse_rem > 0.25 and (sid == "cold_snap" or sid == "ice_wall" or sid == "deafening_blast") then
 				elseif curse_rem > 1.30 and sid == "chaos_meteor" then
 				elseif curse_rem > 2.85 and sid == "emp" then
+				elseif target and not is_cursor and (sid == "chaos_meteor" or sid == "emp" or sid == "sun_strike" or sid == "cataclysm") and H.should_skip_delayed_after_tornado_fail(target, tr, now, nil) then
 				else
 					return sid, false
 				end
@@ -13436,8 +13553,11 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		for _, hid in ipairs({ "starforge", "meteor_hammer" }) do
 			if H.is_hud_item_enabled(hid, "off") then
 				local ok_h, ent_h, def_h = H.can_cast_action(me, hid, false)
-				if ok_h and ent_h and dist <= H.spell_cast_range(me, ent_h, def_h, hid) + 40 then
-					return hid, false
+				if ok_h and ent_h then
+					local _, edge_h = H.hammer_edge_reach(me, ent_h, def_h, hid)
+					if dist <= edge_h + 40 then
+						return hid, false
+					end
 				end
 			end
 		end
@@ -14629,12 +14749,30 @@ function H.tick_combo(me, target, is_cursor, now)
 						state.wave.idx = state.wave.idx + 1
 					elseif def.target == "enemy" and target and state.enemies[target] and state.enemies[target].dormant then
 						state.wave.idx = state.wave.idx + 1
-					elseif state.wave.timed and cand == "sun_strike" and not is_cursor and target and H.should_skip_ss_after_tornado_miss(target, state.enemies[target], now) then
+					elseif state.wave.timed and not is_cursor and target and (cand == "sun_strike" or cand == "cataclysm" or cand == "chaos_meteor" or cand == "emp") and H.should_skip_delayed_after_tornado_fail(target, state.enemies[target], now, state.wave) then
 						state.wave.idx = state.wave.idx + 1
+					elseif state.wave.timed and not is_cursor and target and cand == "deafening_blast" and not (state.active_meteor and now < state.active_meteor.end_at) and H.should_skip_delayed_after_tornado_fail(target, state.enemies[target], now, state.wave) then
+						local tp_b = H.target_pos(target, state.enemies[target])
+						if tp_b and H.dist2d(mp, tp_b) > 460 then
+							state.wave.idx = state.wave.idx + 1
+						elseif not ok_inv then
+							if can_skip_long_inv(cand, inv_ab) then
+								state.wave.idx = state.wave.idx + 1
+							else
+								state.status_key = "ivp_st_invoke"
+								state.status_detail = H.action_display_name(cand)
+								H.try_attack_or_move(me, target, now)
+								return true
+							end
+						else
+							action_id = cand
+							break
+						end
 					elseif cand == "tornado" and not is_cursor and target and ui.smart_tornado:Get() and state.enemies[target] then
 						local tp_t = H.target_pos(target, state.enemies[target])
 						local d_t = tp_t and H.dist2d(mp, tp_t) or 9999
 						if not H.should_cast_slot_tornado(me, target, d_t, state.enemies[target], now, state.wave.prev_action, state.wave.started_at) then
+							state.wave.tornado_skipped_at = now
 							state.wave.idx = state.wave.idx + 1
 						elseif not ok_inv then
 							if can_skip_long_inv(cand, inv_ab) then
@@ -14821,7 +14959,15 @@ function H.tick_combo(me, target, is_cursor, now)
 						end
 					end
 					local n_ent, n_def = H.get_action_entity(me, action_id, (not state.wave.dynamic) and (not smart_injected))
-					local n_r = (n_ent and n_def) and H.spell_cast_range(me, n_ent, n_def, action_id) or 99999
+					local n_r = 99999
+					if n_ent and n_def then
+						if action_id == "meteor_hammer" or action_id == "starforge" then
+							local _, edge_n = H.hammer_edge_reach(me, n_ent, n_def, action_id)
+							n_r = edge_n
+						else
+							n_r = H.spell_cast_range(me, n_ent, n_def, action_id)
+						end
+					end
 					local close_r
 					if not ui.hitrun:Get() then
 						close_r = math.huge
