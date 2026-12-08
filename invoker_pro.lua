@@ -1752,20 +1752,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.19",
+	VERSION = "v3.1.20",
 	CHANGELOG = {
 		ru = {
-			"Исправлены бейджи Вкл/Выкл в инвентаре: индикаторы и их клики теперь показываются только когда выбран сам Invoker, и больше не висят поверх инвентаря врагов, союзников, курьера или саммонов",
-			"Исправлено открытие билдера и переключение слотов на мертвом герое (и на паузе): бинд панели билдера и хоткеи смены слотов теперь работают и во время смерти/паузы",
-			"Исправлен каст Авто-Алакрити и авто-функций из инвиза: скрипт учитывает сам инвиз, окно ухода в Ghost Walk / Shadow Blade / Silver Edge / Glimmer / Shadow Amulet и отменяет отложенный авто-инвок (Алакрити, авто-прекаст, авто-сбив и диспел), чтобы не сбивать невидимость",
+			"Исправлен сброс Фиксированной цели в файте при касте Tornado или Blink: полет Tornado теперь регистрируется сразу в момент каста, а радиус удержания зафиксированной цели больше не схлопывается при уходе ветров/блинка на КД и не перескакивает на стоячего рядом врага",
+			"Исправлено подвисание комбо после смерти цели: при переключении на следующего врага с зажатой кнопкой комбо волна слота и старые флаги (pending_cast, tornado_missed, wall_turn, combo_ghost_fired) сразу сбрасываются, и комбо мгновенно стартует по новой цели без отпускания клавиши",
+			"Исправлен предварительный каст по клавише: добавлен фоллбек для слотов (1-5) при КД спеллов, удержание клавиши прекаста теперь очищает постороннюю очередь инвока и протухшую цель и не стопается об паузу чужих кастов",
 		},
 		en = {
-			"Fixed HUD inventory On/Off badges lingering on other units: badges and their click hitboxes now render only while your own Invoker is selected, never over enemy, ally, courier, or summon inventories",
-			"Fixed Combo Builder hotkey and slot-switch hotkeys while dead or paused: UI hotkeys now run before alive/pause checks so you can open the Builder and switch slots while dead or paused",
-			"Fixed Auto-Alacrity and auto-utilities casting out of invisibility: added full invis/fade detection (Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape, Shadow Amulet, Rune) and abort-on-invis for queued auto-invokes (Auto-Alacrity, Auto-Precast, Auto-Interrupt, Auto-Dispel) so invisibility is never broken",
+			"Fixed Locked target dropping onto a nearby enemy right after casting Tornado or Blink: Tornado flight is now recorded immediately on cast and locked-target retention range no longer collapses when Tornado/Blink goes on cooldown",
+			"Fixed combo stalling after killing a target while holding the combo key: switching to the next target now resets slot wave state and stale flags (pending_cast, tornado_missed, wall_turn, combo_ghost_fired) immediately so the combo starts cleanly on the new enemy",
+			"Fixed Prepare Spells (By Key) occasionally not firing: added cooldown fallback for custom slots (1-5), holding the prepare key now clears unrelated invoke queues and stale targets, and manual prepare is no longer blocked by external cast yield or humanizer throttling",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.1.20",
+			ru = {
+				"Исправлен сброс Фиксированной цели в файте при касте Tornado или Blink: полет Tornado теперь регистрируется сразу в момент каста, а радиус удержания зафиксированной цели больше не схлопывается при уходе ветров/блинка на КД и не перескакивает на стоячего рядом врага",
+				"Исправлено подвисание комбо после смерти цели: при переключении на следующего врага с зажатой кнопкой комбо волна слота и старые флаги (pending_cast, tornado_missed, wall_turn, combo_ghost_fired) сразу сбрасываются, и комбо мгновенно стартует по новой цели без отпускания клавиши",
+				"Исправлен предварительный каст по клавише: добавлен фоллбек для слотов (1-5) при КД спеллов, удержание клавиши прекаста теперь очищает постороннюю очередь инвока и протухшую цель и не стопается об паузу чужих кастов",
+			},
+			en = {
+				"Fixed Locked target dropping onto a nearby enemy right after casting Tornado or Blink: Tornado flight is now recorded immediately on cast and locked-target retention range no longer collapses when Tornado/Blink goes on cooldown",
+				"Fixed combo stalling after killing a target while holding the combo key: switching to the next target now resets slot wave state and stale flags (pending_cast, tornado_missed, wall_turn, combo_ghost_fired) immediately so the combo starts cleanly on the new enemy",
+				"Fixed Prepare Spells (By Key) occasionally not firing: added cooldown fallback for custom slots (1-5), holding the prepare key now clears unrelated invoke queues and stale targets, and manual prepare is no longer blocked by external cast yield or humanizer throttling",
+			},
+		},
 		{
 			ver = "v3.1.19",
 			ru = {
@@ -4334,6 +4347,7 @@ local state = {
 	bar_pos = nil,
 	builder_pos = nil,
 	locked_target = nil,
+	combo_last_target = nil,
 	locked_cursor = nil,
 	enemies = {},
 	cached_bears = {},
@@ -10985,8 +10999,12 @@ function H.select_target(me)
 	if ui.target_style:Get() == 0 and state.locked_target and state.enemies[state.locked_target] and H.is_target_fog_valid(state.locked_target, me, now) then
 		local l_tr = state.enemies[state.locked_target]
 		local lpos = H.target_pos(state.locked_target, l_tr)
-		local l_torn = l_tr and ((l_tr.cyclone_end or 0) > now or H.is_tornado_incoming(state.locked_target, l_tr, now))
-		local l_max = l_torn and math.max(eff_rad + 350, 2200) or (eff_rad + 350)
+		local l_torn = l_tr and (
+			(l_tr.cyclone_end or 0) > now
+			or H.is_tornado_incoming(state.locked_target, l_tr, now)
+			or (state.pending_cast ~= nil and state.pending_cast.id == "tornado" and state.pending_cast.target == state.locked_target)
+		)
+		local l_max = l_torn and math.max(eff_rad + 450, 2400) or math.max(eff_rad + 450, 1850)
 		if lpos and H.dist2d(my_pos, lpos) <= l_max then
 			local keep_lock = true
 			if l_tr and l_tr.dormant and state.tornado_missed and state.tornado_missed.target == state.locked_target and now < (state.tornado_missed.until_at or 0) then
@@ -14387,6 +14405,7 @@ end
 
 function H.reset_combo_run()
 	state.wave = nil
+	state.combo_last_target = nil
 	state.pending_cast = nil
 	state.pending_linken = nil
 	state.locked_cursor = nil
@@ -14512,6 +14531,58 @@ function H.tick_combo(me, target, is_cursor, now)
 		state.status_key = "ivp_st_channel"
 		state.status_detail = ""
 		return true
+	end
+	if not is_cursor then
+		if target then
+			if state.combo_last_target ~= nil and state.combo_last_target ~= target then
+				local prev_t = state.combo_last_target
+				local prev_dead = (not Entity.IsNPC(prev_t)) or (not Entity.IsAlive(prev_t))
+				state.wave = nil
+				state.pending_linken = nil
+				state.wall_turn = nil
+				state.scep_wall_q_wait = nil
+				state.ss_turn_wait = nil
+				state.tornado_missed = nil
+				state.no_tornado_until = 0
+				state.wall_skip_until = 0
+				state.combo_did_cast = false
+				state.combo_ghost_fired = false
+				state.last_attack_at = 0
+				state.last_move_at = 0
+				state.last_move_pos = nil
+				if state.pending_cast and state.pending_cast.target == prev_t and state.pending_cast.id ~= "meteor_hammer" and state.pending_cast.id ~= "starforge" then
+					local pc_ent = state.pending_cast.ent
+					if not (pc_ent and Ability.IsInAbilityPhase(pc_ent)) then
+						state.pending_cast = nil
+					end
+				end
+				if prev_dead and state.invoke_q and not state.invoke_q.is_auto_ss and not state.invoke_q.invoked_sent then
+					state.invoke_q = nil
+				end
+			end
+			state.combo_last_target = target
+		elseif state.combo_last_target ~= nil then
+			local prev_t = state.combo_last_target
+			if (not Entity.IsNPC(prev_t)) or (not Entity.IsAlive(prev_t)) then
+				state.wave = nil
+				state.pending_linken = nil
+				state.wall_turn = nil
+				state.scep_wall_q_wait = nil
+				state.ss_turn_wait = nil
+				state.tornado_missed = nil
+				state.no_tornado_until = 0
+				state.wall_skip_until = 0
+				state.combo_did_cast = false
+				state.combo_ghost_fired = false
+				state.combo_last_target = nil
+				if state.pending_cast and state.pending_cast.target == prev_t and state.pending_cast.id ~= "meteor_hammer" and state.pending_cast.id ~= "starforge" then
+					local pc_ent = state.pending_cast.ent
+					if not (pc_ent and Ability.IsInAbilityPhase(pc_ent)) then
+						state.pending_cast = nil
+					end
+				end
+			end
+		end
 	end
 	if state.invoke_q then
 		state.status_key = "ivp_st_invoke"
@@ -14647,6 +14718,12 @@ function H.tick_combo(me, target, is_cursor, now)
 		local was_smart = pc.smart_injected == true
 		local finished_id = pc.id
 		state.pending_cast = nil
+		if not fired and finished_id == "tornado" then
+			if state.tornado_flight and state.tornado_flight.target == pc.target then
+				state.tornado_flight = nil
+			end
+			state.auto_tornado_corridor = nil
+		end
 		if fired then
 			state.last_cast_at = now
 			state.last_combo_cast_at = now
@@ -15273,6 +15350,10 @@ function H.tick_combo(me, target, is_cursor, now)
 		state.last_combo_cast_at = now
 		if action_id == "blink" then
 			state.last_blink_at = now
+		end
+		if action_id == "tornado" and eff_target then
+			local tp_t = cast_sent_pos or aim_pos or H.target_pos(eff_target, state.enemies[eff_target]) or mp
+			H.record_tornado_flight(me, eff_target, tp_t, now, false)
 		end
 		if action_id == "hex" or action_id == "chaos_meteor" or action_id == "sun_strike" or action_id == "cataclysm" then
 			state.no_tornado_until = math.max(state.no_tornado_until or 0, now + 1.85)
@@ -16983,10 +17064,11 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		if not in_combo then
 			state.pending_cast = nil
 		end
-	elseif key_down and (state.farm_run or state.farm_toggle_on) then
+	elseif key_down and not in_combo then
 		state.farm_run = nil
 		state.farm_toggle_on = false
-		if state.invoke_q and not state.invoke_q.is_auto_ss and state.invoke_q.spell_id == "ice_wall" then
+		state.pending_cast = nil
+		if state.invoke_q and not state.invoke_q.is_auto_ss and not state.invoke_q.is_precast and not state.invoke_q.invoked_sent then
 			state.invoke_q = nil
 		end
 	end
@@ -16997,11 +17079,15 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	end
 	if state.farm_run or state.invoke_q or state.pending_cast then return end
 	if H.is_hero_channelling(me) or NPC.IsStunned(me) then return end
-	if H.is_ss_priority_active(now) or H.is_ext_cast_yielding(now) or not H.humanizer_ready() then return end
+	local manual_pre = key_down or now < (state.precast_req_until or 0)
+	if H.is_ss_priority_active(now) then return end
+	if not manual_pre and (H.is_ext_cast_yielding(now) or not H.humanizer_ready()) then return end
+	if state.precast_target and (not Entity.IsNPC(state.precast_target) or not H.is_target_eligible(state.precast_target, me)) then
+		state.precast_target = nil
+	end
 	if key_down and not state.precast_target then
 		state.precast_target = H.pick_precast_target(me, true, now)
 	end
-	local manual_pre = key_down or now < (state.precast_req_until or 0)
 	if (not manual_pre) and (new_sim_tick == false) then return end
 	if (pm == 0 or pm == 1) and not manual_pre then return end
 	if not manual_pre and now < (state.precast_manual_lock_until or 0) then return end
@@ -17019,14 +17105,18 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 
 	local function pre_invoke(sid, want_d)
 		H.queue_invoke(me, sid, want_d)
-		if not manual_pre and state.invoke_q then
-			state.invoke_q.abort_on_invis = true
+		if state.invoke_q then
+			state.invoke_q.is_precast = true
+			if not manual_pre then
+				state.invoke_q.abort_on_invis = true
+			end
 		end
 	end
 
 	local lv = state.orb_lv or H.orb_levels(me)
 	local want = {}
-	if state.active_slot == 0 then
+	local sl_pre = state.active_slot > 0 and state.slots[state.active_slot] or nil
+	if state.active_slot == 0 or (not sl_pre) or not sl_pre.actions or #sl_pre.actions == 0 then
 		local pre_tgt = manual_pre and state.precast_target or (pm == 3 and auto_tgt or nil)
 		local dyn_want, good_abs = H.dynamic_opener_pair(me, pre_tgt)
 		if #dyn_want == 0 then return end
@@ -17049,13 +17139,21 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		end
 		want = dyn_want
 	else
-		local sl = state.slots[state.active_slot]
-		if sl and sl.actions then
-			for _, aid in ipairs(sl.actions) do
+		for _, aid in ipairs(sl_pre.actions) do
+			if K.SPELLS[aid] and H.recipe_learned(K.SPELLS[aid].recipe, lv) then
+				local id_map = (aid == "cataclysm") and "sun_strike" or aid
+				local ab = NPC.GetAbility(me, K.SPELLS[id_map].ability)
+				if ab and Ability.GetCooldown(ab) <= 0.15 and want[1] ~= id_map and want[2] ~= id_map then
+					want[#want + 1] = id_map
+					if #want >= 2 then break end
+				end
+			end
+		end
+		if #want < 2 then
+			for _, aid in ipairs(sl_pre.actions) do
 				if K.SPELLS[aid] and H.recipe_learned(K.SPELLS[aid].recipe, lv) then
 					local id_map = (aid == "cataclysm") and "sun_strike" or aid
-					local ab = NPC.GetAbility(me, K.SPELLS[id_map].ability)
-					if ab and Ability.GetCooldown(ab) <= 0.15 and want[1] ~= id_map and want[2] ~= id_map then
+					if want[1] ~= id_map and want[2] ~= id_map then
 						want[#want + 1] = id_map
 						if #want >= 2 then break end
 					end
