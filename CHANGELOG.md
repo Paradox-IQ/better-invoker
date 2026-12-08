@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.2
+
+### Русский
+- Исправлен пропуск Авто Sun Strike после перевода камеры: сначала выполняется самоинвок Sun Strike и повторная проверка цели, и только потом двигается камера (нет холостых рывков), случайное движение камеры игроком больше не сбрасывает отложенный выстрел, увеличен таймаут ожидания серверной камеры Humanizer (с автодоводкой при смещении) и добавлен безопасный фоллбек force_minimap при выключенном ограничении SS только в пределах камеры
+- Добавлена Кровавая граната (Blood Grenade) в комбо: работает в Динамике (с предиктом перехвата, защитой от броска в воздух под ветрами и без спама нескольких зарядов поверх активного дебаффа), в палитре Combo Builder (ровно 30 иконок в 3 полных ряда), в списке предметов меню, экспорте/импорте конфигов и бейджах Вкл/Выкл в инвентаре
+
+### English
+- Fixed Auto Sun Strike moving camera without casting: self-invoke and target re-check now finish before moving the camera (preventing empty camera snaps), accidental player camera nudges before launch no longer cancel the pending shot, Humanizer server camera wait timeout was extended with recenter recovery, and off-bounds casts safely use force_minimap when SS-only-inside-camera is off
+- Added Blood Grenade to combos: supported in Dynamic combo (intercept prediction, anti-airborne Tornado guard, and debuff/flight guard so stacked charges are not spammed), Combo Builder palette (completing an exact 3x10 grid), menu offensive items, config import/export, and inventory On/Off badges
+
 ## v3.2.1
 
 ### Русский

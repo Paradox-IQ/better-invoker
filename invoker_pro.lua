@@ -795,6 +795,7 @@ local localization = qLocalization.new({
 		ivp_act_urn = "Urn of Shadows",
 		ivp_act_essence_distiller = "Essence Distiller",
 		ivp_act_bloodslinger = "Bloodslinger",
+		ivp_act_blood_grenade = "Blood Grenade",
 		ivp_act_meteor_hammer = "Meteor Hammer",
 		ivp_act_starforge = "Starforge",
 		ivp_act_crellas_crozier = "Crella's Crozier",
@@ -1523,6 +1524,7 @@ local localization = qLocalization.new({
 		ivp_act_urn = "Урна",
 		ivp_act_essence_distiller = "Дистиллятор",
 		ivp_act_bloodslinger = "Бладслингер",
+		ivp_act_blood_grenade = "Кровавая граната",
 		ivp_act_meteor_hammer = "Метеор Хаммер",
 		ivp_act_starforge = "Старфордж",
 		ivp_act_crellas_crozier = "Посох Креллы",
@@ -1774,18 +1776,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.1",
+	VERSION = "v3.2.2",
 	CHANGELOG = {
 		ru = {
-			"Исправлена авто-подготовка спеллов (Prepare Spells) в невидимости: сферы Q/W/E и Invoke не сбивают инвиз, поэтому режимы Всегда и Авто (в бою) теперь свободно готовят стартовые спеллы во время Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape и руны инвиза (при этом Авто-Алакрити, авто-сбив, диспел и прочие активные касты по-прежнему не ломают невидимость)",
-			"Каст Ghost Walk или предмета инвиза больше не держит 6-секундную паузу авто-прекаста от ручного Invoke и не сбрасывает активный запрос подготовки спеллов по клавише",
+			"Исправлен пропуск Авто Sun Strike после перевода камеры: сначала выполняется самоинвок Sun Strike и повторная проверка цели, и только потом двигается камера (нет холостых рывков), случайное движение камеры игроком больше не сбрасывает отложенный выстрел, увеличен таймаут ожидания серверной камеры Humanizer (с автодоводкой при смещении) и добавлен безопасный фоллбек force_minimap при выключенном ограничении SS только в пределах камеры",
+			"Добавлена Кровавая граната (Blood Grenade) в комбо: работает в Динамике (с предиктом перехвата, защитой от броска в воздух под ветрами и без спама нескольких зарядов поверх активного дебаффа), в палитре Combo Builder (ровно 30 иконок в 3 полных ряда), в списке предметов меню, экспорте/импорте конфигов и бейджах Вкл/Выкл в инвентаре",
 		},
 		en = {
-			"Fixed Auto Prepare Spells while invisible: Q/W/E orbs and Invoke do not break invisibility, so Always and Auto (Combat) modes now prepare opening spells freely during Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape, and Invisibility Rune (while Auto-Alacrity, Auto-Interrupt, Auto-Dispel, and other active spell casts remain safely blocked in invis)",
-			"Casting Ghost Walk or an invisibility item no longer holds the 6-second manual Invoke precast pause or clears an active By-Key prepare request",
+			"Fixed Auto Sun Strike moving camera without casting: self-invoke and target re-check now finish before moving the camera (preventing empty camera snaps), accidental player camera nudges before launch no longer cancel the pending shot, Humanizer server camera wait timeout was extended with recenter recovery, and off-bounds casts safely use force_minimap when SS-only-inside-camera is off",
+			"Added Blood Grenade to combos: supported in Dynamic combo (intercept prediction, anti-airborne Tornado guard, and debuff/flight guard so stacked charges are not spammed), Combo Builder palette (completing an exact 3x10 grid), menu offensive items, config import/export, and inventory On/Off badges",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.2",
+			ru = {
+				"Исправлен пропуск Авто Sun Strike после перевода камеры: сначала выполняется самоинвок Sun Strike и повторная проверка цели, и только потом двигается камера (нет холостых рывков), случайное движение камеры игроком больше не сбрасывает отложенный выстрел, увеличен таймаут ожидания серверной камеры Humanizer (с автодоводкой при смещении) и добавлен безопасный фоллбек force_minimap при выключенном ограничении SS только в пределах камеры",
+				"Добавлена Кровавая граната (Blood Grenade) в комбо: работает в Динамике (с предиктом перехвата, защитой от броска в воздух под ветрами и без спама нескольких зарядов поверх активного дебаффа), в палитре Combo Builder (ровно 30 иконок в 3 полных ряда), в списке предметов меню, экспорте/импорте конфигов и бейджах Вкл/Выкл в инвентаре",
+			},
+			en = {
+				"Fixed Auto Sun Strike moving camera without casting: self-invoke and target re-check now finish before moving the camera (preventing empty camera snaps), accidental player camera nudges before launch no longer cancel the pending shot, Humanizer server camera wait timeout was extended with recenter recovery, and off-bounds casts safely use force_minimap when SS-only-inside-camera is off",
+				"Added Blood Grenade to combos: supported in Dynamic combo (intercept prediction, anti-airborne Tornado guard, and debuff/flight guard so stacked charges are not spammed), Combo Builder palette (completing an exact 3x10 grid), menu offensive items, config import/export, and inventory On/Off badges",
+			},
+		},
 		{
 			ver = "v3.2.1",
 			ru = {
@@ -2388,6 +2401,7 @@ local K = {
 		urn = { menu = "Urn of Shadows", names = { "item_urn_of_shadows" }, target = "enemy", range = 750, delay = 0.02, icon = "panorama/images/items/urn_of_shadows_png.vtex_c" },
 		essence_distiller = { menu = "Essence Distiller", names = { "item_essence_distiller" }, target = "enemy", range = 850, delay = 0.02, icon = "panorama/images/items/essence_distiller_png.vtex_c" },
 		bloodslinger = { menu = "Bloodslinger", names = { "item_bloodslinger" }, target = "point", range = 1200, delay = 0.20, speed = 1400, icon = "panorama/images/items/bloodslinger_png.vtex_c" },
+		blood_grenade = { menu = "Blood Grenade", names = { "item_blood_grenade" }, target = "point", range = 900, delay = 0.10, speed = 1100, icon = "panorama/images/items/blood_grenade_png.vtex_c" },
 		starforge = { menu = "Starforge", names = { "item_starforge" }, target = "point", range = 600, delay = 2.50, icon = "panorama/images/items/starforge_png.vtex_c" },
 		meteor_hammer = { menu = "Meteor Hammer", names = { "item_meteor_hammer" }, target = "point", range = 600, delay = 2.50, icon = "panorama/images/items/meteor_hammer_png.vtex_c" },
 		skypiercer = { menu = "Skypiercer", names = { "item_skypiercer" }, target = "enemy", range = 500, delay = 0.02, icon = "panorama/images/items/skypiercer_png.vtex_c" },
@@ -2433,7 +2447,7 @@ local K = {
 		"hex", "abyssal", "bloodthorn", "orchid", "nullifier", "ethereal", "crellas_crozier",
 		"dagon", "shiva", "veil", "gleipnir", "atos", "eul", "wind_waker",
 		"vessel", "urn", "essence_distiller", "bloodslinger", "starforge", "meteor_hammer",
-		"skypiercer", "caduceus", "diffusal", "disperser", "halberd", "harpoon", "refresher",
+		"skypiercer", "caduceus", "diffusal", "disperser", "halberd", "harpoon", "refresher", "blood_grenade",
 	},
 	DEF_ORDER = { "bkb", "lotus", "glimmer", "ghost", "bloodstone", "blade_mail", "manta", "pipe", "crimson", "solar", "mjollnir" },
 	NEUTRAL_OFF_ORDER = { "fallen_sky", "jidi_pollen_bag", "crippling_crossbow", "brick", "heavy_blade", "demonicon", "riftshadow_prism", "kobold_cup" },
@@ -2446,7 +2460,7 @@ local K = {
 	PALETTE_ITEMS = {
 		"hex", "eul", "orchid", "atos", "meteor_hammer", "vessel",
 		"nullifier", "ethereal", "crellas_crozier", "dagon", "shiva", "veil",
-		"essence_distiller", "bloodslinger", "refresher", "bkb", "blink", "fallen_sky",
+		"essence_distiller", "bloodslinger", "refresher", "bkb", "blink", "fallen_sky", "blood_grenade",
 	},
 	ACT_TO_CODE = {
 		cold_snap = "a", ghost_walk = "b", ice_wall = "c", emp = "d", tornado = "e",
@@ -2456,7 +2470,7 @@ local K = {
 		atos = "F", gleipnir = "G", meteor_hammer = "H", starforge = "I",
 		vessel = "J", urn = "K", nullifier = "L", ethereal = "M", crellas_crozier = "N",
 		dagon = "O", shiva = "P", veil = "Q", essence_distiller = "R",
-		refresher = "S", bkb = "T", blink = "U", fallen_sky = "V", bloodslinger = "W",
+		refresher = "S", bkb = "T", blink = "U", fallen_sky = "V", bloodslinger = "W", blood_grenade = "X",
 	},
 	CODE_TO_ACT = {
 		a = "cold_snap", b = "ghost_walk", c = "ice_wall", d = "emp", e = "tornado",
@@ -2466,7 +2480,7 @@ local K = {
 		F = "atos", G = "gleipnir", H = "meteor_hammer", I = "starforge",
 		J = "vessel", K = "urn", L = "nullifier", M = "ethereal", N = "crellas_crozier",
 		O = "dagon", P = "shiva", Q = "veil", R = "essence_distiller",
-		S = "refresher", T = "bkb", U = "blink", V = "fallen_sky", W = "bloodslinger",
+		S = "refresher", T = "bkb", U = "blink", V = "fallen_sky", W = "bloodslinger", X = "blood_grenade",
 	},
 	PAIRED_ITEMS = {
 		meteor_hammer = {
@@ -2991,6 +3005,7 @@ local K = {
 		tornado = 580,
 		gleipnir = 480,
 		bloodslinger = 440,
+		blood_grenade = 340,
 	},
 	DISPEL_TARGETS = {
 		modifier_item_aeon_disk_buff = true,
@@ -4450,6 +4465,7 @@ local state = {
 	forge_spread_at = {},
 	forge_manual = {},
 	atos_flight = nil,
+	grenade_target_cd = {},
 	was_in_combo = false,
 	combo_did_cast = false,
 	combo_ghost_fired = false,
@@ -8340,6 +8356,9 @@ function H.cast_order(me, id, target, pos, aim_vec, allow_pair)
 			end
 		end
 		Ability.CastPosition(ent, cast_pos, false, false, false, "ivp_cast", false)
+		if id == "blood_grenade" and target then
+			state.grenade_target_cd[target] = GameRules.GetGameTime() + 1.4
+		end
 		return true, cast_pos
 	end
 	return false
@@ -10991,6 +11010,9 @@ function H.aim_for_action(me, id, target, locked_point, now)
 	elseif id == "bloodslinger" then
 		local bs_p = H.predict_intercept(me, target, 1400, 0.20 + lat, now)
 		return bs_p or tp, nil
+	elseif id == "blood_grenade" then
+		local bg_p = H.predict_intercept(me, target, 1100, 0.10 + lat, now)
+		return bg_p or tp, nil
 	elseif id == "fallen_sky" then
 		return H.predict_enemy_pos(target, 1.0 + lat, now) or tp, nil
 	elseif id == "heavy_blade" then
@@ -12461,6 +12483,12 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 								end
 							elseif id == "bloodslinger" then
 								if (defer_for_tornado and not force_pre_torn) or air_rem > 0.25 then
+									item_ok = false
+								end
+							elseif id == "blood_grenade" then
+								local bg_deb = (not (tr and tr.dormant)) and Entity.IsNPC(target) and NPC.HasModifier(target, "modifier_item_blood_grenade_debuff")
+								local bg_recent = state.grenade_target_cd and (state.grenade_target_cd[target] or 0) > now
+								if (defer_for_tornado and not force_pre_torn) or air_rem > 0.25 or bg_deb or bg_recent then
 									item_ok = false
 								end
 							elseif id == "shiva" then
@@ -21674,7 +21702,7 @@ function H.tick_ss_camera(me, now)
 		state.ss_cam_pending_cast = nil
 	end
 	if pend then
-		state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.25)
+		state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.30)
 		if (pend.kind ~= "manual" and not ui.ss_enable:Get())
 			or H.is_hero_channelling(me)
 			or NPC.IsStunned(me)
@@ -21685,13 +21713,41 @@ function H.tick_ss_camera(me, now)
 			abort_cam_session()
 			return
 		end
-		local cam_ok = H.ss_in_camera(pend.pos)
-		local soft_ready = cam_ok or (not ui.ss_cam_only:Get() and now >= (pend.cam_wait_until or (pend.moved_at + 0.32)))
-		local timed_out = now >= (pend.moved_at + 0.75)
-		local ready_fire = (now >= pend.fire_at) and soft_ready and H.can_issue_auto_order(now)
+		local fire_pos = pend.pos
+		if pend.target and state.enemies[pend.target] and (pend.kind == "moving" or pend.kind == "lasso") then
+			local tr_p = state.enemies[pend.target]
+			if not tr_p.dormant then
+				local live_aim = H.sun_strike_aim(me, pend.target, tr_p, now)
+				if live_aim then
+					fire_pos = live_aim
+					if H.dist2d(fire_pos, pend.pos) > 360 and not H.ss_in_camera(fire_pos) and (pend.recenters or 0) < 2 then
+						pend.pos = H.copy_vec(fire_pos)
+						pend.recenters = (pend.recenters or 0) + 1
+						pend.last_recenter_at = now
+						H.ss_move_camera(pend.pos)
+						if sess then
+							sess.target_pos = H.copy_vec(pend.pos)
+						end
+					end
+				end
+			end
+		end
+		local cam_ok = H.ss_in_camera(fire_pos)
+		if not cam_ok and (pend.recenters or 0) < 2 and (now - (pend.last_recenter_at or pend.moved_at)) >= 0.16 then
+			local c_cam = H.ss_client_cam_pos()
+			if c_cam and H.dist2d(c_cam, pend.pos) > 550 then
+				pend.recenters = (pend.recenters or 0) + 1
+				pend.last_recenter_at = now
+				H.ss_move_camera(pend.pos)
+			end
+		end
+		local cam_only = ui.ss_cam_only:Get()
+		local soft_ready = cam_ok or (not cam_only and now >= (pend.cam_wait_until or (pend.moved_at + 0.32)))
+		local timed_out = now >= (pend.moved_at + (cam_only and 1.25 or 0.90))
+		local ready_fire = (now >= pend.fire_at) and soft_ready and H.queue_len() < 4
 		if ready_fire then
 			state.ss_cam_pending_cast = nil
-			local ok_fire = H.cast_ss_or_cata(pend.me, pend.is_cata, pend.pos, pend.target, pend.kind, now, pend.allow_invoke, true)
+			local ok_fire = H.cast_ss_or_cata(pend.me, pend.is_cata, fire_pos, pend.target, pend.kind, now, pend.allow_invoke, true)
 			if ok_fire and sess then
 				sess.return_at = now + 1.75 + ui.ss_cam_return_delay:Get()
 			elseif not ok_fire then
@@ -21714,9 +21770,8 @@ function H.tick_ss_camera(me, now)
 		local d = H.dist2d(cam, sess.target_pos)
 		if d <= 450 or H.ss_in_camera(sess.target_pos) then
 			sess.settled = true
-		elseif sess.settled and d > 700 and (not sess.return_at or now < sess.return_at) then
+		elseif (not state.ss_cam_pending_cast) and sess.settled and d > 700 and (not sess.return_at or now < sess.return_at) then
 			state.ss_cam_session = nil
-			state.ss_cam_pending_cast = nil
 			return
 		end
 	elseif H.ss_in_camera(sess.target_pos) then
@@ -21756,8 +21811,35 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		if cur_mana < (ss_cost + inv_cost) then
 			return false
 		end
+		if not bypass_cam and not is_cata and kind ~= "manual" and pos and not H.ss_in_camera(pos) and ui.ss_cam_only:Get() then
+			if (not ui.ss_cam_move:Get()) or state.ss_cam_pending_cast ~= nil or (now - (state.ss_cam_last_at or -99) < ui.ss_cam_cd:Get()) then
+				return false
+			end
+		end
+		state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.85)
+		return H.queue_invoke(me, "sun_strike", false, function()
+			local t_now = GameRules.GetGameTime()
+			if not Entity.IsAlive(me) or H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.IsSilenced(me) then
+				return false
+			end
+			if H.is_invis_or_fading(me, t_now) and not ui.ss_in_invis:Get() then
+				return false
+			end
+			if kind ~= "manual" then
+				if (t_now - now) > 0.90 or not H.ss_target_still_valid(target, kind) then
+					return false
+				end
+			end
+			local fresh_pos = pos
+			if target and state.enemies[target] and (kind == "moving" or kind == "lasso") then
+				local tr_f = state.enemies[target]
+				if not tr_f.dormant then
+					fresh_pos = H.sun_strike_aim(me, target, tr_f, t_now) or pos
+				end
+			end
+			return H.cast_ss_or_cata(me, is_cata, fresh_pos, target, kind, t_now, false, bypass_cam)
+		end, true)
 	end
-	local cam_moved = false
 	if not bypass_cam and not is_cata and kind ~= "manual" and pos and not H.ss_in_camera(pos) then
 		if not ui.ss_cam_move:Get() then
 			if ui.ss_cam_only:Get() then return false end
@@ -21766,7 +21848,6 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		else
 			local before = H.ss_client_cam_pos()
 			if H.ss_move_camera(pos) then
-				cam_moved = true
 				state.ss_cam_last_at = now
 				state.ss_cam_session = {
 					return_pos = before and H.copy_vec(before) or nil,
@@ -21776,38 +21857,27 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 					fail_at = now + 4.5,
 					settled = false,
 				}
-				if inv then
-					state.ss_cam_pending_cast = {
-						me = me,
-						is_cata = false,
-						pos = H.copy_vec(pos),
-						target = target,
-						kind = kind,
-						allow_invoke = allow_invoke,
-						moved_at = now,
-						fire_at = now + 0.06,
-						cam_wait_until = now + 0.32,
-					}
-					state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.65)
-					return true
-				end
+				state.ss_cam_pending_cast = {
+					me = me,
+					is_cata = false,
+					pos = H.copy_vec(pos),
+					target = target,
+					kind = kind,
+					allow_invoke = false,
+					moved_at = now,
+					fire_at = now + 0.06,
+					cam_wait_until = now + 0.32,
+					recenters = 0,
+					last_recenter_at = now,
+				}
+				state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.85)
+				return true
 			elseif ui.ss_cam_only:Get() then
 				return false
 			end
 		end
 	end
-	state.ss_priority_until = math.max(state.ss_priority_until or 0, now + (inv and 0.55 or 0.85))
-	local function cancel_cam()
-		if not cam_moved then
-			return
-		end
-		local sess = state.ss_cam_session
-		if ui.ss_cam_return:Get() and sess and sess.return_pos then
-			H.ss_move_camera(sess.return_pos)
-		end
-		state.ss_cam_session = nil
-		state.ss_cam_pending_cast = nil
-	end
+	state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.55)
 	local function do_fire()
 		local ent = NPC.GetAbility(me, "invoker_sun_strike")
 		if not ent or Ability.GetCooldown(ent) > 0.05 or not Ability.IsCastable(ent, NPC.GetMana(me)) then
@@ -21843,7 +21913,12 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			end
 		end
 		if not aim then return false end
-		Ability.CastPosition(ent, aim, false, false, false, "ivp_ss", false)
+		local in_cam_now = H.ss_in_camera(aim)
+		if kind ~= "manual" and ui.ss_cam_only:Get() and not in_cam_now then
+			return false
+		end
+		local use_minimap = (not in_cam_now)
+		Ability.CastPosition(ent, aim, false, false, false, "ivp_ss", use_minimap)
 		H.mark_auto_order_tick()
 		if target then
 			H.watch_cast_guard("sun_strike", ent, K.SPELLS.sun_strike, target, aim, false, t_now)
@@ -21866,39 +21941,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		end
 		return true
 	end
-	if inv then
-		local ok_fire = do_fire() == true
-		if not ok_fire and cam_moved then
-			cancel_cam()
-		end
-		return ok_fire
-	end
-	return H.queue_invoke(me, "sun_strike", false, function()
-		local t_now = GameRules.GetGameTime()
-		if cam_moved and not is_cata and kind ~= "manual" and pos then
-			local cam_ready = H.ss_in_camera(pos) or (not ui.ss_cam_only:Get() and t_now >= (now + 0.35))
-			if not cam_ready or (t_now - now) < 0.06 or not H.can_issue_auto_order(t_now) then
-				state.ss_cam_pending_cast = {
-					me = me,
-					is_cata = false,
-					pos = H.copy_vec(pos),
-					target = target,
-					kind = kind,
-					allow_invoke = false,
-					moved_at = now,
-					fire_at = math.max(t_now, now + 0.06),
-					cam_wait_until = now + 0.35,
-				}
-				state.ss_priority_until = math.max(state.ss_priority_until or 0, t_now + 0.45)
-				return true
-			end
-		end
-		local ok_fire = do_fire() == true
-		if not ok_fire and cam_moved then
-			cancel_cam()
-		end
-		return ok_fire
-	end, true, cancel_cam)
+	return do_fire() == true
 end
 
 function H.ss_impact_delay(me)
@@ -23892,6 +23935,7 @@ function H.reset_match_state()
 	state.struct_cache = {}
 	state.struct_cache_at = -1
 	state.atk_target_by_unit = {}
+	state.grenade_target_cd = {}
 	state._boss_scan_at = nil
 	R.tsz_cache = {}
 	R.tsz_count = 0
