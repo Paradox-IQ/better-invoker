@@ -434,6 +434,12 @@ local localization = qLocalization.new({
 		ivp_orb_allowed_tip = "Orbs permitted for automatic switching.",
 		ivp_cd_panel = "Show Spell Bar",
 		ivp_cd_panel_tip = "Shows Invoker spells and cooldowns.",
+		ivp_ui_visual_style = "Visual Style",
+		ivp_ui_visual_style_tip = "Choose panel aesthetics: Minimal (flat, max FPS), Glass (Umbrella theme + blur), Neon (accent glow + gradient border), or Orb Energy (animated Quas/Wex/Exort RGB glow).",
+		ivp_vis_minimal = "Minimal",
+		ivp_vis_glass = "Glass (Theme)",
+		ivp_vis_neon = "Neon Glow",
+		ivp_vis_orbs = "Orb Energy (RGB)",
 		ivp_cd_scale = "Spell Bar Size",
 		ivp_cd_style = "Panel Style",
 		ivp_style_classic = "Classic",
@@ -464,6 +470,8 @@ local localization = qLocalization.new({
 		ivp_combo_bar_scale = "Combo Bar Size",
 		ivp_combo_bar_status = "Show Execution Status",
 		ivp_combo_bar_preview = "Show Slot Queue Preview",
+		ivp_combo_bar_cds = "Show Cooldowns on Slot Icons",
+		ivp_combo_bar_cds_tip = "Draws live cooldown timers and radial sweeps on spells and items inside the Combo Bar preview.",
 		ivp_auto_interrupt = "Auto Interrupt Casts",
 		ivp_auto_interrupt_tip = "Cancel nearby enemy channels and teleports.",
 		ivp_interrupt_spells = "Interrupt Spells",
@@ -591,6 +599,8 @@ local localization = qLocalization.new({
 		ivp_hud_ind_only_combo = "Only During Combo",
 		ivp_inv_hotkey_toggle = "Alt+Click Slot to Toggle Item",
 		ivp_inv_hotkey_toggle_tip = "Allow Alt+LMB anywhere on an inventory slot to toggle combo usage.",
+		ivp_world_spell_timers = "World Spell Timers (Tornado / Meteor / EMP)",
+		ivp_world_spell_timers_tip = "Shows compact radial landing and detonation countdown rings on Tornado/Cyclone targets, Sun Strike, Chaos Meteor, and EMP.",
 		ivp_bind_combo_name = "Invoker Pro: Combo",
 		ivp_bind_cursor_name = "Invoker Pro: Cursor Combo",
 		ivp_bind_precast_name = "Invoker Pro: Prepare",
@@ -598,7 +608,7 @@ local localization = qLocalization.new({
 		ivp_bind_slot_name = "Invoker Pro: Select Slot",
 		ivp_bind_self_name = "Invoker Pro: Self Cast",
 		ivp_bind_spell_name = "Invoker Pro: Prepare Spell",
-		ivp_hud_builder_title = "Invoker Pro Combo Builder",
+		ivp_hud_builder_title = "Combo Builder",
 		ivp_hud_dyn = "Dynamic",
 		ivp_hud_slot = "Slot",
 		ivp_hud_timed = "Timed Order",
@@ -609,6 +619,7 @@ local localization = qLocalization.new({
 		ivp_hud_palette = "Spells and Items (LMB to Add)",
 		ivp_hud_queue = "Combo Queue (LMB Hold & Drag / RMB Remove)",
 		ivp_hud_empty = "Empty slot, click icons below to build combo",
+		ivp_hud_drop_remove = "Drop to remove",
 		ivp_hud_dyn_title = "Dynamic Combo",
 		ivp_hud_dyn_hint = "LMB: enable or disable spell in Dynamic",
 		ivp_hud_dyn_all = "Enable All",
@@ -1151,6 +1162,12 @@ local localization = qLocalization.new({
 		ivp_orb_allowed_tip = "Какие сферы разрешено включать автоматически.",
 		ivp_cd_panel = "Включить панель",
 		ivp_cd_panel_tip = "Отображает заклинания Инвокера и их перезарядки.",
+		ivp_ui_visual_style = "Стиль интерфейса",
+		ivp_ui_visual_style_tip = "Оформление всех панелей: Минимал (чистый плоский, макс FPS), Стекло (тема Umbrella + блюр), Неон (свечение и градиент рамки), Сферы / RGB (анимация энергии Quas/Wex/Exort).",
+		ivp_vis_minimal = "Минимал",
+		ivp_vis_glass = "Стекло (Тема)",
+		ivp_vis_neon = "Неон",
+		ivp_vis_orbs = "Сферы / RGB",
 		ivp_cd_scale = "Размер",
 		ivp_cd_style = "Стиль иконки",
 		ivp_style_classic = "Классика",
@@ -1181,6 +1198,8 @@ local localization = qLocalization.new({
 		ivp_combo_bar_scale = "Размер",
 		ivp_combo_bar_status = "Показывать статус каста",
 		ivp_combo_bar_preview = "Иконки очереди слота",
+		ivp_combo_bar_cds = "КД на иконках слота",
+		ivp_combo_bar_cds_tip = "Показывает таймеры перезарядки и прогресс-рамку прямо на иконках спеллов и предметов в панели комбо.",
 		ivp_auto_interrupt = "Прерывать способности",
 		ivp_auto_interrupt_tip = "Автоматически сбивает вражеские касты и телепорты рядом.",
 		ivp_interrupt_spells = "Способности для прерывания",
@@ -1308,6 +1327,8 @@ local localization = qLocalization.new({
 		ivp_hud_ind_only_combo = "Только во время комбо",
 		ivp_inv_hotkey_toggle = "Переключение слота через Alt+Клик",
 		ivp_inv_hotkey_toggle_tip = "Разрешить переключать Вкл/Выкл по Alt+ЛКМ на любом месте слота.",
+		ivp_world_spell_timers = "Таймеры в мире (Ветра / Метеор / EMP)",
+		ivp_world_spell_timers_tip = "Рисует аккуратные круговые таймеры приземления ветров/циклона, Sun Strike, метеора и взрыва EMP.",
 		ivp_bind_combo_name = "Invoker Pro: Комбо",
 		ivp_bind_cursor_name = "Invoker Pro: По курсору",
 		ivp_bind_precast_name = "Invoker Pro: Предвар. каст",
@@ -1315,7 +1336,7 @@ local localization = qLocalization.new({
 		ivp_bind_slot_name = "Invoker Pro: Выбор слота",
 		ivp_bind_self_name = "Invoker Pro: На себя",
 		ivp_bind_spell_name = "Invoker Pro: Набрать спелл",
-		ivp_hud_builder_title = "Конструктор комбо Invoker Pro",
+		ivp_hud_builder_title = "Билдер комбо",
 		ivp_hud_dyn = "Динамик",
 		ivp_hud_slot = "Слот",
 		ivp_hud_timed = "Тайминг ветров",
@@ -1326,6 +1347,7 @@ local localization = qLocalization.new({
 		ivp_hud_palette = "Способности и предметы (ЛКМ добавить)",
 		ivp_hud_queue = "Очередь комбо (ЛКМ зажать и тащить / ПКМ убрать)",
 		ivp_hud_empty = "Слот пустой, нажмите на иконки ниже для сборки",
+		ivp_hud_drop_remove = "Отпустите, чтобы удалить",
 		ivp_hud_dyn_title = "Динамик комбо",
 		ivp_hud_dyn_hint = "ЛКМ: вкл/выкл заклинание в Динамике",
 		ivp_hud_dyn_all = "Вкл все",
@@ -1752,20 +1774,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.1.20",
+	VERSION = "v3.2.0",
 	CHANGELOG = {
 		ru = {
-			"Исправлен сброс Фиксированной цели в файте при касте Tornado или Blink: полет Tornado теперь регистрируется сразу в момент каста, а радиус удержания зафиксированной цели больше не схлопывается при уходе ветров/блинка на КД и не перескакивает на стоячего рядом врага",
-			"Исправлено подвисание комбо после смерти цели: при переключении на следующего врага с зажатой кнопкой комбо волна слота и старые флаги (pending_cast, tornado_missed, wall_turn, combo_ghost_fired) сразу сбрасываются, и комбо мгновенно стартует по новой цели без отпускания клавиши",
-			"Исправлен предварительный каст по клавише: добавлен фоллбек для слотов (1-5) при КД спеллов, удержание клавиши прекаста теперь очищает постороннюю очередь инвока и протухшую цель и не стопается об паузу чужих кастов",
+			"Полный визуальный редизайн скрипта под тему Umbrella (Menu.Style + безопасный Render.Blur без артефактов + шрифты MuseoSansEx и иконки FontAwesomeEx) с 4 режимами оформления на выбор: Минимал (строгий плоский без блюра и свечения), Стекло (адаптация под тему меню), Неон (мягкое свечение и градиентные рамки) и Сферы / RGB (переливы энергии Quas/Wex/Exort)",
+			"Новые плавные панели Spell Bar, Combo Bar и Combo Builder: выезжающая ручка перетаскивания, авто-раскрывающаяся строка слотов при наведении, живые индикаторы активных сфер Q/W/E в шапке, компактный вид Динамики без пустых ячеек, пружинная анимация перетаскивания в 2 ряда и корзина удаления при вытаскивании из очереди",
+			"Таймеры перезарядки прямо на иконках превью в Combo Bar (для спеллов и предметов с прогресс-рамкой) + новые мировые круговые таймеры приземления Tornado/циклона, Sun Strike, Chaos Meteor и EMP + единый стиль темы для тоста слота, портретов Auto-SS, бейджей Вкл/Выкл, индикатора D/F и окна Что нового",
+			"Исправлен предварительный каст (Prepare Spells) во время телепортации: Q/W/E и Invoke не сбивают TP, поэтому скрипт теперь корректно готовит стартовые спеллы во время каста TP (как по клавише, так и в авто-режиме)",
 		},
 		en = {
-			"Fixed Locked target dropping onto a nearby enemy right after casting Tornado or Blink: Tornado flight is now recorded immediately on cast and locked-target retention range no longer collapses when Tornado/Blink goes on cooldown",
-			"Fixed combo stalling after killing a target while holding the combo key: switching to the next target now resets slot wave state and stale flags (pending_cast, tornado_missed, wall_turn, combo_ghost_fired) immediately so the combo starts cleanly on the new enemy",
-			"Fixed Prepare Spells (By Key) occasionally not firing: added cooldown fallback for custom slots (1-5), holding the prepare key now clears unrelated invoke queues and stale targets, and manual prepare is no longer blocked by external cast yield or humanizer throttling",
+			"Complete visual engine overhaul adapting natively to Umbrella's active theme (Menu.Style + artifact-safe Render.Blur + MuseoSansEx & FontAwesomeEx) with 4 selectable Visual Styles: Minimal (clean flat, zero blur/glow), Glass (theme-adaptive frosted glass), Neon (accent glow & shimmering gradient borders), and Orb Energy / RGB (animated Quas/Wex/Exort energy borders)",
+			"Redesigned Spell Bar, Combo Bar, and Combo Builder with smooth hover drag handle, auto-revealing slot switcher tray, live Q/W/E orb indicators in Combo Bar header, compact Dynamic view with no empty cells, dynamic Builder height at all scales, spring-animated 2-row drag-and-drop queue, and a drag-to-palette Drop to Remove trash zone",
+			"Added live spell & item cooldown timers with radial border sweeps directly on Combo Bar preview icons, compact world radial countdown rings for Tornado/Cyclone landing, Sun Strike, Chaos Meteor, and EMP, and unified theme styling across Switch Toast, Auto-SS portrait pills, inventory On/Off badges, overhead D/F indicator, and the What's New card",
+			"Fixed Spell Preparation during teleportation: Q/W/E orbs and Invoke do not cancel TP channeling, so both By-Key and Auto spell preparation now run cleanly while teleporting",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.0",
+			ru = {
+				"Полный визуальный редизайн скрипта под тему Umbrella (Menu.Style + безопасный Render.Blur без артефактов + шрифты MuseoSansEx и иконки FontAwesomeEx) с 4 режимами оформления на выбор: Минимал (строгий плоский без блюра и свечения), Стекло (адаптация под тему меню), Неон (мягкое свечение и градиентные рамки) и Сферы / RGB (переливы энергии Quas/Wex/Exort)",
+				"Новые плавные панели Spell Bar, Combo Bar и Combo Builder: выезжающая ручка перетаскивания, авто-раскрывающаяся строка слотов при наведении, живые индикаторы активных сфер Q/W/E в шапке, компактный вид Динамики без пустых ячеек, пружинная анимация перетаскивания в 2 ряда и корзина удаления при вытаскивании из очереди",
+				"Таймеры перезарядки прямо на иконках превью в Combo Bar (для спеллов и предметов с прогресс-рамкой) + новые мировые круговые таймеры приземления Tornado/циклона, Sun Strike, Chaos Meteor и EMP + единый стиль темы для тоста слота, портретов Auto-SS, бейджей Вкл/Выкл, индикатора D/F и окна Что нового",
+				"Исправлен предварительный каст (Prepare Spells) во время телепортации: Q/W/E и Invoke не сбивают TP, поэтому скрипт теперь корректно готовит стартовые спеллы во время каста TP (как по клавише, так и в авто-режиме)",
+			},
+			en = {
+				"Complete visual engine overhaul adapting natively to Umbrella's active theme (Menu.Style + artifact-safe Render.Blur + MuseoSansEx & FontAwesomeEx) with 4 selectable Visual Styles: Minimal (clean flat, zero blur/glow), Glass (theme-adaptive frosted glass), Neon (accent glow & shimmering gradient borders), and Orb Energy / RGB (animated Quas/Wex/Exort energy borders)",
+				"Redesigned Spell Bar, Combo Bar, and Combo Builder with smooth hover drag handle, auto-revealing slot switcher tray, live Q/W/E orb indicators in Combo Bar header, compact Dynamic view with no empty cells, dynamic Builder height at all scales, spring-animated 2-row drag-and-drop queue, and a drag-to-palette Drop to Remove trash zone",
+				"Added live spell & item cooldown timers with radial border sweeps directly on Combo Bar preview icons, compact world radial countdown rings for Tornado/Cyclone landing, Sun Strike, Chaos Meteor, and EMP, and unified theme styling across Switch Toast, Auto-SS portrait pills, inventory On/Off badges, overhead D/F indicator, and the What's New card",
+				"Fixed Spell Preparation during teleportation: Q/W/E orbs and Invoke do not cancel TP channeling, so both By-Key and Auto spell preparation now run cleanly while teleporting",
+			},
+		},
 		{
 			ver = "v3.1.20",
 			ru = {
@@ -2187,6 +2226,7 @@ local K = {
 	SLOTS_VER = 7,
 	MAX_SLOTS = 12,
 	MAX_ACTIONS = 16,
+	EMPTY_BAR_ACTIONS = {},
 	ORB_INTERVAL = 0.03,
 	INVOKE_TIMEOUT = 0.45,
 	CAST_TIMEOUT = 0.34,
@@ -3808,6 +3848,9 @@ do
 
 	ui.cd_panel = g_cd:Switch("ivp_cd_panel", true, "\u{f009}")
 	ui.cd_panel:ToolTip("ivp_cd_panel_tip")
+	ui.ui_visual_style = g_cd:Combo("ivp_ui_visual_style", { "ivp_vis_minimal", "ivp_vis_glass", "ivp_vis_neon", "ivp_vis_orbs" }, 1)
+	ui.ui_visual_style:Icon("\u{f53f}")
+	ui.ui_visual_style:ToolTip("ivp_ui_visual_style_tip")
 	ui.cd_scale = g_cd:Slider("ivp_cd_scale", 70, 150, 100, "%d%%")
 	ui.cd_scale:Icon("\u{f065}")
 	ui.cd_style = g_cd:Combo("ivp_cd_style", { "ivp_style_classic", "ivp_style_rounded", "ivp_style_titan" }, 2)
@@ -3845,6 +3888,8 @@ do
 	ui.combo_bar_scale:Icon("\u{f065}")
 	ui.combo_bar_status = g_cbar:Switch("ivp_combo_bar_status", true, "\u{f05a}")
 	ui.combo_bar_preview = g_cbar:Switch("ivp_combo_bar_preview", true, "\u{f03e}")
+	ui.combo_bar_cds = g_cbar:Switch("ivp_combo_bar_cds", true, "\u{f017}")
+	ui.combo_bar_cds:ToolTip("ivp_combo_bar_cds_tip")
 
 	ui.cfg_preset = g_cfg:Combo("ivp_cfg_preset", { "ivp_cfg_empty" }, 0)
 	ui.cfg_preset:Icon("\u{f07c}")
@@ -4266,6 +4311,8 @@ do
 	ui.inv_hotkey_toggle:ToolTip("ivp_inv_hotkey_toggle_tip")
 	ui.inv_ctrl_toggle = g_hud:Switch("ivp_inv_ctrl_toggle", false, "\u{f11c}")
 	ui.inv_ctrl_toggle:ToolTip("ivp_inv_ctrl_toggle_tip")
+	ui.world_spell_timers = g_hud:Switch("ivp_world_spell_timers", true, "\u{f252}")
+	ui.world_spell_timers:ToolTip("ivp_world_spell_timers_tip")
 
 	local g_farm = p_ind:Create("ivp_group_iw_farm", Enum.GroupSide.Right)
 	ui.iw_farm_enable = g_farm:Switch("ivp_iw_farm_enable", true, "\u{f2dc}")
@@ -4479,6 +4526,8 @@ local state = {
 local R = {
 	font_b = nil,
 	font_n = nil,
+	font_panel = nil,
+	font_icon = nil,
 	imgs = {},
 	hitboxes = {},
 	drag = nil,
@@ -4486,6 +4535,12 @@ local R = {
 	builder_rect = nil,
 	lmb_was_down = false,
 	frame_id = 0,
+	panel_dt = 0.016,
+	panel_time = 0,
+	panel_theme = nil,
+	panel_theme_at = 0,
+	panel_blur = nil,
+	panel_blur_strength = 0,
 	swallow = false,
 	inv_rects = {},
 	inv_rects_at = 0,
@@ -4499,6 +4554,21 @@ local R = {
 	tsz_cache = {},
 	tsz_count = 0,
 	bar_ab = {},
+	bar_cd_len_cache = {},
+	bar_act_cd_cache = {},
+	bar_act_cd_at = -1,
+	hud_orbs = {},
+	hud_orbs_at = -1,
+	cd_handle = 0,
+	bar_reveal = 0,
+	bar_anim = nil,
+	builder_open_progress = 0,
+	builder_tab = nil,
+	builder_options = nil,
+	builder_options_slot = nil,
+	builder_anim = nil,
+	builder_trash_alpha = 0,
+	builder_dyn_cards = nil,
 	ss_bar_cache = {},
 	ss_bar_cache_at = -1,
 	ss_assist_cache = {},
@@ -4570,6 +4640,7 @@ local function refresh_disabled()
 	ui.orb_mode:Disabled(not orbs_on)
 	ui.orb_allowed:Disabled(not orbs_on)
 	ui.cd_panel:Disabled(not on)
+	ui.ui_visual_style:Disabled(not on)
 	ui.cd_scale:Disabled(not on or not ui.cd_panel:Get())
 	ui.cd_style:Disabled(not on or not ui.cd_panel:Get())
 	ui.icon_style:Disabled(not on)
@@ -4606,6 +4677,7 @@ local function refresh_disabled()
 	ui.combo_bar_scale:Disabled(not on or not ui.combo_bar:Get())
 	ui.combo_bar_status:Disabled(not on or not ui.combo_bar:Get())
 	ui.combo_bar_preview:Disabled(not on or not ui.combo_bar:Get())
+	ui.combo_bar_cds:Disabled(not on or not ui.combo_bar:Get() or not ui.combo_bar_preview:Get())
 
 	local ss_on = on and ui.ss_enable:Get()
 	ui.ss_enable:Disabled(not on)
@@ -4768,6 +4840,7 @@ local function refresh_disabled()
 	ui.hud_ind_only_combo:Disabled(not hud_ind_on)
 	ui.inv_hotkey_toggle:Disabled(not on or not ui.inv_item_badges:Get())
 	ui.inv_ctrl_toggle:Disabled(not on or not ui.inv_item_badges:Get())
+	ui.world_spell_timers:Disabled(not on)
 
 	local farm_on = on and ui.iw_farm_enable:Get()
 	ui.iw_farm_enable:Disabled(not on)
@@ -4795,6 +4868,7 @@ ui.blink_mode:SetCallback(refresh_disabled)
 ui.auto_orbs:SetCallback(refresh_disabled)
 ui.cd_panel:SetCallback(refresh_disabled)
 ui.combo_bar:SetCallback(refresh_disabled)
+ui.combo_bar_preview:SetCallback(refresh_disabled)
 ui.ss_enable:SetCallback(refresh_disabled)
 ui.ss_landing:SetCallback(refresh_disabled)
 ui.ss_land_cyclone:SetCallback(refresh_disabled)
@@ -5068,6 +5142,9 @@ do
 		{ k = "hic", w = "hud_ind_only_combo", t = "b", def = false },
 		{ k = "iht", w = "inv_hotkey_toggle", t = "b", def = false },
 		{ k = "ict", w = "inv_ctrl_toggle", t = "b", def = false },
+		{ k = "uvs", w = "ui_visual_style", t = "i", min = 0, max = 3, def = 1 },
+		{ k = "cbcd", w = "combo_bar_cds", t = "b", def = true },
+		{ k = "wst", w = "world_spell_timers", t = "b", def = true },
 		{ k = "iwfe", w = "iw_farm_enable", t = "b", def = true },
 		{ k = "iwfr", w = "iw_farm_range", t = "i", min = 600, max = 2600, def = 1400 },
 		{ k = "iwfa", w = "iw_farm_only_alive", t = "b", def = false },
@@ -7410,6 +7487,27 @@ function H.is_hero_channelling(me)
 	local tp = NPC.GetItemByIndex(me, 16)
 	if tp and Ability.IsChannelling(tp) then
 		return true
+	end
+	return false
+end
+
+function H.is_teleporting(me)
+	if not me then return false end
+	if NPC.HasModifier(me, "modifier_teleporting") then
+		return true
+	end
+	local tp = NPC.GetItemByIndex(me, 16)
+	if tp and Ability.IsChannelling(tp) then
+		return true
+	end
+	for slot = 0, 5 do
+		local it = NPC.GetItemByIndex(me, slot)
+		if it and Ability.IsChannelling(it) then
+			local nm = Ability.GetName(it)
+			if nm == "item_tpscroll" or nm == "item_travel_boots" or nm == "item_travel_boots_2" then
+				return true
+			end
+		end
 	end
 	return false
 end
@@ -17078,7 +17176,8 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		return
 	end
 	if state.farm_run or state.invoke_q or state.pending_cast then return end
-	if H.is_hero_channelling(me) or NPC.IsStunned(me) then return end
+	local is_tp = H.is_teleporting(me)
+	if (H.is_hero_channelling(me) and not is_tp) or NPC.IsStunned(me) then return end
 	local manual_pre = key_down or now < (state.precast_req_until or 0)
 	if H.is_ss_priority_active(now) then return end
 	if not manual_pre and (H.is_ext_cast_yielding(now) or not H.humanizer_ready()) then return end
@@ -17092,7 +17191,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	if (pm == 0 or pm == 1) and not manual_pre then return end
 	if not manual_pre and now < (state.precast_manual_lock_until or 0) then return end
 	if H.queue_len() >= 2 then return end
-	if not manual_pre and (now < state.manual_pause_until or now < (state.orb_manual_pause_until or 0) or now < (state.precast_pause_until or 0)) then return end
+	if not manual_pre and not is_tp and (now < state.manual_pause_until or now < (state.orb_manual_pause_until or 0) or now < (state.precast_pause_until or 0)) then return end
 	if not manual_pre and H.is_invis_or_fading(me, now) then
 		return
 	end
@@ -17446,6 +17545,8 @@ function H.ensure_render()
 	if not R.font_b then
 		R.font_b = Render.LoadFont("Inter", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.BOLD)
 		R.font_n = Render.LoadFont("Inter", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.NORMAL)
+		R.font_panel = Render.LoadFont("MuseoSansEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, 500)
+		R.font_icon = Render.LoadFont("FontAwesomeEx", Enum.FontCreate.FONTFLAG_ANTIALIAS, Enum.FontWeight.NORMAL)
 	end
 	if not R.ss_ring_20 then
 		local r20 = {}
@@ -17486,7 +17587,7 @@ function H.img(path)
 end
 
 function H.text_size(font, sz, txt)
-	local k = (font == R.font_b and "b:" or "n:") .. tostring(sz) .. ":" .. tostring(txt)
+	local k = (font == R.font_icon and "i:" or font == R.font_panel and "p:" or font == R.font_b and "b:" or "n:") .. tostring(sz) .. ":" .. tostring(txt)
 	local v = R.tsz_cache[k]
 	if v then return v end
 	if R.tsz_count > 512 then
@@ -17604,6 +17705,195 @@ function H.refresh_inv_rects(scr, now)
 	end
 end
 
+function H.panel_style()
+	return (ui.ui_visual_style and ui.ui_visual_style:Get()) or 1
+end
+
+function H.panel_alpha(color, alpha)
+	local a = H.clamp(alpha or 1, 0, 1)
+	if not color then
+		return Color(255, 255, 255, math.floor(255 * a + 0.5))
+	end
+	return Color(color.r or 255, color.g or 255, color.b or 255, math.floor((color.a or 255) * a + 0.5))
+end
+
+function H.panel_lerp_col(c1, c2, t, alpha_mul)
+	local k = H.clamp(t or 0, 0, 1)
+	local am = H.clamp(alpha_mul or 1, 0, 1)
+	local r = math.floor((c1.r or 255) + ((c2.r or 255) - (c1.r or 255)) * k + 0.5)
+	local g = math.floor((c1.g or 255) + ((c2.g or 255) - (c1.g or 255)) * k + 0.5)
+	local b = math.floor((c1.b or 255) + ((c2.b or 255) - (c1.b or 255)) * k + 0.5)
+	local a = math.floor(((c1.a or 255) + ((c2.a or 255) - (c1.a or 255)) * k) * am + 0.5)
+	return Color(r, g, b, a)
+end
+
+function H.panel_orb_colors(t, alpha)
+	local p = (t or 0) * 1.4
+	local q = Color(79, 200, 255, 240)
+	local w = Color(196, 102, 255, 240)
+	local e = Color(255, 174, 56, 240)
+	local function sample(ph)
+		local m = ph % 3
+		if m < 1 then
+			return H.panel_lerp_col(q, w, m, alpha)
+		elseif m < 2 then
+			return H.panel_lerp_col(w, e, m - 1, alpha)
+		else
+			return H.panel_lerp_col(e, q, m - 2, alpha)
+		end
+	end
+	return sample(p), sample(p + 0.85), sample(p + 1.70), sample(p + 2.45)
+end
+
+function H.panel_theme()
+	local clk = os.clock()
+	if not R.panel_theme or not R.panel_theme_at or clk >= R.panel_theme_at or (clk + 1) < R.panel_theme_at then
+		local s = (Menu and Menu.Style and Menu.Style()) or {}
+		local fb_ind_on = Color(98, 224, 138, 240)
+		local fb_ind_off = Color(232, 92, 86, 235)
+		local fb_pri = s.primary or H.primary_color()
+		R.panel_theme = {
+			main_background = s.main_background or Color(14, 16, 21, 236),
+			left_tabs_background = s.left_tabs_background or Color(19, 22, 29, 244),
+			group_background = s.group_background or Color(22, 25, 33, 215),
+			button_background = s.button_background or Color(32, 36, 46, 225),
+			button_active_background = s.button_active_background or Color(46, 52, 66, 235),
+			input_text_bg = s.input_text_bg or Color(18, 20, 27, 230),
+			outline = s.outline or Color(255, 255, 255, 34),
+			primary = fb_pri,
+			primary_first_tab_text = s.primary_first_tab_text or Color(242, 244, 248, 255),
+			primary_widgets_text = s.primary_widgets_text or Color(172, 178, 192, 235),
+			active_widgets_text = s.active_widgets_text or Color(245, 247, 252, 255),
+			section_group_text = s.section_group_text or Color(148, 156, 170, 225),
+			indication_active = s.indication_active or fb_ind_on,
+			indication_inactive = s.indication_inactive or fb_ind_off,
+		}
+		if not R.panel_blur and Menu and Menu.Find then
+			R.panel_blur = Menu.Find("SettingsHidden", "", "", "", "Visual", "Menu Blur Factor")
+		end
+		local bval = R.panel_blur and R.panel_blur:Get() or 0
+		R.panel_blur_strength = H.clamp(tonumber(bval) or 0, 0, 2.5)
+		R.panel_theme_at = clk + 0.15
+	end
+	return R.panel_theme
+end
+
+function H.panel_fill(x, y, w, h, color, radius)
+	local ix = math.floor(x + 0.5)
+	local iy = math.floor(y + 0.5)
+	local iw = math.max(1, math.floor(w + 0.5))
+	local ih = math.max(1, math.floor(h + 0.5))
+	Render.FilledRect(Vec2(ix, iy), Vec2(ix + iw, iy + ih), color, radius or 0, Enum.DrawFlags.RoundCornersAll)
+end
+
+function H.panel_frame(x, y, w, h, theme, color, radius, alpha, frameless)
+	local ix = math.floor(x + 0.5)
+	local iy = math.floor(y + 0.5)
+	local iw = math.max(2, math.floor(w + 0.5))
+	local ih = math.max(2, math.floor(h + 0.5))
+	local rad = radius or 0
+	local al = H.clamp(alpha or 1, 0, 1)
+	local st = H.panel_style()
+	local a = Vec2(ix, iy)
+	local b = Vec2(ix + iw, iy + ih)
+	if st >= 1 and al >= 0.08 and iw >= 6 and ih >= 6 then
+		if st == 1 then
+			Render.Shadow(a, b, Color(0, 0, 0, math.floor(105 * al + 0.5)), 12, rad, Enum.DrawFlags.ShadowCutOutShapeBackground, Vec2(0, 2))
+		elseif st == 2 then
+			Render.Shadow(a, b, H.panel_alpha(theme.primary, 0.40 * al), 16, rad, Enum.DrawFlags.ShadowCutOutShapeBackground, Vec2(0, 0))
+		elseif st == 3 then
+			local o1 = H.panel_orb_colors(R.panel_time, 0.48 * al)
+			Render.Shadow(a, b, o1, 18, rad, Enum.DrawFlags.ShadowCutOutShapeBackground, Vec2(0, 0))
+		end
+		if (R.panel_blur_strength or 0) > 0.02 then
+			Render.Blur(a, b, R.panel_blur_strength, al, rad, Enum.DrawFlags.RoundCornersAll)
+		end
+	end
+	Render.FilledRect(a, b, H.panel_alpha(color, al), rad, Enum.DrawFlags.RoundCornersAll)
+	if st >= 1 and iw > rad * 2 + 8 and al >= 0.15 then
+		local sheen = math.floor(18 * al + 0.5)
+		Render.Gradient(Vec2(ix + rad, iy + 1), Vec2(ix + iw - rad, iy + 2), Color(255, 255, 255, 0), Color(255, 255, 255, sheen), Color(255, 255, 255, 0), Color(255, 255, 255, sheen))
+	end
+	if st == 2 then
+		local pulse = 0.48 + 0.34 * math.sin((R.panel_time or 0) * 2.4)
+		local c_pri = H.panel_alpha(theme.primary, pulse * al)
+		local c_out = H.panel_alpha(theme.outline, al)
+		Render.OutlineGradient(a, b, c_pri, c_out, c_out, c_pri, rad, Enum.DrawFlags.RoundCornersAll, 1.2)
+	elseif st == 3 then
+		local o1, o2, o3, o4 = H.panel_orb_colors(R.panel_time, al * 0.88)
+		Render.OutlineGradient(a, b, o1, o2, o4, o3, rad, Enum.DrawFlags.RoundCornersAll, 1.35)
+	elseif not frameless then
+		Render.Rect(a, b, H.panel_alpha(theme.outline, al), rad, Enum.DrawFlags.RoundCornersAll, 1)
+	end
+end
+
+function H.panel_center(font, size, label, x, y, w, h, color)
+	local ts = H.text_size(font, size, label)
+	Render.Text(font, size, label, Vec2(math.floor(x + (w - ts.x) * 0.5 + 0.5), math.floor(y + (h - ts.y) * 0.5 + 0.5)), color)
+end
+
+function H.panel_ease(t)
+	t = H.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+function H.panel_contains(rect, x, y)
+	return rect and x >= rect.x and x <= rect.x + rect.w and y >= rect.y and y <= rect.y + rect.h
+end
+
+function H.panel_glow(x, y, w, h, color, alpha)
+	local st = H.panel_style()
+	if st == 0 then return end
+	if st >= 2 then
+		Render.Shadow(Vec2(x, y), Vec2(x + w, y + h), H.panel_alpha(color, (alpha or 1) * 0.55), 10, 5, Enum.DrawFlags.ShadowCutOutShapeBackground, Vec2(0, 0))
+		return
+	end
+	for i = 3, 1, -1 do
+		H.panel_fill(x - i, y - i, w + i * 2, h + i * 2, H.panel_alpha(color, (alpha or 1) * (0.16 - i * 0.04)), 5 + i)
+	end
+end
+
+function H.builder_option(key, label, active, x, y, w, h, sc, theme, payload, accent)
+	local option = R.builder_options[key]
+	if not option then
+		option = { label = label, active = active and 1 or 0, at = (R.panel_time or 0) - 1 }
+		R.builder_options[key] = option
+	elseif option.label ~= label then
+		option.previous, option.label, option.at = option.label, label, R.panel_time or 0
+	end
+	local hover = Input.IsCursorInRect(x, y, w, h)
+	local target = active and 1 or hover and 0.55 or 0
+	local dt = R.panel_dt or 0.016
+	option.active = option.active + (target - option.active) * (1 - math.exp(-22 * dt))
+	local t = H.clamp(((R.panel_time or 0) - option.at) / 0.15, 0, 1)
+	accent = accent or theme.primary
+	H.panel_fill(x, y, w, h, theme.button_background, 5)
+	H.panel_fill(x, y, w, h, H.panel_alpha(accent, option.active * 0.30), 5)
+	if active and H.panel_style() >= 2 then
+		Render.Rect(Vec2(x, y), Vec2(x + w, y + h), H.panel_alpha(accent, 0.55), 5, Enum.DrawFlags.RoundCornersAll, 1)
+	end
+	local shown = (t < 0.5 and option.previous) or label
+	local opacity = 0.24 + 0.76 * H.panel_ease(math.abs(t * 2 - 1))
+	Render.PushClip(Vec2(x + 2, y + 1), Vec2(x + w - 2, y + h - 1), false)
+	local size = math.floor(12 * sc)
+	local tw = H.text_size(R.font_panel, size, shown).x
+	if tw > w - 6 then size = math.max(8, math.floor(size * (w - 6) / tw)) end
+	H.panel_center(R.font_panel, size, shown, x, y, w, h, H.panel_alpha(theme.active_widgets_text, opacity))
+	Render.PopClip()
+	H.register_hit(x, y, w, h, key, payload)
+end
+
+function H.builder_trash(rect, hover, sc, theme)
+	local color = theme.indication_inactive
+	H.panel_fill(rect.x, rect.y, rect.w, rect.h, H.panel_alpha(color, hover and 0.20 or 0.065), 7)
+	Render.Rect(Vec2(rect.x, rect.y), Vec2(rect.x + rect.w, rect.y + rect.h), H.panel_alpha(color, hover and 0.85 or 0.35), 7, Enum.DrawFlags.RoundCornersAll, 1.2)
+	local x, y = rect.x + rect.w * 0.5, rect.y + rect.h * 0.5 - 8 * sc
+	local badge = 44 * sc
+	Render.FilledCircle(Vec2(x, y), badge * 0.5, H.panel_alpha(color, hover and 0.28 or 0.14))
+	H.panel_center(R.font_icon, math.floor(19 * sc), "\u{f2ed}", x - badge * 0.5, y - badge * 0.5, badge, badge, color)
+	H.panel_center(R.font_panel, math.floor(12 * sc), L("ivp_hud_drop_remove"), rect.x, y + 27 * sc, rect.w, 15 * sc, theme.active_widgets_text)
+end
+
 function H.draw_inventory_badges(me, scr, now)
 	if not ui.inv_item_badges:Get() or Menu.Opened() then return end
 	if not H.is_my_hero_hud_active(me) then return end
@@ -17624,11 +17914,12 @@ function H.draw_inventory_badges(me, scr, now)
 		R.inv_badge_cache = nc
 	end
 	if not R.inv_badge_cache or next(R.inv_badge_cache) == nil then return end
-	local accent = H.primary_color()
+	local theme = H.panel_theme()
+	local accent = theme.primary
 	local fsz = math.max(10, math.floor(scr.y / 96))
 	local on_lbl = L("ivp_badge_on")
 	local off_lbl = L("ivp_badge_off")
-	local bw_fixed = math.max(28, math.floor(math.max(H.text_size(R.font_b, fsz, on_lbl).x, H.text_size(R.font_b, fsz, off_lbl).x) + 8))
+	local bw_fixed = math.max(28, math.floor(math.max(H.text_size(R.font_panel, fsz, on_lbl).x, H.text_size(R.font_panel, fsz, off_lbl).x) + 8))
 	local ctrl_req = ui.inv_ctrl_toggle:Get()
 	local ctrl_down = ctrl_req and H.is_ctrl_down()
 	local alt_down = (not ctrl_req) and ui.inv_hotkey_toggle:Get() and Input.IsKeyDown(Enum.ButtonCode.KEY_LALT)
@@ -17641,18 +17932,23 @@ function H.draw_inventory_badges(me, scr, now)
 			local info = entry.info
 			local on = entry.on
 			local lbl = on and on_lbl or off_lbl
-			local tsz = H.text_size(R.font_b, fsz, lbl)
 			local bw = bw_fixed
-			local bh = math.max(14, math.floor(tsz.y + 3))
+			local tsz_y = H.text_size(R.font_panel, fsz, lbl).y
+			local bh = math.max(14, math.floor(tsz_y + 3))
 			local bx = math.floor(b.x + b.w - bw - 1)
 			local by = math.floor(b.y + 1)
 			local hov = ctrl_req and (ctrl_down and Input.IsCursorInRect(b.x, b.y, b.w, b.h)) or ((not ctrl_req) and Input.IsCursorInRect(bx - 2, by - 2, bw + 4, bh + 4))
-			Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), Color(10, 12, 16, 230), 3, Enum.DrawFlags.RoundCornersAll)
+			H.panel_fill(bx, by, bw, bh, H.panel_alpha(theme.main_background, 0.92), 3)
+			if on then
+				H.panel_fill(bx, by, bw, bh, H.panel_alpha(accent, 0.16), 3)
+			end
 			if hov then
 				Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), accent, 3, Enum.DrawFlags.RoundCornersAll, 1)
+			else
+				Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), on and H.panel_alpha(accent, 0.55) or theme.outline, 3, Enum.DrawFlags.RoundCornersAll, 1)
 			end
-			local tc = on and accent or Color(235, 235, 240, 235)
-			Render.Text(R.font_b, fsz, lbl, Vec2(bx + (bw - tsz.x) * 0.5, by + (bh - tsz.y) * 0.5), tc)
+			local tc = on and accent or theme.primary_widgets_text
+			H.panel_center(R.font_panel, fsz, lbl, bx, by, bw, bh, tc)
 			if ctrl_req then
 				if ctrl_down then
 					H.register_hit(b.x, b.y, b.w, b.h, "toggle_inv_item", { id = info.id, kind = info.kind })
@@ -17692,6 +17988,7 @@ function H.draw_ability_indicator(me)
 	local hbo = R.me_hbo or 210
 	local sp, vis = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + hbo))
 	if not vis or not sp then return end
+	local theme = H.panel_theme()
 	local sc = (ui.hud_ind_scale:Get() or 100) / 100
 	local sz = math.max(12, math.floor(20 * sc + 0.5))
 	local gap = math.max(2, math.floor(3 * sc + 0.5))
@@ -17705,8 +18002,7 @@ function H.draw_ability_indicator(me)
 	local box_h = sz + pad_y * 2
 	local sx = math.floor(sp.x - total_w * 0.5)
 	local sy = math.floor(sp.y + (ui.hud_ind_offset_y:Get() or -72))
-	Render.FilledRect(Vec2(sx, sy), Vec2(sx + total_w, sy + box_h), Color(14, 16, 18, math.floor(205 * am + 0.5)), rad, Enum.DrawFlags.RoundCornersAll)
-	Render.Rect(Vec2(sx, sy), Vec2(sx + total_w, sy + box_h), Color(255, 255, 255, math.floor(42 * am + 0.5)), rad, Enum.DrawFlags.RoundCornersAll, 1)
+	H.panel_frame(sx, sy, total_w, box_h, theme, theme.main_background, rad, am * 0.92, false)
 	local cx = sx + pad_x
 	local icon_a = math.floor(255 * am + 0.5)
 	for _, sid in ipairs({ d_id, f_id }) do
@@ -17721,19 +18017,21 @@ function H.draw_ability_indicator(me)
 	if q_id then
 		local ih = H.img(H.spell_icon(q_id))
 		if ih then
-			Render.Image(ih, Vec2(cx, sy + pad_y), Vec2(sz, sz), Color(255, 220, 120, icon_a), irad, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
-			Render.Rect(Vec2(cx, sy + pad_y), Vec2(cx + sz, sy + pad_y + sz), Color(255, 200, 80, math.floor(240 * am + 0.5)), irad, Enum.DrawFlags.RoundCornersAll, 1.5)
+			Render.Image(ih, Vec2(cx, sy + pad_y), Vec2(sz, sz), Color(255, 232, 180, icon_a), irad, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+			Render.Rect(Vec2(cx, sy + pad_y), Vec2(cx + sz, sy + pad_y + sz), H.panel_alpha(theme.primary, am), irad, Enum.DrawFlags.RoundCornersAll, 1.5)
 		end
 	end
 end
 
 function H.draw_spell_bar(me, scr, now)
-	if not ui.cd_panel:Get() then return end
-	if ui.hide_under_menu:Get() and Menu.Opened() then return end
+	if not ui.cd_panel:Get() or (ui.hide_under_menu:Get() and Menu.Opened()) then
+		R.cd_handle = 0
+		return
+	end
 	local sc = ui.cd_scale:Get() / 100
 	local sz = math.floor(32 * sc)
 	local gap = math.floor(4 * sc)
-	local pad = math.floor(6 * sc)
+	local pad = math.floor(5 * sc)
 	local style = ui.cd_style:Get()
 	local round_bg = (style == 0 and 2) or (style == 1 and 8) or 6
 	local round_icon = (style == 0 and 0) or (style == 1 and 12) or 5
@@ -17749,6 +18047,7 @@ function H.draw_spell_bar(me, scr, now)
 		R.bar_ab = {}
 		R.bar_ab_me = me
 		R.bar_cd_cache = {}
+		R.bar_cd_len_cache = {}
 	end
 	if need_cd_refresh then
 		R.bar_cd_cache_at = cur_now
@@ -17759,7 +18058,14 @@ function H.draw_spell_bar(me, scr, now)
 				ab = NPC.GetAbility(me, def.ability)
 				if ab then R.bar_ab[def.ability] = ab end
 			end
-			R.bar_cd_cache[id] = ab and Ability.GetCooldown(ab) or 0
+			local cd_val = ab and Ability.GetCooldown(ab) or 0
+			R.bar_cd_cache[id] = cd_val
+			if ab and cd_val > 0.05 then
+				local cd_len = (Ability.GetCooldownLength and Ability.GetCooldownLength(ab)) or 0
+				R.bar_cd_len_cache[id] = (cd_len > 0.1) and cd_len or math.max(R.bar_cd_len_cache[id] or 0, cd_val)
+			else
+				R.bar_cd_len_cache[id] = 0
+			end
 		end
 	end
 	local visible_spells = {}
@@ -17772,7 +18078,10 @@ function H.draw_spell_bar(me, scr, now)
 			visible_cds[idx_v] = cd
 		end
 	end
-	if #visible_spells == 0 then return end
+	if #visible_spells == 0 then
+		R.cd_handle = 0
+		return
+	end
 
 	local orient = ui.cd_orient:Get()
 	local cols = (orient == 0 and #visible_spells) or (orient == 1 and 1) or math.min(5, #visible_spells)
@@ -17783,17 +18092,33 @@ function H.draw_spell_bar(me, scr, now)
 	if not state.cd_pos then
 		state.cd_pos = { x = math.floor((scr.x - w) * 0.5), y = math.floor(scr.y - h - 185) }
 	end
+	local handle_h = math.floor(18 * sc)
 	local px = H.clamp(math.floor(state.cd_pos.x), 8, math.max(8, scr.x - w - 8))
-	local py = H.clamp(math.floor(state.cd_pos.y), 8, math.max(8, scr.y - h - 8))
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(12, 14, 18, 222), round_bg, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px + 2, py + 1), Vec2(px + w - 2, py + 2), Color(255, 255, 255, 16))
-	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, 32), round_bg, Enum.DrawFlags.RoundCornersAll, 1)
-	if (not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down() then
-		H.register_hit(px, py, w, h, "drag_cd", { ox = px, oy = py })
+	local py = H.clamp(math.floor(state.cd_pos.y), 8 + handle_h, math.max(8 + handle_h, scr.y - h - 8))
+	local theme = H.panel_theme()
+	local st_ui = H.panel_style()
+	local dragging = R.drag and R.drag.kind == "drag_cd"
+	local handle = R.cd_handle or 0
+	local hover_top = (not Input.IsInputCaptured()) and Input.IsCursorInRect(px, py - handle_h, w, handle_h + pad)
+	R.cd_handle = H.clamp(handle + ((dragging or hover_top) and 1 or -1) * (R.panel_dt or 0.016) / 0.16, 0, 1)
+	local reveal = H.panel_ease(R.cd_handle)
+	local shown = math.floor(handle_h * reveal + 0.5)
+	H.panel_frame(px, py - shown, w, h + shown, theme, theme.main_background, round_bg, 1, false)
+	if shown > 0 then
+		local grip_w = math.min(math.floor(42 * sc), w - 2 * pad)
+		local grip_y = py - math.floor(shown * 0.5)
+		local unlocked = (not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down()
+		local grip_x, grip_h = px + (w - grip_w) * 0.5, math.max(1, math.floor(2 * sc))
+		local fade = reveal * (unlocked and 1 or 0.45)
+		H.panel_glow(grip_x, grip_y, grip_w, grip_h, theme.primary, fade)
+		H.panel_fill(grip_x, grip_y, grip_w, grip_h, H.panel_alpha(theme.primary, fade), 2)
+		if unlocked then
+			H.register_hit(px, py - shown, w, shown + pad - 1, "drag_cd", { ox = px, oy = py })
+		end
 	end
 
-	local cd_fsz = math.floor(11 * sc)
-	local sub_fsz = math.floor(9 * sc)
+	local cd_fsz = math.floor(13 * sc)
+	local sub_fsz = math.floor(11 * sc)
 	for i, id in ipairs(visible_spells) do
 		local def = K.SPELLS[id]
 		local c = (i - 1) % cols
@@ -17811,23 +18136,28 @@ function H.draw_spell_bar(me, scr, now)
 			Render.Image(ih, Vec2(ix, iy), Vec2(sz, sz), Color(255, 255, 255, learned and 255 or 130), round_icon, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), learned and 0.0 or 1.0)
 		end
 		if queuing then
-			Render.Rect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), Color(255, 205, 80, 240), round_icon, Enum.DrawFlags.RoundCornersAll, 1.5)
+			Render.Rect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), theme.primary, round_icon, Enum.DrawFlags.RoundCornersAll, 1.5)
 		elseif inv then
-			Render.Rect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), Color(111, 214, 111, 225), round_icon, Enum.DrawFlags.RoundCornersAll, 1.5)
+			Render.Rect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), theme.indication_active, round_icon, Enum.DrawFlags.RoundCornersAll, 1.5)
 		elseif hov then
-			Render.Rect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), Color(255, 255, 255, 165), round_icon, Enum.DrawFlags.RoundCornersAll, 1)
+			Render.Rect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), theme.active_widgets_text, round_icon, Enum.DrawFlags.RoundCornersAll, 1)
 		end
 		if learned and cd > 0.05 and ui.cd_show_cd:Get() then
-			Render.FilledRect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), Color(0, 0, 0, 155), round_icon, Enum.DrawFlags.RoundCornersAll)
+			Render.FilledRect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), H.panel_alpha(theme.main_background, 0.76), round_icon, Enum.DrawFlags.RoundCornersAll)
+			if st_ui >= 1 then
+				local tot = R.bar_cd_len_cache[id] or cd
+				if tot > 0.1 then
+					local pct = H.clamp(cd / tot, 0, 1)
+					Render.RoundedProgressRect(Vec2(ix + 1, iy + 1), Vec2(ix + sz - 1, iy + sz - 1), H.panel_alpha(theme.primary, 0.85), pct, math.max(2, round_icon - 1), 1.4)
+				end
+			end
 			local txt = cd >= 10 and string.format("%d", math.ceil(cd)) or string.format("%.1f", cd)
-			local tsz = H.text_size(R.font_b, cd_fsz, txt)
-			Render.Text(R.font_b, cd_fsz, txt, Vec2(ix + (sz - tsz.x) * 0.5, iy + (sz - tsz.y) * 0.5), Color(240, 240, 242, 255))
+			H.panel_center(R.font_panel, cd_fsz, txt, ix, iy, sz, sz, theme.active_widgets_text)
 		end
 		if ext then
 			local sub = inv and (inv_slot == 3 and "D" or "F") or (K.RECIPE_STR[id] or "")
-			local ssz = H.text_size(R.font_n, sub_fsz, sub)
-			local sc_col = inv and Color(111, 214, 111, 255) or Color(168, 174, 184, 230)
-			Render.Text(R.font_n, sub_fsz, sub, Vec2(ix + (sz - ssz.x) * 0.5, iy + sz + math.floor(1 * sc)), sc_col)
+			local sc_col = inv and theme.indication_active or theme.primary_widgets_text
+			H.panel_center(R.font_panel, sub_fsz, sub, ix, iy + sz + math.floor(1 * sc), sz, extra_h, sc_col)
 		end
 		if ui.cd_click_invoke:Get() and learned then
 			H.register_hit(ix, iy, sz, sz, "invoke_spell", id)
@@ -17835,103 +18165,308 @@ function H.draw_spell_bar(me, scr, now)
 	end
 end
 
-function H.draw_combo_bar(me, scr)
-	if not ui.combo_bar:Get() then
-		R.bar_rect = nil
-		return
+function H.refresh_combo_bar_cds(me, acts, now)
+	if (not R.bar_act_cd_at) or R.bar_act_cd_at < 0 or (now - R.bar_act_cd_at) >= 0.06 or now < R.bar_act_cd_at then
+		R.bar_act_cd_at = now
+		local map = {}
+		local levels = state.orb_lv or H.orb_levels(me)
+		for _, aid in ipairs(acts) do
+			if not map[aid] then
+				local sdef = K.SPELLS[aid]
+				if sdef then
+					local learned = H.recipe_learned(sdef.recipe, levels)
+					local ab = R.bar_ab[sdef.ability]
+					if not ab then
+						ab = NPC.GetAbility(me, sdef.ability)
+						if ab then R.bar_ab[sdef.ability] = ab end
+					end
+					local cd = (learned and ab) and Ability.GetCooldown(ab) or 0
+					local len = 0
+					if ab and cd > 0.05 then
+						len = (Ability.GetCooldownLength and Ability.GetCooldownLength(ab)) or cd
+						if len < cd then len = cd end
+					end
+					map[aid] = { cd = cd, len = len, missing = (not learned) }
+				else
+					local ent = select(1, H.get_action_entity(me, aid, false))
+					if ent then
+						local cd = Ability.GetCooldown(ent) or 0
+						local len = 0
+						if cd > 0.05 then
+							len = (Ability.GetCooldownLength and Ability.GetCooldownLength(ent)) or cd
+							if len < cd then len = cd end
+						end
+						map[aid] = { cd = cd, len = len, missing = false }
+					else
+						map[aid] = { cd = 0, len = 0, missing = true }
+					end
+				end
+			end
+		end
+		R.bar_act_cd_cache = map
 	end
-	if ui.hide_under_menu:Get() and Menu.Opened() then
-		R.bar_rect = nil
+	if (not R.hud_orbs_at) or R.hud_orbs_at < 0 or (now - R.hud_orbs_at) >= 0.08 or now < R.hud_orbs_at then
+		R.hud_orbs_at = now
+		R.hud_orbs = H.active_orbs(me)
+	end
+end
+
+function H.queue_cell(bq, i)
+	local step = bq.qsz + bq.gap
+	local row = math.floor((i - 1) / bq.cols)
+	local col = (i - 1) % bq.cols
+	if bq.right_align then col = col + math.max(0, (row + 1) * bq.cols - K.MAX_ACTIONS) end
+	return col * (bq.step_x or step), row * step
+end
+
+function H.queue_drop_target(bq, mx, my, from_idx)
+	local step = bq.qsz + bq.gap
+	local row = H.clamp(math.floor((my - bq.ay0 + bq.gap * 0.5) / step), 0, math.floor((bq.count - 1) / bq.cols))
+	local col = H.clamp(math.floor((mx - bq.x0 + step * 0.5) / step), 0, bq.cols)
+	local gap_idx = math.min(row * bq.cols + col, bq.count)
+	local to_idx = (gap_idx >= from_idx) and gap_idx or (gap_idx + 1)
+	return H.clamp(to_idx, 1, bq.count)
+end
+
+function H.queue_animation(key, bq, acts, from_idx, to_idx)
+	local anim = R[key]
+	local new_slot = not anim or anim.slot ~= bq.slot
+	local resized = anim and (anim.size ~= bq.qsz or anim.cols ~= bq.cols)
+	local changed = new_slot or resized or #acts ~= #anim.icons
+	if not changed then
+		for i, aid in ipairs(acts) do
+			if anim.icons[i].id ~= aid or anim.icons[i].removed then changed = true break end
+		end
+	end
+	if changed then
+		local fade_slot = new_slot and key == "builder_anim"
+		local old = anim and anim.icons or {}
+		local dir = (anim and bq.slot < anim.slot) and -1 or 1
+		anim = { slot = bq.slot, size = bq.qsz, cols = bq.cols, icons = {}, ghosts = {} }
+		R[key] = anim
+		for i, aid in ipairs(acts) do
+			local x, y = H.queue_cell(bq, i)
+			local match
+			if not new_slot and not resized then
+				for _, prev in ipairs(old) do
+					if prev.id == aid and not prev.used and not prev.removed then match = prev break end
+				end
+			end
+			if match then match.used = true end
+			anim.icons[i] = { id = aid, dx = match and match.dx or x + (new_slot and not fade_slot and dir * 12 or 0),
+				dy = match and match.dy or y + (new_slot and 0 or 6), alpha = match and match.alpha or 0, fixed_size = fade_slot }
+		end
+		if not resized then
+			for _, prev in ipairs(old) do
+				if not prev.used and prev.alpha > 1 then
+					prev.fade, prev.slide = 0, (new_slot and not fade_slot) and (-dir * 12) or 0
+					prev.still = fade_slot
+					anim.ghosts[#anim.ghosts + 1] = prev
+				end
+			end
+		end
+	end
+	local dt = R.panel_dt or 0.016
+	for i = #anim.ghosts, 1, -1 do
+		local prev = anim.ghosts[i]
+		prev.fade = prev.fade + dt / 0.18
+		if prev.fade >= 1 then
+			table.remove(anim.ghosts, i)
+		else
+			local t = H.panel_ease(prev.fade)
+			local size = prev.still and bq.qsz or math.floor(bq.qsz * (1 - 0.2 * t))
+			local inset = (bq.qsz - size) * 0.5
+			H.draw_action_icon(prev.id, bq.x0 + prev.dx + inset + prev.slide * t, bq.ay0 + prev.dy + inset - (prev.still and 0 or 5 * t),
+				size, 5, 0, math.floor(prev.alpha * (1 - t)))
+		end
+	end
+	local move = 1 - math.exp(-dt * 21)
+	for i, icon in ipairs(anim.icons) do
+		local target = i
+		if to_idx then
+			if i == from_idx then target = to_idx
+			elseif i > from_idx and i <= to_idx then target = i - 1
+			elseif i < from_idx and i >= to_idx then target = i + 1 end
+		end
+		local x, y = H.queue_cell(bq, target)
+		icon.dx = math.abs(x - icon.dx) < 0.15 and x or icon.dx + (x - icon.dx) * move
+		icon.dy = math.abs(y - icon.dy) < 0.15 and y or icon.dy + (y - icon.dy) * move
+		icon.alpha = math.min(255, icon.alpha + dt * 1550)
+	end
+	return anim.icons
+end
+
+function H.queue_icon(bq, icon, alpha, gray)
+	local size = icon.fixed_size and bq.qsz or math.floor(bq.qsz * (0.82 + icon.alpha / 255 * 0.18))
+	local inset = (bq.qsz - size) * 0.5
+	H.draw_action_icon(icon.id, bq.x0 + icon.dx + inset, bq.ay0 + icon.dy + inset, size, 5, gray or 0, math.floor(icon.alpha * (alpha or 1)))
+end
+
+function H.queue_anim_order(key, slot, count, from_idx, to_idx)
+	local anim = R[key]
+	if not anim or anim.slot ~= slot or #anim.icons ~= count then return end
+	local icon = anim.icons[from_idx]
+	if not to_idx then
+		icon.removed = true
+	elseif to_idx ~= from_idx then
+		table.insert(anim.icons, to_idx, table.remove(anim.icons, from_idx))
+	end
+	return icon
+end
+
+function H.remove_queue_action(slot, actions, idx)
+	H.queue_anim_order("builder_anim", slot, #actions, idx)
+	H.queue_anim_order("bar_anim", slot, #actions, idx)
+	table.remove(actions, idx)
+	state.slots[slot].actions = H.sanitize_slot_actions(actions)
+	state.slots_customized = true
+	H.save_store()
+end
+
+function H.draw_combo_bar(me, scr, now)
+	if not ui.combo_bar:Get() or (ui.hide_under_menu:Get() and Menu.Opened()) then
+		R.bar_rect, R.bar_anim, R.bar_reveal = nil, nil, 0
 		return
 	end
 	local sc = ui.combo_bar_scale:Get() / 100
 	local count = ui.slot_count:Get()
-	local btn_w = math.floor(24 * sc)
-	local btn_h = math.floor(24 * sc)
-	local gap = math.floor(4 * sc)
-	local pad = math.floor(6 * sc)
-	local status_h = ui.combo_bar_status:Get() and math.floor(18 * sc) or 0
-	local sl_cur = state.active_slot > 0 and state.slots[state.active_slot] or nil
-	local show_prev = ui.combo_bar_preview:Get() and sl_cur and sl_cur.actions and #sl_cur.actions > 0
-	local prev_h = show_prev and math.floor(20 * sc) or 0
-	local w = pad * 2 + (count + 2) * btn_w + (count + 1) * gap
-	local h = pad * 2 + btn_h + status_h + prev_h
-	if not state.bar_pos then
-		state.bar_pos = { x = 36, y = 240 }
-	end
+	local tab, th, gap, pad = math.floor(24 * sc), math.floor(19 * sc), math.floor(4 * sc), math.floor(5 * sc)
+	local header_h, sz = math.floor(25 * sc), math.floor(29 * sc)
+	local slot = state.active_slot
+	local sl = state.slots[slot]
+	local preview = ui.combo_bar_preview:Get()
+	local show_queue = preview and slot > 0
+	local acts = (show_queue and sl and sl.actions) or K.EMPTY_BAR_ACTIONS
+	local min_cols = math.min(8, math.max(6, count + 1))
+	local btns_w = (count + 1) * (tab + gap) - gap
+	local body_w = math.max(min_cols * (sz + gap) - gap, btns_w)
+	local w = 2 * pad + body_w
+	local cols = math.floor((body_w + gap) / (sz + gap))
+	local rows = show_queue and math.max(1, math.ceil(#acts / cols)) or 0
+	local tray_h = th + 2 * gap
+	local preview_h = show_queue and (rows * (sz + gap)) or 0
+	local base_h = header_h + (show_queue and pad or 0) + preview_h
+	if not state.bar_pos then state.bar_pos = { x = 36, y = 240 } end
 	local px = H.clamp(math.floor(state.bar_pos.x), 8, math.max(8, scr.x - w - 8))
-	local py = H.clamp(math.floor(state.bar_pos.y), 8, math.max(8, scr.y - h - 8))
+	local py = H.clamp(math.floor(state.bar_pos.y), 8, math.max(8, scr.y - base_h - tray_h - 8))
+	local progress = R.bar_reveal or 0
+	local mx, my = Input.GetCursorPos()
+	local hover = (not Input.IsInputCaptured()) and not (state.builder_open and H.panel_contains(R.builder_rect, mx, my))
+		and Input.IsCursorInRect(px, py, w, base_h + math.floor(tray_h * H.panel_ease(progress) + 0.5))
+	R.bar_reveal = H.clamp(progress + (hover and 1 or -1) * (R.panel_dt or 0.016) / 0.19, 0, 1)
+	local reveal = H.panel_ease(R.bar_reveal)
+	local reveal_h = math.floor(tray_h * reveal + 0.5)
+	local h = base_h + reveal_h
+	local theme = H.panel_theme()
+	local st_ui = H.panel_style()
 	R.bar_rect = { x = px, y = py, w = w, h = h }
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(12, 14, 18, 222), 8, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px + 2, py + 1), Vec2(px + w - 2, py + 2), Color(255, 255, 255, 16))
-	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, 32), 8, Enum.DrawFlags.RoundCornersAll, 1)
+	H.panel_frame(px, py, w, h, theme, theme.main_background, 7, 1, false)
+	H.panel_fill(px, py, w, header_h, theme.left_tabs_background, 7)
+
+	local cur_now = now or GameRules.GetGameTime()
+	H.refresh_combo_bar_cds(me, acts, cur_now)
+
+	local ex = px + w - header_h
+	local can_edit = hover and reveal > 0.5
 	if (not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down() then
-		H.register_hit(px, py, w, h, "drag_bar", { ox = px, oy = py })
+		H.register_hit(px, py, can_edit and (w - header_h) or w, header_h, "drag_bar", { ox = px, oy = py })
 	end
-
-	local fsz = math.floor(12 * sc)
-	for idx = 0, count do
-		local bx = px + pad + idx * (btn_w + gap)
-		local by = py + pad
-		local active = state.active_slot == idx
-		local bg = active and Color(111, 214, 111, 75) or Color(255, 255, 255, 18)
-		Render.FilledRect(Vec2(bx, by), Vec2(bx + btn_w, by + btn_h), bg, 5, Enum.DrawFlags.RoundCornersAll)
-		Render.Rect(Vec2(bx, by), Vec2(bx + btn_w, by + btn_h), active and Color(111, 214, 111, 220) or Color(255, 255, 255, 32), 5, Enum.DrawFlags.RoundCornersAll, 1)
-		local lbl = idx == 0 and "D" or tostring(idx)
-		local tsz = H.text_size(R.font_b, fsz, lbl)
-		Render.Text(R.font_b, fsz, lbl, Vec2(bx + (btn_w - tsz.x) * 0.5, by + (btn_h - tsz.y) * 0.5), Color(240, 240, 242, 255))
-		H.register_hit(bx, by, btn_w, btn_h, "select_slot", idx)
-	end
-
-	local ex = px + pad + (count + 1) * (btn_w + gap)
-	local ey = py + pad
-	local e_bg = state.builder_open and Color(102, 181, 255, 80) or Color(255, 255, 255, 18)
-	Render.FilledRect(Vec2(ex, ey), Vec2(ex + btn_w, ey + btn_h), e_bg, 5, Enum.DrawFlags.RoundCornersAll)
-	local elbl = "+"
-	local esz = H.text_size(R.font_b, fsz, elbl)
-	Render.Text(R.font_b, fsz, elbl, Vec2(ex + (btn_w - esz.x) * 0.5, ey + (btn_h - esz.y) * 0.5), Color(240, 240, 242, 255))
-	H.register_hit(ex, ey, btn_w, btn_h, "toggle_builder", true)
-
-	local cur_y = py + pad + btn_h
-	local v_txt = K.VERSION
-	local v_fsz = math.max(9, math.floor(10 * sc))
-	local vsz = H.text_size(R.font_n, v_fsz, v_txt)
-	local v_drawn = false
-	if status_h > 0 then
-		local sn = state.active_slot == 0 and L("ivp_hud_dyn") or (L("ivp_hud_slot") .. " " .. state.active_slot)
-		local mode_txt = ""
-		if sl_cur then
-			local si_tag = (sl_cur.smart_items ~= false) and L("ivp_hud_smart_items_on") or L("ivp_hud_smart_items_off")
-			mode_txt = " | " .. (sl_cur.timed and L("ivp_hud_timed") or L("ivp_hud_strict")) .. " | " .. si_tag
+	local slot_name = slot == 0 and L("ivp_hud_dyn") or (L("ivp_hud_slot") .. " " .. slot)
+	local title_sz = math.floor(14 * sc)
+	local title_ts = H.text_size(R.font_panel, title_sz, slot_name)
+	local right_edge = ex - math.floor(4 * sc)
+	local show_status = ui.combo_bar_status:Get() and state.status_key ~= nil and state.status_key ~= "ivp_st_idle"
+	local st_right = right_edge
+	if st_ui >= 1 and (1 - reveal) > 0.05 then
+		local orbs = R.hud_orbs or {}
+		local orb_r = math.max(2.5, 3.2 * sc)
+		local orb_step = math.floor(orb_r * 2 + 3 * sc)
+		local orb_cols = { Q = Color(79, 200, 255, 255), W = Color(196, 102, 255, 255), E = Color(255, 174, 56, 255) }
+		local oc_x0 = px + w - pad - orb_step * 2 - orb_r
+		st_right = oc_x0 - orb_r - math.floor(6 * sc)
+		local orb_alpha = (1 - reveal) * 0.92
+		for oi = 1, 3 do
+			local ok = orbs[oi]
+			local oc = (ok and orb_cols[ok]) or theme.button_background
+			local ox = math.floor(oc_x0 + (oi - 1) * orb_step + 0.5)
+			local oy = math.floor(py + header_h * 0.5 + 0.5)
+			Render.FilledCircle(Vec2(ox, oy), orb_r, H.panel_alpha(oc, orb_alpha))
 		end
-		local det = state.status_detail ~= "" and (": " .. state.status_detail) or ""
-		local st_line = sn .. mode_txt .. " | " .. L(state.status_key) .. det
-		Render.PushClip(Vec2(px + pad, cur_y), Vec2(px + w - pad - vsz.x - math.floor(6 * sc), cur_y + status_h), false)
-		Render.Text(R.font_n, math.floor(11 * sc), st_line, Vec2(px + pad, cur_y + math.floor(3 * sc)), Color(180, 184, 190, 255))
-		Render.PopClip()
-		Render.Text(R.font_n, v_fsz, v_txt, Vec2(px + w - pad - vsz.x, cur_y + math.floor(3 * sc)), Color(150, 155, 165, 130))
-		v_drawn = true
-		cur_y = cur_y + status_h
 	end
-	if show_prev then
-		local psz = math.floor(16 * sc)
-		local pgap = math.floor(3 * sc)
-		local prev_r = (not v_drawn) and (px + w - pad - vsz.x - math.floor(6 * sc)) or (px + w - pad)
-		Render.PushClip(Vec2(px + pad, cur_y), Vec2(prev_r, cur_y + prev_h), false)
-		for i, aid in ipairs(sl_cur.actions) do
-			local ix = px + pad + (i - 1) * (psz + pgap)
-			local iy = cur_y + math.floor(2 * sc)
-			if H.draw_action_icon(aid, ix, iy, psz, 3, 0, 255) then
-				local cur_step = state.wave and not state.wave.dynamic and state.wave.idx == i
-				if cur_step then
-					Render.Rect(Vec2(ix, iy), Vec2(ix + psz, iy + psz), Color(111, 214, 111, 235), 3, Enum.DrawFlags.RoundCornersAll, 1.5)
+	Render.PushClip(Vec2(px + pad, py), Vec2(math.min(ex, st_right), py + header_h), false)
+	Render.Text(R.font_panel, title_sz, slot_name, Vec2(px + pad + 2, math.floor(py + (header_h - title_ts.y) * 0.5 + 0.5)), theme.primary_first_tab_text)
+	if show_status then
+		local det = state.status_detail ~= "" and (": " .. state.status_detail) or ""
+		local st_txt = L(state.status_key) .. det
+		local st_sz = math.max(9, math.floor(11 * sc))
+		local st_x = px + pad + title_ts.x + math.floor(8 * sc)
+		local st_ts = H.text_size(R.font_panel, st_sz, st_txt)
+		Render.Text(R.font_panel, st_sz, st_txt, Vec2(st_x, math.floor(py + (header_h - st_ts.y) * 0.5 + 0.5)), theme.primary)
+	end
+	Render.PopClip()
+	if reveal > 0 then
+		local over = can_edit and Input.IsCursorInRect(ex, py, header_h, header_h)
+		H.panel_center(R.font_icon, math.floor(14 * sc), "\u{f08e}", ex, py, header_h, header_h,
+			H.panel_alpha(over and theme.primary or theme.primary_widgets_text, reveal))
+		if can_edit then H.register_hit(ex, py, header_h, header_h, "toggle_builder", true) end
+	end
+
+	local y = py + header_h
+	if reveal_h > 0 then
+		Render.PushClip(Vec2(px + 1, y), Vec2(px + w - 1, y + reveal_h), false)
+		local x0 = px + pad
+		local step = (body_w + gap) / (count + 1)
+		local by = y + gap
+		local enabled = hover and reveal_h >= th + gap
+		for idx = 0, count do
+			local edge = math.floor(idx * step + 0.5)
+			local x = x0 + edge
+			local button_w = math.floor((idx + 1) * step + 0.5) - edge - gap
+			local active = slot == idx
+			local over = enabled and Input.IsCursorInRect(x, by, button_w, th)
+			if active and st_ui >= 2 then
+				H.panel_glow(x, by, button_w, th, theme.primary, 0.85)
+			end
+			H.panel_fill(x, by, button_w, th, active and theme.primary or (over and theme.button_active_background or theme.button_background), 5)
+			H.panel_center(R.font_panel, math.floor(13 * sc), idx == 0 and "D" or tostring(idx), x, by, button_w, th,
+				(active or over) and theme.active_widgets_text or theme.primary_widgets_text)
+			if enabled then H.register_hit(x, by, button_w, th, "select_slot", idx) end
+		end
+		Render.PopClip()
+	end
+
+	if show_queue then
+		y = y + reveal_h + gap
+		local bq = { slot = slot, cols = cols, qsz = sz, gap = gap, x0 = px + pad, ay0 = y,
+			step_x = (body_w - sz) / math.max(1, cols - 1), right_align = true }
+		local show_cds = ui.combo_bar_cds and ui.combo_bar_cds:Get()
+		local cd_fsz = math.max(9, math.floor(11 * sc))
+		Render.PushClip(Vec2(px + 1, y), Vec2(px + w - 1, y + preview_h), false)
+		for i = 1, math.min(K.MAX_ACTIONS, rows * cols) do
+			local x, iy = H.queue_cell(bq, i)
+			H.panel_fill(bq.x0 + x, y + iy, sz, sz, theme.input_text_bg, 5)
+		end
+		for i, icon in ipairs(H.queue_animation("bar_anim", bq, acts)) do
+			local cdi = show_cds and R.bar_act_cd_cache and R.bar_act_cd_cache[icon.id] or nil
+			local missing = cdi and cdi.missing
+			H.queue_icon(bq, icon, missing and 0.45 or 1, missing and 0.85 or 0)
+			local x, iy = bq.x0 + icon.dx, y + icon.dy
+			if cdi and cdi.cd and cdi.cd > 0.05 then
+				H.panel_fill(x, iy, sz, sz, H.panel_alpha(theme.main_background, 0.72), 5)
+				if st_ui >= 1 and (cdi.len or 0) > 0.1 then
+					local pct = H.clamp(cdi.cd / cdi.len, 0, 1)
+					Render.RoundedProgressRect(Vec2(x + 1, iy + 1), Vec2(x + sz - 1, iy + sz - 1), H.panel_alpha(theme.primary, 0.85), pct, 4, 1.3)
 				end
+				local ctxt = cdi.cd >= 10 and string.format("%d", math.ceil(cdi.cd)) or string.format("%.1f", cdi.cd)
+				H.panel_center(R.font_panel, cd_fsz, ctxt, x, iy, sz, sz, theme.active_widgets_text)
+			end
+			if state.wave and not state.wave.dynamic and state.wave.idx == i then
+				Render.Rect(Vec2(x, iy), Vec2(x + sz, iy + sz), H.panel_alpha(theme.indication_active, icon.alpha / 255), 5, Enum.DrawFlags.RoundCornersAll, 1.6)
 			end
 		end
 		Render.PopClip()
-		if not v_drawn then
-			Render.Text(R.font_n, v_fsz, v_txt, Vec2(px + w - pad - vsz.x, cur_y + math.floor((prev_h - vsz.y) * 0.5)), Color(150, 155, 165, 130))
-		end
+	else
+		R.bar_anim = nil
 	end
 end
 
@@ -17947,40 +18482,31 @@ function H.draw_switch_toast(scr)
 		return
 	end
 	local alpha = H.clamp((st.expire_at - clk) / 0.25, 0, 1)
-	local a_bg = math.floor(210 * alpha)
-	local a_fg = math.floor(255 * alpha)
-	local a_bd = math.floor(215 * alpha)
-	local pad = 7
+	local theme = H.panel_theme()
+	local pad = 8
 	local isz = 16
 	local igap = 3
 	local sl = (st.slot > 0) and state.slots[st.slot] or nil
 	local acts = (sl and sl.actions) or {}
 	local show_n = math.min(#acts, 6)
 	local lbl = st.slot == 0 and ("[D] " .. L("ivp_hud_dyn")) or (show_n > 0 and ("[" .. st.slot .. "]") or ("[" .. st.slot .. "] " .. L("ivp_hud_slot") .. " " .. st.slot))
-	local tsz = H.text_size(R.font_b, 12, lbl)
-	local icons_w = show_n > 0 and (6 + show_n * isz + (show_n - 1) * igap) or 0
+	local tsz = H.text_size(R.font_panel, 13, lbl)
+	local icons_w = show_n > 0 and (7 + show_n * isz + (show_n - 1) * igap) or 0
 	local tw = pad * 2 + tsz.x + icons_w
-	local th = math.max(24, math.ceil(tsz.y) + 10)
+	local th = math.max(26, math.ceil(tsz.y) + 10)
 	local mx, my = Input.GetCursorPos()
 	local tx = H.clamp(math.floor(mx + 16), 8, math.max(8, scr.x - tw - 8))
 	local ty = H.clamp(math.floor(my + 18), 8, math.max(8, scr.y - th - 8))
-	Render.FilledRect(Vec2(tx, ty), Vec2(tx + tw, ty + th), Color(14, 16, 18, a_bg), 6, Enum.DrawFlags.RoundCornersAll)
-	Render.Rect(Vec2(tx, ty), Vec2(tx + tw, ty + th), Color(111, 214, 111, a_bd), 6, Enum.DrawFlags.RoundCornersAll, 1)
-	Render.Text(R.font_b, 12, lbl, Vec2(tx + pad, ty + (th - tsz.y) * 0.5), Color(240, 244, 240, a_fg))
+	H.panel_frame(tx, ty, tw, th, theme, theme.main_background, 6, alpha * 0.94, false)
+	Render.Text(R.font_panel, 13, lbl, Vec2(tx + pad, math.floor(ty + (th - tsz.y) * 0.5 + 0.5)), H.panel_alpha(theme.primary, alpha))
 	if show_n > 0 then
-		local x0 = tx + pad + tsz.x + 6
+		local x0 = tx + pad + tsz.x + 7
 		local iy = ty + math.floor((th - isz) * 0.5)
+		local a_fg = math.floor(255 * alpha + 0.5)
 		for i = 1, show_n do
 			H.draw_action_icon(acts[i], x0 + (i - 1) * (isz + igap), iy, isz, 3, 0, a_fg)
 		end
 	end
-end
-
-function H.queue_drop_target(bq, mx, from_idx)
-	local step = bq.qsz + bq.gap
-	local gap_idx = H.clamp(math.floor((mx - bq.x0 + step * 0.5) / step), 0, bq.count)
-	local to_idx = (gap_idx >= from_idx) and gap_idx or (gap_idx + 1)
-	return gap_idx, H.clamp(to_idx, 1, bq.count)
 end
 
 function H.finish_drag(mx, my)
@@ -17990,20 +18516,29 @@ function H.finish_drag(mx, my)
 	if dq.kind == "reorder_queue" then
 		local sl = state.slots[dq.slot]
 		local bq = R.builder_queue
-		if sl and sl.actions and bq and bq.slot == dq.slot and bq.count == #sl.actions and bq.count > 0 then
-			if dq.from_idx >= 1 and dq.from_idx <= #sl.actions then
-				local q_mid_y = bq.y0 + bq.qh * 0.5
-				if math.abs(my - q_mid_y) <= math.max(90, bq.qh * 2.6) then
-					local _, to_idx = H.queue_drop_target(bq, mx, dq.from_idx)
-					if to_idx ~= dq.from_idx then
-						local test, valid = H.build_reordered_actions(sl.actions, dq.from_idx, to_idx)
-						if valid then
-							sl.actions = test
-							state.slots_customized = true
-							H.save_store()
-						end
+		if not state.builder_open or state.builder_slot ~= dq.slot or not sl or not bq or bq.slot ~= dq.slot
+			or bq.count ~= #sl.actions or sl.actions[dq.from_idx] ~= dq.aid then return true end
+		if H.panel_contains(bq.trash, mx, my) then
+			H.remove_queue_action(dq.slot, sl.actions, dq.from_idx)
+		else
+			local to_idx = dq.from_idx
+			if H.panel_contains(bq.rect, mx, my) then
+				local idx = H.queue_drop_target(bq, mx, my, dq.from_idx)
+				if idx ~= dq.from_idx then
+					local test, valid = H.build_reordered_actions(sl.actions, dq.from_idx, idx)
+					if valid then
+						to_idx = idx
+						H.queue_anim_order("bar_anim", dq.slot, #sl.actions, dq.from_idx, to_idx)
+						sl.actions = test
+						state.slots_customized = true
+						H.save_store()
 					end
 				end
+			end
+			local icon = H.queue_anim_order("builder_anim", dq.slot, #sl.actions, dq.from_idx, to_idx)
+			if icon then
+				icon.dx = H.clamp(mx - bq.x0 - bq.qsz * 0.5, bq.rect.x - bq.x0, bq.rect.x + bq.rect.w - bq.x0 - bq.qsz)
+				icon.dy = H.clamp(my - bq.ay0 - bq.qsz * 0.5, 0, bq.rect.y + bq.rect.h - bq.ay0 - bq.qsz)
 			end
 		end
 		return true
@@ -18022,12 +18557,8 @@ function H.finish_drag(mx, my)
 	end
 end
 
-function H.draw_builder(me, scr)
-	if not state.builder_open then
-		R.builder_rect = nil
-		R.builder_queue = nil
-		return
-	end
+function H.draw_builder_content(scr, opacity)
+	local theme = H.panel_theme()
 	local sc = ui.builder_scale:Get() / 100
 	local count = ui.slot_count:Get()
 	if state.builder_slot > count then
@@ -18040,123 +18571,147 @@ function H.draw_builder(me, scr)
 	local tw = math.floor(24 * sc)
 	local th = math.floor(22 * sc)
 	local tab_gap = math.floor(3 * sc)
+	local header_h = math.floor(26 * sc)
+	local mh = math.floor(22 * sc)
+	local pal_rows = math.ceil((#K.SPELL_ORDER + #K.PALETTE_ITEMS) / cols)
+	local pal_h = math.floor(24 * sc) + pal_rows * (isz + gap) + pad - gap
+	local qh = isz * 2 + gap + math.floor(24 * sc) + pad
+	local slot_total_h = header_h + math.floor(5 * sc) + th + math.floor(8 * sc) + mh + math.floor(8 * sc) + pal_h + gap + qh + pad
+	local drows = math.ceil(#K.DYN_SPELLS / 5)
+	local dyn_ch = math.floor(78 * sc)
+	local dyn_rg = math.floor(12 * sc)
+	local dyn_total_h = header_h + math.floor(5 * sc) + th + math.floor(8 * sc) + mh + math.floor(6 * sc) + math.floor(18 * sc) + drows * dyn_ch + math.max(0, drows - 1) * dyn_rg + pad
 	local w = math.max(math.floor(452 * sc), pad * 2 + cols * isz + (cols - 1) * gap, pad * 2 + (count + 1) * tw + count * tab_gap)
-	local h = math.floor(355 * sc)
+	local h = math.max(math.floor(350 * sc), slot_total_h, dyn_total_h)
 	if not state.builder_pos then
 		state.builder_pos = { x = math.floor((scr.x - w) * 0.5), y = math.floor((scr.y - h) * 0.4) }
 	end
 	local px = H.clamp(math.floor(state.builder_pos.x), 8, math.max(8, scr.x - w - 8))
-	local py = H.clamp(math.floor(state.builder_pos.y), 8, math.max(8, scr.y - h - 8))
+	local max_y = math.max(8, scr.y - h - 8)
+	local base_y = H.clamp(math.floor(state.builder_pos.y), 8, max_y)
+	local py = math.min(max_y, base_y + math.floor((1 - opacity) * 7 * sc))
 	R.builder_rect = { x = px, y = py, w = w, h = h }
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(12, 14, 18, 236), 10, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px + 2, py + 1), Vec2(px + w - 2, py + 2), Color(255, 255, 255, 18))
-	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, 36), 10, Enum.DrawFlags.RoundCornersAll, 1)
-
-	local header_h = math.floor(28 * sc)
+	H.panel_frame(px, py, w, h, theme, theme.main_background, 8, opacity, false)
+	Render.SetGlobalAlpha(opacity)
+	H.panel_fill(px, py, w, header_h, theme.left_tabs_background, 8)
 	if (not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down() then
-		H.register_hit(px, py, w - math.floor(28 * sc), header_h, "drag_builder", { ox = px, oy = py })
+		H.register_hit(px, py, w - header_h, header_h, "drag_builder", { ox = px, oy = base_y })
 	end
-	Render.Text(R.font_b, math.floor(13 * sc), L("ivp_hud_builder_title"), Vec2(px + pad, py + math.floor(7 * sc)), Color(240, 240, 242, 255))
-	local cx = px + w - pad - math.floor(18 * sc)
-	local cy = py + math.floor(5 * sc)
-	local v_fsz = math.max(9, math.floor(10 * sc))
-	local vsz = H.text_size(R.font_n, v_fsz, K.VERSION)
-	Render.Text(R.font_n, v_fsz, K.VERSION, Vec2(cx - math.floor(8 * sc) - vsz.x, py + math.floor(8 * sc)), Color(150, 155, 165, 155))
-	Render.FilledRect(Vec2(cx, cy), Vec2(cx + math.floor(18 * sc), cy + math.floor(18 * sc)), Color(232, 98, 90, 90), 4, Enum.DrawFlags.RoundCornersAll)
-	Render.Text(R.font_b, math.floor(11 * sc), "X", Vec2(cx + math.floor(5 * sc), cy + math.floor(2 * sc)), Color(240, 240, 242, 255))
-	H.register_hit(cx, cy, math.floor(18 * sc), math.floor(18 * sc), "toggle_builder", false)
+	local title_sz = math.floor(15 * sc)
+	local title = L("ivp_hud_builder_title")
+	H.panel_center(R.font_icon, math.floor(12 * sc), "\u{f013}", px + pad - 1, py - math.floor(sc + 0.5), math.floor(15 * sc), header_h, theme.primary)
+	Render.Text(R.font_panel, title_sz, title, Vec2(px + pad + math.floor(20 * sc), math.floor(py + (header_h - H.text_size(R.font_panel, title_sz, title).y) * 0.5 + 0.5)), theme.primary_first_tab_text)
+	local cx = px + w - header_h
+	local close_hover = state.builder_open and Input.IsCursorInRect(cx, py, header_h, header_h)
+	H.panel_center(R.font_icon, math.floor(13 * sc), "\u{f00d}", cx, py, header_h, header_h,
+		close_hover and theme.primary or theme.primary_widgets_text)
+	H.register_hit(cx, py, header_h, header_h, "toggle_builder", false)
 
-	local y = py + header_h + math.floor(4 * sc)
+	local y = py + header_h + math.floor(5 * sc)
+	tw = math.floor((w - pad * 2 - count * tab_gap) / (count + 1))
+	local x0 = px + math.floor((w - (count + 1) * tw - count * tab_gap) * 0.5)
+	local tab = R.builder_tab
+	if not tab then
+		tab = { target = state.builder_slot, from = state.builder_slot, at = R.panel_time or 0 }
+		R.builder_tab = tab
+	end
+	local pos = tab.from + (tab.target - tab.from) * H.panel_ease(((R.panel_time or 0) - tab.at) / 0.17)
+	if tab.target ~= state.builder_slot then
+		tab.from, tab.target, tab.at = pos, state.builder_slot, R.panel_time or 0
+	end
 	for i = 0, count do
-		local tx = px + pad + i * (tw + tab_gap)
-		local sel = state.builder_slot == i
-		local is_dyn = (i == 0)
-		local t_bg = is_dyn and (sel and Color(225, 92, 62, 105) or Color(225, 92, 62, 28)) or (sel and Color(111, 214, 111, 80) or Color(255, 255, 255, 18))
-		local t_bdr = is_dyn and (sel and Color(245, 118, 76, 240) or Color(235, 110, 72, 100)) or (sel and Color(111, 214, 111, 230) or Color(255, 255, 255, 30))
-		Render.FilledRect(Vec2(tx, y), Vec2(tx + tw, y + th), t_bg, 5, Enum.DrawFlags.RoundCornersAll)
-		Render.Rect(Vec2(tx, y), Vec2(tx + tw, y + th), t_bdr, 5, Enum.DrawFlags.RoundCornersAll, 1)
-		local lbl = is_dyn and "D" or tostring(i)
-		local ls = H.text_size(R.font_b, math.floor(11 * sc), lbl)
-		Render.Text(R.font_b, math.floor(11 * sc), lbl, Vec2(tx + (tw - ls.x) * 0.5, y + (th - ls.y) * 0.5), Color(240, 240, 242, 255))
+		local tx = x0 + i * (tw + tab_gap)
+		local hover = Input.IsCursorInRect(tx, y, tw, th)
+		H.panel_fill(tx, y, tw, th, hover and theme.button_active_background or theme.button_background, 5)
 		H.register_hit(tx, y, tw, th, "builder_tab", i)
+	end
+	local tab_x = x0 + H.clamp(pos, 0, count) * (tw + tab_gap)
+	H.panel_glow(tab_x, y, tw, th, theme.primary, 1)
+	H.panel_fill(tab_x, y, tw, th, theme.primary, 5)
+	for i = 0, count do
+		H.panel_center(R.font_panel, math.floor(13 * sc), i == 0 and "D" or tostring(i), x0 + i * (tw + tab_gap), y, tw, th,
+			state.builder_slot == i and theme.active_widgets_text or theme.primary_widgets_text)
 	end
 
 	y = y + th + math.floor(8 * sc)
+	if R.builder_options_slot ~= state.builder_slot or not R.builder_options then
+		R.builder_options, R.builder_options_slot = {}, state.builder_slot
+	end
+	local enter = H.panel_ease(((R.panel_time or 0) - tab.at) / 0.19)
+	local section_alpha = opacity * (state.builder_slot == 0 and (0.36 + enter * 0.64) or 1)
+	Render.SetGlobalAlpha(section_alpha)
 	if state.builder_slot == 0 then
-		R.builder_queue = nil
+		R.builder_queue, R.builder_anim, R.builder_trash_alpha = nil, nil, 0
+		R.builder_dyn_cards = R.builder_dyn_cards or {}
 		local on_cnt = 0
 		for _, entry in ipairs(K.DYN_SPELLS) do
 			if ui.dyn_spells:Get(entry.label) then
 				on_cnt = on_cnt + 1
 			end
 		end
-		local mh = math.floor(22 * sc)
 		local title_txt = L("ivp_hud_dyn_title") .. " (" .. tostring(on_cnt) .. "/" .. tostring(#K.DYN_SPELLS) .. ")"
 		local all_w = math.floor(88 * sc)
 		local all_x = px + w - pad - all_w
 		local cd_on = ui.cast_crafted_disabled:Get() == true
 		local cd_txt = cd_on and L("ivp_hud_dyn_crafted_on") or L("ivp_hud_dyn_crafted_off")
-		local cd_ts = H.text_size(R.font_b, math.floor(11 * sc), cd_txt)
-		local cd_w = math.max(math.floor(96 * sc), math.floor(cd_ts.x + 14 * sc))
+		local cd_fsz = math.floor(12 * sc)
+		local cd_w = math.floor(math.max(96 * sc,
+			math.max(H.text_size(R.font_panel, cd_fsz, L("ivp_hud_dyn_crafted_on")).x, H.text_size(R.font_panel, cd_fsz, L("ivp_hud_dyn_crafted_off")).x) + 14 * sc))
 		local cd_x = all_x - cd_w - math.floor(6 * sc)
 		Render.PushClip(Vec2(px + pad, y), Vec2(cd_x - math.floor(4 * sc), y + mh), false)
-		Render.Text(R.font_b, math.floor(13 * sc), title_txt, Vec2(px + pad, y + math.floor(3 * sc)), Color(240, 240, 242, 255))
+		Render.Text(R.font_panel, math.floor(15 * sc), title_txt, Vec2(px + pad, y + math.floor(3 * sc)), theme.active_widgets_text)
 		Render.PopClip()
-		Render.FilledRect(Vec2(cd_x, y), Vec2(cd_x + cd_w, y + mh), cd_on and Color(96, 178, 255, 78) or Color(255, 255, 255, 14), 5, Enum.DrawFlags.RoundCornersAll)
-		Render.Rect(Vec2(cd_x, y), Vec2(cd_x + cd_w, y + mh), cd_on and Color(96, 178, 255, 220) or Color(255, 255, 255, 34), 5, Enum.DrawFlags.RoundCornersAll, 1)
-		Render.Text(R.font_b, math.floor(11 * sc), cd_txt, Vec2(cd_x + (cd_w - cd_ts.x) * 0.5, y + (mh - cd_ts.y) * 0.5), cd_on and Color(240, 244, 250, 255) or Color(170, 174, 182, 230))
-		H.register_hit(cd_x, y, cd_w, mh, "toggle_dyn_crafted_disabled", true)
-		local need_all = on_cnt < #K.DYN_SPELLS
-		Render.FilledRect(Vec2(all_x, y), Vec2(all_x + all_w, y + mh), need_all and Color(111, 214, 111, 75) or Color(255, 255, 255, 14), 5, Enum.DrawFlags.RoundCornersAll)
-		Render.Rect(Vec2(all_x, y), Vec2(all_x + all_w, y + mh), need_all and Color(111, 214, 111, 210) or Color(255, 255, 255, 28), 5, Enum.DrawFlags.RoundCornersAll, 1)
-		local als = H.text_size(R.font_b, math.floor(11 * sc), L("ivp_hud_dyn_all"))
-		Render.Text(R.font_b, math.floor(11 * sc), L("ivp_hud_dyn_all"), Vec2(all_x + (all_w - als.x) * 0.5, y + (mh - als.y) * 0.5), need_all and Color(240, 240, 242, 255) or Color(150, 154, 162, 220))
-		H.register_hit(all_x, y, all_w, mh, "dyn_enable_all", true)
+		H.builder_option("toggle_dyn_crafted_disabled", cd_txt, cd_on, cd_x, y, cd_w, mh, sc, theme, true)
+		H.builder_option("dyn_enable_all", L("ivp_hud_dyn_all"), on_cnt < #K.DYN_SPELLS, all_x, y, all_w, mh, sc, theme, true)
 		y = y + mh + math.floor(6 * sc)
-		Render.Text(R.font_n, math.floor(11 * sc), L("ivp_hud_dyn_hint"), Vec2(px + pad, y), Color(160, 165, 175, 255))
+		Render.Text(R.font_panel, math.floor(12 * sc), L("ivp_hud_dyn_hint"), Vec2(px + pad, y), theme.primary_widgets_text)
 		y = y + math.floor(18 * sc)
 
 		local dcols = 5
-		local drows = math.ceil(#K.DYN_SPELLS / dcols)
 		local cg = math.floor(7 * sc)
-		local rg = math.floor(12 * sc)
 		local cw = math.floor((w - pad * 2 - (dcols - 1) * cg) / dcols)
-		local ch = math.floor(82 * sc)
+		local ch = dyn_ch
 		local dsz = math.floor(48 * sc)
 		local grid_w = dcols * cw + (dcols - 1) * cg
-		local grid_h = drows * ch + (drows - 1) * rg
+		local grid_h = drows * ch + (drows - 1) * dyn_rg
 		local gx0 = px + math.floor((w - grid_w) * 0.5)
 		local rem_h = (py + h - pad) - y
 		local gy0 = y + math.max(0, math.floor((rem_h - grid_h) * 0.5))
-		local f_lbl = math.floor(10 * sc)
-		local f_bdg = math.floor(9 * sc)
+		local f_lbl = math.floor(11 * sc)
+		local f_bdg = math.floor(10 * sc)
+		local dt = R.panel_dt or 0.016
 		for i, entry in ipairs(K.DYN_SPELLS) do
 			local c = (i - 1) % dcols
 			local r = math.floor((i - 1) / dcols)
 			local bx = gx0 + c * (cw + cg)
-			local by = gy0 + r * (ch + rg)
+			local by = gy0 + r * (ch + dyn_rg)
 			local on = ui.dyn_spells:Get(entry.label) == true
 			local hov = Input.IsCursorInRect(bx, by, cw, ch)
-			local bg = on and Color(111, 214, 111, hov and 46 or 24) or Color(232, 98, 90, hov and 42 or 18)
-			local bdr = on and Color(111, 214, 111, hov and 245 or 180) or Color(232, 98, 90, hov and 220 or 115)
-			Render.FilledRect(Vec2(bx, by), Vec2(bx + cw, by + ch), bg, 6, Enum.DrawFlags.RoundCornersAll)
-			Render.Rect(Vec2(bx, by), Vec2(bx + cw, by + ch), bdr, 6, Enum.DrawFlags.RoundCornersAll, hov and 1.5 or 1)
+			local state_alpha = R.builder_dyn_cards[entry.label]
+			local want = on and 1 or 0
+			state_alpha = state_alpha and state_alpha + (want - state_alpha) * (1 - math.exp(-20 * dt)) or want
+			R.builder_dyn_cards[entry.label] = state_alpha
+			local bdr = H.panel_alpha(theme.indication_active, state_alpha)
+			H.panel_fill(bx, by, cw, ch, theme.group_background, 6)
+			if hov then H.panel_fill(bx, by, cw, ch, H.panel_alpha(theme.primary_widgets_text, 0.10), 6) end
+			Render.Rect(Vec2(bx, by), Vec2(bx + cw, by + ch), theme.outline, 6, Enum.DrawFlags.RoundCornersAll, 1)
+			Render.Rect(Vec2(bx, by), Vec2(bx + cw, by + ch), hov and H.panel_alpha(theme.primary_widgets_text, 0.48) or bdr, 6, Enum.DrawFlags.RoundCornersAll, 1)
 			local ix = bx + math.floor((cw - dsz) * 0.5)
 			local iy = by + math.floor(6 * sc)
-			H.draw_action_icon(entry.id, ix, iy, dsz, 5, on and 0 or 0.92, on and 255 or 95)
+			H.draw_action_icon(entry.id, ix, iy, dsz, 5, (1 - state_alpha) * 0.92, math.floor(95 + state_alpha * 160))
 			local btxt = on and L("ivp_badge_on") or L("ivp_badge_off")
-			local bsz = H.text_size(R.font_b, f_bdg, btxt)
+			local bsz = H.text_size(R.font_panel, f_bdg, btxt)
 			local bw = bsz.x + math.floor(6 * sc)
 			local bh = bsz.y + math.floor(2 * sc)
 			local bpx = ix + dsz - bw + math.floor(2 * sc)
 			local bpy = iy - math.floor(2 * sc)
-			Render.FilledRect(Vec2(bpx, bpy), Vec2(bpx + bw, bpy + bh), on and Color(30, 128, 56, 225) or Color(155, 42, 42, 225), 3, Enum.DrawFlags.RoundCornersAll)
-			Render.Text(R.font_b, f_bdg, btxt, Vec2(bpx + math.floor(3 * sc), bpy + math.floor(1 * sc)), Color(245, 245, 248, 255))
+			Render.FilledRect(Vec2(bpx, bpy), Vec2(bpx + bw, bpy + bh), on and theme.indication_active or theme.button_background, 3, Enum.DrawFlags.RoundCornersAll)
+			Render.Text(R.font_panel, f_bdg, btxt, Vec2(bpx + math.floor(3 * sc), bpy + math.floor(1 * sc)), theme.active_widgets_text)
 			local sname = L("ivp_act_" .. entry.id)
-			local nsz = H.text_size(R.font_n, f_lbl, sname)
+			local nsz = H.text_size(R.font_panel, f_lbl, sname)
 			local ly = iy + dsz + math.floor(5 * sc)
 			Render.PushClip(Vec2(bx + 2, ly - 1), Vec2(bx + cw - 2, by + ch - 2), false)
-			Render.Text(R.font_n, f_lbl, sname, Vec2(bx + math.max(3, math.floor((cw - nsz.x) * 0.5)), ly), on and Color(235, 238, 242, 255) or Color(145, 148, 156, 220))
+			Render.Text(R.font_panel, f_lbl, sname, Vec2(bx + math.max(3, math.floor((cw - nsz.x) * 0.5)), ly), on and theme.active_widgets_text or theme.primary_widgets_text)
 			Render.PopClip()
 			H.register_hit(bx, by, cw, ch, "toggle_dyn_spell", entry.label)
 		end
@@ -18168,109 +18723,124 @@ function H.draw_builder(me, scr)
 		state.slots[state.builder_slot] = sl
 	end
 
-	local mw = math.floor(104 * sc)
-	local mh = math.floor(22 * sc)
-	Render.FilledRect(Vec2(px + pad, y), Vec2(px + pad + mw, y + mh), sl.timed and Color(111, 214, 111, 70) or Color(255, 190, 90, 70), 5, Enum.DrawFlags.RoundCornersAll)
-	Render.PushClip(Vec2(px + pad + 2, y), Vec2(px + pad + mw - 2, y + mh), false)
-	Render.Text(R.font_b, math.floor(11 * sc), sl.timed and L("ivp_hud_timed") or L("ivp_hud_strict"), Vec2(px + pad + math.floor(6 * sc), y + math.floor(4 * sc)), Color(240, 240, 242, 255))
-	Render.PopClip()
-	H.register_hit(px + pad, y, mw, mh, "toggle_timed", state.builder_slot)
+	local mw = math.floor(112 * sc)
+	H.builder_option("toggle_timed", L(sl.timed and "ivp_hud_timed" or "ivp_hud_strict"), sl.timed, px + pad, y, mw, mh, sc, theme, state.builder_slot)
 
 	local si_on = sl.smart_items ~= false
 	local sx = px + pad + mw + math.floor(6 * sc)
-	local sw = math.floor(140 * sc)
-	Render.FilledRect(Vec2(sx, y), Vec2(sx + sw, y + mh), si_on and Color(102, 181, 255, 75) or Color(255, 175, 80, 75), 5, Enum.DrawFlags.RoundCornersAll)
-	Render.PushClip(Vec2(sx + 2, y), Vec2(sx + sw - 2, y + mh), false)
-	Render.Text(R.font_b, math.floor(11 * sc), si_on and L("ivp_hud_smart_items_on") or L("ivp_hud_smart_items_off"), Vec2(sx + math.floor(6 * sc), y + math.floor(4 * sc)), Color(240, 240, 242, 255))
-	Render.PopClip()
-	H.register_hit(sx, y, sw, mh, "toggle_smart_items", state.builder_slot)
+	local sw = math.floor(144 * sc)
+	H.builder_option("toggle_smart_items", L(si_on and "ivp_hud_smart_items_on" or "ivp_hud_smart_items_off"), si_on, sx, y, sw, mh, sc, theme, state.builder_slot)
 
 	local sl_spd = H.clamp(tonumber(sl.speed) or 0, 0, 3)
 	local sp_keys = { "ivp_hud_spd_auto", "ivp_hud_spd_fast", "ivp_hud_spd_normal", "ivp_hud_spd_smooth" }
-	local sp_cols = {
-		Color(135, 148, 172, 65),
-		Color(235, 108, 72, 85),
-		Color(111, 214, 111, 75),
-		Color(115, 185, 255, 75),
-	}
 	local spx = sx + sw + math.floor(6 * sc)
 	local spw = math.floor(96 * sc)
-	Render.FilledRect(Vec2(spx, y), Vec2(spx + spw, y + mh), sp_cols[sl_spd + 1], 5, Enum.DrawFlags.RoundCornersAll)
-	Render.PushClip(Vec2(spx + 2, y), Vec2(spx + spw - 2, y + mh), false)
-	Render.Text(R.font_b, math.floor(11 * sc), L(sp_keys[sl_spd + 1]), Vec2(spx + math.floor(6 * sc), y + math.floor(4 * sc)), Color(240, 240, 242, 255))
-	Render.PopClip()
-	H.register_hit(spx, y, spw, mh, "toggle_slot_speed", state.builder_slot)
+	H.builder_option("toggle_slot_speed", L(sp_keys[sl_spd + 1]), sl_spd > 0, spx, y, spw, mh, sc, theme, state.builder_slot)
 
 	local cl_w = math.floor(66 * sc)
 	local cl_x = px + w - pad - cl_w
-	Render.FilledRect(Vec2(cl_x, y), Vec2(cl_x + cl_w, y + mh), Color(232, 98, 90, 65), 5, Enum.DrawFlags.RoundCornersAll)
-	local cls = H.text_size(R.font_b, math.floor(11 * sc), L("ivp_hud_clear"))
-	Render.Text(R.font_b, math.floor(11 * sc), L("ivp_hud_clear"), Vec2(cl_x + (cl_w - cls.x) * 0.5, y + math.floor(4 * sc)), Color(240, 240, 242, 255))
-	H.register_hit(cl_x, y, cl_w, mh, "clear_slot", state.builder_slot)
+	H.builder_option("clear_slot", L("ivp_hud_clear"), true, cl_x, y, cl_w, mh, sc, theme, state.builder_slot, theme.indication_inactive)
 
 	y = y + mh + math.floor(8 * sc)
-	Render.Text(R.font_n, math.floor(11 * sc), L("ivp_hud_queue"), Vec2(px + pad, y), Color(160, 165, 175, 255))
-	y = y + math.floor(16 * sc)
-	local qh = math.floor(40 * sc)
-	Render.FilledRect(Vec2(px + pad, y), Vec2(px + w - pad, y + qh), Color(255, 255, 255, 10), 6, Enum.DrawFlags.RoundCornersAll)
+	local pfs = math.floor(12 * sc)
 	local acts = sl.actions or {}
-	local dq = (R.drag and R.drag.kind == "reorder_queue" and R.drag.slot == state.builder_slot) and R.drag or nil
-	local d_qsz, d_mx, d_my = isz, 0, 0
-	if #acts == 0 then
-		R.builder_queue = nil
-		Render.Text(R.font_n, math.floor(11 * sc), L("ivp_hud_empty"), Vec2(px + pad + math.floor(8 * sc), y + math.floor(12 * sc)), Color(130, 134, 142, 255))
-	else
-		local qsz = math.min(isz, math.floor((w - pad * 2 - (#acts - 1) * gap - 8) / math.max(1, #acts)))
-		local qx0 = px + pad + math.floor(4 * sc)
-		local ay0 = y + math.floor((qh - qsz) * 0.5)
-		d_qsz = qsz
-		R.builder_queue = { slot = state.builder_slot, x0 = qx0, y0 = y, ay0 = ay0, qsz = qsz, gap = gap, qh = qh, count = #acts }
-		for i, aid in ipairs(acts) do
-			local ax = qx0 + (i - 1) * (qsz + gap)
-			local ay = ay0
-			local is_src = dq and dq.from_idx == i
-			H.draw_action_icon(aid, ax, ay, qsz, 5, is_src and 0.5 or 0, is_src and 85 or 255)
-			if not dq and Input.IsCursorInRect(ax, ay, qsz, qsz) then
-				Render.Rect(Vec2(ax, ay), Vec2(ax + qsz, ay + qsz), Color(120, 200, 255, 220), 5, Enum.DrawFlags.RoundCornersAll, 1.5)
+	local dq = state.builder_open and R.drag
+	if dq and (dq.kind ~= "reorder_queue" or dq.slot ~= state.builder_slot or acts[dq.from_idx] ~= dq.aid) then dq = nil end
+	local mx, my = Input.GetCursorPos()
+	local gx = px + math.floor((w - cols * (isz + gap) + gap) * 0.5)
+	local gy = y + math.floor(24 * sc)
+	H.panel_fill(px + pad, y, w - pad * 2, pal_h, theme.group_background, 7)
+	local trash = { x = px + pad, y = y, w = w - pad * 2, h = pal_h }
+	local over_trash = dq and H.panel_contains(trash, mx, my)
+	R.builder_trash_alpha = H.clamp((R.builder_trash_alpha or 0) + (dq and 1 or -1) * (R.panel_dt or 0.016) / 0.17, 0, 1)
+	local trash_alpha = H.panel_ease(R.builder_trash_alpha)
+	if trash_alpha < 1 then
+		Render.SetGlobalAlpha(section_alpha * (1 - trash_alpha))
+		H.panel_center(R.font_panel, pfs, L("ivp_hud_palette"), px + pad, y, w - pad * 2, gy - y, theme.section_group_text)
+		for i = 1, #K.SPELL_ORDER + #K.PALETTE_ITEMS do
+			local aid = K.SPELL_ORDER[i] or K.PALETTE_ITEMS[i - #K.SPELL_ORDER]
+			local ix = gx + ((i - 1) % cols) * (isz + gap)
+			local iy = gy + math.floor((i - 1) / cols) * (isz + gap)
+			local can_add = H.can_add_action_to_slot(acts, aid)
+			H.draw_action_icon(aid, ix, iy, isz, 5, can_add and 0 or 0.65, can_add and 255 or 115)
+			if can_add then
+				if not dq and Input.IsCursorInRect(ix, iy, isz, isz) then
+					Render.Rect(Vec2(ix, iy), Vec2(ix + isz, iy + isz), theme.primary, 5, Enum.DrawFlags.RoundCornersAll, 1.5)
+				end
+				if not dq then H.register_hit(ix, iy, isz, isz, "add_action", aid) end
 			end
-			H.register_hit(ax, ay, qsz, qsz, "queue_action", i)
-		end
-		if dq and dq.from_idx >= 1 and dq.from_idx <= #acts then
-			d_mx, d_my = Input.GetCursorPos()
-			local gap_idx, to_idx = H.queue_drop_target(R.builder_queue, d_mx, dq.from_idx)
-			local _, valid = H.build_reordered_actions(acts, dq.from_idx, to_idx)
-			local bar_x = math.floor(qx0 + gap_idx * (qsz + gap) - gap * 0.5)
-			local bar_col = valid and Color(111, 235, 130, 240) or Color(235, 88, 82, 240)
-			Render.FilledRect(Vec2(bar_x - 1, y + 3), Vec2(bar_x + 2, y + qh - 3), bar_col, 1, Enum.DrawFlags.RoundCornersAll)
-			dq.valid = valid
 		end
 	end
 
-	y = y + qh + math.floor(10 * sc)
-	Render.Text(R.font_n, math.floor(11 * sc), L("ivp_hud_palette"), Vec2(px + pad, y), Color(160, 165, 175, 255))
-	y = y + math.floor(16 * sc)
-
-	local pal = {}
-	for _, id in ipairs(K.SPELL_ORDER) do pal[#pal + 1] = id end
-	for _, id in ipairs(K.PALETTE_ITEMS) do pal[#pal + 1] = id end
-	for i, aid in ipairs(pal) do
-		local c = (i - 1) % cols
-		local r = math.floor((i - 1) / cols)
-		local ix = px + pad + c * (isz + gap)
-		local iy = y + r * (isz + gap)
-		local can_add = H.can_add_action_to_slot(acts, aid)
-		H.draw_action_icon(aid, ix, iy, isz, 5, can_add and 0 or 0.85, can_add and 255 or 105)
-		if can_add and Input.IsCursorInRect(ix, iy, isz, isz) then
-			Render.Rect(Vec2(ix, iy), Vec2(ix + isz, iy + isz), Color(111, 214, 111, 220), 5, Enum.DrawFlags.RoundCornersAll, 1.5)
-		end
-		H.register_hit(ix, iy, isz, isz, "add_action", aid)
+	if trash_alpha > 0 then
+		Render.SetGlobalAlpha(section_alpha * trash_alpha)
+		H.builder_trash(trash, over_trash, sc, theme)
 	end
-	if dq and dq.aid then
-		local fx = math.floor(d_mx - d_qsz * 0.5)
-		local fy = math.floor(d_my - d_qsz * 0.5)
-		local bcol = (dq.valid ~= false) and Color(111, 235, 130, 245) or Color(235, 88, 82, 245)
-		H.draw_action_icon(dq.aid, fx, fy, d_qsz, 5, 0, 235)
-		Render.Rect(Vec2(fx, fy), Vec2(fx + d_qsz, fy + d_qsz), bcol, 5, Enum.DrawFlags.RoundCornersAll, 1.8)
+	Render.SetGlobalAlpha(section_alpha)
+
+	y = y + pal_h + gap
+	local qcols = math.ceil(K.MAX_ACTIONS / 2)
+	local bq = { slot = state.builder_slot, x0 = px + math.floor((w - qcols * (isz + gap) + gap) * 0.5),
+		y0 = y, ay0 = y + math.floor(24 * sc), qsz = isz, gap = gap, qh = qh, count = #acts, cols = qcols, hits = {},
+		rect = { x = px + pad, y = y, w = w - pad * 2, h = qh }, trash = trash }
+	R.builder_queue = bq
+	local queue_title = L("ivp_hud_slot") .. " " .. state.builder_slot .. " - " .. L("ivp_hud_queue")
+	H.panel_fill(px + pad, y, w - pad * 2, qh, theme.group_background, 7)
+	H.panel_center(R.font_panel, pfs, queue_title, px + pad, y, w - pad * 2, bq.ay0 - y, theme.section_group_text)
+	for i = 1, K.MAX_ACTIONS do
+		local x, ay = H.queue_cell(bq, i)
+		H.panel_fill(bq.x0 + x, bq.ay0 + ay, isz, isz, theme.input_text_bg, 5)
+	end
+	if #acts == 0 then
+		H.panel_center(R.font_panel, math.floor(11 * sc), L("ivp_hud_empty"), px + pad, bq.ay0, w - pad * 2, qh - (bq.ay0 - y), H.panel_alpha(theme.primary_widgets_text, 0.72))
+	end
+	local target, valid
+	if dq and H.panel_contains(bq.rect, mx, my) then
+		local to_idx = H.queue_drop_target(bq, mx, my, dq.from_idx)
+		_, valid = H.build_reordered_actions(acts, dq.from_idx, to_idx)
+		if valid then target = to_idx end
+		local ax, ay = H.queue_cell(bq, to_idx)
+		local accent = valid and theme.indication_active or theme.indication_inactive
+		local x0_t, y0_t = bq.x0 + ax, bq.ay0 + ay
+		H.panel_fill(x0_t, y0_t, isz, isz, H.panel_alpha(accent, 0.21), 5)
+		Render.Rect(Vec2(x0_t, y0_t), Vec2(x0_t + isz, y0_t + isz), H.panel_alpha(accent, 0.8), 5, Enum.DrawFlags.RoundCornersAll, 1.5)
+	end
+	Render.PushClip(Vec2(px + pad, bq.ay0 - gap), Vec2(px + w - pad, y + qh), false)
+	for i, icon in ipairs(H.queue_animation("builder_anim", bq, acts, dq and dq.from_idx, target)) do
+		local ax, ay = bq.x0 + icon.dx, bq.ay0 + icon.dy
+		if not dq or dq.from_idx ~= i then H.queue_icon(bq, icon, 1) end
+		if not dq and Input.IsCursorInRect(ax, ay, isz, isz) then
+			Render.Rect(Vec2(ax, ay), Vec2(ax + isz, ay + isz), H.panel_alpha(theme.primary, icon.alpha / 255), 5, Enum.DrawFlags.RoundCornersAll, 1.5)
+		end
+		bq.hits[i] = { x = ax, y = ay }
+		if not dq then H.register_hit(ax, ay, isz, isz, "queue_action", i) end
+	end
+	Render.PopClip()
+	if dq then
+		Render.SetGlobalAlpha(opacity)
+		local fx, fy = math.floor(mx - isz * 0.5), math.floor(my - isz * 0.5)
+		local accent = (over_trash or valid == false) and theme.indication_inactive or theme.primary
+		H.draw_action_icon(dq.aid, fx, fy, isz, 5, 0, over_trash and 184 or 242)
+		Render.Rect(Vec2(fx, fy), Vec2(fx + isz, fy + isz), accent, 5, Enum.DrawFlags.RoundCornersAll, 1.5)
+	end
+end
+
+function H.draw_builder(me, scr)
+	local open = state.builder_open
+	local delta = (R.panel_dt or 0.016) / (open and 0.20 or -0.16)
+	local progress = H.clamp((R.builder_open_progress or 0) + delta, 0, 1)
+	R.builder_open_progress = progress
+	if progress == 0 then
+		R.builder_rect, R.builder_queue, R.builder_anim, R.builder_tab, R.builder_options = nil, nil, nil, nil, nil
+		R.builder_trash_alpha, R.builder_dyn_cards = 0, nil
+		return
+	end
+	local hits = #R.hitboxes
+	H.draw_builder_content(scr, H.panel_ease(progress))
+	Render.ResetGlobalAlpha()
+	if not open then
+		for i = #R.hitboxes, hits + 1, -1 do R.hitboxes[i] = nil end
+		R.builder_rect, R.builder_queue = nil, nil
 	end
 end
 
@@ -21999,29 +22569,109 @@ function H.draw_ss_assist(me, scr, now)
 	end
 end
 
+function H.draw_world_timer_pill(sp, icon_id, rem, max_t, col, sz, show_glow, scr)
+	if not sp or sp.x < -120 or sp.x > scr.x + 120 or sp.y < -120 or sp.y > scr.y + 120 then return end
+	local pct = H.clamp(rem / math.max(0.1, max_t), 0, 1)
+	local rad = sz or 17
+	if show_glow then
+		Render.ShadowCircle(sp, rad, H.panel_alpha(col, 0.55), 8, 24, Enum.DrawFlags.ShadowCutOutShapeBackground, Vec2(0, 0))
+	end
+	Render.FilledCircle(sp, rad, Color(12, 14, 18, 195), 0, 1.0, 24)
+	Render.Circle(sp, rad, Color(255, 255, 255, 36), 2.0, 0, 1.0, false, 24)
+	Render.Circle(sp, rad, col, 2.4, 270, pct, true, 24)
+	local txt = rem >= 10 and string.format("%d", math.ceil(rem)) or string.format("%.1f", rem)
+	local tsz = H.text_size(R.font_panel, 11, txt)
+	Render.Text(R.font_panel, 11, txt, Vec2(math.floor(sp.x - tsz.x * 0.5 + 0.5), math.floor(sp.y - tsz.y * 0.5 + 0.5)), col)
+	if icon_id then
+		local ih = H.img(H.spell_icon(icon_id))
+		if ih then
+			local isz = 12
+			Render.Image(ih, Vec2(math.floor(sp.x - isz * 0.5 + 0.5), math.floor(sp.y - rad - isz + 2)), Vec2(isz, isz), Color(255, 255, 255, 235), 3, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+		end
+	end
+end
+
+function H.draw_world_spell_timers(me, scr, now)
+	if not ui.world_spell_timers or not ui.world_spell_timers:Get() then return end
+	local st_ui = H.panel_style()
+	local glow = st_ui >= 2
+	for h, tr in pairs(state.enemies or {}) do
+		local c_end = tr and tr.cyclone_end or 0
+		if c_end > now and not tr.dormant and h and Entity.IsNPC(h) and Entity.IsAlive(h) then
+			local rem = c_end - now
+			if rem > 0.04 and rem <= 3.2 then
+				local hp = Entity.GetAbsOrigin(h)
+				if hp then
+					local hbo = (NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(h, true)) or 180
+					local sp, vis = Render.WorldToScreen(Vector(hp.x, hp.y, hp.z + math.min(hbo, 240) * 0.65))
+					if vis and sp then
+						H.draw_world_timer_pill(sp, "tornado", rem, 2.6, Color(138, 214, 255, 245), 16, glow, scr)
+					end
+				end
+			end
+		end
+	end
+	local met = state.active_meteor
+	if met and met.pos and (met.land_at or 0) > now then
+		local rem = met.land_at - now
+		local sp, vis = Render.WorldToScreen(Vector(met.pos.x, met.pos.y, met.pos.z + 24))
+		if vis and sp then
+			H.draw_world_timer_pill(sp, "chaos_meteor", rem, 1.30, Color(255, 162, 68, 245), 17, glow, scr)
+		end
+	end
+	local emp = state.active_emp
+	if emp and emp.pos and (emp.explode_at or 0) > now then
+		local rem = emp.explode_at - now
+		local sp, vis = Render.WorldToScreen(Vector(emp.pos.x, emp.pos.y, emp.pos.z + 24))
+		if vis and sp then
+			H.draw_world_timer_pill(sp, "emp", rem, 2.95, Color(196, 118, 255, 245), 18, glow, scr)
+		end
+	end
+end
+
 function H.draw_auto_ss(me, scr, now)
+	local st_ui = H.panel_style()
 	local ss_exp = state.active_ss and (state.active_ss.end_at or state.active_ss.expire_at)
 	if ui.ss_visual:Get() and ss_exp and state.active_ss.pos and now < ss_exp then
 		local pos = state.active_ss.pos
 		local c_sp, c_vis = Render.WorldToScreen(Vector(pos.x, pos.y, pos.z + 16))
 		if c_sp and c_sp.x >= -360 and c_sp.x <= scr.x + 360 and c_sp.y >= -360 and c_sp.y <= scr.y + 360 then
+			local rem = math.max(0, ss_exp - now)
+			local pct = H.clamp(rem / 1.75, 0, 1)
 			local ring = {}
+			local inner_ring = {}
 			local ring_ok = true
+			local inner_r = 175 * pct
 			for k = 0, 16 do
 				local ang = (k / 16) * (math.pi * 2)
-				local px, py = pos.x + math.cos(ang) * 175, pos.y + math.sin(ang) * 175
-				local sp = Render.WorldToScreen(Vector(px, py, pos.z + 10))
-				if not sp then ring_ok = false; break end
-				ring[k + 1] = sp
+				local ca, sa = math.cos(ang), math.sin(ang)
+				local px_o, py_o = pos.x + ca * 175, pos.y + sa * 175
+				local sp_o = Render.WorldToScreen(Vector(px_o, py_o, pos.z + 10))
+				if not sp_o then ring_ok = false; break end
+				ring[k + 1] = sp_o
+				if st_ui >= 1 and inner_r > 12 then
+					local sp_i = Render.WorldToScreen(Vector(pos.x + ca * inner_r, pos.y + sa * inner_r, pos.z + 10))
+					if sp_i then inner_ring[k + 1] = sp_i end
+				end
 			end
 			if ring_ok then
-				Render.PolyLine(ring, Color(255, 168, 64, 220), 2.2)
+				Render.PolyLine(ring, Color(255, 168, 64, 225), 2.2)
+				if #inner_ring == 17 then
+					Render.PolyLine(inner_ring, Color(255, 224, 140, 145), 1.4)
+				end
 			end
 			if c_vis then
-				local rem = math.max(0, ss_exp - now)
 				local txt = string.format("%.1fs", rem)
-				local tsz = H.text_size(R.font_b, 12, txt)
-				Render.Text(R.font_b, 12, txt, Vec2(c_sp.x - tsz.x * 0.5, c_sp.y - tsz.y * 0.5), Color(255, 224, 150, 255))
+				local tsz = H.text_size(R.font_panel, 12, txt)
+				if st_ui >= 1 then
+					local pw_s = math.floor(tsz.x + 12)
+					local ph_s = math.floor(tsz.y + 4)
+					local sx_s = math.floor(c_sp.x - pw_s * 0.5)
+					local sy_s = math.floor(c_sp.y - ph_s * 0.5)
+					H.panel_fill(sx_s, sy_s, pw_s, ph_s, Color(14, 16, 20, 205), 5)
+					Render.Rect(Vec2(sx_s, sy_s), Vec2(sx_s + pw_s, sy_s + ph_s), Color(255, 174, 72, 180), 5, Enum.DrawFlags.RoundCornersAll, 1)
+				end
+				Render.Text(R.font_panel, 12, txt, Vec2(c_sp.x - tsz.x * 0.5, c_sp.y - tsz.y * 0.5), Color(255, 228, 165, 255))
 			end
 		end
 	end
@@ -22033,6 +22683,7 @@ function H.draw_auto_ss(me, scr, now)
 	if (state.orb_lv and state.orb_lv.E or 0) <= 0 then return end
 
 	H.refresh_topbar_rects(me, scr, now)
+	local theme = H.panel_theme()
 	local cache = R.ss_bar_cache
 	if (not cache) or not R.ss_bar_cache_at or R.ss_bar_cache_at < 0 or (now - R.ss_bar_cache_at >= 0.14) or (now < R.ss_bar_cache_at) then
 		local enemy_players = {}
@@ -22063,25 +22714,25 @@ function H.draw_auto_ss(me, scr, now)
 			local dmg = raw_dmg / split
 			local eff_hp = alive and H.ss_eff_hp(h, 1.70) or 99999
 			local killable = alive and not blocked and ss_ready and dmg >= eff_hp
-			local bd_col = Color(255, 255, 255, 38)
+			local bd_col = theme.outline
 			local txt = "SS"
-			local txt_col = Color(220, 224, 232, 235)
+			local txt_col = theme.primary_widgets_text
 			if blocked then
-				bd_col = Color(232, 82, 82, 220)
+				bd_col = theme.indication_inactive
 				txt = "OFF"
-				txt_col = Color(232, 98, 90, 240)
+				txt_col = theme.indication_inactive
 			elseif not alive then
 				txt = "--"
-				txt_col = Color(130, 134, 142, 165)
+				txt_col = H.panel_alpha(theme.primary_widgets_text, 0.55)
 			elseif killable then
-				bd_col = Color(95, 235, 130, 245)
+				bd_col = theme.indication_active
 				txt = split > 1 and ("K/" .. split) or "KILL"
-				txt_col = Color(115, 248, 150, 255)
+				txt_col = theme.indication_active
 			elseif ss_cd > 0.1 then
 				txt = string.format("%ds", math.ceil(ss_cd))
-				txt_col = Color(175, 180, 190, 210)
+				txt_col = theme.primary_widgets_text
 			elseif split > 1 then
-				bd_col = Color(255, 196, 110, 175)
+				bd_col = Color(255, 196, 110, 185)
 				txt = "x/" .. split
 				txt_col = Color(255, 210, 130, 240)
 			end
@@ -22116,7 +22767,7 @@ function H.draw_auto_ss(me, scr, now)
 	local icon_sz = math.max(10, math.floor(14 * bsc))
 	local pill_h = math.max(14, math.floor(18 * bsc))
 	local pill_w = math.max(38, math.floor(54 * bsc))
-	local font_sz = math.max(8, math.floor(10 * bsc))
+	local font_sz = math.max(9, math.floor(11 * bsc))
 	local y_off = math.floor(ui.ss_quick_y_off:Get() * sc)
 	local ss_img = H.img(H.spell_icon("sun_strike"))
 
@@ -22140,25 +22791,31 @@ function H.draw_auto_ss(me, scr, now)
 		local blocked = ep.blocked
 		local killable = ep.killable
 		local hovered = Input.IsCursorInRect(x, y, pill_w, pill_h)
-		local bg_col = killable and Color(24, 62, 38, hovered and 245 or 224) or Color(12, 14, 18, hovered and 238 or 218)
 		local bd_col = ep.bd_col
 		local txt = ep.txt
 		local txt_col = ep.txt_col
 		if hovered and not blocked and alive and not killable and txt == "SS" then
-			bd_col = Color(255, 196, 110, 240)
-			txt_col = Color(255, 220, 150, 255)
+			bd_col = theme.primary
+			txt_col = theme.active_widgets_text
 		end
 
-		Render.FilledRect(Vec2(x, y), Vec2(x + pill_w, y + pill_h), bg_col, 5, Enum.DrawFlags.RoundCornersAll)
-		Render.Rect(Vec2(x, y), Vec2(x + pill_w, y + pill_h), bd_col, 5, Enum.DrawFlags.RoundCornersAll, killable and 1.6 or 1.0)
+		if killable and st_ui >= 2 then
+			local pulse = 0.45 + 0.35 * math.sin((R.panel_time or 0) * 4.0)
+			Render.Shadow(Vec2(x, y), Vec2(x + pill_w, y + pill_h), H.panel_alpha(theme.indication_active, pulse), 10, 5, Enum.DrawFlags.ShadowCutOutShapeBackground, Vec2(0, 0))
+		end
+		H.panel_fill(x, y, pill_w, pill_h, H.panel_alpha(theme.main_background, hovered and 0.96 or 0.90), 5)
+		if killable then
+			H.panel_fill(x, y, pill_w, pill_h, H.panel_alpha(theme.indication_active, hovered and 0.28 or 0.18), 5)
+		elseif hovered then
+			H.panel_fill(x, y, pill_w, pill_h, H.panel_alpha(theme.primary, 0.16), 5)
+		end
+		Render.Rect(Vec2(x, y), Vec2(x + pill_w, y + pill_h), bd_col, 5, Enum.DrawFlags.RoundCornersAll, killable and 1.5 or 1.0)
 		if ss_img then
 			local iy = y + math.floor((pill_h - icon_sz) * 0.5)
 			Render.Image(ss_img, Vec2(x + 3, iy), Vec2(icon_sz, icon_sz), Color(255, 255, 255, (alive and not blocked and ss_ready) and 255 or 125), 3, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), (not alive or blocked) and 0.85 or 0)
 		end
 		local tx = x + 5 + icon_sz
-		local tsz = H.text_size(R.font_b, font_sz, txt)
-		local ty = y + math.floor((pill_h - tsz.y) * 0.5)
-		Render.Text(R.font_b, font_sz, txt, Vec2(tx + math.floor((pill_w - icon_sz - 7 - tsz.x) * 0.5), ty), txt_col)
+		H.panel_center(R.font_panel, font_sz, txt, tx, y, pill_w - icon_sz - 7, pill_h, txt_col)
 		H.register_hit(x, y, pill_w, pill_h, "ss_portrait", h)
 	end
 end
@@ -22185,6 +22842,8 @@ function H.draw_target_ring(me)
 		cb = (col and col.b) or 90
 		ca = (col and col.a) or 210
 	end
+	local st_ui = H.panel_style()
+	local base_col = Color(cr, cg, cb, math.floor(ca * am + 0.5))
 	if show_tracer and vis and sp then
 		local mpos = Entity.GetAbsOrigin(me)
 		if mpos then
@@ -22194,19 +22853,29 @@ function H.draw_target_ring(me)
 				if len > r + 32 then
 					local s_pt = Vec2(msp.x + dx * 22, msp.y + dy * 22)
 					local e_pt = Vec2(sp.x - dx * (r + 3), sp.y - dy * (r + 3))
-					Render.Line(s_pt, e_pt, Color(cr, cg, cb, math.floor(42 * am + 0.5)), 4.0)
-					Render.Line(s_pt, e_pt, Color(cr, cg, cb, math.floor(145 * am + 0.5)), 1.5)
-					Render.FilledCircle(e_pt, 3.0, Color(cr, cg, cb, math.floor(195 * am + 0.5)))
+					if st_ui >= 2 then
+						Render.Line(s_pt, e_pt, Color(cr, cg, cb, math.floor(62 * am + 0.5)), 5.0)
+					else
+						Render.Line(s_pt, e_pt, Color(cr, cg, cb, math.floor(42 * am + 0.5)), 4.0)
+					end
+					Render.Line(s_pt, e_pt, Color(cr, cg, cb, math.floor(155 * am + 0.5)), 1.5)
+					Render.FilledCircle(e_pt, 3.0, Color(cr, cg, cb, math.floor(205 * am + 0.5)))
 				end
 			end
 		end
 	end
 	if show_ring and vis and sp then
-		if is_fow then
-			Render.Circle(sp, r, Color(cr, cg, cb, math.floor(ca * am + 0.5)), 2.0, 0, 1.0, false, 32)
-			Render.Text(R.font_n, 11, L("ivp_hud_fow"), Vec2(sp.x - 14, sp.y - r - 16), Color(cr, cg, cb, math.floor(240 * am + 0.5)))
+		if st_ui >= 2 then
+			local pr = r + 2.5 * math.sin((R.panel_time or 0) * 4.2)
+			Render.ShadowCircle(sp, pr, Color(cr, cg, cb, math.floor(ca * 0.45 * am + 0.5)), 10, 24, Enum.DrawFlags.ShadowCutOutShapeBackground, Vec2(0, 0))
+			Render.Circle(sp, pr, base_col, 2.2, 0, 1.0, false, 32)
 		else
-			Render.Circle(sp, r, Color(cr, cg, cb, math.floor(ca * am + 0.5)), 2.0, 0, 1.0, false, 32)
+			Render.Circle(sp, r, base_col, 2.0, 0, 1.0, false, 32)
+		end
+		if is_fow then
+			local fow_lbl = L("ivp_hud_fow")
+			local fsz = H.text_size(R.font_panel, 11, fow_lbl)
+			Render.Text(R.font_panel, 11, fow_lbl, Vec2(math.floor(sp.x - fsz.x * 0.5 + 0.5), math.floor(sp.y - r - fsz.y - 3)), Color(cr, cg, cb, math.floor(240 * am + 0.5)))
 		end
 	end
 end
@@ -22411,17 +23080,18 @@ function script.OnDraw()
 	local now = GameRules.GetGameTime()
 	H.ensure_render()
 	R.frame_id = (R.frame_id or 0) + 1
+	R.panel_dt = H.clamp((GlobalVars and GlobalVars.GetAbsFrameTime and GlobalVars.GetAbsFrameTime()) or 0.016, 0, 0.05)
+	R.panel_time = (R.panel_time or 0) + R.panel_dt
 	local scr = Render.ScreenSize()
 	local mx, my = Input.GetCursorPos()
 	local lmb_down = Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE1, true) == true
 	if lmb_down and not R.lmb_was_down and not R.drag and state.builder_open and R.builder_queue and R.builder_queue.slot == state.builder_slot and not Input.IsInputCaptured() then
 		local bq = R.builder_queue
 		local sl = state.slots[state.builder_slot]
-		if sl and sl.actions and bq.count == #sl.actions and my >= bq.y0 and my <= bq.y0 + bq.qh then
-			local step = bq.qsz + bq.gap
-			for idx = 1, bq.count do
-				local ax = bq.x0 + (idx - 1) * step
-				if mx >= ax and mx <= ax + bq.qsz then
+		if sl and sl.actions and bq.count == #sl.actions and my >= bq.y0 and my <= bq.y0 + bq.qh and bq.hits then
+			for idx = #bq.hits, 1, -1 do
+				local hit = bq.hits[idx]
+				if mx >= hit.x and mx <= hit.x + bq.qsz and my >= hit.y and my <= hit.y + bq.qsz then
 					R.drag = {
 						kind = "reorder_queue",
 						slot = state.builder_slot,
@@ -22456,12 +23126,13 @@ function script.OnDraw()
 		end
 	end
 	H.draw_ice_wall_farm(me, scr, now)
+	H.draw_world_spell_timers(me, scr, now)
 	H.draw_auto_ss(me, scr, now)
 	H.draw_target_ring(me)
 	H.draw_ability_indicator(me)
 	H.draw_inventory_badges(me, scr, now)
 	H.draw_spell_bar(me, scr, now)
-	H.draw_combo_bar(me, scr)
+	H.draw_combo_bar(me, scr, now)
 	H.draw_builder(me, scr)
 	H.draw_switch_toast(scr)
 end
@@ -22669,10 +23340,7 @@ function script.OnKeyEvent(data)
 										started_frame = R.frame_id,
 									}
 								elseif is_rmb then
-									table.remove(sl.actions, hb.payload)
-									sl.actions = H.sanitize_slot_actions(sl.actions)
-									state.slots_customized = true
-									H.save_store()
+									H.remove_queue_action(state.builder_slot, sl.actions, hb.payload)
 								end
 							end
 							R.swallow = true
@@ -22893,12 +23561,13 @@ function script.OnPrepareUnitOrders(data)
 			end
 		elseif is_cast_ord then
 			local ab_name = ab_name_pre
+			local is_tp_ab = (ab_name == "item_tpscroll" or ab_name == "item_travel_boots" or ab_name == "item_travel_boots_2")
 			local captured_m = Input.IsInputCaptured()
 			local combo_down = (not captured_m) and (ui.combo_key:IsDown() or ui.cursor_key:IsDown())
 			if not combo_down and state.invoke_q and not state.invoke_q.is_auto_ss then
 				state.invoke_q = nil
 			end
-			if not combo_down and ab_name ~= K.ORBS.Q and ab_name ~= K.ORBS.W and ab_name ~= K.ORBS.E and ab_name ~= "invoker_invoke" then
+			if not combo_down and not is_tp_ab and ab_name ~= K.ORBS.Q and ab_name ~= K.ORBS.W and ab_name ~= K.ORBS.E and ab_name ~= "invoker_invoke" then
 				state.precast_req_until = 0
 			end
 			local orb_u = ui.orb_user_delay:Get()
@@ -22917,11 +23586,13 @@ function script.OnPrepareUnitOrders(data)
 				state.orb_burst = nil
 			else
 				state.last_cast_at = now
-				state.manual_pause_until = now + ui.manual_pause:Get()
-				state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_p)
-				state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(2.5, ui.manual_pause:Get() * 1.5))
-				local cp_m = (data.ability and Ability.GetCastPoint(data.ability)) or 0.05
-				state.manual_cast_yield_until = math.max(state.manual_cast_yield_until or 0, now + math.max(0.28, cp_m + 0.24))
+				if not is_tp_ab then
+					state.manual_pause_until = now + ui.manual_pause:Get()
+					state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_p)
+					state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(2.5, ui.manual_pause:Get() * 1.5))
+					local cp_m = (data.ability and Ability.GetCastPoint(data.ability)) or 0.05
+					state.manual_cast_yield_until = math.max(state.manual_cast_yield_until or 0, now + math.max(0.28, cp_m + 0.24))
+				end
 				state.wall_turn = nil
 				if ab_name == "invoker_ghost_walk" or ab_name == "item_invis_sword" or ab_name == "item_silver_edge" or ab_name == "item_glimmer_cape" or ab_name == "item_shadow_amulet" then
 					state.ghost_cast_at = now
@@ -23930,10 +24601,9 @@ function H.upd_draw_btn(id, bx, by, bw, bh, label, accent_fill, e, ac)
 		bdr = Color(255, 255, 255, math.floor((hov and 30 or 12) * e))
 		txt = Color(175, 182, 196, math.floor((hov and 245 or 200) * e))
 	end
-	Render.FilledRect(Vec2(bx, by), Vec2(bx + bw, by + bh), bg, 6, Enum.DrawFlags.RoundCornersAll)
+	H.panel_fill(bx, by, bw, bh, bg, 6)
 	Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), bdr, 6, Enum.DrawFlags.RoundCornersAll, 1)
-	local tsz = H.text_size(R.font_b, 12, label)
-	Render.Text(R.font_b, 12, label, Vec2(bx + math.floor((bw - tsz.x) * 0.5), by + math.floor((bh - tsz.y) * 0.5)), txt)
+	H.panel_center(R.font_panel, 13, label, bx, by, bw, bh, txt)
 end
 
 function H.upd_draw_card()
@@ -23958,7 +24628,8 @@ function H.upd_draw_card()
 	end
 	H.ensure_render()
 	local scr = Render.ScreenSize()
-	local ac = H.primary_color()
+	local theme = H.panel_theme()
+	local ac = theme.primary
 	local clk = os.clock()
 	local t = H.clamp((clk - (u.card_opened_at or clk)) / 0.18, 0, 1)
 	local inv_t = 1 - t
@@ -23989,10 +24660,8 @@ function H.upd_draw_card()
 	u.card_rect = { x = px, y = py, w = w, h = h }
 	u.btns = {}
 
-	Render.FilledRect(Vec2(px - 2, py + 3), Vec2(px + w + 2, py + h + 5), Color(0, 0, 0, math.floor(110 * e)), 12, Enum.DrawFlags.RoundCornersAll)
-	Render.FilledRect(Vec2(px, py), Vec2(px + w, py + h), Color(15, 16, 20, math.floor(244 * e)), 10, Enum.DrawFlags.RoundCornersAll)
-	Render.Rect(Vec2(px, py), Vec2(px + w, py + h), Color(255, 255, 255, math.floor(26 * e)), 10, Enum.DrawFlags.RoundCornersAll, 1)
-	Render.FilledRect(Vec2(px + 12, py), Vec2(px + w - 12, py + 2), Color(ac.r, ac.g, ac.b, math.floor(220 * e)), 1, Enum.DrawFlags.RoundCornersAll)
+	H.panel_frame(px, py, w, h, theme, theme.main_background, 10, e * 0.96, false)
+	Render.FilledRect(Vec2(px + 12, py), Vec2(px + w - 12, py + 2), H.panel_alpha(ac, 0.88 * e), 1, Enum.DrawFlags.RoundCornersAll)
 
 	local ih = H.img("panorama/images/spellicons/invoker_invoke_png.vtex_c")
 	local ix = px + pad
@@ -24002,39 +24671,39 @@ function H.upd_draw_card()
 	end
 
 	local tx = ix + 34
-	Render.Text(R.font_b, 14, L("ivp_upd_card_title"), Vec2(tx, py + pad - 1), Color(242, 244, 248, math.floor(255 * e)))
+	Render.Text(R.font_panel, 15, L("ivp_upd_card_title"), Vec2(tx, py + pad - 1), H.panel_alpha(theme.active_widgets_text, e))
 	local sub_key = "ivp_upd_card_sub_cur"
 	if u.card_mode == "done" or is_ready then
 		sub_key = "ivp_upd_card_sub_done"
 	elseif is_avail then
 		sub_key = "ivp_upd_card_sub_avail"
 	end
-	Render.Text(R.font_n, 12, L(sub_key), Vec2(tx, py + pad + 17), Color(158, 165, 178, math.floor(230 * e)))
+	Render.Text(R.font_panel, 13, L(sub_key), Vec2(tx, py + pad + 17), H.panel_alpha(theme.primary_widgets_text, e))
 
 	local pill_text = K.VERSION
-	local pill_col = Color(ac.r, ac.g, ac.b, math.floor(225 * e))
-	local pill_bg = Color(ac.r, ac.g, ac.b, math.floor(38 * e))
+	local pill_col = H.panel_alpha(ac, e)
+	local pill_bg = H.panel_alpha(ac, 0.16 * e)
 	if is_avail or is_dl then
 		pill_text = K.VERSION .. " -> " .. tostring(u.latest or K.VERSION)
 	elseif is_ready or u.card_mode == "done" then
 		pill_text = tostring(u.latest or K.VERSION)
-		pill_col = Color(94, 224, 140, math.floor(245 * e))
-		pill_bg = Color(94, 224, 140, math.floor(36 * e))
+		pill_col = H.panel_alpha(theme.indication_active, e)
+		pill_bg = H.panel_alpha(theme.indication_active, 0.16 * e)
 	end
-	local psz = H.text_size(R.font_b, 11, pill_text)
+	local psz = H.text_size(R.font_panel, 12, pill_text)
 	local pw = psz.x + 14
 	local ph = 20
 	local cx = px + w - pad - 20
 	local cy = py + pad + 1
 	local pbx = cx - pw - 8
 	local pby = cy + 1
-	Render.FilledRect(Vec2(pbx, pby), Vec2(pbx + pw, pby + ph), pill_bg, 5, Enum.DrawFlags.RoundCornersAll)
-	Render.Text(R.font_b, 11, pill_text, Vec2(pbx + 7, pby + 3), pill_col)
+	H.panel_fill(pbx, pby, pw, ph, pill_bg, 5)
+	H.panel_center(R.font_panel, 12, pill_text, pbx, pby, pw, ph, pill_col)
 
 	local xhov = Input.IsCursorInRect(cx, cy, 20, 20)
 	u.btns[#u.btns + 1] = { id = "close", x = cx, y = cy, w = 20, h = 20 }
-	Render.FilledRect(Vec2(cx, cy), Vec2(cx + 20, cy + 20), Color(255, 255, 255, math.floor((xhov and 30 or 12) * e)), 5, Enum.DrawFlags.RoundCornersAll)
-	Render.Text(R.font_b, 11, "X", Vec2(cx + 6, cy + 3), Color(210, 215, 224, math.floor((xhov and 255 or 200) * e)))
+	H.panel_fill(cx, cy, 20, 20, H.panel_alpha(theme.button_background, (xhov and 0.95 or 0.55) * e), 5)
+	H.panel_center(R.font_icon, 12, "\u{f00d}", cx, cy, 20, 20, H.panel_alpha(xhov and theme.primary or theme.primary_widgets_text, e))
 
 	local div_y = py + pad + header_h
 	Render.FilledRect(Vec2(px + pad, div_y), Vec2(px + w - pad, div_y + 1), Color(255, 255, 255, math.floor(16 * e)))
@@ -24286,6 +24955,10 @@ if ui.upd_reload then
 end
 
 function script.OnFrame()
+	if not (Engine and Engine.IsInGame and Engine.IsInGame()) then
+		R.panel_dt = H.clamp((GlobalVars and GlobalVars.GetAbsFrameTime and GlobalVars.GetAbsFrameTime()) or 0.016, 0, 0.05)
+		R.panel_time = (R.panel_time or 0) + R.panel_dt
+	end
 	H.upd_draw_card()
 end
 
