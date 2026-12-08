@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.1
+
+### Русский
+- Исправлена авто-подготовка спеллов (Prepare Spells) в невидимости: сферы Q/W/E и Invoke не сбивают инвиз, поэтому режимы Всегда и Авто (в бою) теперь свободно готовят стартовые спеллы во время Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape и руны инвиза (при этом Авто-Алакрити, авто-сбив, диспел и прочие активные касты по-прежнему не ломают невидимость)
+- Каст Ghost Walk или предмета инвиза больше не держит 6-секундную паузу авто-прекаста от ручного Invoke и не сбрасывает активный запрос подготовки спеллов по клавише
+
+### English
+- Fixed Auto Prepare Spells while invisible: Q/W/E orbs and Invoke do not break invisibility, so Always and Auto (Combat) modes now prepare opening spells freely during Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape, and Invisibility Rune (while Auto-Alacrity, Auto-Interrupt, Auto-Dispel, and other active spell casts remain safely blocked in invis)
+- Casting Ghost Walk or an invisibility item no longer holds the 6-second manual Invoke precast pause or clears an active By-Key prepare request
+
 ## v3.2.0
 
 ### Русский

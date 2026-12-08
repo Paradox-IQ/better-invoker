@@ -1774,22 +1774,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.0",
+	VERSION = "v3.2.1",
 	CHANGELOG = {
 		ru = {
-			"Полный визуальный редизайн скрипта под тему Umbrella (Menu.Style + безопасный Render.Blur без артефактов + шрифты MuseoSansEx и иконки FontAwesomeEx) с 4 режимами оформления на выбор: Минимал (строгий плоский без блюра и свечения), Стекло (адаптация под тему меню), Неон (мягкое свечение и градиентные рамки) и Сферы / RGB (переливы энергии Quas/Wex/Exort)",
-			"Новые плавные панели Spell Bar, Combo Bar и Combo Builder: выезжающая ручка перетаскивания, авто-раскрывающаяся строка слотов при наведении, живые индикаторы активных сфер Q/W/E в шапке, компактный вид Динамики без пустых ячеек, пружинная анимация перетаскивания в 2 ряда и корзина удаления при вытаскивании из очереди",
-			"Таймеры перезарядки прямо на иконках превью в Combo Bar (для спеллов и предметов с прогресс-рамкой) + новые мировые круговые таймеры приземления Tornado/циклона, Sun Strike, Chaos Meteor и EMP + единый стиль темы для тоста слота, портретов Auto-SS, бейджей Вкл/Выкл, индикатора D/F и окна Что нового",
-			"Исправлен предварительный каст (Prepare Spells) во время телепортации: Q/W/E и Invoke не сбивают TP, поэтому скрипт теперь корректно готовит стартовые спеллы во время каста TP (как по клавише, так и в авто-режиме)",
+			"Исправлена авто-подготовка спеллов (Prepare Spells) в невидимости: сферы Q/W/E и Invoke не сбивают инвиз, поэтому режимы Всегда и Авто (в бою) теперь свободно готовят стартовые спеллы во время Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape и руны инвиза (при этом Авто-Алакрити, авто-сбив, диспел и прочие активные касты по-прежнему не ломают невидимость)",
+			"Каст Ghost Walk или предмета инвиза больше не держит 6-секундную паузу авто-прекаста от ручного Invoke и не сбрасывает активный запрос подготовки спеллов по клавише",
 		},
 		en = {
-			"Complete visual engine overhaul adapting natively to Umbrella's active theme (Menu.Style + artifact-safe Render.Blur + MuseoSansEx & FontAwesomeEx) with 4 selectable Visual Styles: Minimal (clean flat, zero blur/glow), Glass (theme-adaptive frosted glass), Neon (accent glow & shimmering gradient borders), and Orb Energy / RGB (animated Quas/Wex/Exort energy borders)",
-			"Redesigned Spell Bar, Combo Bar, and Combo Builder with smooth hover drag handle, auto-revealing slot switcher tray, live Q/W/E orb indicators in Combo Bar header, compact Dynamic view with no empty cells, dynamic Builder height at all scales, spring-animated 2-row drag-and-drop queue, and a drag-to-palette Drop to Remove trash zone",
-			"Added live spell & item cooldown timers with radial border sweeps directly on Combo Bar preview icons, compact world radial countdown rings for Tornado/Cyclone landing, Sun Strike, Chaos Meteor, and EMP, and unified theme styling across Switch Toast, Auto-SS portrait pills, inventory On/Off badges, overhead D/F indicator, and the What's New card",
-			"Fixed Spell Preparation during teleportation: Q/W/E orbs and Invoke do not cancel TP channeling, so both By-Key and Auto spell preparation now run cleanly while teleporting",
+			"Fixed Auto Prepare Spells while invisible: Q/W/E orbs and Invoke do not break invisibility, so Always and Auto (Combat) modes now prepare opening spells freely during Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape, and Invisibility Rune (while Auto-Alacrity, Auto-Interrupt, Auto-Dispel, and other active spell casts remain safely blocked in invis)",
+			"Casting Ghost Walk or an invisibility item no longer holds the 6-second manual Invoke precast pause or clears an active By-Key prepare request",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.1",
+			ru = {
+				"Исправлена авто-подготовка спеллов (Prepare Spells) в невидимости: сферы Q/W/E и Invoke не сбивают инвиз, поэтому режимы Всегда и Авто (в бою) теперь свободно готовят стартовые спеллы во время Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape и руны инвиза (при этом Авто-Алакрити, авто-сбив, диспел и прочие активные касты по-прежнему не ломают невидимость)",
+				"Каст Ghost Walk или предмета инвиза больше не держит 6-секундную паузу авто-прекаста от ручного Invoke и не сбрасывает активный запрос подготовки спеллов по клавише",
+			},
+			en = {
+				"Fixed Auto Prepare Spells while invisible: Q/W/E orbs and Invoke do not break invisibility, so Always and Auto (Combat) modes now prepare opening spells freely during Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape, and Invisibility Rune (while Auto-Alacrity, Auto-Interrupt, Auto-Dispel, and other active spell casts remain safely blocked in invis)",
+				"Casting Ghost Walk or an invisibility item no longer holds the 6-second manual Invoke precast pause or clears an active By-Key prepare request",
+			},
+		},
 		{
 			ver = "v3.2.0",
 			ru = {
@@ -17192,7 +17199,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	if not manual_pre and now < (state.precast_manual_lock_until or 0) then return end
 	if H.queue_len() >= 2 then return end
 	if not manual_pre and not is_tp and (now < state.manual_pause_until or now < (state.orb_manual_pause_until or 0) or now < (state.precast_pause_until or 0)) then return end
-	if not manual_pre and H.is_invis_or_fading(me, now) then
+	if not manual_pre and (state.ghost_cast_at or 0) > 0 and now >= state.ghost_cast_at and (now - state.ghost_cast_at) < 0.35 then
 		return
 	end
 	local auto_tgt = nil
@@ -17206,9 +17213,6 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		H.queue_invoke(me, sid, want_d)
 		if state.invoke_q then
 			state.invoke_q.is_precast = true
-			if not manual_pre then
-				state.invoke_q.abort_on_invis = true
-			end
 		end
 	end
 
@@ -23562,12 +23566,13 @@ function script.OnPrepareUnitOrders(data)
 		elseif is_cast_ord then
 			local ab_name = ab_name_pre
 			local is_tp_ab = (ab_name == "item_tpscroll" or ab_name == "item_travel_boots" or ab_name == "item_travel_boots_2")
+			local is_invis_ab = (ab_name == "invoker_ghost_walk" or ab_name == "item_invis_sword" or ab_name == "item_silver_edge" or ab_name == "item_glimmer_cape" or ab_name == "item_shadow_amulet")
 			local captured_m = Input.IsInputCaptured()
 			local combo_down = (not captured_m) and (ui.combo_key:IsDown() or ui.cursor_key:IsDown())
 			if not combo_down and state.invoke_q and not state.invoke_q.is_auto_ss then
 				state.invoke_q = nil
 			end
-			if not combo_down and not is_tp_ab and ab_name ~= K.ORBS.Q and ab_name ~= K.ORBS.W and ab_name ~= K.ORBS.E and ab_name ~= "invoker_invoke" then
+			if not combo_down and not is_tp_ab and not is_invis_ab and ab_name ~= K.ORBS.Q and ab_name ~= K.ORBS.W and ab_name ~= K.ORBS.E and ab_name ~= "invoker_invoke" then
 				state.precast_req_until = 0
 			end
 			local orb_u = ui.orb_user_delay:Get()
@@ -23587,14 +23592,20 @@ function script.OnPrepareUnitOrders(data)
 			else
 				state.last_cast_at = now
 				if not is_tp_ab then
-					state.manual_pause_until = now + ui.manual_pause:Get()
-					state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_p)
-					state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(2.5, ui.manual_pause:Get() * 1.5))
 					local cp_m = (data.ability and Ability.GetCastPoint(data.ability)) or 0.05
 					state.manual_cast_yield_until = math.max(state.manual_cast_yield_until or 0, now + math.max(0.28, cp_m + 0.24))
+					if is_invis_ab then
+						state.manual_pause_until = math.min(state.manual_pause_until or 0, now + 0.40)
+						state.orb_manual_pause_until = math.min(state.orb_manual_pause_until or 0, now + 0.40)
+						state.precast_pause_until = math.min(state.precast_pause_until or 0, now + 0.40)
+					else
+						state.manual_pause_until = now + ui.manual_pause:Get()
+						state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_p)
+						state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(2.5, ui.manual_pause:Get() * 1.5))
+					end
 				end
 				state.wall_turn = nil
-				if ab_name == "invoker_ghost_walk" or ab_name == "item_invis_sword" or ab_name == "item_silver_edge" or ab_name == "item_glimmer_cape" or ab_name == "item_shadow_amulet" then
+				if is_invis_ab then
 					state.ghost_cast_at = now
 					if state.invoke_q and not state.invoke_q.is_auto_ss then
 						state.invoke_q = nil

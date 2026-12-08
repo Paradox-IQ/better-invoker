@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.0** (`1071274` bytes, SHA-256 `7D89837BC222`)
+Latest Version: **v3.2.1** (`1071251` bytes, SHA-256 `843195A7E757`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,16 +29,12 @@ Latest Version: **v3.2.0** (`1071274` bytes, SHA-256 `7D89837BC222`)
 
 ---
 
-## What's New in v3.2.0 / Что нового в v3.2.0
+## What's New in v3.2.1 / Что нового в v3.2.1
 
 ### Русский
-- Полный визуальный редизайн скрипта под тему Umbrella (Menu.Style + безопасный Render.Blur без артефактов + шрифты MuseoSansEx и иконки FontAwesomeEx) с 4 режимами оформления на выбор: Минимал (строгий плоский без блюра и свечения), Стекло (адаптация под тему меню), Неон (мягкое свечение и градиентные рамки) и Сферы / RGB (переливы энергии Quas/Wex/Exort)
-- Новые плавные панели Spell Bar, Combo Bar и Combo Builder: выезжающая ручка перетаскивания, авто-раскрывающаяся строка слотов при наведении, живые индикаторы активных сфер Q/W/E в шапке, компактный вид Динамики без пустых ячеек, пружинная анимация перетаскивания в 2 ряда и корзина удаления при вытаскивании из очереди
-- Таймеры перезарядки прямо на иконках превью в Combo Bar (для спеллов и предметов с прогресс-рамкой) + новые мировые круговые таймеры приземления Tornado/циклона, Sun Strike, Chaos Meteor и EMP + единый стиль темы для тоста слота, портретов Auto-SS, бейджей Вкл/Выкл, индикатора D/F и окна Что нового
-- Исправлен предварительный каст (Prepare Spells) во время телепортации: Q/W/E и Invoke не сбивают TP, поэтому скрипт теперь корректно готовит стартовые спеллы во время каста TP (как по клавише, так и в авто-режиме)
+- Исправлена авто-подготовка спеллов (Prepare Spells) в невидимости: сферы Q/W/E и Invoke не сбивают инвиз, поэтому режимы Всегда и Авто (в бою) теперь свободно готовят стартовые спеллы во время Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape и руны инвиза (при этом Авто-Алакрити, авто-сбив, диспел и прочие активные касты по-прежнему не ломают невидимость)
+- Каст Ghost Walk или предмета инвиза больше не держит 6-секундную паузу авто-прекаста от ручного Invoke и не сбрасывает активный запрос подготовки спеллов по клавише
 
 ### English
-- Complete visual engine overhaul adapting natively to Umbrella's active theme (Menu.Style + artifact-safe Render.Blur + MuseoSansEx & FontAwesomeEx) with 4 selectable Visual Styles: Minimal (clean flat, zero blur/glow), Glass (theme-adaptive frosted glass), Neon (accent glow & shimmering gradient borders), and Orb Energy / RGB (animated Quas/Wex/Exort energy borders)
-- Redesigned Spell Bar, Combo Bar, and Combo Builder with smooth hover drag handle, auto-revealing slot switcher tray, live Q/W/E orb indicators in Combo Bar header, compact Dynamic view with no empty cells, dynamic Builder height at all scales, spring-animated 2-row drag-and-drop queue, and a drag-to-palette Drop to Remove trash zone
-- Added live spell & item cooldown timers with radial border sweeps directly on Combo Bar preview icons, compact world radial countdown rings for Tornado/Cyclone landing, Sun Strike, Chaos Meteor, and EMP, and unified theme styling across Switch Toast, Auto-SS portrait pills, inventory On/Off badges, overhead D/F indicator, and the What's New card
-- Fixed Spell Preparation during teleportation: Q/W/E orbs and Invoke do not cancel TP channeling, so both By-Key and Auto spell preparation now run cleanly while teleporting
+- Fixed Auto Prepare Spells while invisible: Q/W/E orbs and Invoke do not break invisibility, so Always and Auto (Combat) modes now prepare opening spells freely during Ghost Walk, Shadow Blade, Silver Edge, Glimmer Cape, and Invisibility Rune (while Auto-Alacrity, Auto-Interrupt, Auto-Dispel, and other active spell casts remain safely blocked in invis)
+- Casting Ghost Walk or an invisibility item no longer holds the 6-second manual Invoke precast pause or clears an active By-Key prepare request
