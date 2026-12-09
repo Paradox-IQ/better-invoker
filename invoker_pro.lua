@@ -1820,20 +1820,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.7",
+	VERSION = "v3.2.8",
 	CHANGELOG = {
 		ru = {
-			"Анти-оверкилл Auto Sun Strike: скрипт теперь видит догоняющих союзников с готовым Блинком или прыжком (например, Anti-Mage) и повышенной скоростью бега, а также не тратит глобальный СС по целям на очень низком ХП под активной погоней тиммейтов",
-			"Точность Auto Sun Strike по бегущим и стоячим целям: улучшено упреждение при ровном беге (0.98x времени СС), добавлен якорный контроль отклонения траектории и проверка поворота корпуса от кругового уклонения",
-			"Умные фильтры Auto-SS и настройки по умолчанию: ужесточено окно циклона и требования к контролю против целей с Блинком/БКБ; СС по движению блокируется при готовом эскейпе или БКБ; увеличены пороги ожидания для стабильного бега (2.0с), стояния (1.5с) и пауз на ластхит крипов",
+			"Дальние касты без подхода в упор: EMP, Chaos Meteor (с прокаткой), Deafening Blast (волна 1000+), Meteor Hammer / Starforge (край радиуса) и векторная Ice Wall (с Аганимом) теперь клиппуются к дальней кромке каста и не тянут Инвокера пешком в мили-зону из-за упреждения",
+			"Удержание дистанции во время каста и ожидания: при инвоке дальнего скилла, полете Tornado, ожидании циклона или Метеора перед Бластом комбо больше не бежит к цели на дистанцию тычки и не подходит вплотную из-за Keep Distance в move_step",
+			"Оптимальная дистанция обычной Ice Wall: восстановлена нормальная дистанция сближения под Стенку без лишнего захода в упор (435-505 вместо 345)",
 		},
 		en = {
-			"Smarter Auto Sun Strike Anti-Overkill: now detects chasing allies with ready Blink/gap-closers (e.g. Anti-Mage) or speed advantage and holds global Sun Strike on very low-HP targets actively being chased down",
-			"Auto Sun Strike Trajectory & Lead Accuracy: improved straight-runner lead scaling (0.98x delay), added anchored cumulative direction drift detection and hero turn/facing checks to reject subtle curved juking",
-			"Stricter Auto-SS Escape & Default Filters: tightened Cyclone drop timing and disable thresholds against Blink/BKB targets; moving Auto-SS now respects ready escapes/BKB; increased default walk (2.0s), idle (1.5s), and attack-pause thresholds",
+			"True Max-Range Casting (No Point-Blank Walk-In): EMP, Chaos Meteor (roll reach), Deafening Blast (1000+ wave), Meteor Hammer / Starforge (edge reach), and Quas Scepter Ice Wall vectors now clamp to cast range without dragging Invoker into melee on predicted lead",
+			"Hold Range During Invoke, Tornado Flight & Waits: combo no longer marches into 390-555u auto-attack range while invoking ranged spells, waiting for Tornado impact, or timing Cyclone/Meteor follow-ups",
+			"Fixed Normal Ice Wall Spacing & move_step: restored comfortable Ice Wall approach distance (435-505u instead of 345u point-blank) and aligned move_step keep-distance floor with outer attack range",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.8",
+			ru = {
+				"Дальние касты без подхода в упор: EMP, Chaos Meteor (с прокаткой), Deafening Blast (волна 1000+), Meteor Hammer / Starforge (край радиуса) и векторная Ice Wall (с Аганимом) теперь клиппуются к дальней кромке каста и не тянут Инвокера пешком в мили-зону из-за упреждения",
+				"Удержание дистанции во время каста и ожидания: при инвоке дальнего скилла, полете Tornado, ожидании циклона или Метеора перед Бластом комбо больше не бежит к цели на дистанцию тычки и не подходит вплотную из-за Keep Distance в move_step",
+				"Оптимальная дистанция обычной Ice Wall: восстановлена нормальная дистанция сближения под Стенку без лишнего захода в упор (435-505 вместо 345)",
+			},
+			en = {
+				"True Max-Range Casting (No Point-Blank Walk-In): EMP, Chaos Meteor (roll reach), Deafening Blast (1000+ wave), Meteor Hammer / Starforge (edge reach), and Quas Scepter Ice Wall vectors now clamp to cast range without dragging Invoker into melee on predicted lead",
+				"Hold Range During Invoke, Tornado Flight & Waits: combo no longer marches into 390-555u auto-attack range while invoking ranged spells, waiting for Tornado impact, or timing Cyclone/Meteor follow-ups",
+				"Fixed Normal Ice Wall Spacing & move_step: restored comfortable Ice Wall approach distance (435-505u instead of 345u point-blank) and aligned move_step keep-distance floor with outer attack range",
+			},
+		},
 		{
 			ver = "v3.2.7",
 			ru = {
@@ -8409,6 +8422,31 @@ function H.spell_effective_reach(me, ent, def, id)
 	return r
 end
 
+function H.action_effective_reach(me, id, ent, def)
+	if not id then return 99999 end
+	if id == "sun_strike" or id == "cataclysm" or id == "forge_spirit" or id == "ghost_walk" then
+		return 99999
+	end
+	local a_ent, a_def = ent, def
+	if not a_ent or not a_def then
+		a_ent, a_def = H.get_action_entity(me, id, true)
+	end
+	if not a_def then
+		a_def = K.SPELLS[id] or K.ITEMS[id]
+	end
+	if a_def and (a_def.target == "self" or (a_def.target == "none" and id ~= "shiva" and id ~= "veil" and id ~= "crellas_crozier" and id ~= "jidi_pollen_bag")) then
+		return 99999
+	end
+	if id == "meteor_hammer" or id == "starforge" then
+		local _, edge_r = H.hammer_edge_reach(me, a_ent, a_def, id)
+		return edge_r
+	elseif id == "ice_wall" and H.has_quas_scepter(me) then
+		return H.spell_cast_range(me, a_ent, a_def, id) + 320
+	end
+	local r = H.spell_effective_reach(me, a_ent, a_def, id)
+	return (r and r > 0) and r or 99999
+end
+
 function H.action_delay(me, id, dist)
 	local def = K.SPELLS[id] or K.ITEMS[id]
 	if not def then return 0.05 end
@@ -8521,10 +8559,11 @@ function H.cast_order(me, id, target, pos, aim_vec, allow_pair)
 		elseif id == "deafening_blast" or id == "chaos_meteor" then
 			local mp_m = Entity.GetAbsOrigin(me)
 			local cr_m = H.spell_cast_range(me, ent, def, id)
+			local eff_m = H.spell_effective_reach(me, ent, def, id)
 			local max_cast_m = math.max(300, cr_m - 20)
 			if mp_m and max_cast_m > 0 then
 				local dx_m, dy_m, d_m = H.norm2d(pos.x - mp_m.x, pos.y - mp_m.y)
-				if d_m > max_cast_m and d_m <= max_cast_m + 180 then
+				if d_m > max_cast_m and d_m <= math.max(eff_m + 120, max_cast_m + 240) then
 					local cx_m = mp_m.x + dx_m * max_cast_m
 					local cy_m = mp_m.y + dy_m * max_cast_m
 					cast_pos = Vector(cx_m, cy_m, H.ground_z(cx_m, cy_m, pos.z))
@@ -8533,13 +8572,26 @@ function H.cast_order(me, id, target, pos, aim_vec, allow_pair)
 		elseif id == "meteor_hammer" or id == "starforge" then
 			local mp_h = Entity.GetAbsOrigin(me)
 			local cr_h = H.spell_cast_range(me, ent, def, id)
+			local _, edge_h = H.hammer_edge_reach(me, ent, def, id)
 			local max_cast_h = math.max(200, cr_h - 12)
 			if mp_h and max_cast_h > 0 then
 				local dx_h, dy_h, d_h = H.norm2d(pos.x - mp_h.x, pos.y - mp_h.y)
-				if d_h > max_cast_h and d_h <= max_cast_h + 75 then
+				if d_h > max_cast_h and d_h <= edge_h + 95 then
 					local cx_h = mp_h.x + dx_h * max_cast_h
 					local cy_h = mp_h.y + dy_h * max_cast_h
 					cast_pos = Vector(cx_h, cy_h, H.ground_z(cx_h, cy_h, pos.z))
+				end
+			end
+		elseif id == "emp" then
+			local mp_e = Entity.GetAbsOrigin(me)
+			local cr_e = H.spell_cast_range(me, ent, def, id)
+			local max_cast_e = math.max(500, cr_e - 15)
+			if mp_e and max_cast_e > 0 then
+				local dx_e, dy_e, d_e = H.norm2d(pos.x - mp_e.x, pos.y - mp_e.y)
+				if d_e > max_cast_e and d_e <= cr_e + 550 then
+					local cx_e = mp_e.x + dx_e * max_cast_e
+					local cy_e = mp_e.y + dy_e * max_cast_e
+					cast_pos = Vector(cx_e, cy_e, H.ground_z(cx_e, cy_e, pos.z))
 				end
 			end
 		end
@@ -10133,9 +10185,9 @@ function H.ice_wall_hits_point(me, pt, loose)
 	local pf, pr = H.ice_wall_proj(me, pt)
 	if not pf then return false end
 	if loose then
-		return pf >= 115 and pf <= 265 and pr <= 525
+		return pf >= 115 and pf <= 265 and pr <= 535
 	end
-	return pf >= 130 and pf <= 255 and pr <= 480
+	return pf >= 130 and pf <= 255 and pr <= 495
 end
 
 function H.ice_wall_hits_now(me, aim_pos, loose)
@@ -10149,7 +10201,7 @@ function H.ice_wall_centered_now(me, pt, ax, ay)
 	if not cfx then return false end
 	local pf, pr = H.ice_wall_proj(me, pt, cfx, cfy)
 	if not pf then return false end
-	return pf >= 130 and pf <= 250 and pr <= 475
+	return pf >= 130 and pf <= 250 and pr <= 490
 end
 
 function H.preferred_wall_axis(target, tr, now)
@@ -10354,9 +10406,14 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	local keep_on = ui.hitrun:Get() and ui.keep_distance:Get() > 0
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local keep_r = keep_on and math.min(atk_r - 25, atk_r * (ui.keep_distance:Get() / 100)) or 0
-	local app_start = (kite_on or keep_on) and 465 or 435
+	local moving_fast = target ~= nil and tr ~= nil and (not tr.dormant) and (not tr.invuln)
+		and (tr.cyclone_end or 0) <= now and (tr.disable_end or 0) <= now + 0.15 and (not tr.ice_walled)
+		and (((tr.vx or 0) * (tr.vx or 0) + (tr.vy or 0) * (tr.vy or 0)) >= 22500)
+	local app_start = moving_fast and ((kite_on or keep_on) and 485 or 465) or ((kite_on or keep_on) and 525 or 505)
 	local app_max = mw_lim
-	local app_dist = (kite_on or keep_on) and math.max(350, math.min(415, keep_r)) or 345
+	local app_dist = moving_fast
+		and ((kite_on or keep_on) and math.max(395, math.min(450, keep_r)) or 395)
+		or ((kite_on or keep_on) and math.max(430, math.min(490, keep_r)) or 435)
 
 	if not no_walk and ((wt.mode ~= "turn" and d > app_start) or d > app_max) then
 		wt.mode = "approach"
@@ -10478,7 +10535,7 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	if not prealign then
 		local turn_elapsed = wt.turn_started_at and (now - wt.turn_started_at) or 0
 		local pf_min = (d > 380) and 145 or 125
-		if pf_now and pf_now >= pf_min and pf_now <= 250 and pr_now <= 480 then
+		if pf_now and pf_now >= pf_min and pf_now <= 250 and pr_now <= 495 then
 			if (not NPC.IsTurning(me)) or (dot >= 0.965 and pf_now >= math.max(120, pf_min) and pf_now <= 240) then
 				state.wall_turn = nil
 				return "cast"
@@ -10991,9 +11048,44 @@ function H.aim_for_action(me, id, target, locked_point, now)
 	if not target and locked_point then
 		if id == "chaos_meteor" then
 			local mp = Entity.GetAbsOrigin(me)
+			local m_ent = select(1, H.get_action_entity(me, "chaos_meteor"))
+			local m_cast_r = math.max(700, H.spell_cast_range(me, m_ent, K.SPELLS.chaos_meteor, "chaos_meteor"))
+			local m_max_r = m_cast_r - 20
+			local m_reach = math.max(m_cast_r, H.spell_effective_reach(me, m_ent, K.SPELLS.chaos_meteor, "chaos_meteor"))
 			local nx, ny, d = H.norm2d(locked_point.x - mp.x, locked_point.y - mp.y)
+			local cp_m = locked_point
 			if d > 160 then
-				return Vector(locked_point.x - nx * 135, locked_point.y - ny * 135, locked_point.z), nil
+				cp_m = Vector(locked_point.x - nx * 135, locked_point.y - ny * 135, locked_point.z)
+			end
+			if d <= m_reach + 60 and H.dist2d(mp, cp_m) > m_max_r then
+				local cnx, cny = H.norm2d(cp_m.x - mp.x, cp_m.y - mp.y)
+				local cx_m = mp.x + cnx * m_max_r
+				local cy_m = mp.y + cny * m_max_r
+				cp_m = Vector(cx_m, cy_m, H.ground_z(cx_m, cy_m, cp_m.z))
+			end
+			return cp_m, nil
+		elseif id == "deafening_blast" then
+			local mp = Entity.GetAbsOrigin(me)
+			local b_ent = select(1, H.get_action_entity(me, "deafening_blast"))
+			local b_cast_r = math.max(1000, H.spell_cast_range(me, b_ent, K.SPELLS.deafening_blast, "deafening_blast"))
+			local b_max_r = b_cast_r - 25
+			local b_reach = math.max(b_cast_r, H.spell_effective_reach(me, b_ent, K.SPELLS.deafening_blast, "deafening_blast"))
+			local nx, ny, d = H.norm2d(locked_point.x - mp.x, locked_point.y - mp.y)
+			if d > b_max_r and d <= b_reach + 60 then
+				local cx_b = mp.x + nx * b_max_r
+				local cy_b = mp.y + ny * b_max_r
+				return Vector(cx_b, cy_b, H.ground_z(cx_b, cy_b, locked_point.z)), nil
+			end
+		elseif id == "emp" then
+			local mp = Entity.GetAbsOrigin(me)
+			local emp_ab = NPC.GetAbility(me, "invoker_emp")
+			local emp_r = H.spell_cast_range(me, emp_ab, K.SPELLS.emp, "emp")
+			local mx_e = math.max(500, emp_r - 15)
+			local nx, ny, d = H.norm2d(locked_point.x - mp.x, locked_point.y - mp.y)
+			if d > mx_e and d <= emp_r + 320 then
+				local cx_e = mp.x + nx * mx_e
+				local cy_e = mp.y + ny * mx_e
+				return Vector(cx_e, cy_e, H.ground_z(cx_e, cy_e, locked_point.z)), nil
 			end
 		elseif id == "ice_wall" and H.has_quas_scepter(me) then
 			local mp = Entity.GetAbsOrigin(me)
@@ -11047,7 +11139,18 @@ function H.aim_for_action(me, id, target, locked_point, now)
 			end
 		end
 		local p = H.predict_enemy_pos(target, d, now) or tp
-		return H.cluster_aim(me, target, p, 360), nil
+		p = H.cluster_aim(me, target, p, 360)
+		local emp_ab = NPC.GetAbility(me, "invoker_emp")
+		local emp_r = H.spell_cast_range(me, emp_ab, K.SPELLS.emp, "emp")
+		local mx_e = math.max(500, emp_r - 15)
+		local de_p = H.dist2d(mp, p)
+		if de_p > mx_e and H.dist2d(mp, tp) <= emp_r + 220 then
+			local dx_e, dy_e = H.norm2d(p.x - mp.x, p.y - mp.y)
+			local cx_e = mp.x + dx_e * mx_e
+			local cy_e = mp.y + dy_e * mx_e
+			p = Vector(cx_e, cy_e, H.ground_z(cx_e, cy_e, p.z))
+		end
+		return p, nil
 	elseif id == "sun_strike" then
 		return H.sun_strike_aim(me, target, tr, now), nil
 	elseif id == "chaos_meteor" then
@@ -11167,7 +11270,7 @@ function H.aim_for_action(me, id, target, locked_point, now)
 			local pull_cap = away_run and 0 or (side_run and math.min(max_pull, 75) or max_pull)
 			local pull = math.min(pull_cap, dist - 135)
 			p = Vector(p.x - nx * pull, p.y - ny * pull, p.z)
-			if tdist <= m_reach and H.dist2d(mp, p) > m_max_r then
+			if tdist <= m_reach + 60 and H.dist2d(mp, p) > m_max_r then
 				local mx_p = mp.x + nx * m_max_r
 				local my_p = mp.y + ny * m_max_r
 				p = Vector(mx_p, my_p, H.ground_z(mx_p, my_p, p.z))
@@ -11196,7 +11299,7 @@ function H.aim_for_action(me, id, target, locked_point, now)
 		local b_ent = select(1, H.get_action_entity(me, "deafening_blast"))
 		local b_cast_r = math.max(1000, H.spell_cast_range(me, b_ent, K.SPELLS.deafening_blast, "deafening_blast"))
 		local b_reach = math.max(b_cast_r, H.spell_effective_reach(me, b_ent, K.SPELLS.deafening_blast, "deafening_blast"))
-		if H.dist2d(mp, tp) <= b_reach and H.dist2d(mp, p) > b_cast_r - 25 then
+		if H.dist2d(mp, tp) <= b_reach + 60 and H.dist2d(mp, p) > b_cast_r - 25 then
 			local bx_d, by_d, bd_d = H.norm2d(p.x - mp.x, p.y - mp.y)
 			if bd_d > 1 then
 				local cx_b = mp.x + bx_d * (b_cast_r - 25)
@@ -11309,9 +11412,13 @@ function H.aim_for_action(me, id, target, locked_point, now)
 						local t_max = -b + math.sqrt(math.max(0, b * b - c))
 						local t_use = H.clamp(fwd, 0, t_max)
 						sp = Vector(sp_base.x + nx * t_use, sp_base.y + ny * t_use, sp_base.z)
-					elseif ui.move_style:Get() == 2 and d_tp <= vr + 120 then
+					elseif d_tp <= max_r + 340 then
 						local sx, sy = H.norm2d(sp_base.x - mp.x, sp_base.y - mp.y)
 						sp = Vector(mp.x + sx * max_r, mp.y + sy * max_r, sp_base.z)
+						local vdx, vdy, vdl = H.norm2d(sp_base.x - sp.x, sp_base.y - sp.y)
+						if vdl > 1 then
+							nx, ny = vdx, vdy
+						end
 					else
 						sp = H.copy_vec(sp_base)
 					end
@@ -14307,7 +14414,7 @@ function H.move_step(me, target, now)
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local keep_on = ui.hitrun:Get() and ui.keep_distance:Get() > 0
 	local eff_keep = math.min(atk_r - 25, atk_r * (ui.keep_distance:Get() / 100))
-	local stop_r = keep_on and eff_keep or math.min(atk_r - 35, 560)
+	local stop_r = keep_on and math.min(atk_r - 25, math.max(eff_keep, atk_r - 45)) or math.min(atk_r - 35, 560)
 	local d = H.dist2d(mp, tp)
 	local chase_r = math.max(stop_r + 15, atk_r - 20)
 	if d > chase_r and now - state.last_move_at >= 0.16 then
@@ -15337,6 +15444,63 @@ function H.pick_wait_window_filler(me, target, tr, awaited_id, wait_sec, dist, i
 	return nil, false
 end
 
+function H.try_ranged_hold_or_attack(me, target, spell_id, now)
+	if H.is_ext_move_yielding(now) then return end
+	if not target then
+		H.try_attack_or_move(me, nil, now)
+		return
+	end
+	local ms = ui.move_style:Get()
+	if ms == 1 then
+		H.move_step(me, target, now)
+		return
+	end
+	local mp = Entity.GetAbsOrigin(me)
+	local tr = state.enemies[target]
+	local tp = H.target_pos(target, tr)
+	if not mp or not tp then
+		H.try_attack_or_move(me, target, now)
+		return
+	end
+	local d = H.dist2d(mp, tp)
+	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
+	local kite_on = ui.hitrun:Get() and ui.kiting:Get()
+	local eff_keep = math.min(atk_r - 25, atk_r * (ui.keep_distance:Get() / 100))
+	if ms ~= 2 and kite_on and d < eff_keep - 20 then
+		H.move_step(me, target, now)
+		return
+	end
+	if d <= atk_r + 15 then
+		H.try_attack_or_move(me, target, now)
+		return
+	end
+	local eff_r = spell_id and H.action_effective_reach(me, spell_id) or 99999
+	if eff_r >= 50000 or d <= eff_r - 20 then
+		H.hold_no_stray_attack(me, now)
+		return
+	end
+	if ms == 2 or (tr and tr.dormant and not ui.fog_chase:Get()) then
+		H.hold_no_stray_attack(me, now)
+		return
+	end
+	if now - state.last_move_at >= 0.18 and H.queue_len() < 2 then
+		local stop_r = math.max(120, eff_r - 45)
+		local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
+		local dst = tp
+		if math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01 then
+			dst = H.clamp_traversable(tp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
+		end
+		local safe_dst, blk_dst = H.safe_move_pos(me, mp, dst)
+		if blk_dst or not safe_dst then
+			H.hold_no_stray_attack(me, now)
+			return
+		end
+		NPC.MoveTo(me, safe_dst, false, false, false, false, "ivp_range", false)
+		state.last_move_at = now
+		state.last_move_pos = H.copy_vec(safe_dst)
+	end
+end
+
 function H.tick_combo(me, target, is_cursor, now)
 	if H.is_hero_channelling(me) then
 		if state.pending_cast and (state.pending_cast.id == "meteor_hammer" or state.pending_cast.id == "starforge") then
@@ -15405,7 +15569,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		state.status_key = "ivp_st_invoke"
 		state.status_detail = H.action_display_name(state.invoke_q.spell_id)
 		if not is_cursor and target and not state.wall_turn and H.queue_len() < 2 and now >= (state.manual_pause_until or 0) and not H.is_hero_channelling(me) then
-			H.try_attack_or_move(me, target, now)
+			H.try_ranged_hold_or_attack(me, target, state.invoke_q.spell_id, now)
 		end
 		return true
 	end
@@ -15697,7 +15861,7 @@ function H.tick_combo(me, target, is_cursor, now)
 							else
 								state.status_key = "ivp_st_invoke"
 								state.status_detail = H.action_display_name(cand)
-								H.try_attack_or_move(me, target, now)
+								H.try_ranged_hold_or_attack(me, target, cand, now)
 								return true
 							end
 						else
@@ -15716,7 +15880,7 @@ function H.tick_combo(me, target, is_cursor, now)
 							else
 								state.status_key = "ivp_st_invoke"
 								state.status_detail = H.action_display_name(cand)
-								H.try_attack_or_move(me, target, now)
+								H.try_ranged_hold_or_attack(me, target, cand, now)
 								return true
 							end
 						else
@@ -15729,7 +15893,7 @@ function H.tick_combo(me, target, is_cursor, now)
 						else
 							state.status_key = "ivp_st_invoke"
 							state.status_detail = H.action_display_name(cand)
-							H.try_attack_or_move(me, target, now)
+							H.try_ranged_hold_or_attack(me, target, cand, now)
 							return true
 						end
 					else
@@ -15775,7 +15939,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			state.slot2_swap_cd = now + 2.50
 			state.status_key = "ivp_st_invoke"
 			state.status_detail = H.action_display_name(dyn_swap)
-			H.try_attack_or_move(me, target, now)
+			H.try_ranged_hold_or_attack(me, target, dyn_swap, now)
 			return true
 		end
 		if not action_id then
@@ -15791,7 +15955,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			if waiting_air then
 				state.status_key = "ivp_st_wait_lift"
 				state.status_detail = ""
-				H.try_attack_or_move(me, target, now)
+				H.try_ranged_hold_or_attack(me, target, nil, now)
 				return true
 			end
 			state.status_key = "ivp_st_done"
@@ -15849,7 +16013,7 @@ function H.tick_combo(me, target, is_cursor, now)
 						if H.queue_invoke(me, f_id, false) then
 							state.status_key = "ivp_st_invoke"
 							state.status_detail = H.action_display_name(f_id)
-							H.try_attack_or_move(me, target, now)
+							H.try_ranged_hold_or_attack(me, target, f_id, now)
 							return true
 						end
 					else
@@ -15880,11 +16044,14 @@ function H.tick_combo(me, target, is_cursor, now)
 				end
 				state.status_detail = string.format("%.1f%s", wait_sec, L("ivp_sec_unit"))
 				if is_cursor then return true end
+				local in_air_or_torn = (tr ~= nil and (tr.invuln or tr.out_of_game or (tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now))
+					or (state.tornado_flight ~= nil and state.tornado_flight.target == wait_target and state.tornado_flight.expire_at > now)
+					or (wait_target ~= nil and H.is_tornado_incoming(wait_target, tr_w, now))
 				if action_id == "ice_wall" and not H.has_quas_scepter(me) and aim_pos then
 					H.align_ice_wall(me, target, aim_pos, tr, now, true, 680, not state.wave.dynamic)
 				elseif ui.move_style:Get() == 1 then
 					H.move_step(me, target, now)
-				elseif tr and (tr.invuln or tr.out_of_game or (tr.cyclone_end or 0) > now) then
+				elseif in_air_or_torn then
 					local ms_w = ui.move_style:Get()
 					local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 					local kite_on = ui.hitrun:Get() and ui.kiting:Get()
@@ -15916,17 +16083,9 @@ function H.tick_combo(me, target, is_cursor, now)
 							end
 						end
 						local n_ent, n_def = H.get_action_entity(me, action_id, (not state.wave.dynamic) and (not smart_injected))
-						local n_r = 99999
-						if n_ent and n_def then
-							if action_id == "meteor_hammer" or action_id == "starforge" then
-								local _, edge_n = H.hammer_edge_reach(me, n_ent, n_def, action_id)
-								n_r = edge_n
-							else
-								n_r = H.spell_cast_range(me, n_ent, n_def, action_id)
-							end
-						end
+						local n_r = H.action_effective_reach(me, action_id, n_ent, n_def)
 						local close_r
-						if not ui.hitrun:Get() then
+						if (not ui.hitrun:Get()) or (d_tp > atk_r + 25 and not want_wall_close) then
 							close_r = math.huge
 							if want_wall_close then
 								close_r = math.min(close_r, 480)
@@ -15936,7 +16095,7 @@ function H.tick_combo(me, target, is_cursor, now)
 							end
 						else
 							if want_wall_close then
-								close_r = keep_on and math.max(420, math.min(520, eff_keep)) or 450
+								close_r = keep_on and math.max(430, math.min(520, eff_keep)) or 465
 							elseif keep_on then
 								close_r = math.min(atk_r - 25, math.max(eff_keep, atk_r - 45))
 							else
@@ -15969,7 +16128,7 @@ function H.tick_combo(me, target, is_cursor, now)
 						end
 					end
 				else
-					H.try_attack_or_move(me, target, now)
+					H.try_ranged_hold_or_attack(me, target, action_id, now)
 				end
 				return true
 			end
@@ -16072,24 +16231,36 @@ function H.tick_combo(me, target, is_cursor, now)
 		if not (tr and tr.dormant and not ui.fog_chase:Get()) and not H.is_ext_move_yielding(now) then
 			if now - state.last_move_at >= 0.24 and H.queue_len() < 3 then
 				local atk_r_m = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
-				local keep_m = (ui.hitrun:Get() and ui.keep_distance:Get() > 0) and math.min(atk_r_m - 25, atk_r_m * (ui.keep_distance:Get() / 100)) or math.min(atk_r_m - 35, 560)
-				local stop_d = math.max(60, math.min(cast_range - 35, math.max(keep_m, cast_range - 55)))
-				local move_dst = aim_pos
-				if dist_to_aim > stop_d + 20 then
-					local nx_r, ny_r = H.norm2d(mp.x - aim_pos.x, mp.y - aim_pos.y)
-					if math.abs(nx_r) >= 0.01 or math.abs(ny_r) >= 0.01 then
-						move_dst = H.clamp_traversable(aim_pos, Vector(aim_pos.x + nx_r * stop_d, aim_pos.y + ny_r * stop_d, aim_pos.z))
+				local keep_m = (ui.hitrun:Get() and ui.keep_distance:Get() > 0) and math.min(atk_r_m - 25, math.max(atk_r_m * (ui.keep_distance:Get() / 100), atk_r_m - 45)) or math.min(atk_r_m - 35, 560)
+				local eff_reach_a = H.action_effective_reach(me, action_id, ent, def)
+				local move_anchor = aim_pos
+				if not is_cursor and eff_target and (action_id == "emp" or action_id == "chaos_meteor" or action_id == "deafening_blast" or action_id == "meteor_hammer" or action_id == "starforge" or action_id == "gleipnir" or action_id == "ice_wall") then
+					local tp_a = H.target_pos(eff_target, tr)
+					if tp_a and H.dist2d(mp, aim_pos) > H.dist2d(mp, tp_a) then
+						move_anchor = tp_a
 					end
 				end
-				if not state.last_move_pos or H.dist2d(move_dst, state.last_move_pos) > 40 or now - state.last_move_at >= 0.55 then
-					local safe_r, blk_r = H.safe_move_pos(me, mp, move_dst)
-					if blk_r or not safe_r then
-						H.hold_no_stray_attack(me, now)
-					else
-						NPC.MoveTo(me, safe_r, false, false, false, false, "ivp_range", false)
-						state.last_move_at = now
-						state.last_move_pos = H.copy_vec(safe_r)
+				local dist_anchor = H.dist2d(mp, move_anchor)
+				local stop_ref = (eff_reach_a > 0 and eff_reach_a < 50000) and eff_reach_a or cast_range
+				local stop_d = math.max(60, math.min(stop_ref - 35, math.max(keep_m, stop_ref - 55)))
+				local move_dst = move_anchor
+				if dist_anchor > stop_d + 20 then
+					local nx_r, ny_r = H.norm2d(mp.x - move_anchor.x, mp.y - move_anchor.y)
+					if math.abs(nx_r) >= 0.01 or math.abs(ny_r) >= 0.01 then
+						move_dst = H.clamp_traversable(move_anchor, Vector(move_anchor.x + nx_r * stop_d, move_anchor.y + ny_r * stop_d, move_anchor.z))
 					end
+					if not state.last_move_pos or H.dist2d(move_dst, state.last_move_pos) > 40 or now - state.last_move_at >= 0.55 then
+						local safe_r, blk_r = H.safe_move_pos(me, mp, move_dst)
+						if blk_r or not safe_r then
+							H.hold_no_stray_attack(me, now)
+						else
+							NPC.MoveTo(me, safe_r, false, false, false, false, "ivp_range", false)
+							state.last_move_at = now
+							state.last_move_pos = H.copy_vec(safe_r)
+						end
+					end
+				else
+					H.hold_no_stray_attack(me, now)
 				end
 			end
 		end
@@ -16140,7 +16311,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			state.ss_turn_wait = now
 		end
 		if now - state.ss_turn_wait < 0.16 then
-			H.try_attack_or_move(me, target, now)
+			H.try_ranged_hold_or_attack(me, target, "sun_strike", now)
 			return true
 		end
 	end
@@ -16151,7 +16322,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		and not (tr and ((tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now))
 		and (now - (state.last_combo_cast_at or 0)) < sp_cast.cast_gap
 	then
-		H.try_attack_or_move(me, target, now)
+		H.try_ranged_hold_or_attack(me, target, action_id, now)
 		return true
 	end
 

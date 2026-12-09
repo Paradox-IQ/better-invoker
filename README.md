@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.7** (`1131696` bytes, SHA-256 `21BE9D326A8C`)
+Latest Version: **v3.2.8** (`1140673` bytes, SHA-256 `5DBEEAD08C79`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,14 +29,14 @@ Latest Version: **v3.2.7** (`1131696` bytes, SHA-256 `21BE9D326A8C`)
 
 ---
 
-## What's New in v3.2.7 / Что нового в v3.2.7
+## What's New in v3.2.8 / Что нового в v3.2.8
 
 ### Русский
-- Анти-оверкилл Auto Sun Strike: скрипт теперь видит догоняющих союзников с готовым Блинком или прыжком (например, Anti-Mage) и повышенной скоростью бега, а также не тратит глобальный СС по целям на очень низком ХП под активной погоней тиммейтов
-- Точность Auto Sun Strike по бегущим и стоячим целям: улучшено упреждение при ровном беге (0.98x времени СС), добавлен якорный контроль отклонения траектории и проверка поворота корпуса от кругового уклонения
-- Умные фильтры Auto-SS и настройки по умолчанию: ужесточено окно циклона и требования к контролю против целей с Блинком/БКБ; СС по движению блокируется при готовом эскейпе или БКБ; увеличены пороги ожидания для стабильного бега (2.0с), стояния (1.5с) и пауз на ластхит крипов
+- Дальние касты без подхода в упор: EMP, Chaos Meteor (с прокаткой), Deafening Blast (волна 1000+), Meteor Hammer / Starforge (край радиуса) и векторная Ice Wall (с Аганимом) теперь клиппуются к дальней кромке каста и не тянут Инвокера пешком в мили-зону из-за упреждения
+- Удержание дистанции во время каста и ожидания: при инвоке дальнего скилла, полете Tornado, ожидании циклона или Метеора перед Бластом комбо больше не бежит к цели на дистанцию тычки и не подходит вплотную из-за Keep Distance в move_step
+- Оптимальная дистанция обычной Ice Wall: восстановлена нормальная дистанция сближения под Стенку без лишнего захода в упор (435-505 вместо 345)
 
 ### English
-- Smarter Auto Sun Strike Anti-Overkill: now detects chasing allies with ready Blink/gap-closers (e.g. Anti-Mage) or speed advantage and holds global Sun Strike on very low-HP targets actively being chased down
-- Auto Sun Strike Trajectory & Lead Accuracy: improved straight-runner lead scaling (0.98x delay), added anchored cumulative direction drift detection and hero turn/facing checks to reject subtle curved juking
-- Stricter Auto-SS Escape & Default Filters: tightened Cyclone drop timing and disable thresholds against Blink/BKB targets; moving Auto-SS now respects ready escapes/BKB; increased default walk (2.0s), idle (1.5s), and attack-pause thresholds
+- True Max-Range Casting (No Point-Blank Walk-In): EMP, Chaos Meteor (roll reach), Deafening Blast (1000+ wave), Meteor Hammer / Starforge (edge reach), and Quas Scepter Ice Wall vectors now clamp to cast range without dragging Invoker into melee on predicted lead
+- Hold Range During Invoke, Tornado Flight & Waits: combo no longer marches into 390-555u auto-attack range while invoking ranged spells, waiting for Tornado impact, or timing Cyclone/Meteor follow-ups
+- Fixed Normal Ice Wall Spacing & move_step: restored comfortable Ice Wall approach distance (435-505u instead of 345u point-blank) and aligned move_step keep-distance floor with outer attack range
