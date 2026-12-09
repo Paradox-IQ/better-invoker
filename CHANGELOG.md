@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.6
+
+### Русский
+- Умный прекаст и защита слотов D/F на 10-14 уровнях: прекаст больше не заменяет готовые скиллы на спеллы в КД, в Динамике соблюдается правильный FIFO-порядок (первый спелл в F, второй в D), а при долгом Invoke (10-14 лвл) комбо сначала тратит готовый спелл в F и не уводит оба слота в КД
+- Плавность и Meteor Hammer: удалены дерганые подмены и лишние инвоки из v3.2.5 (в окне ожидания докидываются только уже скрафченные спеллы и не мешают Хаммеру); улучшены края и тайминги каста Meteor Hammer / Starforge в полете Tornado и с дальней границы радиуса
+- Точность Ice Wall, отказ от захода в толпу и синхронность Sun Strike: заужены допуски попадания обычной Стенки (без промахов 1х1 на линии), Динамик без Аганима не бежит в гущу файта за Стенкой раньше дальних спеллов, а кольцо на земле и алерты Sun Strike синхронизированы с реальным фактом и готовностью каста
+
+### English
+- Smart Precast FIFO & Level 10-14 Slot Protection: preparation no longer overwrites ready D/F spells with on-CD abilities, Dynamic uses optimal FIFO ordering (first cast in F, second in D), and slow-Invoke combos cast ready F spells before invoking
+- Snappier Dynamic Flow & Meteor Hammer: removed clunky mid-wait uninvoked swaps from v3.2.5 (wait windows only weave already-invoked D/F spells and never stall Hammer); improved Meteor Hammer / Starforge edge reach and mid-Tornado-flight channeling
+- Lane-Accurate Ice Wall & Synced Sun Strike HUD: tightened Ice Wall hit thresholds for reliable 1v1 laning, non-Scepter Dynamic prefers ranged spells over diving into teamfights for Ice Wall, and Sun Strike world timers & lethal badges now strictly match confirmed casts and Auto-SS readiness
+
 ## v3.2.5
 
 ### Русский

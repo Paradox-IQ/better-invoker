@@ -377,7 +377,7 @@ local localization = qLocalization.new({
 		ivp_precast_key = "Preparation Key",
 		ivp_precast_key_tip = "Prepare opening spells on press/hold. In Dynamic mode, pressing near an enemy hero prepares the ideal spell pair against that target's live escapes, BKB, and dispels.",
 		ivp_precast_d = "First Spell in Slot D",
-		ivp_precast_d_tip = "Place first combo spell into slot D during preparation.",
+		ivp_precast_d_tip = "OFF (Recommended FIFO): keeps first spell in F and second in D so casting first cleanly replaces F on next Invoke. ON forces first spell into slot D in custom slots 1-12.",
 		ivp_cast_crafted = "Use Ready D/F Spells First",
 		ivp_cast_crafted_tip = "In Dynamic mode prefer suitable spells already in D/F.",
 		ivp_cast_crafted_disabled = "Cast Disabled Spells If Already in D/F",
@@ -1128,7 +1128,7 @@ local localization = qLocalization.new({
 		ivp_precast_key = "Клавиша предвар. каста",
 		ivp_precast_key_tip = "Готовит стартовые спеллы при нажатии или удержании. В Динамике при нажатии рядом с врагом подбирает пару именно под его готовые эскейпы, БКБ и диспелы.",
 		ivp_precast_d = "Первый спелл в слот D",
-		ivp_precast_d_tip = "Ставить первый спелл комбо именно в слот D при подготовке.",
+		ivp_precast_d_tip = "Выкл (рекомендуется FIFO): первый спелл ставится в F, второй в D, чтобы после каста первым вытеснялся отработанный слот. Вкл: в слотах 1-12 принудительно ставит первый спелл в D.",
 		ivp_cast_crafted = "Сначала готовые спеллы из D/F",
 		ivp_cast_crafted_tip = "В Динамике сначала тратит подходящие готовые спеллы из D/F.",
 		ivp_cast_crafted_disabled = "Кастовать выкл. спеллы, если уже в D/F",
@@ -1820,20 +1820,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.5",
+	VERSION = "v3.2.6",
 	CHANGELOG = {
 		ru = {
-			"Защита от захода в Chronosphere и Black Hole: комбо, атака, сближение под дистанцию каста и выравнивание Ice Wall больше не заводят Инвокера пешком в купол Войда или ульту Энигмы и обходят край опасной зоны",
-			"Улучшенная логика Динамика и кнопки Top-Bar SS: кнопка SS сверху теперь ждёт падения цели из Tornado/Eul (повторный клик отменяет); добавлена реализация дальности прокатки Chaos Meteor (700+) и волны Deafening Blast (1000+); повышен приоритет добивания Blast по low-HP; убраны рисковые Sun Strike под конец контроля и пустые Tornado в конце 1х1 комбо; в паузе ожидания Blast/циклона докидываются готовые спеллы; добавлена связка Cold Snap + Tornado против уклонений и после ветров",
-			"Фланговый развод Forged Spirits против клива и AoE: при игре против Kunkka, Sven, Timbersaw, Magnus, Battle Fury и др. форжи разводятся по боковым флангам вокруг цели вдали от оси Инвокера и не сбиваются командой атаки",
+			"Умный прекаст и защита слотов D/F на 10-14 уровнях: прекаст больше не заменяет готовые скиллы на спеллы в КД, в Динамике соблюдается правильный FIFO-порядок (первый спелл в F, второй в D), а при долгом Invoke (10-14 лвл) комбо сначала тратит готовый спелл в F и не уводит оба слота в КД",
+			"Плавность и Meteor Hammer: удалены дерганые подмены и лишние инвоки из v3.2.5 (в окне ожидания докидываются только уже скрафченные спеллы и не мешают Хаммеру); улучшены края и тайминги каста Meteor Hammer / Starforge в полете Tornado и с дальней границы радиуса",
+			"Точность Ice Wall, отказ от захода в толпу и синхронность Sun Strike: заужены допуски попадания обычной Стенки (без промахов 1х1 на линии), Динамик без Аганима не бежит в гущу файта за Стенкой раньше дальних спеллов, а кольцо на земле и алерты Sun Strike синхронизированы с реальным фактом и готовностью каста",
 		},
 		en = {
-			"Chronosphere & Black Hole walk-in protection: combo movement, attack-chasing, cast-range approach, and Ice Wall alignment no longer walk Invoker into Void Chrono or enemy Black Hole",
-			"Dynamic Combo & Top-Bar SS overhaul: Top-Bar SS clicks wait cleanly for Tornado/Eul drop timers (click again to cancel); long-range Chaos Meteor (700 + roll) and Deafening Blast (1000+ wave) fire without forced walking; Blast prioritizes lethal low-HP kills; removed risky late-control Sun Strikes and pointless end-of-combo Tornadoes; wait windows weave ready fillers; added Cold Snap <-> Tornado sequencing",
-			"Anti-cleave Forged Spirit flanking: against Kunkka, Sven, Timbersaw, Magnus, Battle Fury, and similar cleave/AoE threats, Forged Spirits spread to side flanks away from Invoker's axis without being cancelled by attack orders",
+			"Smart Precast FIFO & Level 10-14 Slot Protection: preparation no longer overwrites ready D/F spells with on-CD abilities, Dynamic uses optimal FIFO ordering (first cast in F, second in D), and slow-Invoke combos cast ready F spells before invoking",
+			"Snappier Dynamic Flow & Meteor Hammer: removed clunky mid-wait uninvoked swaps from v3.2.5 (wait windows only weave already-invoked D/F spells and never stall Hammer); improved Meteor Hammer / Starforge edge reach and mid-Tornado-flight channeling",
+			"Lane-Accurate Ice Wall & Synced Sun Strike HUD: tightened Ice Wall hit thresholds for reliable 1v1 laning, non-Scepter Dynamic prefers ranged spells over diving into teamfights for Ice Wall, and Sun Strike world timers & lethal badges now strictly match confirmed casts and Auto-SS readiness",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.6",
+			ru = {
+				"Умный прекаст и защита слотов D/F на 10-14 уровнях: прекаст больше не заменяет готовые скиллы на спеллы в КД, в Динамике соблюдается правильный FIFO-порядок (первый спелл в F, второй в D), а при долгом Invoke (10-14 лвл) комбо сначала тратит готовый спелл в F и не уводит оба слота в КД",
+				"Плавность и Meteor Hammer: удалены дерганые подмены и лишние инвоки из v3.2.5 (в окне ожидания докидываются только уже скрафченные спеллы и не мешают Хаммеру); улучшены края и тайминги каста Meteor Hammer / Starforge в полете Tornado и с дальней границы радиуса",
+				"Точность Ice Wall, отказ от захода в толпу и синхронность Sun Strike: заужены допуски попадания обычной Стенки (без промахов 1х1 на линии), Динамик без Аганима не бежит в гущу файта за Стенкой раньше дальних спеллов, а кольцо на земле и алерты Sun Strike синхронизированы с реальным фактом и готовностью каста",
+			},
+			en = {
+				"Smart Precast FIFO & Level 10-14 Slot Protection: preparation no longer overwrites ready D/F spells with on-CD abilities, Dynamic uses optimal FIFO ordering (first cast in F, second in D), and slow-Invoke combos cast ready F spells before invoking",
+				"Snappier Dynamic Flow & Meteor Hammer: removed clunky mid-wait uninvoked swaps from v3.2.5 (wait windows only weave already-invoked D/F spells and never stall Hammer); improved Meteor Hammer / Starforge edge reach and mid-Tornado-flight channeling",
+				"Lane-Accurate Ice Wall & Synced Sun Strike HUD: tightened Ice Wall hit thresholds for reliable 1v1 laning, non-Scepter Dynamic prefers ranged spells over diving into teamfights for Ice Wall, and Sun Strike world timers & lethal badges now strictly match confirmed casts and Auto-SS readiness",
+			},
+		},
 		{
 			ver = "v3.2.5",
 			ru = {
@@ -3775,7 +3788,7 @@ do
 	ui.precast_key:ToolTip("ivp_precast_key_tip")
 	ui.precast_key:Properties(L("ivp_bind_precast_name"))
 
-	ui.precast_d = g_hero:Switch("ivp_precast_d", true, "\u{f12e}")
+	ui.precast_d = g_hero:Switch("ivp_precast_d", false, "\u{f12e}")
 	ui.precast_d:ToolTip("ivp_precast_d_tip")
 	ui.cast_crafted = g_hero:Switch("ivp_cast_crafted", true, "\u{f0e7}")
 	ui.cast_crafted:ToolTip("ivp_cast_crafted_tip")
@@ -5105,7 +5118,7 @@ do
 		{ k = "fh", w = "fog_chase", t = "b", def = false },
 		{ k = "cf", w = "cursor_follow", t = "b", def = false },
 		{ k = "pm", w = "precast_mode", t = "i", min = 0, max = 4, def = 1 },
-		{ k = "pd", w = "precast_d", t = "b", def = true },
+		{ k = "pd", w = "precast_d", t = "b", def = false },
 		{ k = "cc", w = "cast_crafted", t = "b", def = true },
 		{ k = "cd", w = "cast_crafted_disabled", t = "b", def = false },
 		{ k = "cy", w = "continue_dynamic", t = "b", def = true },
@@ -5333,7 +5346,7 @@ K.BUILTIN_FULL_PROFILES = {
 			smart_dyn_ss = true,
 			cursor_follow = false,
 			precast_mode = 1,
-			precast_d = true,
+			precast_d = false,
 			cast_crafted = true,
 			cast_guard = true,
 			cast_guard_aoe = true,
@@ -8504,6 +8517,18 @@ function H.cast_order(me, id, target, pos, aim_vec, allow_pair)
 					cast_pos = Vector(cx_m, cy_m, H.ground_z(cx_m, cy_m, pos.z))
 				end
 			end
+		elseif id == "meteor_hammer" or id == "starforge" then
+			local mp_h = Entity.GetAbsOrigin(me)
+			local cr_h = H.spell_cast_range(me, ent, def, id)
+			local max_cast_h = math.max(200, cr_h - 12)
+			if mp_h and max_cast_h > 0 then
+				local dx_h, dy_h, d_h = H.norm2d(pos.x - mp_h.x, pos.y - mp_h.y)
+				if d_h > max_cast_h and d_h <= max_cast_h + 75 then
+					local cx_h = mp_h.x + dx_h * max_cast_h
+					local cy_h = mp_h.y + dy_h * max_cast_h
+					cast_pos = Vector(cx_h, cy_h, H.ground_z(cx_h, cy_h, pos.z))
+				end
+			end
 		end
 		Ability.CastPosition(ent, cast_pos, false, false, false, "ivp_cast", false)
 		if id == "blood_grenade" and target then
@@ -9763,8 +9788,17 @@ function H.update_enemies(me, now)
 	if state.active_meteor and now >= (state.active_meteor.end_at or 0) then
 		state.active_meteor = nil
 	end
-	if state.active_ss and now >= (state.active_ss.end_at or 0) then
-		state.active_ss = nil
+	if state.active_ss then
+		if state.active_ss.confirmed == false then
+			local ss_ab_c = me and NPC.GetAbility(me, "invoker_sun_strike") or nil
+			if ss_ab_c and Ability.GetCooldown(ss_ab_c) > (state.active_ss.cd_before or 0) + 0.05 then
+				state.active_ss.confirmed = true
+			elseif now >= (state.active_ss.confirm_by or 0) then
+				state.active_ss = nil
+			end
+		elseif now >= (state.active_ss.end_at or 0) then
+			state.active_ss = nil
+		end
 	end
 	if state.active_blast and now >= (state.active_blast.end_at or 0) then
 		state.active_blast = nil
@@ -10070,9 +10104,9 @@ function H.ice_wall_hits_point(me, pt, loose)
 	local pf, pr = H.ice_wall_proj(me, pt)
 	if not pf then return false end
 	if loose then
-		return pf >= 95 and pf <= 265 and pr <= 610
+		return pf >= 115 and pf <= 265 and pr <= 525
 	end
-	return pf >= 105 and pf <= 250 and pr <= 585
+	return pf >= 130 and pf <= 255 and pr <= 480
 end
 
 function H.ice_wall_hits_now(me, aim_pos, loose)
@@ -10086,7 +10120,7 @@ function H.ice_wall_centered_now(me, pt, ax, ay)
 	if not cfx then return false end
 	local pf, pr = H.ice_wall_proj(me, pt, cfx, cfy)
 	if not pf then return false end
-	return pf >= 110 and pf <= 245 and pr <= 580
+	return pf >= 130 and pf <= 250 and pr <= 475
 end
 
 function H.preferred_wall_axis(target, tr, now)
@@ -10173,10 +10207,10 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now)
 			end
 		end
 	end
-	if d <= 240 and not runway_fx then
+	if d <= 215 and not runway_fx then
 		return ux, uy, 0
 	end
-	local max_d = 615
+	local max_d = 540
 	if d > max_d then return nil, nil, 0 end
 	local c = H.clamp(200 / d, -0.98, 0.98)
 	local s = math.sqrt(math.max(0, 1 - c * c))
@@ -10291,9 +10325,9 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	local keep_on = ui.hitrun:Get() and ui.keep_distance:Get() > 0
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local keep_r = keep_on and math.min(atk_r - 25, atk_r * (ui.keep_distance:Get() / 100)) or 0
-	local app_start = (kite_on or keep_on) and 595 or 555
+	local app_start = (kite_on or keep_on) and 465 or 435
 	local app_max = mw_lim
-	local app_dist = (kite_on or keep_on) and math.max(430, math.min(550, keep_r)) or 450
+	local app_dist = (kite_on or keep_on) and math.max(350, math.min(415, keep_r)) or 345
 
 	if not no_walk and ((wt.mode ~= "turn" and d > app_start) or d > app_max) then
 		wt.mode = "approach"
@@ -10414,8 +10448,8 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	local pf_now, pr_now = H.ice_wall_proj(me, pt_cast)
 	if not prealign then
 		local turn_elapsed = wt.turn_started_at and (now - wt.turn_started_at) or 0
-		local pf_min = (d > 460) and 140 or 108
-		if pf_now and pf_now >= pf_min and pf_now <= 248 and pr_now <= 580 then
+		local pf_min = (d > 380) and 145 or 125
+		if pf_now and pf_now >= pf_min and pf_now <= 250 and pr_now <= 480 then
 			if (not NPC.IsTurning(me)) or (dot >= 0.965 and pf_now >= math.max(120, pf_min) and pf_now <= 240) then
 				state.wall_turn = nil
 				return "cast"
@@ -11529,9 +11563,9 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 		if id == "forge_spirit" or id == "alacrity" or (K.ITEMS[id] and K.ITEMS[id].target == "none" and id ~= "meteor_hammer" and id ~= "starforge" and id ~= "shiva") then
 			return 0
 		end
-		local mh_pre = (id == "meteor_hammer" or id == "starforge") and (lift_dur >= 1.15) and (lift_dur < H.hammer_total_delay(me, id) + 0.15) and (flight_rem <= 0.35) and not (tr and tr.ready_bkb_immune)
+		local mh_pre = (id == "meteor_hammer" or id == "starforge") and (lift_dur >= 1.15) and ((flight_rem + lift_dur) <= H.hammer_total_delay(me, id) + 0.25) and (flight_rem <= 0.90) and not (tr and tr.ready_bkb_immune)
 		local t_now_pos = H.target_pos(target, tr)
-		local torn_on_track = t_now_pos and tf_pos and H.dist2d(t_now_pos, tf_pos) <= 120
+		local torn_on_track = t_now_pos and tf_pos and H.dist2d(t_now_pos, tf_pos) <= 165
 		local ss_pre = ((id == "sun_strike" or id == "cataclysm") and lift_dur < 1.65 and flight_rem <= 0.08 and torn_on_track)
 		local emp_pre = (id == "emp") and (flight_rem <= 0.45) and torn_on_track
 		if ss_pre or mh_pre or emp_pre then
@@ -12011,6 +12045,20 @@ function H.should_cast_tornado(me, target, dist, tr, now, crafted_force)
 					end
 				end
 			end
+			if not has_followup and ui.items_enable:Get() then
+				for _, hid_f in ipairs({ "starforge", "meteor_hammer" }) do
+					if H.is_hud_item_enabled(hid_f, "off") then
+						local ok_hf, ent_hf, def_hf = H.can_cast_action(me, hid_f, false)
+						if ok_hf and ent_hf then
+							local _, edge_hf = H.hammer_edge_reach(me, ent_hf, def_hf, hid_f)
+							if dist <= edge_hf + 220 then
+								has_followup = true
+								break
+							end
+						end
+					end
+				end
+			end
 			if not has_followup then
 				return false
 			end
@@ -12020,7 +12068,7 @@ function H.should_cast_tornado(me, target, dist, tr, now, crafted_force)
 		if crafted_force then H.log("crafted tornado skip: meteor") end
 		return false
 	end
-	if state.active_ss and now < state.active_ss.end_at and (state.active_ss.target == target or H.dist2d(tp, state.active_ss.pos) <= 650) then
+	if state.active_ss and state.active_ss.confirmed ~= false and now < state.active_ss.end_at and (state.active_ss.target == target or H.dist2d(tp, state.active_ss.pos) <= 650) then
 		if crafted_force then H.log("crafted tornado skip: ss") end
 		return false
 	end
@@ -12125,7 +12173,7 @@ function H.should_cast_slot_tornado(me, target, dist, tr, now, prev_action, wave
 		H.log("slot tornado skip: active meteor in wave")
 		return false
 	end
-	if state.active_ss and (state.active_ss.cast_at or 0) >= ws and now < state.active_ss.end_at and (state.active_ss.target == target or H.dist2d(tp, state.active_ss.pos) <= 650) then
+	if state.active_ss and state.active_ss.confirmed ~= false and (state.active_ss.cast_at or 0) >= ws and now < state.active_ss.end_at and (state.active_ss.target == target or H.dist2d(tp, state.active_ss.pos) <= 650) then
 		H.log("slot tornado skip: active ss in wave")
 		return false
 	end
@@ -12618,7 +12666,8 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 	end
 	if sid == "ice_wall" and not H.has_quas_scepter(me) then
 		local has_ranged = H.dyn_spell_can_use(me, "tornado") or H.dyn_spell_can_use(me, "cold_snap") or H.dyn_spell_can_use(me, "emp") or H.dyn_spell_can_use(me, "chaos_meteor") or H.dyn_spell_can_use(me, "deafening_blast")
-		eff_r = has_ranged and 565 or 660
+		eff_r = has_ranged and 430 or 540
+		if slack == 60 then slack = 25 end
 	end
 	if dist <= eff_r + slack then
 		return true
@@ -12635,7 +12684,7 @@ function H.hammer_edge_reach(me, ent, def, id)
 		aoe_b = math.max(0, NPC.GetModifierProperty(me, Enum.ModifierFunction.MODIFIER_PROPERTY_AOE_BONUS_CONSTANT) or 0)
 	end
 	rad = rad + aoe_b
-	local safe_rad = math.max(0, rad - 75)
+	local safe_rad = math.max(0, rad - 45)
 	return r, math.max(r, r - 12 + safe_rad), rad
 end
 
@@ -12647,7 +12696,7 @@ function H.hammer_edge_aim(me, id, target_pos)
 	local r, edge_r = H.hammer_edge_reach(me, ent, def, id)
 	local max_cast = math.max(200, r - 12)
 	local dx, dy, dist = H.norm2d(target_pos.x - mp.x, target_pos.y - mp.y)
-	if dist <= max_cast or dist > edge_r + 60 then
+	if dist <= max_cast or dist > edge_r + 85 then
 		return target_pos
 	end
 	local cx = mp.x + dx * max_cast
@@ -12658,8 +12707,9 @@ end
 function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, hard_rem, cc_rem)
 	local confirmed_air = (tr ~= nil and ((tr.cyclone_end or 0) > now or ((tr.landing_end or 0) > now and (tr.invuln or tr.out_of_game)))) or false
 	local me_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
-	local threats = H.count_free_threats_near(me, target, 720)
-	if me_hp_pct < 0.25 or threats > (me_hp_pct >= 0.35 and 2 or 1) then
+	local me_bkb = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+	local threats = H.count_free_threats_near(me, target, 540)
+	if not me_bkb and (me_hp_pct < 0.25 or threats > (me_hp_pct >= 0.35 and 2 or 1)) then
 		return false
 	end
 	local invuln = tr and tr.invuln or false
@@ -12671,10 +12721,10 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 	local flight_rem = (state.tornado_flight and state.tornado_flight.target == target and state.tornado_flight.hit_at > now) and (state.tornado_flight.hit_at - now) or nil
 	local lift_dur = H.tornado_lift_duration(me, target)
 	local tgt_esc = tr ~= nil and (tr.ready_escape or tr.ready_bkb_immune or tr.ready_dispel)
-	local pre_torn_ok = (not confirmed_air) and flight_rem ~= nil and flight_rem <= 0.35 and (lift_dur >= 1.15) and (lift_dur < mh_d + 0.15) and not (tr and tr.ready_bkb_immune)
+	local pre_torn_ok = (not confirmed_air) and flight_rem ~= nil and flight_rem <= 0.90 and (lift_dur >= 1.15) and ((flight_rem + lift_dur) <= mh_d + 0.25) and not (tr and tr.ready_bkb_immune)
 	if confirmed_air or pre_torn_ok then
 		if not ui.mhammer_control_only:Get() then return true end
-		local air_slack = tgt_esc and 0.35 or 1.15
+		local air_slack = (tr and tr.ready_bkb_immune) and 0.55 or (tgt_esc and 0.85 or 1.25)
 		return (air_rem - walk_t) >= (mh_d - air_slack) and air_rem <= mh_d + 1.25
 	elseif not flight_rem then
 		if not ui.mhammer_control_only:Get() then
@@ -13283,7 +13333,7 @@ function H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_
 		is_tanky = is_tanky,
 		save_mana_for_meteor = my_mana < 420 and meteor_ready and meteor_just and dmg_meteor >= dmg_emp * 1.35,
 		save_mana_for_ss = my_mana < 360 and ss_lethal_ready,
-		wall_max_d = (not has_ranged_dyn) and 700 or (kite_on and 605 or (is_melee_threat and 520 or 590)),
+		wall_max_d = H.has_quas_scepter(me) and 700 or ((not has_ranged_dyn) and 540 or (near_count >= 2 and 350 or (kite_on and 450 or 425))),
 		target_silenced = visible and NPC.IsSilenced(target) == true or false,
 		target_muted = visible and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_MUTED) == true or false,
 	}
@@ -13385,6 +13435,8 @@ function H.slot2_spell_justified_now(me, target, tr, sid, dist, now, ctx, cyclon
 		return cata_free_ok == true
 	elseif sid == "sun_strike" then
 		return ss_free_ok == true
+	elseif sid == "cold_snap" then
+		return (not tr.cold_snapped) and (not tr.immune) and (not tr.lotus)
 	end
 	return false
 end
@@ -13448,15 +13500,17 @@ function H.apply_slot2_protection(me, target, tr, chosen_id, info, now)
 	end
 
 	if chosen_id and K.SPELLS[chosen_id] and not H.is_invoked(me, K.SPELLS[chosen_id].ability) then
-		if f_sid and H.is_slot2_high_value(f_sid)
+		if f_sid and (H.is_slot2_high_value(f_sid) or f_sid == "cold_snap")
 			and H.can_dyn_spell(me, f_sid, target, tr, false, dist)
 			and not H.dyn_mana_skip_filler(me, f_sid, ctx, lv)
 		then
 			local is_f_delayed_raw = (f_sid == "sun_strike" or f_sid == "cataclysm" or f_sid == "emp")
 			local orb_sum_p = (lv.Q or 0) + (lv.W or 0) + (lv.E or 0)
+			local slow_inv_p = (info.est_inv_cd or 2.0) > 2.0
 			local allow_f_override = (chosen_id == nil or chosen_id == "forge_spirit" or chosen_id == "alacrity")
 				or (chosen_id == "tornado" and (not is_f_delayed_raw or ctrl_rem >= 1.40))
 				or (chosen_id == "emp" and (lv.E or 0) >= (lv.W or 0) and orb_sum_p < 16)
+				or (slow_inv_p and not info.blast_ks and not (tr.channel_tp or tr.channel_spell) and chosen_id ~= "tornado")
 			if allow_f_override and H.slot2_spell_justified_now(me, target, tr, f_sid, dist, now, ctx, cyclone_rem, ctrl_rem, target_hp, overkill_low, ss_free_ok, cata_free_ok, lv) then
 				return f_sid, nil
 			end
@@ -13550,6 +13604,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		and ctx and (ctx.dmg_blast or 0) > 0 and ctx.target_eff_hp > 0 and ctx.target_eff_hp <= ctx.dmg_blast * 0.95
 		and H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist)
 	then
+		if dyn_info then
+			dyn_info.blast_ks = true
+		end
 		return "deafening_blast", false
 	end
 	if atk_finish_2 then
@@ -13601,6 +13658,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		dyn_info.ctx = ctx
 		dyn_info.dist = dist
 		dyn_info.inv_cd = inv_cd
+		dyn_info.est_inv_cd = est_inv_cd
 		dyn_info.air_rem = air_rem
 		dyn_info.ctrl_rem = ctrl_rem
 		dyn_info.cyclone_rem = cyclone_rem
@@ -13623,8 +13681,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	end
 
 	local me_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
+	local me_bkb_dyn = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
 	local has_ready_hammer = false
-	if not is_cursor and target and ui.items_enable:Get() and me_hp_pct >= 0.25 and H.count_free_threats_near(me, target, 720) <= 2 then
+	if not is_cursor and target and ui.items_enable:Get() and (me_bkb_dyn or (me_hp_pct >= 0.25 and H.count_free_threats_near(me, target, 540) <= 2)) then
 		for _, hid in ipairs({ "starforge", "meteor_hammer" }) do
 			if H.is_hud_item_enabled(hid, "off") then
 				local ok_h, ent_h, def_h = H.can_cast_action(me, hid, false)
@@ -13639,7 +13698,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		end
 	end
 	if not is_cursor and target and not state.combo_did_cast and air_rem <= 0.05 and not invuln and not oog and has_ready_hammer
-		and not (tr and (tr.ready_escape or tr.ready_bkb_immune or tr.ready_dispel))
+		and not (tr and tr.ready_bkb_immune)
 		and H.can_dyn_spell(me, "tornado", target, tr, false, dist)
 		and H.should_cast_tornado(me, target, dist, tr, now)
 	then
@@ -13656,15 +13715,13 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		end
 		local cs_ent_d = select(1, H.get_action_entity(me, "cold_snap"))
 		local cs_r_d = H.spell_cast_range(me, cs_ent_d, K.SPELLS.cold_snap, "cold_snap")
-		local _, v_side_d, spd_d = H.meteor_target_motion(me, target, tr)
-		dodging_torn = not state.combo_did_cast and not recent_cs_now and not tr.ice_walled and not tr.immune and not tr.lotus
+		local _, _, spd_d = H.meteor_target_motion(me, target, tr)
+		dodging_torn = not has_ready_hammer and not state.combo_did_cast and not recent_cs_now and not tr.ice_walled and not tr.immune and not tr.lotus
 			and ctrl_rem <= 0.15 and not (tr.channel_tp or tr.channel_spell)
-			and dist >= 380 and dist <= cs_r_d
-			and ((v_side_d >= 160) or (now < (tr.zigzag_until or 0) and spd_d >= 120) or (spd_d >= 220 and Entity.IsNPC(target) and NPC.IsTurning(target)))
-		local torn_inv = H.is_invoked(me, K.SPELLS.tornado.ability)
-		local can_follow_torn = (H.is_invoked(me, K.SPELLS.cold_snap.ability) and (torn_inv or (inv_cd <= 0.05 and est_inv_cd <= 1.25)))
-			or (state.f_name ~= K.SPELLS.tornado.ability and (torn_inv or (inv_cd <= 0.05 and est_inv_cd <= 1.00)))
-		if dodging_torn and can_follow_torn and H.can_dyn_spell(me, "cold_snap", target, tr, false, dist)
+			and dist >= 520 and dist <= cs_r_d
+			and now < (tr.zigzag_until or 0) and spd_d >= 180
+		if dodging_torn and H.is_invoked(me, K.SPELLS.cold_snap.ability) and H.is_invoked(me, K.SPELLS.tornado.ability)
+			and H.can_dyn_spell(me, "cold_snap", target, tr, false, dist)
 			and H.can_dyn_spell(me, "tornado", target, tr, false, dist)
 			and H.should_cast_tornado(me, target, dist, tr, now)
 		then
@@ -13908,7 +13965,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				or ((not ctx.target_muted) and tr and tr.ready_item_mobility)
 			))
 		)
-		local ctrl_seq = { "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "ice_wall", "deafening_blast", "emp", "forge_spirit", "alacrity" }
+		local ctrl_seq = (H.has_quas_scepter(me) or dist <= 370)
+			and { "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "ice_wall", "deafening_blast", "emp", "forge_spirit", "alacrity" }
+			or { "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "emp", "ice_wall", "forge_spirit", "alacrity" }
 		for _, sid in ipairs(ctrl_seq) do
 			if H.can_dyn_spell(me, sid, target, tr, false, dist) and not H.dyn_mana_skip_filler(me, sid, ctx, lv) then
 				if curse_hold and (sid == "cataclysm" or sid == "sun_strike") then
@@ -13983,11 +14042,23 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	elseif ctx and ctx.is_melee_threat and dist <= 360 and hard_rem < 0.35 then
 		free_seq = { "tornado", "deafening_blast", "cold_snap", "chaos_meteor", "emp", "ice_wall", "alacrity", "forge_spirit", "cataclysm", "sun_strike" }
 	elseif ctx and ctx.ready_bkb_immune and dist <= 920 and hard_rem < 0.35 then
-		free_seq = { "cold_snap", "ice_wall", "emp", "deafening_blast", "tornado", "chaos_meteor", "sun_strike", "forge_spirit", "alacrity" }
+		if H.has_quas_scepter(me) or dist <= 370 then
+			free_seq = { "cold_snap", "ice_wall", "emp", "deafening_blast", "tornado", "chaos_meteor", "sun_strike", "forge_spirit", "alacrity" }
+		else
+			free_seq = { "cold_snap", "emp", "deafening_blast", "tornado", "chaos_meteor", "ice_wall", "sun_strike", "forge_spirit", "alacrity" }
+		end
 	elseif ctx and ctx.ready_mobility and dist <= 920 then
-		free_seq = { "cold_snap", "ice_wall", "deafening_blast", "sun_strike", "chaos_meteor", "emp", "tornado", "alacrity", "forge_spirit" }
+		if H.has_quas_scepter(me) or dist <= 370 then
+			free_seq = { "cold_snap", "ice_wall", "deafening_blast", "sun_strike", "chaos_meteor", "emp", "tornado", "alacrity", "forge_spirit" }
+		else
+			free_seq = { "cold_snap", "deafening_blast", "sun_strike", "chaos_meteor", "emp", "tornado", "ice_wall", "alacrity", "forge_spirit" }
+		end
 	elseif ctx and ctx.ready_dispel and dist <= 920 then
-		free_seq = { "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "sun_strike", "emp", "tornado", "alacrity", "forge_spirit" }
+		if H.has_quas_scepter(me) or dist <= 370 then
+			free_seq = { "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "sun_strike", "emp", "tornado", "alacrity", "forge_spirit" }
+		else
+			free_seq = { "cold_snap", "chaos_meteor", "deafening_blast", "sun_strike", "emp", "tornado", "ice_wall", "alacrity", "forge_spirit" }
+		end
 	elseif ctx and (ctx.is_tanky or ctx.mana_heavy) then
 		if dist > 460 or not state.combo_did_cast then
 			if lv.E >= lv.W and lv.E >= 3 and slow_invoke then
@@ -15176,7 +15247,10 @@ function H.try_blink_engage(me, target, tr, action_id, cast_range, dist_to_aim, 
 end
 
 function H.pick_wait_window_filler(me, target, tr, awaited_id, wait_sec, dist, is_dynamic, now)
-	if not target or not tr or tr.dormant or wait_sec < 0.36 or NPC.IsSilenced(me) or H.queue_len() >= 3 then
+	if not target or not tr or tr.dormant or wait_sec < 0.52 or NPC.IsSilenced(me) or H.queue_len() >= 3 then
+		return nil, false
+	end
+	if awaited_id == "meteor_hammer" or awaited_id == "starforge" or awaited_id == "fallen_sky" then
 		return nil, false
 	end
 	local lv = state.orb_lv or H.orb_levels(me)
@@ -15187,69 +15261,45 @@ function H.pick_wait_window_filler(me, target, tr, awaited_id, wait_sec, dist, i
 	local tp = H.target_pos(target, tr)
 
 	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
-	local inv_cd = inv_ab and Ability.GetCooldown(inv_ab) or 99
 	local inv_cost = (inv_ab and Ability.GetManaCost(inv_ab)) or 0
-	local orb_sum = (lv.Q or 0) + (lv.W or 0) + (lv.E or 0)
-	local raw_inv_len = (inv_ab and Ability.GetCooldownLength and Ability.GetCooldownLength(inv_ab)) or 0
-	local est_inv_cd = (raw_inv_len > 0.1) and raw_inv_len or math.max(0.7, 7.0 - 0.3 * orb_sum)
-
 	local await_def = awaited_id and K.SPELLS[awaited_id] or nil
 	local await_ent = awaited_id and select(1, H.get_action_entity(me, awaited_id, true)) or nil
 	local need_await_inv = await_def ~= nil and not H.is_invoked(me, await_def.ability)
-	local await_in_f = await_def ~= nil and state.f_name == await_def.ability
 	local await_mana = ((await_ent and Ability.GetManaCost(await_ent)) or 0) + (need_await_inv and inv_cost or 0)
 
 	local order = { "emp", "ice_wall", "cold_snap", "forge_spirit", "alacrity" }
 	for _, fid in ipairs(order) do
 		if fid ~= awaited_id and H.dyn_spell_can_use(me, fid) then
 			local ok_f, ent_f, def_f = H.can_cast_action(me, fid, true)
-			if ok_f and ent_f and def_f then
-				local f_inv = H.is_invoked(me, def_f.ability)
-				local allow_f = true
-				if not is_dynamic and not f_inv then
-					allow_f = false
-				elseif not f_inv then
-					if inv_cd > 0.05 or await_in_f then
-						allow_f = false
-					elseif need_await_inv and est_inv_cd > (wait_sec - 0.50) then
-						allow_f = false
+			if ok_f and ent_f and def_f and H.is_invoked(me, def_f.ability) then
+				local f_cost = Ability.GetManaCost(ent_f) or 0
+				if (my_mana - f_cost) >= await_mana then
+					local cond_ok = false
+					if fid == "emp" then
+						local emp_r = H.spell_cast_range(me, ent_f, def_f, "emp")
+						local imm_ok = (not tr.immune) or (tr.bkb_end and (tr.bkb_end - now) <= 3.05)
+						cond_ok = wait_sec >= 0.52 and dist <= emp_r - 15 and imm_ok
+							and H.emp_has_value(me, target, tr, lv, now)
+							and (air_rem > 0.45 or H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now))
+					elseif fid == "ice_wall" and H.has_quas_scepter(me) then
+						local imm_w = (not tr.immune) or (tr.bkb_end and (tr.bkb_end - now) <= 1.60)
+						local dz_w = tp and H.point_in_danger_zone(me, tp)
+						if not tr.ice_walled and imm_w and not dz_w and tp then
+							local vr = H.spell_cast_range(me, ent_f, def_f, "ice_wall")
+							cond_ok = wait_sec >= 0.52 and dist <= vr - 25 and air_rem <= 3.00
+						end
+					elseif fid == "cold_snap" then
+						local cs_r = H.spell_cast_range(me, ent_f, def_f, "cold_snap")
+						cond_ok = air_rem <= 0.05 and not tr.invuln and not tr.out_of_game and not tr.cold_snapped
+							and not tr.immune and not tr.lotus and not tr.linken
+							and wait_sec >= 0.52 and dist <= cs_r - 15
+					elseif fid == "forge_spirit" then
+						cond_ok = wait_sec >= 0.52 and dist <= 850 and H.should_respawn_forge(me, target, now)
+					elseif fid == "alacrity" then
+						cond_ok = wait_sec >= 0.52 and dist <= atk_r + 360 and not NPC.HasModifier(me, "modifier_invoker_alacrity")
 					end
-				end
-				if allow_f then
-					local f_cost = (Ability.GetManaCost(ent_f) or 0) + (f_inv and 0 or inv_cost)
-					if (my_mana - f_cost) >= await_mana then
-						local cond_ok = false
-						if fid == "emp" then
-							local emp_r = H.spell_cast_range(me, ent_f, def_f, "emp")
-							local imm_ok = (not tr.immune) or (tr.bkb_end and (tr.bkb_end - now) <= 3.05)
-							cond_ok = wait_sec >= (f_inv and 0.46 or 0.68) and dist <= emp_r - 15 and imm_ok
-								and H.emp_has_value(me, target, tr, lv, now)
-								and (air_rem > 0.45 or H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now))
-						elseif fid == "ice_wall" then
-							local imm_w = (not tr.immune) or (tr.bkb_end and (tr.bkb_end - now) <= 1.60)
-							local dz_w = tp and H.point_in_danger_zone(me, tp)
-							if not tr.ice_walled and imm_w and not dz_w and tp then
-								if H.has_quas_scepter(me) then
-									local vr = H.spell_cast_range(me, ent_f, def_f, "ice_wall")
-									cond_ok = wait_sec >= (f_inv and 0.48 or 0.70) and dist <= vr - 25 and air_rem <= 3.00
-								else
-									local ax_w, ay_w = H.preferred_wall_axis(target, tr, now)
-									cond_ok = wait_sec >= (f_inv and 0.44 or 0.66) and air_rem <= 1.45 and H.ice_wall_centered_now(me, tp, ax_w, ay_w)
-								end
-							end
-						elseif fid == "cold_snap" then
-							local cs_r = H.spell_cast_range(me, ent_f, def_f, "cold_snap")
-							cond_ok = air_rem <= 0.05 and not tr.invuln and not tr.out_of_game and not tr.cold_snapped
-								and not tr.immune and not tr.lotus and not tr.linken
-								and wait_sec >= (f_inv and 0.42 or 0.65) and dist <= cs_r - 15
-						elseif fid == "forge_spirit" then
-							cond_ok = wait_sec >= (f_inv and 0.36 or 0.60) and dist <= 850 and H.should_respawn_forge(me, target, now)
-						elseif fid == "alacrity" then
-							cond_ok = wait_sec >= (f_inv and 0.36 or 0.60) and dist <= atk_r + 360 and not NPC.HasModifier(me, "modifier_invoker_alacrity")
-						end
-						if cond_ok then
-							return fid, (not f_inv)
-						end
+					if cond_ok then
+						return fid, false
 					end
 				end
 			end
@@ -16551,7 +16601,7 @@ end
 
 function H.enemy_under_active_ss(h, tr, now)
 	local ss = state.active_ss
-	if not ss or now >= ((ss.land_at or ss.end_at or 0) + 0.05) then return false end
+	if not ss or ss.confirmed == false or now >= ((ss.land_at or ss.end_at or 0) + 0.05) then return false end
 	if ss.target and ss.target == h then return true end
 	if ss.pos then
 		local hp = H.target_pos(h, tr)
@@ -17799,18 +17849,20 @@ function H.dynamic_opener_pair(me, target)
 		if def and not (skip_emp_pre and sid == "emp") and H.recipe_learned(def.recipe, lv) and H.dyn_spell_allowed(sid) then
 			good_abs[def.ability] = true
 			local ab = NPC.GetAbility(me, def.ability)
-			if ab and Ability.GetCooldown(ab) <= 0.20 and want[1] ~= sid and want[2] ~= sid then
+			if ab and Ability.GetCooldown(ab) <= 0.35 and want[1] ~= sid and want[2] ~= sid then
 				want[#want + 1] = sid
 				if #want >= 2 then break end
 			end
 		end
 	end
 	if #want < 2 then
-		for _, sid in ipairs(pref) do
+		local pool = { "tornado", "cold_snap", "chaos_meteor", "emp", "deafening_blast", "ice_wall", "sun_strike", "forge_spirit", "alacrity" }
+		for _, sid in ipairs(pool) do
 			local def = K.SPELLS[sid]
 			if def and not (skip_emp_pre and sid == "emp") and H.recipe_learned(def.recipe, lv) and H.dyn_spell_allowed(sid) then
 				good_abs[def.ability] = true
-				if want[1] ~= sid and want[2] ~= sid then
+				local ab = NPC.GetAbility(me, def.ability)
+				if ab and Ability.GetCooldown(ab) <= 0.35 and want[1] ~= sid and want[2] ~= sid then
 					want[#want + 1] = sid
 					if #want >= 2 then break end
 				end
@@ -17879,65 +17931,69 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	if not inv_ab or inv_cd_p > 0.05 then return end
 
 	local function pre_invoke(sid, want_d)
+		local def_p = K.SPELLS[sid]
+		local ab_p = def_p and NPC.GetAbility(me, def_p.ability) or nil
+		if not ab_p or Ability.GetCooldown(ab_p) > 1.2 then return end
 		H.queue_invoke(me, sid, want_d)
 		if state.invoke_q then
 			state.invoke_q.is_precast = true
 		end
 	end
 
+	local function ab_cd(aname)
+		if not aname then return 99 end
+		local ab = NPC.GetAbility(me, aname)
+		return ab and Ability.GetCooldown(ab) or 99
+	end
+
 	local lv = state.orb_lv or H.orb_levels(me)
 	local want = {}
+	local good_abs = {}
 	local sl_pre = state.active_slot > 0 and state.slots[state.active_slot] or nil
-	if state.active_slot == 0 or (not sl_pre) or not sl_pre.actions or #sl_pre.actions == 0 then
+	local is_dyn_pre = (state.active_slot == 0 or (not sl_pre) or not sl_pre.actions or #sl_pre.actions == 0)
+	if is_dyn_pre then
 		local pre_tgt = manual_pre and state.precast_target or (pm == 3 and auto_tgt or nil)
-		local dyn_want, good_abs = H.dynamic_opener_pair(me, pre_tgt)
-		if #dyn_want == 0 then return end
+		want, good_abs = H.dynamic_opener_pair(me, pre_tgt)
+		if #want == 0 then return end
 		local orb_sum = (lv.Q or 0) + (lv.W or 0) + (lv.E or 0)
 		if not manual_pre and (pm == 2 or pm == 3) and orb_sum < 16 then
 			local d_name, f_name = H.slot_names(me)
 			local function slot_ready_opener(aname)
 				if not aname or not good_abs[aname] then return false end
-				local ab = NPC.GetAbility(me, aname)
-				return ab ~= nil and Ability.GetCooldown(ab) <= 4.0
+				return ab_cd(aname) <= 0.35
 			end
 			if slot_ready_opener(d_name) and slot_ready_opener(f_name) then return end
-			for _, sid in ipairs(dyn_want) do
+			local f_safe_to_evict = (not good_abs[f_name]) or ab_cd(f_name) > 1.2
+			for _, sid in ipairs(want) do
 				if not H.is_invoked(me, K.SPELLS[sid].ability) then
-					pre_invoke(sid, false)
-					return
+					if ab_cd(d_name) > 0.35 or not good_abs[d_name] or f_safe_to_evict then
+						pre_invoke(sid, false)
+						return
+					end
 				end
 			end
 			return
 		end
-		want = dyn_want
 	else
 		for _, aid in ipairs(sl_pre.actions) do
 			if K.SPELLS[aid] and H.recipe_learned(K.SPELLS[aid].recipe, lv) then
 				local id_map = (aid == "cataclysm") and "sun_strike" or aid
-				local ab = NPC.GetAbility(me, K.SPELLS[id_map].ability)
-				if ab and Ability.GetCooldown(ab) <= 0.15 and want[1] ~= id_map and want[2] ~= id_map then
+				local def_m = K.SPELLS[id_map]
+				good_abs[def_m.ability] = true
+				local ab = NPC.GetAbility(me, def_m.ability)
+				if ab and Ability.GetCooldown(ab) <= 1.2 and want[1] ~= id_map and want[2] ~= id_map then
 					want[#want + 1] = id_map
 					if #want >= 2 then break end
 				end
 			end
 		end
-		if #want < 2 then
-			for _, aid in ipairs(sl_pre.actions) do
-				if K.SPELLS[aid] and H.recipe_learned(K.SPELLS[aid].recipe, lv) then
-					local id_map = (aid == "cataclysm") and "sun_strike" or aid
-					if want[1] ~= id_map and want[2] ~= id_map then
-						want[#want + 1] = id_map
-						if #want >= 2 then break end
-					end
-				end
-			end
-		end
 	end
 	if #want == 0 then return end
+	local force_first_d = (not is_dyn_pre) and ui.precast_d:Get()
 	if #want == 1 then
 		local inv, sidx = H.is_invoked(me, K.SPELLS[want[1]].ability)
-		if not inv or (ui.precast_d:Get() and sidx ~= 3) then
-			pre_invoke(want[1], ui.precast_d:Get())
+		if not inv or (force_first_d and sidx ~= 3) then
+			pre_invoke(want[1], force_first_d)
 		else
 			state.precast_req_until = 0
 			state.precast_target = nil
@@ -17949,7 +18005,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	local a1, a2 = K.SPELLS[s1].ability, K.SPELLS[s2].ability
 	local orb_sum_pre = (lv.Q or 0) + (lv.W or 0) + (lv.E or 0)
 	local inv_wait_s = math.max(2.0, math.min(7.0, 7.3 - 0.3 * orb_sum_pre)) + 1.5
-	if ui.precast_d:Get() then
+	if force_first_d then
 		if d_name == a1 and f_name == a2 then
 			state.precast_req_until = 0
 			state.precast_target = nil
@@ -17974,13 +18030,31 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 			state.precast_target = nil
 			return
 		end
-		if d_name ~= a1 and f_name ~= a1 then
+		if d_name == a1 and f_name ~= a2 then
+			pre_invoke(s2, false)
+		elseif d_name == a2 and f_name ~= a1 then
+			pre_invoke(s1, false)
+		elseif f_name == a1 and d_name ~= a2 then
+			if (not manual_pre) and orb_sum_pre < 16 and good_abs[d_name] and ab_cd(d_name) <= 0.35 then
+				return
+			end
+			pre_invoke(s1, true)
+			if (state.precast_req_until or 0) > now then
+				state.precast_req_until = math.max(state.precast_req_until, now + inv_wait_s)
+			end
+		elseif f_name == a2 and d_name ~= a1 then
+			if (not manual_pre) and orb_sum_pre < 16 and good_abs[d_name] and ab_cd(d_name) <= 0.35 then
+				return
+			end
+			pre_invoke(s2, true)
+			if (state.precast_req_until or 0) > now then
+				state.precast_req_until = math.max(state.precast_req_until, now + inv_wait_s)
+			end
+		else
 			pre_invoke(s1, false)
 			if (state.precast_req_until or 0) > now then
 				state.precast_req_until = math.max(state.precast_req_until, now + inv_wait_s)
 			end
-		elseif d_name ~= a2 and f_name ~= a2 then
-			pre_invoke(s2, false)
 		end
 	end
 end
@@ -22612,6 +22686,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			return false
 		end
 		local use_minimap = (not in_cam_now)
+		local cd_ss_before = Ability.GetCooldown(ent)
 		Ability.CastPosition(ent, aim, false, false, false, "ivp_ss", use_minimap)
 		H.mark_auto_order_tick()
 		if target then
@@ -22629,6 +22704,9 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			land_at = t_now + 1.70,
 			end_at = t_now + 1.85,
 			expire_at = t_now + 1.85,
+			cd_before = cd_ss_before,
+			confirmed = false,
+			confirm_by = t_now + 0.30,
 		}
 		if target and kind == "moving" then
 			state.ss_shots[#state.ss_shots + 1] = { target = target, fire_at = t_now, check_at = t_now + 2.25, hit = false }
@@ -23109,10 +23187,28 @@ function H.pretty_hero_name(unit_name)
 	return table.concat(words, " ")
 end
 
+function H.ss_auto_ready(me)
+	if not me or (state.orb_lv and state.orb_lv.E or 0) <= 0 then return false, 99 end
+	local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
+	local ss_cd = ss_ab and Ability.GetCooldown(ss_ab) or 99
+	if not ss_ab or ss_cd > 0.10 then return false, ss_cd end
+	if not H.ss_mana_ok(me, ui.ss_min_mana:Get()) then return false, ss_cd end
+	if H.is_invoked(me, "invoker_sun_strike") then
+		return Ability.IsCastable(ss_ab, NPC.GetMana(me) or 0), ss_cd
+	end
+	if not ui.ss_self_invoke:Get() then return false, ss_cd end
+	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
+	if not inv_ab or Ability.GetCooldown(inv_ab) > 0.15 then return false, ss_cd end
+	local ss_cost = (Ability.GetManaCost and Ability.GetManaCost(ss_ab)) or 175
+	local inv_cost = (Ability.GetManaCost and Ability.GetManaCost(inv_ab)) or 0
+	return (NPC.GetMana(me) or 0) >= (ss_cost + inv_cost), ss_cd
+end
+
 function H.tick_ss_lethal_notif(me, now)
 	if not ui.ss_visual:Get() or not ui.ss_notif_enable:Get() then return end
 	if not ui.ss_notif_side:Get() and not ui.ss_notif_chat:Get() then return end
 	if (state.orb_lv and state.orb_lv.E or 0) <= 0 then return end
+	if H.has_scepter(me) and not ui.ss_with_scepter:Get() then return end
 	if now - (state.ss_notif_scan_at or 0) < 0.25 then return end
 	state.ss_notif_scan_at = now
 	local until_raw = ui.ss_notif_until_min:Get()
@@ -23124,8 +23220,7 @@ function H.tick_ss_lethal_notif(me, now)
 			return
 		end
 	end
-	local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
-	if not ss_ab or Ability.GetCooldown(ss_ab) > 0.10 or (NPC.GetMana(me) or 0) < 175 then
+	if not H.ss_auto_ready(me) or not H.ss_safe_around_me(me, now) then
 		return
 	end
 	local dur = ui.ss_notif_dur:Get()
@@ -23173,10 +23268,9 @@ function H.draw_ss_assist(me, scr, now)
 	if not show_hp and not show_ring then return end
 
 	if (not R.ss_assist_cache_at) or R.ss_assist_cache_at < 0 or (now - R.ss_assist_cache_at) >= 0.08 or now < R.ss_assist_cache_at then
-		local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
-		local ss_cd = ss_ab and Ability.GetCooldown(ss_ab) or 99
+		local auto_ok, ss_cd = H.ss_auto_ready(me)
 		R.ss_assist_cd = ss_cd
-		R.ss_assist_ready = ss_cd <= 0.1 and (NPC.GetMana(me) or 0) >= 175
+		R.ss_assist_ready = auto_ok
 		local new_cache = {}
 		for h, tr in pairs(state.enemies) do
 			if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable then
@@ -23188,11 +23282,13 @@ function H.draw_ss_assist(me, scr, now)
 					local eff = H.ss_eff_hp(h, 1.75)
 					local hbo = (NPC.GetHealthBarOffset and NPC.GetHealthBarOffset(h, true)) or 210
 					hbo = H.clamp(tonumber(hbo) or 210, 140, 360)
+					local blocked = H.ss_target_blocked(h) or H.has_reincarnation_ready(h)
+					local is_lethal = (not blocked) and (dmg >= eff) and (not H.ss_allies_overkilling(me, h, dmg))
 					new_cache[h] = {
 						aim = aim,
 						dmg = dmg,
 						eff = eff,
-						lethal = dmg >= eff,
+						lethal = is_lethal,
 						hbo = hbo,
 					}
 				end
@@ -23373,7 +23469,7 @@ end
 function H.draw_auto_ss(me, scr, now)
 	local st_ui = H.panel_style()
 	local ss_exp = state.active_ss and (state.active_ss.end_at or state.active_ss.expire_at)
-	if ui.ss_visual:Get() and ss_exp and state.active_ss.pos and now < ss_exp then
+	if ui.ss_visual:Get() and ss_exp and state.active_ss.confirmed ~= false and state.active_ss.pos and now < ss_exp then
 		local pos = state.active_ss.pos
 		local c_sp, c_vis = Render.WorldToScreen(Vector(pos.x, pos.y, pos.z + 16))
 		if c_sp and c_sp.x >= -360 and c_sp.x <= scr.x + 360 and c_sp.y >= -360 and c_sp.y <= scr.y + 360 then
