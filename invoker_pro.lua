@@ -344,7 +344,7 @@ local localization = qLocalization.new({
 		ivp_hud_spd_fast = "Spd: Fast",
 		ivp_hud_spd_normal = "Spd: Normal",
 		ivp_hud_spd_smooth = "Spd: Smooth",
-		ivp_inv_ctrl_toggle = "Toggle Items With Ctrl + LMB Only",
+		ivp_inv_ctrl_toggle = "Misclick Guard (Require Ctrl + Click)",
 		ivp_inv_ctrl_toggle_tip = "Prevents accidental toggling when dragging items between inventory slots. Hold Ctrl and click an item to toggle it.",
 		ivp_panels_ctrl_drag = "Drag Panels With Ctrl Only",
 		ivp_panels_ctrl_drag_tip = "Locks Spell Bar, Combo Bar, and Builder positions unless Ctrl is held while dragging.",
@@ -378,13 +378,13 @@ local localization = qLocalization.new({
 		ivp_precast_key_tip = "Prepare opening spells on press/hold. In Dynamic mode, pressing near an enemy hero prepares the ideal spell pair against that target's live escapes, BKB, and dispels.",
 		ivp_precast_d = "First Spell in Slot D",
 		ivp_precast_d_tip = "Place first combo spell into slot D during preparation.",
-		ivp_cast_crafted = "Use Ready Spells First",
+		ivp_cast_crafted = "Use Ready D/F Spells First",
 		ivp_cast_crafted_tip = "In Dynamic mode prefer suitable spells already in D/F.",
-		ivp_cast_crafted_disabled = "Cast Crafted Even If Disabled",
+		ivp_cast_crafted_disabled = "Cast Disabled Spells If Already in D/F",
 		ivp_cast_crafted_disabled_tip = "In Dynamic mode, cast spells already in D/F even if disabled in Dynamic spells. Disabled spells are never invoked.",
 		ivp_aoe_cluster = "Multi-Target AoE Aim",
 		ivp_aoe_cluster_tip = "Shift Tornado, EMP, Meteor and Blast toward nearby enemy heroes to hit multiple targets. Turn off for strict single-target solo kills.",
-		ivp_continue_dynamic = "Continue with Dynamic",
+		ivp_continue_dynamic = "Continue With Dynamic After Slot",
 		ivp_continue_dynamic_tip = "Keep casting Dynamic actions after a custom slot finishes.",
 		ivp_items_enable = "Item Usage & Conditions",
 		ivp_items_enable_tip = "Allow automatic item casts during combos.",
@@ -473,12 +473,12 @@ local localization = qLocalization.new({
 		ivp_combo_bar_preview = "Show Slot Queue Preview",
 		ivp_combo_bar_cds = "Show Cooldowns on Slot Icons",
 		ivp_combo_bar_cds_tip = "Draws live cooldown timers and radial sweeps on spells and items inside the Combo Bar preview.",
-		ivp_auto_interrupt = "Auto Interrupt Casts",
+		ivp_auto_interrupt = "Enable Auto Interrupt",
 		ivp_auto_interrupt_tip = "Cancel nearby enemy channels and teleports.",
 		ivp_interrupt_spells = "Interrupt Spells",
 		ivp_interrupt_spells_tip = "Drag to order Cold Snap or Tornado priority.",
 		ivp_interrupt_tp = "Cancel Teleports",
-		ivp_interrupt_channels = "Cancel Channeled Spells",
+		ivp_interrupt_channels = "Interrupt Channeled Spells",
 		ivp_interrupt_invoke = "Allow Invoke to Interrupt",
 		ivp_interrupt_invoke_tip = "Invoke Cold Snap or Tornado if not currently in D/F.",
 		ivp_auto_ghost_hp = "Panic Ghost Walk",
@@ -598,7 +598,7 @@ local localization = qLocalization.new({
 		ivp_hud_ind_alpha = "Opacity",
 		ivp_hud_ind_show_queue = "Show Queued Invoke",
 		ivp_hud_ind_only_combo = "Only During Combo",
-		ivp_inv_hotkey_toggle = "Alt+Click Slot to Toggle Item",
+		ivp_inv_hotkey_toggle = "Quick Alt + Click Anywhere on Slot",
 		ivp_inv_hotkey_toggle_tip = "Allow Alt+LMB anywhere on an inventory slot to toggle combo usage.",
 		ivp_world_spell_timers = "World Spell Timers (Tornado / Meteor / EMP)",
 		ivp_world_spell_timers_tip = "Shows compact radial landing and detonation countdown rings on Tornado/Cyclone targets, Sun Strike, Chaos Meteor, and EMP.",
@@ -698,7 +698,7 @@ local localization = qLocalization.new({
 		ivp_ss_tp_start = "SS on TP Start (Fog)",
 		ivp_ss_tp_start_tip = "Cast lethal Sun Strike directly on an enemy's teleport start point (including in Fog of War) using passive HP regen estimation, instead of waiting for fountain arrival.",
 		ivp_ss_land_cyclone = "Cyclones / Astral / Aegis",
-		ivp_ss_land_lethal = "Cyclone Lethal Only",
+		ivp_ss_land_lethal = "Landings: Lethal Only",
 		ivp_ss_land_lethal_tip = "When enabled, Auto Sun Strike on Cyclone, Astral, and TP landings fires only if lethal. TPs from enemy base are always skipped, and unseen lane TPs in Fog of War only fire on lethal kills when Fog TP is enabled.",
 		ivp_ss_controlled = "Controlled & Channeling",
 		ivp_gear_ss_ctrl = "Control Rules",
@@ -740,7 +740,7 @@ local localization = qLocalization.new({
 		ivp_anti_init_invoke_tip = "Allow invoking the chosen reaction spell if it is not currently on D/F.",
 		ivp_ss_safety_rad = "No Auto SS Near Enemies",
 		ivp_ss_safety_rad_tip = "Pauses global Auto Sun Strike when an enemy hero is within this distance.",
-		ivp_ss_visual = "Show SS Ground Circle",
+		ivp_ss_visual = "SS Visuals & Lethal Alerts",
 		ivp_ss_quick_bar = "Top-Bar Portrait Sun Strike",
 		ivp_ss_quick_bar_tip = "Compact SS buttons directly under enemy top-bar portraits (LMB predicted SS, RMB toggle auto-SS block).",
 		ivp_gear_ss_quick_bar = "Top-Bar SS Settings",
@@ -1039,6 +1039,27 @@ local localization = qLocalization.new({
 		ivp_ss_notif_until_min_tip = "Automatically stop lethal alerts after this match minute (0 = always active).",
 		ivp_ss_notif_tag = "LETHAL SS",
 		ivp_ss_notif_chat_fmt = "[Better Invoker] Sun Strike lethal on %s (%d HP)",
+		ivp_hide_under_menu_tip = "Hide Spell Bar, Combo Bar, and overhead D/F indicator while Umbrella menu is open.",
+		ivp_combo_bar_status_tip = "Show current combo state (Ready, Invoke, Casting, Fog) in the Combo Bar header.",
+		ivp_combo_bar_preview_tip = "Show the spell and item queue icons of the selected slot inside Combo Bar.",
+		ivp_ss_min_mana_tip = "Do not cast Auto Sun Strike if your mana percentage is below this threshold.",
+		ivp_ss_with_scepter_tip = "Allow single-target Auto Sun Strike even when you have Aghanim's Scepter (Cataclysm).",
+		ivp_ss_self_invoke_tip = "Automatically invoke Sun Strike when it is not currently in D/F.",
+		ivp_ss_landing_tip = "Time Sun Strike to land on TP arrivals, Tornado/Eul cyclones, Astral/Disruption, and Aegis respawn (open gear to configure).",
+		ivp_ss_controlled_tip = "Cast Sun Strike on stunned, rooted, taunted, or channeling enemy heroes (open gear for damage mode).",
+		ivp_ss_moving_tip = "Predict and cast lethal Sun Strike on enemies walking straight or standing still (open gear for timing filters).",
+		ivp_ss_visual_tip = "Ground impact circle for active Sun Strike. Open gear for enemy HP lethal badges, prediction rings, and lethal alerts.",
+		ivp_ss_roshan_tip = "Estimate Roshan DPS and cast Sun Strike to steal the kill.",
+		ivp_ss_tormentor_tip = "Estimate Tormentor DPS and cast Sun Strike to steal the kill.",
+		ivp_cata_mode_tip = "When to fire Auto Cataclysm: Always on valid crowd-control, only on Lethal kills, or Near-lethal.",
+		ivp_cata_tornado_tip = "Time Auto Cataclysm to land right as enemies drop from your or allies' Tornado.",
+		ivp_cata_refresher_tip = "Use Refresher Orb and cast a second Cataclysm if enough locked enemies remain.",
+		ivp_target_style_tip = "Locked keeps fighting your chosen target until release or death; Free switches dynamically to the enemy closest to cursor.",
+		ivp_target_radius_tip = "Maximum cursor search radius to pick a combo target.",
+		ivp_attack_in_combo_tip = "Weave right-click attacks between spells while holding combo.",
+		ivp_move_style_tip = "Where Invoker moves between attacks/spells while holding combo: toward target, toward cursor, or stand still.",
+		ivp_no_target_mode_tip = "What Invoker does while holding combo key when no valid target is in range.",
+		ivp_keep_distance_tip = "Preferred spacing from target as % of attack range (0% = walk up close, 85-100% = stay at max attack range).",
 	},
 	ru = {
 		ivp_group_hero = "Настройки героя",
@@ -1074,7 +1095,7 @@ local localization = qLocalization.new({
 		ivp_hud_spd_fast = "Скор: Быстр.",
 		ivp_hud_spd_normal = "Скор: Обычн.",
 		ivp_hud_spd_smooth = "Скор: Плавн.",
-		ivp_inv_ctrl_toggle = "Переключать предметы по Ctrl + ЛКМ",
+		ivp_inv_ctrl_toggle = "Защита от мисклика (только Ctrl + ЛКМ)",
 		ivp_inv_ctrl_toggle_tip = "Не дает случайно отключить предмет при перетаскивании слотов в инвентаре. Зажми Ctrl и кликни по предмету для переключения.",
 		ivp_panels_ctrl_drag = "Двигать панели только с Ctrl",
 		ivp_panels_ctrl_drag_tip = "Защищает панель перезарядок, панель комбо и билдер от случайного сдвига мышкой без зажатого Ctrl.",
@@ -1108,13 +1129,13 @@ local localization = qLocalization.new({
 		ivp_precast_key_tip = "Готовит стартовые спеллы при нажатии или удержании. В Динамике при нажатии рядом с врагом подбирает пару именно под его готовые эскейпы, БКБ и диспелы.",
 		ivp_precast_d = "Первый спелл в слот D",
 		ivp_precast_d_tip = "Ставить первый спелл комбо именно в слот D при подготовке.",
-		ivp_cast_crafted = "Кастовать, если создано",
+		ivp_cast_crafted = "Сначала готовые спеллы из D/F",
 		ivp_cast_crafted_tip = "В Динамике сначала тратит подходящие готовые спеллы из D/F.",
-		ivp_cast_crafted_disabled = "Кидать созданные, даже если выкл.",
+		ivp_cast_crafted_disabled = "Кастовать выкл. спеллы, если уже в D/F",
 		ivp_cast_crafted_disabled_tip = "В Динамике кастует спеллы, которые уже в слотах D/F, даже если они выключены в списке Динамики. Выключенные спеллы не инвокаются.",
 		ivp_aoe_cluster = "AoE-наведение на группу",
 		ivp_aoe_cluster_tip = "Смещать Tornado, EMP, Meteor и Blast в сторону соседних врагов, чтобы задевать нескольких. Выключи для точного соло-килла строго в цель.",
-		ivp_continue_dynamic = "Переключить на динамическое",
+		ivp_continue_dynamic = "Добивать Динамиком после слота 1-12",
 		ivp_continue_dynamic_tip = "Продолжать динамическим комбо после завершения слота 1-12.",
 		ivp_items_enable = "Использование предметов",
 		ivp_items_enable_tip = "Разрешает автокаст предметов внутри комбо.",
@@ -1203,12 +1224,12 @@ local localization = qLocalization.new({
 		ivp_combo_bar_preview = "Иконки очереди слота",
 		ivp_combo_bar_cds = "КД на иконках слота",
 		ivp_combo_bar_cds_tip = "Показывает таймеры перезарядки и прогресс-рамку прямо на иконках спеллов и предметов в панели комбо.",
-		ivp_auto_interrupt = "Прерывать способности",
+		ivp_auto_interrupt = "Включить авто-сбив",
 		ivp_auto_interrupt_tip = "Автоматически сбивает вражеские касты и телепорты рядом.",
 		ivp_interrupt_spells = "Способности для прерывания",
 		ivp_interrupt_spells_tip = "Приоритет Cold Snap и Tornado для сбивания.",
 		ivp_interrupt_tp = "Сбитие телепортов",
-		ivp_interrupt_channels = "Прерывать способности",
+		ivp_interrupt_channels = "Сбивать ченнел-скиллы (ульты)",
 		ivp_interrupt_invoke = "Инвокать для сбития",
 		ivp_interrupt_invoke_tip = "Автоматически набирать Cold Snap или Tornado, если их нет в D/F.",
 		ivp_auto_ghost_hp = "Авто Ghost Walk при лоу ХП",
@@ -1328,7 +1349,7 @@ local localization = qLocalization.new({
 		ivp_hud_ind_alpha = "Прозрачность",
 		ivp_hud_ind_show_queue = "Показывать следующий инвок",
 		ivp_hud_ind_only_combo = "Только во время комбо",
-		ivp_inv_hotkey_toggle = "Переключение слота через Alt+Клик",
+		ivp_inv_hotkey_toggle = "Быстрый Alt + ЛКМ по всему слоту",
 		ivp_inv_hotkey_toggle_tip = "Разрешить переключать Вкл/Выкл по Alt+ЛКМ на любом месте слота.",
 		ivp_world_spell_timers = "Таймеры в мире (Ветра / Метеор / EMP)",
 		ivp_world_spell_timers_tip = "Рисует аккуратные круговые таймеры приземления ветров/циклона, Sun Strike, метеора и взрыва EMP.",
@@ -1428,7 +1449,7 @@ local localization = qLocalization.new({
 		ivp_ss_tp_start = "SS в старт TP (туман)",
 		ivp_ss_tp_start_tip = "Кидает летальный Sun Strike прямо в точку начала телепорта врага (включая туман войны) с учетом пассивного регена ХП, не дожидаясь прилета на фонтан.",
 		ivp_ss_land_cyclone = "Ветра / Еул / Астрал / Аегис",
-		ivp_ss_land_lethal = "Ветра только под летальный урон",
+		ivp_ss_land_lethal = "Приземления только на добивание",
 		ivp_ss_land_lethal_tip = "Если включено, Авто Sun Strike в приземление после ветров, астрала и TP срабатывает только под летальный урон. TP с вражеской базы всегда пропускаются, а по прилетам на вышки в тумане без вижена каст идет только под летальный килл при включенной опции TP в тумане.",
 		ivp_ss_controlled = "Цели в контроле и ченнелинге",
 		ivp_gear_ss_ctrl = "Правила по контролю",
@@ -1470,7 +1491,7 @@ local localization = qLocalization.new({
 		ivp_anti_init_invoke_tip = "Разрешает инвокать выбранный скилл реакции, если его нет в слотах D/F.",
 		ivp_ss_safety_rad = "Запрет авто SS рядом с врагом",
 		ivp_ss_safety_rad_tip = "Отключает глобальный авто Sun Strike, если рядом есть вражеский герой.",
-		ivp_ss_visual = "Круг Sun Strike на земле",
+		ivp_ss_visual = "Визуалы и летал-алерты SS",
 		ivp_ss_quick_bar = "Sun Strike под портретами (Top-Bar)",
 		ivp_ss_quick_bar_tip = "Аккуратные кнопки под верхними портретами врагов (ЛКМ быстрый СС с предиктом, ПКМ блок авто-СС).",
 		ivp_gear_ss_quick_bar = "Настройки кнопок SS",
@@ -1769,6 +1790,27 @@ local localization = qLocalization.new({
 		ivp_ss_notif_until_min_tip = "Автоматически отключать уведомления после указанной минуты матча (0 = без ограничения).",
 		ivp_ss_notif_tag = "ЛЕТАЛ SS",
 		ivp_ss_notif_chat_fmt = "[Better Invoker] Sun Strike убивает %s (%d HP)",
+		ivp_hide_under_menu_tip = "Скрывает панель скиллов, панель комбо и индикатор D/F над головой, пока открыто меню Umbrella.",
+		ivp_combo_bar_status_tip = "Показывать текущий статус комбо (Готов, Инвок, Каст, Туман) в шапке панели комбо.",
+		ivp_combo_bar_preview_tip = "Показывать иконки очереди спеллов и предметов выбранного слота в панели комбо.",
+		ivp_ss_min_mana_tip = "Не кастовать Авто Sun Strike, если процент маны ниже этого порога.",
+		ivp_ss_with_scepter_tip = "Разрешить одиночный Авто Sun Strike даже при наличии Аганима (Cataclysm).",
+		ivp_ss_self_invoke_tip = "Автоматически инвокать Sun Strike, если его сейчас нет в слотах D/F.",
+		ivp_ss_landing_tip = "Давать СС в приземление после ТП, ветров/Еула, астрала/Disruption и Аегиса (настройки внутри шестеренки).",
+		ivp_ss_controlled_tip = "Кидать СС по врагам в стане, руте, таунте или ченнелинге (режим урона внутри шестеренки).",
+		ivp_ss_moving_tip = "Предиктить летальный СС по ровно бегущим или стоячим врагам (фильтры внутри шестеренки).",
+		ivp_ss_visual_tip = "Круг приземления активного СС. Внутри шестеренки: бейджи летала на ХП, круги предикта и уведомления о летале.",
+		ivp_ss_roshan_tip = "Оценивает ДПС по Рошану и дает Sun Strike на добивание.",
+		ivp_ss_tormentor_tip = "Оценивает ДПС по Торментору и дает Sun Strike на добивание.",
+		ivp_cata_mode_tip = "Условие для Авто Cataclysm: Всегда под контроль, только на летальный килл или близко к леталу.",
+		ivp_cata_tornado_tip = "Таймить Авто Cataclysm точно под падение врагов из ветров.",
+		ivp_cata_refresher_tip = "Жать Refresher Orb и давать второй Cataclysm, если в контроле осталось достаточно врагов.",
+		ivp_target_style_tip = "Фиксированная держит выбранную цель до смерти/отпускания комбо; Ближе к курсору переключается на врага под мышкой.",
+		ivp_target_radius_tip = "Максимальный радиус поиска врага вокруг курсора для старта комбо.",
+		ivp_attack_in_combo_tip = "Вставлять автоатаки с руки между кастами при удержании комбо.",
+		ivp_move_style_tip = "Куда двигается Инвокер между тычками и спеллами в комбо: к цели, к курсору или стоит на месте.",
+		ivp_no_target_mode_tip = "Что делает Инвокер при зажатой клавише комбо, если рядом нет подходящей цели.",
+		ivp_keep_distance_tip = "Дистанция от врага в % от дальности атаки (0% = вплотную, 85-100% = держаться на макс. рендже тычки).",
 	},
 })
 
@@ -1778,20 +1820,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.3",
+	VERSION = "v3.2.4",
 	CHANGELOG = {
 		ru = {
-			"Исправлен кривой прогресс-бар перезарядки на иконках Spell Bar и Combo Bar: вместо искривляющейся рамки теперь рисуется ровный аккуратный нижний индикатор КД внутри иконки",
-			"Добавлен новый режим предварительного каста Только слоты (1-12): авто-подготовка работает только когда выбран кастомный слот 1-12, а в Динамике (D) не вмешивается",
-			"Улучшена читаемость меню: Атакующие предметы свернуты в аккуратный выпадающий MultiSelect как остальные списки, Предвар. каст в D переименован в Первый спелл в слот D, а Пауза авто-функций после каста отделена от задержки Автосфер и получила точное описание",
+			"Комплексная чистка понятности меню без потери настроек: убран дубликат названия Прерывать способности в Авто-сбиве, переименованы неочевидные пункты (Добивать Динамиком после слота 1-12, Визуалы и летал-алерты SS, Приземления только на добивание, Защита от мисклика Ctrl + ЛКМ / Быстрый Alt + ЛКМ) и добавлена 21 подробная подсказка при наведении на ключевые настройки СС, Катаклизма, выбора цели, Hit-and-Run и панелей",
+			"Автоскрытие неиспользуемых биндов слотов: на вкладке Binds теперь показываются только активные слоты по слайдеру Слотов в комбо (лишние скрываются без потери привязок), а заблокированные подпункты предметов и биндов корректно затемняются при выключении",
+			"Оптимизация FPS и чистота кэшей: отключен лишний GPU Render.Blur на мелких плавающих плашках (индикатор D/F над головой и 1-сек тост слота, минус 33% проходов блюра в кадр), исправлено отображение D/F по клавише прекаста во всех режимах и добавлен полный сброс HUD-кэшей между матчами",
 		},
 		en = {
-			"Fixed crooked cooldown progress border on Spell Bar and Combo Bar icons: replaced with a crisp pixel-aligned bottom cooldown bar inside each icon",
-			"Added Custom Slots Only (1-12) mode to Prepare Spells: auto-preparation runs only when a custom slot 1-12 is active and stays hands-off in Dynamic (D)",
-			"Menu clarity polish: collapsed Offensive Items into a compact dropdown MultiSelect matching other item selectors, clarified First Spell in Slot D wording, and cleanly decoupled Manual Cast Auto-Pause from Auto Orbs delay with updated tooltips",
+			"Full menu clarity overhaul with 100% config compatibility: resolved duplicate label in Auto Interrupt, clarified ambiguous switches (Continue With Dynamic After Slot, SS Visuals & Lethal Alerts, Landings: Lethal Only, Misclick Guard Ctrl+Click / Quick Alt+Click), and added 21 hover tooltips across Auto Sun Strike, Cataclysm, Target Selection, Hit-and-Run, and Panel Settings",
+			"Clean Binds tab & proper disabled states: unused slot binds above Slot Count are automatically hidden without losing bindings, and item condition / spell bind sub-options now grey out cleanly when disabled",
+			"GPU FPS optimization & inter-match cache hygiene: skipped redundant Render.Blur passes on tiny floating pills (overhead D/F indicator and 1s slot toast, cutting steady-state blur passes by ~33%), fixed overhead D/F visibility while holding Preparation Key in all modes, and cleared all HUD caches on match end",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.4",
+			ru = {
+				"Комплексная чистка понятности меню без потери настроек: убран дубликат названия Прерывать способности в Авто-сбиве, переименованы неочевидные пункты (Добивать Динамиком после слота 1-12, Визуалы и летал-алерты SS, Приземления только на добивание, Защита от мисклика Ctrl + ЛКМ / Быстрый Alt + ЛКМ) и добавлена 21 подробная подсказка при наведении на ключевые настройки СС, Катаклизма, выбора цели, Hit-and-Run и панелей",
+				"Автоскрытие неиспользуемых биндов слотов: на вкладке Binds теперь показываются только активные слоты по слайдеру Слотов в комбо (лишние скрываются без потери привязок), а заблокированные подпункты предметов и биндов корректно затемняются при выключении",
+				"Оптимизация FPS и чистота кэшей: отключен лишний GPU Render.Blur на мелких плавающих плашках (индикатор D/F над головой и 1-сек тост слота, минус 33% проходов блюра в кадр), исправлено отображение D/F по клавише прекаста во всех режимах и добавлен полный сброс HUD-кэшей между матчами",
+			},
+			en = {
+				"Full menu clarity overhaul with 100% config compatibility: resolved duplicate label in Auto Interrupt, clarified ambiguous switches (Continue With Dynamic After Slot, SS Visuals & Lethal Alerts, Landings: Lethal Only, Misclick Guard Ctrl+Click / Quick Alt+Click), and added 21 hover tooltips across Auto Sun Strike, Cataclysm, Target Selection, Hit-and-Run, and Panel Settings",
+				"Clean Binds tab & proper disabled states: unused slot binds above Slot Count are automatically hidden without losing bindings, and item condition / spell bind sub-options now grey out cleanly when disabled",
+				"GPU FPS optimization & inter-match cache hygiene: skipped redundant Render.Blur passes on tiny floating pills (overhead D/F indicator and 1s slot toast, cutting steady-state blur passes by ~33%), fixed overhead D/F visibility while holding Preparation Key in all modes, and cleared all HUD caches on match end",
+			},
+		},
 		{
 			ver = "v3.2.3",
 			ru = {
@@ -3907,6 +3962,7 @@ do
 	ui.cd_filter:Icon("\u{f0b0}")
 	ui.cd_show_cd = g_cd:Switch("ivp_cd_show_cd", true, "\u{f017}")
 	ui.hide_under_menu = g_cd:Switch("ivp_hide_under_menu", false, "\u{f5fd}")
+	ui.hide_under_menu:ToolTip("ivp_hide_under_menu_tip")
 	ui.panels_ctrl_drag = g_cd:Switch("ivp_panels_ctrl_drag", false, "\u{f023}")
 	ui.panels_ctrl_drag:ToolTip("ivp_panels_ctrl_drag_tip")
 
@@ -3926,7 +3982,9 @@ do
 	ui.combo_bar_scale = g_cbar:Slider("ivp_combo_bar_scale", 75, 140, 100, "%d%%")
 	ui.combo_bar_scale:Icon("\u{f065}")
 	ui.combo_bar_status = g_cbar:Switch("ivp_combo_bar_status", true, "\u{f05a}")
+	ui.combo_bar_status:ToolTip("ivp_combo_bar_status_tip")
 	ui.combo_bar_preview = g_cbar:Switch("ivp_combo_bar_preview", true, "\u{f03e}")
+	ui.combo_bar_preview:ToolTip("ivp_combo_bar_preview_tip")
 	ui.combo_bar_cds = g_cbar:Switch("ivp_combo_bar_cds", true, "\u{f017}")
 	ui.combo_bar_cds:ToolTip("ivp_combo_bar_cds_tip")
 
@@ -3992,12 +4050,16 @@ do
 	ui.ss_enable:ToolTip("ivp_ss_enable_tip")
 	ui.ss_min_mana = g_ss:Slider("ivp_ss_min_mana", 0, 80, 25, "%d%%")
 	ui.ss_min_mana:Icon("\u{f295}")
+	ui.ss_min_mana:ToolTip("ivp_ss_min_mana_tip")
 	ui.ss_with_scepter = g_ss:Switch("ivp_ss_with_scepter", true, "\u{f0d0}")
+	ui.ss_with_scepter:ToolTip("ivp_ss_with_scepter_tip")
 	ui.ss_self_invoke = g_ss:Switch("ivp_ss_self_invoke", true, "\u{f021}")
+	ui.ss_self_invoke:ToolTip("ivp_ss_self_invoke_tip")
 	ui.ss_anti_overkill = g_ss:Switch("ivp_ss_anti_overkill", true, "\u{f3ed}")
 	ui.ss_anti_overkill:ToolTip("ivp_ss_anti_overkill_tip")
 
 	ui.ss_landing = g_ss:Switch("ivp_ss_landing", true, K.SPELLS.tornado.icon)
+	ui.ss_landing:ToolTip("ivp_ss_landing_tip")
 	local g_ssl = ui.ss_landing:Gear("ivp_gear_ss_landing")
 	ui.ss_land_tp = g_ssl:Switch("ivp_ss_land_tp", true, "\u{f3c5}")
 	ui.ss_tp_start = g_ssl:Switch("ivp_ss_tp_start", true, "\u{f06e}")
@@ -4007,6 +4069,7 @@ do
 	ui.ss_land_lethal:ToolTip("ivp_ss_land_lethal_tip")
 
 	ui.ss_controlled = g_ss:Switch("ivp_ss_controlled", true, "\u{f05b}")
+	ui.ss_controlled:ToolTip("ivp_ss_controlled_tip")
 	local g_ssc = ui.ss_controlled:Gear("ivp_gear_ss_ctrl")
 	ui.ss_ctrl_mode = g_ssc:Combo("ivp_ss_ctrl_mode", { "ivp_ss_mode_always", "ivp_ss_mode_lethal", "ivp_ss_mode_near" }, 1)
 	ui.ss_ctrl_mode:Icon("\u{f0d0}")
@@ -4014,6 +4077,7 @@ do
 	ui.ss_channel = g_ssc:Switch("ivp_ss_channel", true, "\u{f017}")
 
 	ui.ss_moving = g_ss:Switch("ivp_ss_moving", true, "\u{f70c}")
+	ui.ss_moving:ToolTip("ivp_ss_moving_tip")
 	local g_ssm = ui.ss_moving:Gear("ivp_gear_ss_moving")
 	ui.ss_walk_time = g_ssm:Slider("ivp_ss_walk_time", 0.8, 3.5, 1.8, "%.1f s")
 	ui.ss_walk_time:Icon("\u{f04e}")
@@ -4045,6 +4109,7 @@ do
 	ui.ss_cam_cd:Icon("\u{f017}")
 	ui.ss_cam_cd:ToolTip("ivp_ss_cam_cd_tip")
 	ui.ss_visual = g_ss:Switch("ivp_ss_visual", true, "\u{f06e}")
+	ui.ss_visual:ToolTip("ivp_ss_visual_tip")
 	local g_ssv = ui.ss_visual:Gear("ivp_gear_ss_vis")
 	ui.ss_lethal_hp = g_ssv:Switch("ivp_ss_lethal_hp", false, "\u{f21e}")
 	ui.ss_lethal_hp:ToolTip("ivp_ss_lethal_hp_tip")
@@ -4085,7 +4150,9 @@ do
 	ui.ss_quick_scale:ToolTip("ivp_ss_quick_scale_tip")
 
 	ui.ss_roshan = g_steal:Switch("ivp_ss_roshan", false, "panorama/images/hud/icon_roshan_psd.vtex_c")
+	ui.ss_roshan:ToolTip("ivp_ss_roshan_tip")
 	ui.ss_tormentor = g_steal:Switch("ivp_ss_tormentor", false, "panorama/images/control_icons/24px/tormentor_png.vtex_c")
+	ui.ss_tormentor:ToolTip("ivp_ss_tormentor_tip")
 
 	ui.auto_interrupt = g_int:Switch("ivp_auto_interrupt", true, "\u{f0e7}")
 	ui.auto_interrupt:ToolTip("ivp_auto_interrupt_tip")
@@ -4107,11 +4174,14 @@ do
 	ui.cata_min_mana:Icon("\u{f295}")
 	ui.cata_mode = g_cata:Combo("ivp_cata_mode", { "ivp_ss_mode_always", "ivp_ss_mode_lethal", "ivp_ss_mode_near" }, 0)
 	ui.cata_mode:Icon("\u{f0d0}")
+	ui.cata_mode:ToolTip("ivp_cata_mode_tip")
 	ui.cata_min_heroes = g_cata:Slider("ivp_cata_min_heroes", 1, 5, 2, "%d")
 	ui.cata_min_heroes:Icon("\u{f0c0}")
 	ui.cata_self_invoke = g_cata:Switch("ivp_cata_self_invoke", true, "\u{f021}")
 	ui.cata_tornado = g_cata:Switch("ivp_cata_tornado", true, K.SPELLS.tornado.icon)
+	ui.cata_tornado:ToolTip("ivp_cata_tornado_tip")
 	ui.cata_refresher = g_cata:Switch("ivp_cata_refresher", false, K.ITEMS.refresher.icon)
+	ui.cata_refresher:ToolTip("ivp_cata_refresher_tip")
 	ui.cata_time_offset = g_cata:Slider("ivp_cata_time_offset", -0.35, 0.15, 0.00, "%.2f s")
 	ui.cata_time_offset:Icon("\u{f017}")
 	ui.cata_time_offset:ToolTip("ivp_cata_time_offset_tip")
@@ -4285,8 +4355,10 @@ do
 
 	ui.target_style = g_tgt:Combo("ivp_target_style", { "ivp_target_locked", "ivp_target_free" }, 0)
 	ui.target_style:Icon("\u{f05b}")
+	ui.target_style:ToolTip("ivp_target_style_tip")
 	ui.target_radius = g_tgt:Slider("ivp_target_radius", 500, 2200, 1200, "%d")
 	ui.target_radius:Icon("\u{f1ce}")
+	ui.target_radius:ToolTip("ivp_target_radius_tip")
 	ui.target_indicator = g_tgt:Switch("ivp_target_indicator", true, "\u{f06e}")
 	local g_tgt_ind = ui.target_indicator:Gear("ivp_gear_target_ind")
 	ui.target_ind_size = g_tgt_ind:Slider("ivp_target_ind_size", 12, 44, 22, "%d")
@@ -4309,12 +4381,16 @@ do
 	ui.hitrun = g_hr:Switch("ivp_hitrun", true, "\u{f70c}")
 	ui.hitrun:ToolTip("ivp_hitrun_tip")
 	ui.attack_in_combo = g_hr:Switch("ivp_attack_in_combo", true, "\u{f0e7}")
+	ui.attack_in_combo:ToolTip("ivp_attack_in_combo_tip")
 	ui.move_style = g_hr:Combo("ivp_move_style", { "ivp_move_enemy", "ivp_move_cursor", "ivp_move_none" }, 0)
 	ui.move_style:Icon("\u{f4d7}")
+	ui.move_style:ToolTip("ivp_move_style_tip")
 	ui.no_target_mode = g_hr:Combo("ivp_no_target_mode", { "ivp_no_target_move", "ivp_no_target_idle" }, 0)
 	ui.no_target_mode:Icon("\u{f245}")
+	ui.no_target_mode:ToolTip("ivp_no_target_mode_tip")
 	ui.keep_distance = g_hr:Slider("ivp_keep_distance", 0, 100, 65, "%d%%")
 	ui.keep_distance:Icon("\u{f337}")
+	ui.keep_distance:ToolTip("ivp_keep_distance_tip")
 	ui.kiting = g_hr:Switch("ivp_kiting", false, "\u{f70c}")
 	ui.kiting:ToolTip("ivp_kiting_tip")
 
@@ -4665,6 +4741,10 @@ local function refresh_disabled()
 	ui.neutral_off:Disabled(not neu_on)
 	ui.neutral_def:Disabled(not neu_on)
 	ui.mhammer_control_only:Disabled(not on or not ui.items_enable:Get())
+	ui.bkb_enemies:Disabled(not on or not ui.items_enable:Get())
+	ui.bkb_hp:Disabled(not on or not ui.items_enable:Get())
+	ui.hex_no_overlap:Disabled(not on or not ui.items_enable:Get())
+	ui.refresher_min_cd:Disabled(not on or not ui.items_enable:Get())
 	ui.root_in_hex:Disabled(not on or not ui.items_enable:Get())
 	ui.items_before_tornado:Disabled(not on or not ui.items_enable:Get())
 	ui.blink_mode:Disabled(not on or not ui.items_enable:Get())
@@ -4837,15 +4917,22 @@ local function refresh_disabled()
 	ui.switch_prev:Disabled(not sw_on)
 
 	ui.slot_bind_d:Disabled(not on)
+	local scnt = ui.slot_count:Get()
 	for i = 1, K.MAX_SLOTS do
 		ui.slot_binds[i]:Disabled(not on)
+		ui.slot_binds[i]:Visible(i <= scnt)
 	end
 	ui.bind_self_ghost:Disabled(not on)
+	ui.self_ghost_wex:Disabled(not on)
 	ui.ghost_purge_save:Disabled(not on)
 	ui.bind_self_alacrity:Disabled(not on)
 	ui.spell_bind_quick:Disabled(not on)
 	for _, id in ipairs(K.BIND_SPELLS) do
 		ui.spell_binds[id]:Disabled(not on)
+		ui.spell_bind_modes[id]:Disabled(not on)
+	end
+	if ui.sb_wall_angled then
+		ui.sb_wall_angled:Disabled(not on)
 	end
 	ui.target_style:Disabled(not on)
 	ui.target_radius:Disabled(not on)
@@ -4899,6 +4986,7 @@ local function refresh_disabled()
 end
 
 ui.enable:SetCallback(refresh_disabled)
+ui.slot_count:SetCallback(refresh_disabled)
 ui.precast_mode:SetCallback(refresh_disabled)
 ui.items_enable:SetCallback(refresh_disabled)
 ui.neutrals_enable:SetCallback(refresh_disabled)
@@ -17836,7 +17924,7 @@ function H.panel_fill(x, y, w, h, color, radius)
 	Render.FilledRect(Vec2(ix, iy), Vec2(ix + iw, iy + ih), color, radius or 0, Enum.DrawFlags.RoundCornersAll)
 end
 
-function H.panel_frame(x, y, w, h, theme, color, radius, alpha, frameless)
+function H.panel_frame(x, y, w, h, theme, color, radius, alpha, frameless, no_blur)
 	local ix = math.floor(x + 0.5)
 	local iy = math.floor(y + 0.5)
 	local iw = math.max(2, math.floor(w + 0.5))
@@ -17855,7 +17943,7 @@ function H.panel_frame(x, y, w, h, theme, color, radius, alpha, frameless)
 			local o1 = H.panel_orb_colors(R.panel_time, 0.48 * al)
 			Render.Shadow(a, b, o1, 18, rad, Enum.DrawFlags.ShadowCutOutShapeBackground, Vec2(0, 0))
 		end
-		if (R.panel_blur_strength or 0) > 0.02 then
+		if (not no_blur) and (R.panel_blur_strength or 0) > 0.02 then
 			Render.Blur(a, b, R.panel_blur_strength, al, rad, Enum.DrawFlags.RoundCornersAll)
 		end
 	end
@@ -18016,7 +18104,7 @@ function H.draw_ability_indicator(me)
 	if not ui.hud_ability_ind:Get() then return end
 	if ui.hide_under_menu:Get() and Menu.Opened() then return end
 	if ui.hud_ind_only_combo:Get() then
-		local in_use = ui.combo_key:IsDown() or ui.cursor_key:IsDown() or (ui.precast_mode:Get() == 1 and ui.precast_key:IsDown()) or state.invoke_q ~= nil
+		local in_use = ui.combo_key:IsDown() or ui.cursor_key:IsDown() or ui.precast_key:IsDown() or state.invoke_q ~= nil
 		if not in_use then return end
 	end
 	local d_name = state.d_name
@@ -18052,7 +18140,7 @@ function H.draw_ability_indicator(me)
 	local box_h = sz + pad_y * 2
 	local sx = math.floor(sp.x - total_w * 0.5)
 	local sy = math.floor(sp.y + (ui.hud_ind_offset_y:Get() or -72))
-	H.panel_frame(sx, sy, total_w, box_h, theme, theme.main_background, rad, am * 0.92, false)
+	H.panel_frame(sx, sy, total_w, box_h, theme, theme.main_background, rad, am * 0.92, false, true)
 	local cx = sx + pad_x
 	local icon_a = math.floor(255 * am + 0.5)
 	for _, sid in ipairs({ d_id, f_id }) do
@@ -18569,7 +18657,7 @@ function H.draw_switch_toast(scr)
 	local mx, my = Input.GetCursorPos()
 	local tx = H.clamp(math.floor(mx + 16), 8, math.max(8, scr.x - tw - 8))
 	local ty = H.clamp(math.floor(my + 18), 8, math.max(8, scr.y - th - 8))
-	H.panel_frame(tx, ty, tw, th, theme, theme.main_background, 6, alpha * 0.94, false)
+	H.panel_frame(tx, ty, tw, th, theme, theme.main_background, 6, alpha * 0.94, false, true)
 	Render.Text(R.font_panel, 13, lbl, Vec2(tx + pad, math.floor(ty + (th - tsz.y) * 0.5 + 0.5)), H.panel_alpha(theme.primary, alpha))
 	if show_n > 0 then
 		local x0 = tx + pad + tsz.x + 7
@@ -23981,6 +24069,19 @@ function H.reset_match_state()
 	R.tsz_count = 0
 	R.bar_ab = {}
 	R.bar_ab_me = nil
+	R.bar_cd_cache = {}
+	R.bar_cd_cache_at = -1
+	R.bar_cd_len_cache = {}
+	R.bar_act_cd_cache = {}
+	R.bar_act_cd_at = -1
+	R.hud_orbs = {}
+	R.hud_orbs_at = -1
+	R.inv_badge_cache = {}
+	R.inv_badge_cache_at = -1
+	R.me_hbo_ent = nil
+	R.bar_anim = nil
+	R.builder_anim = nil
+	R.builder_dyn_cards = nil
 	R.ss_bar_cache = {}
 	R.ss_bar_cache_at = -1
 	R.ss_assist_cache = {}
