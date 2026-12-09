@@ -1820,20 +1820,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.6",
+	VERSION = "v3.2.7",
 	CHANGELOG = {
 		ru = {
-			"Умный прекаст и защита слотов D/F на 10-14 уровнях: прекаст больше не заменяет готовые скиллы на спеллы в КД, в Динамике соблюдается правильный FIFO-порядок (первый спелл в F, второй в D), а при долгом Invoke (10-14 лвл) комбо сначала тратит готовый спелл в F и не уводит оба слота в КД",
-			"Плавность и Meteor Hammer: удалены дерганые подмены и лишние инвоки из v3.2.5 (в окне ожидания докидываются только уже скрафченные спеллы и не мешают Хаммеру); улучшены края и тайминги каста Meteor Hammer / Starforge в полете Tornado и с дальней границы радиуса",
-			"Точность Ice Wall, отказ от захода в толпу и синхронность Sun Strike: заужены допуски попадания обычной Стенки (без промахов 1х1 на линии), Динамик без Аганима не бежит в гущу файта за Стенкой раньше дальних спеллов, а кольцо на земле и алерты Sun Strike синхронизированы с реальным фактом и готовностью каста",
+			"Анти-оверкилл Auto Sun Strike: скрипт теперь видит догоняющих союзников с готовым Блинком или прыжком (например, Anti-Mage) и повышенной скоростью бега, а также не тратит глобальный СС по целям на очень низком ХП под активной погоней тиммейтов",
+			"Точность Auto Sun Strike по бегущим и стоячим целям: улучшено упреждение при ровном беге (0.98x времени СС), добавлен якорный контроль отклонения траектории и проверка поворота корпуса от кругового уклонения",
+			"Умные фильтры Auto-SS и настройки по умолчанию: ужесточено окно циклона и требования к контролю против целей с Блинком/БКБ; СС по движению блокируется при готовом эскейпе или БКБ; увеличены пороги ожидания для стабильного бега (2.0с), стояния (1.5с) и пауз на ластхит крипов",
 		},
 		en = {
-			"Smart Precast FIFO & Level 10-14 Slot Protection: preparation no longer overwrites ready D/F spells with on-CD abilities, Dynamic uses optimal FIFO ordering (first cast in F, second in D), and slow-Invoke combos cast ready F spells before invoking",
-			"Snappier Dynamic Flow & Meteor Hammer: removed clunky mid-wait uninvoked swaps from v3.2.5 (wait windows only weave already-invoked D/F spells and never stall Hammer); improved Meteor Hammer / Starforge edge reach and mid-Tornado-flight channeling",
-			"Lane-Accurate Ice Wall & Synced Sun Strike HUD: tightened Ice Wall hit thresholds for reliable 1v1 laning, non-Scepter Dynamic prefers ranged spells over diving into teamfights for Ice Wall, and Sun Strike world timers & lethal badges now strictly match confirmed casts and Auto-SS readiness",
+			"Smarter Auto Sun Strike Anti-Overkill: now detects chasing allies with ready Blink/gap-closers (e.g. Anti-Mage) or speed advantage and holds global Sun Strike on very low-HP targets actively being chased down",
+			"Auto Sun Strike Trajectory & Lead Accuracy: improved straight-runner lead scaling (0.98x delay), added anchored cumulative direction drift detection and hero turn/facing checks to reject subtle curved juking",
+			"Stricter Auto-SS Escape & Default Filters: tightened Cyclone drop timing and disable thresholds against Blink/BKB targets; moving Auto-SS now respects ready escapes/BKB; increased default walk (2.0s), idle (1.5s), and attack-pause thresholds",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.7",
+			ru = {
+				"Анти-оверкилл Auto Sun Strike: скрипт теперь видит догоняющих союзников с готовым Блинком или прыжком (например, Anti-Mage) и повышенной скоростью бега, а также не тратит глобальный СС по целям на очень низком ХП под активной погоней тиммейтов",
+				"Точность Auto Sun Strike по бегущим и стоячим целям: улучшено упреждение при ровном беге (0.98x времени СС), добавлен якорный контроль отклонения траектории и проверка поворота корпуса от кругового уклонения",
+				"Умные фильтры Auto-SS и настройки по умолчанию: ужесточено окно циклона и требования к контролю против целей с Блинком/БКБ; СС по движению блокируется при готовом эскейпе или БКБ; увеличены пороги ожидания для стабильного бега (2.0с), стояния (1.5с) и пауз на ластхит крипов",
+			},
+			en = {
+				"Smarter Auto Sun Strike Anti-Overkill: now detects chasing allies with ready Blink/gap-closers (e.g. Anti-Mage) or speed advantage and holds global Sun Strike on very low-HP targets actively being chased down",
+				"Auto Sun Strike Trajectory & Lead Accuracy: improved straight-runner lead scaling (0.98x delay), added anchored cumulative direction drift detection and hero turn/facing checks to reject subtle curved juking",
+				"Stricter Auto-SS Escape & Default Filters: tightened Cyclone drop timing and disable thresholds against Blink/BKB targets; moving Auto-SS now respects ready escapes/BKB; increased default walk (2.0s), idle (1.5s), and attack-pause thresholds",
+			},
+		},
 		{
 			ver = "v3.2.6",
 			ru = {
@@ -4105,9 +4118,9 @@ do
 	ui.ss_moving = g_ss:Switch("ivp_ss_moving", true, "\u{f70c}")
 	ui.ss_moving:ToolTip("ivp_ss_moving_tip")
 	local g_ssm = ui.ss_moving:Gear("ivp_gear_ss_moving")
-	ui.ss_walk_time = g_ssm:Slider("ivp_ss_walk_time", 0.8, 3.5, 1.8, "%.1f s")
+	ui.ss_walk_time = g_ssm:Slider("ivp_ss_walk_time", 0.8, 3.5, 2.0, "%.1f s")
 	ui.ss_walk_time:Icon("\u{f04e}")
-	ui.ss_idle_time = g_ssm:Slider("ivp_ss_idle_time", 0.5, 3.0, 1.2, "%.1f s")
+	ui.ss_idle_time = g_ssm:Slider("ivp_ss_idle_time", 0.5, 3.0, 1.5, "%.1f s")
 	ui.ss_idle_time:Icon("\u{f017}")
 	ui.ss_dodge_pause = g_ssm:Switch("ivp_ss_dodge_pause", true, "\u{f04c}")
 	ui.ss_steady_check = g_ssm:Switch("ivp_ss_steady_check", true, "\u{f140}")
@@ -5187,8 +5200,8 @@ do
 		{ k = "sha", w = "ss_hard_always", t = "b", def = true },
 		{ k = "sch", w = "ss_channel", t = "b", def = true },
 		{ k = "smv", w = "ss_moving", t = "b", def = true },
-		{ k = "swt", w = "ss_walk_time", t = "f", min = 0.8, max = 3.5, def = 1.8, prec = 1 },
-		{ k = "sit", w = "ss_idle_time", t = "f", min = 0.5, max = 3.0, def = 1.2, prec = 1 },
+		{ k = "swt", w = "ss_walk_time", t = "f", min = 0.8, max = 3.5, def = 2.0, prec = 1 },
+		{ k = "sit", w = "ss_idle_time", t = "f", min = 0.5, max = 3.0, def = 1.5, prec = 1 },
 		{ k = "sdp", w = "ss_dodge_pause", t = "b", def = true },
 		{ k = "ssc", w = "ss_steady_check", t = "b", def = true },
 		{ k = "ssr", w = "ss_safety_rad", t = "i", min = 0, max = 1500, def = 550 },
@@ -6646,8 +6659,8 @@ function H.migrate_legacy_tab_settings()
 		{ "ivp_group_ss/ivp_ss_controlled/ivp_gear_ss_ctrl/ivp_ss_hard_always", ui.ss_hard_always, "bool", true },
 		{ "ivp_group_ss/ivp_ss_controlled/ivp_gear_ss_ctrl/ivp_ss_channel", ui.ss_channel, "bool", true },
 		{ "ivp_group_ss/ivp_ss_moving", ui.ss_moving, "bool", true },
-		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_walk_time", ui.ss_walk_time, "float", 1.8, 0.8, 3.5 },
-		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_idle_time", ui.ss_idle_time, "float", 1.2, 0.5, 3.0 },
+		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_walk_time", ui.ss_walk_time, "float", 2.0, 0.8, 3.5 },
+		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_idle_time", ui.ss_idle_time, "float", 1.5, 0.5, 3.0 },
 		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_dodge_pause", ui.ss_dodge_pause, "bool", true },
 		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_steady_check", ui.ss_steady_check, "bool", true },
 		{ "ivp_group_ss/ivp_ss_safety_rad", ui.ss_safety_rad, "int", 550, 0, 1500 },
@@ -8934,8 +8947,9 @@ function H.sample_velocity_between(samples, from_t, to_t)
 	return vx, vy, math.sqrt(vx * vx + vy * vy)
 end
 
-function H.enemy_motion_steady(tr, now)
+function H.enemy_motion_steady(tr, now, h)
 	if not tr or not tr.samples or #tr.samples < 4 then return false end
+	if h and (NPC.IsTurning(h) or not NPC.IsRunning(h)) then return false end
 	local newest = tr.samples[#tr.samples]
 	if not newest or (now - newest.t) > 0.14 then return false end
 	if newest.t - tr.samples[1].t < 0.42 then return false end
@@ -8944,7 +8958,17 @@ function H.enemy_motion_steady(tr, now)
 	if not rvx or not evx or rspd < 140 or espd < 140 then return false end
 	local cos_a = (rvx * evx + rvy * evy) / (rspd * espd)
 	local spd_ratio = math.min(rspd, espd) / math.max(rspd, espd)
-	return cos_a >= 0.94 and spd_ratio >= 0.75
+	if cos_a < 0.975 or spd_ratio < 0.82 then return false end
+	if h and H.hero_forward_2d then
+		local fx, fy = H.hero_forward_2d(h)
+		if fx and fy then
+			local fnx, fny, flen = H.norm2d(fx, fy)
+			if flen > 0.01 and ((rvx / rspd) * fnx + (rvy / rspd) * fny) < 0.94 then
+				return false
+			end
+		end
+	end
+	return true
 end
 
 function H.enemy_used_blink_recently(h)
@@ -9633,11 +9657,14 @@ function H.update_enemies(me, now)
 				if not tr.straight_since then
 					tr.straight_since = now
 					tr.last_dir_x, tr.last_dir_y = vnx, vny
+					tr.straight_dir_x, tr.straight_dir_y = vnx, vny
 				else
 					local dot = vnx * (tr.last_dir_x or vnx) + vny * (tr.last_dir_y or vny)
-					if dot < 0.88 then
+					local dot_a = vnx * (tr.straight_dir_x or vnx) + vny * (tr.straight_dir_y or vny)
+					if dot < 0.92 or dot_a < 0.95 then
 						tr.straight_since = now
-						if dot < 0.35 then
+						tr.straight_dir_x, tr.straight_dir_y = vnx, vny
+						if dot < 0.45 then
 							tr.zigzag_until = now + 1.4
 						end
 					end
@@ -9648,12 +9675,14 @@ function H.update_enemies(me, now)
 				end
 			elseif vlen < 30 and not NPC.IsRunning(h) and not tr.invuln then
 				tr.straight_since = nil
+				tr.straight_dir_x, tr.straight_dir_y = nil, nil
 				if not tr.idle_since then tr.idle_since = now end
 				if (tr.disable_end or 0) <= now and not tr.stunned and not tr.rooted and (now - tr.idle_since) >= 0.45 then
 					tr.last_move_vx, tr.last_move_vy, tr.last_move_spd = 0, 0, 0
 				end
 			else
 				tr.straight_since = nil
+				tr.straight_dir_x, tr.straight_dir_y = nil, nil
 				tr.idle_since = nil
 			end
 			local ls = NPC.GetItem(h, "item_sphere")
@@ -10824,7 +10853,7 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 		local lead = spd * ss_t * 0.58
 		return H.clamp_traversable(tp, Vector(tp.x + bx * lead, tp.y + by * lead, tp.z), target, allow_detour)
 	end
-	return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t * 0.90, now, pred_opts) or tp, target, allow_detour)
+	return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t * 0.98, now, pred_opts) or tp, target, allow_detour)
 end
 
 function H.get_danger_zones(me, now)
@@ -22262,6 +22291,24 @@ function H.short_stun_ss_safe(enemy, tr, short_end, t_lead, now)
 	return (free_t * ms) <= 155
 end
 
+function H.ally_has_gapclose_ready(h)
+	if not h or not Entity.IsAlive(h) then return false, 0 end
+	local mana = NPC.GetMana(h) or 0
+	for nm in pairs(K.BLINK_ITEMS) do
+		local it = NPC.GetItem(h, nm)
+		if it and Ability.GetCooldown(it) <= 0.1 and Ability.IsCastable(it, mana) then
+			return true, 1150
+		end
+	end
+	for ab_nm in pairs(K.JUMP_ABILITIES) do
+		local ab = NPC.GetAbility(h, ab_nm)
+		if ab and Ability.GetLevel(ab) > 0 and Ability.GetCooldown(ab) <= 0.1 and Ability.IsCastable(ab, mana) then
+			return true, 950
+		end
+	end
+	return false, 0
+end
+
 function H.ss_allies_overkilling(me, target, eff_dmg)
 	if not ui.ss_anti_overkill:Get() or not target or not Entity.IsNPC(target) or Entity.IsDormant(target) then return false end
 	local tp = Entity.GetAbsOrigin(target)
@@ -22282,24 +22329,52 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 	local is_locked = (lock_rem >= 0.45) or (tr ~= nil and (tr.stunned or tr.rooted or tr.is_hex or tr.ice_walled))
 	local tgt_ms = (tr and tr.ms) or NPC.GetMoveSpeed(target) or 320
 	local can_escape = (not is_locked) and (tr ~= nil) and (tr.ready_escape or tr.ready_dispel)
+	local tvx, tvy = tr and (tr.vx or 0) or 0, tr and (tr.vy or 0) or 0
+	local tspd = math.sqrt(tvx * tvx + tvy * tvy)
 
-	local allies, hitting, ally_dmg = 0, 0, 0
+	local allies, hitting, ally_dmg, chasing, gap_chasing = 0, 0, 0, false, false
 	for _, h in ipairs(Heroes.GetAll()) do
 		if h ~= me and Entity.GetTeamNum(h) == my_team and Entity.IsAlive(h) and not NPC.IsIllusion(h) then
 			if not NPC.IsStunned(h) and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_HEXED) and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_DISARMED) and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED) then
 				local ap = Entity.GetAbsOrigin(h)
 				local d = ap and H.dist2d(ap, tp) or 9999
 				local a_rng = (NPC.GetAttackRange(h) or 150) + (NPC.GetAttackRangeBonus(h) or 0)
-				local reach = math.max(380, a_rng + 160)
+				local fx, fy
+				if H.hero_forward_2d then fx, fy = H.hero_forward_2d(h) end
+				local to_x, to_y = 0, 0
+				if ap then to_x, to_y = H.norm2d(tp.x - ap.x, tp.y - ap.y) end
+				local toward = (not fx or not fy) or ((fx * to_x + fy * to_y) >= 0.45)
+				local has_gap, gap_rng = H.ally_has_gapclose_ready(h)
+				local base_reach = (toward or is_locked or NPC.IsAttacking(h)) and math.max(540, a_rng + 260) or math.max(380, a_rng + 160)
+				local reach = (has_gap and toward and not is_locked) and math.max(base_reach, gap_rng + 100) or base_reach
 				if d <= reach then
 					local a_ms = math.max(150, NPC.GetMoveSpeed(h) or 300)
+					local tgt_flee = 0
+					if not is_locked and tspd >= 30 then
+						local flee_cos = (tvx * to_x + tvy * to_y) / tspd
+						if flee_cos > 0 then
+							tgt_flee = tgt_ms * flee_cos
+						end
+					end
 					local atk_time = hit_win
 					if d > a_rng + 35 then
-						if (not is_locked) and (not NPC.IsAttacking(h)) and a_ms < tgt_ms - 25 then
-							atk_time = 0
+						if has_gap and toward and not is_locked then
+							atk_time = math.max(0, hit_win - 0.18)
+							chasing = true
+							gap_chasing = true
 						else
-							atk_time = math.max(0, hit_win - (d - a_rng) / a_ms)
+							local close_spd = is_locked and a_ms or (a_ms - tgt_flee)
+							if (not is_locked) and (not NPC.IsAttacking(h)) and close_spd < 20 then
+								atk_time = 0
+							else
+								atk_time = math.max(0, hit_win - (d - a_rng) / math.max(120, close_spd))
+								if atk_time > 0.10 and toward and (close_spd >= 20 or d <= a_rng + 240) then
+									chasing = true
+								end
+							end
 						end
+					elseif toward or NPC.IsAttacking(h) or is_locked then
+						chasing = true
 					end
 					if atk_time > 0.10 then
 						allies = allies + 1
@@ -22345,7 +22420,7 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 		end
 	end
 
-	local safety = can_escape and 1.45 or ((allies >= 2 or is_locked or hitting >= 1) and 1.05 or 1.35)
+	local safety = (can_escape and not gap_chasing) and 1.45 or ((allies >= 2 or is_locked or hitting >= 1 or gap_chasing) and 1.05 or 1.35)
 	if math.max(ally_dmg + unit_dmg, hist_dmg) >= hp_phys * safety then
 		return true
 	end
@@ -22353,7 +22428,8 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 	if allies >= 2 and not can_escape and hp_phys <= math.max(160, dmg * 0.42) then
 		return true
 	end
-	return allies >= 1 and hitting >= 1 and not can_escape and hp_phys <= math.max(130, dmg * 0.30)
+	local chasing_ally = allies >= 1 and (hitting >= 1 or chasing or is_locked)
+	return chasing_ally and (not can_escape or gap_chasing or hitting >= 1 or hp_phys <= 95) and hp_phys <= math.max(125, dmg * 0.30)
 end
 
 function H.ss_safe_around_me(me, now)
@@ -22968,7 +23044,7 @@ function H.tick_auto_ss(me, in_combo, now)
 			if pos and not curse_block then
 				if ui.ss_landing:Get() and ui.ss_land_cyclone:Get() and (tr.ss_landing_end or 0) > now and (not manual_blocked or (tr.ss_cyclone_end or 0) > now) then
 					local rem = (tr.ss_landing_end or 0) - now
-					if rem <= s_lead - 0.04 and rem >= s_lead - 0.26 then
+					if rem <= s_lead + 0.02 and rem >= s_lead - 0.16 then
 						local land_lethal = ui.ss_land_lethal:Get()
 						local int_cand = now < (tr.auto_int_tornado_until or 0) and ui.ss_controlled:Get() and ui.ss_channel:Get() and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, raw_dmg)
 						if (not land_lethal) or raw_dmg >= eff or int_cand then
@@ -23001,9 +23077,11 @@ function H.tick_auto_ss(me, in_combo, now)
 						end
 					elseif (tr.forced_move_end or 0) <= now then
 						local short_end = math.max(tr.ss_aa_stun_end or 0, tr.ss_nyx_stun_end or 0)
-						local cand_hard = ui.ss_hard_always:Get() and ((tr.ss_hard_lock_end or 0) - now) >= 1.55
+						local has_inst_esc = tr.ready_escape or tr.ready_mobility or tr.ready_bkb_immune
+						local need_lock = has_inst_esc and (s_lead + 0.02) or math.max(1.62, s_lead - 0.14)
+						local cand_hard = ui.ss_hard_always:Get() and ((tr.ss_hard_lock_end or 0) - now) >= need_lock
 						local cand_chan = ui.ss_channel:Get() and tr.ss_channel_spell and not tr.channel_tp and not int_pending
-						local cand_dis = ((tr.ss_disable_end or 0) - now) >= 1.60
+						local cand_dis = ((tr.ss_disable_end or 0) - now) >= math.max(need_lock, 1.65)
 						local cand_short = short_end > now
 						if cand_hard or cand_chan or cand_dis or cand_short then
 							local ctrl_mode = ui.ss_ctrl_mode:Get()
@@ -23024,10 +23102,10 @@ function H.tick_auto_ss(me, in_combo, now)
 					end
 				end
 
-				if not manual_blocked and ui.ss_moving:Get() and raw_dmg >= eff and not tr.invuln and not torn_in and (tr.cyclone_end or 0) <= now and (tr.forced_move_end or 0) <= now then
+				if not manual_blocked and ui.ss_moving:Get() and raw_dmg >= eff and not tr.invuln and not torn_in and (tr.cyclone_end or 0) <= now and (tr.forced_move_end or 0) <= now and not tr.ready_escape and not tr.ready_mobility and not tr.ready_bkb_immune then
 					local dodge_ok = not ui.ss_dodge_pause:Get() or now >= (tr.ss_paused_until or 0)
-					if dodge_ok and now >= (tr.zigzag_until or 0) then
-						local steady_ok = (not ui.ss_steady_check:Get()) or H.enemy_motion_steady(tr, now)
+					if dodge_ok and now >= (tr.zigzag_until or 0) and not NPC.IsTurning(h) then
+						local steady_ok = (not ui.ss_steady_check:Get()) or H.enemy_motion_steady(tr, now, h)
 						if steady_ok and tr.straight_since and (now - tr.straight_since) >= ui.ss_walk_time:Get() then
 							local aim = H.sun_strike_aim(me, h, tr, now)
 							if aim then
@@ -23047,12 +23125,15 @@ function H.tick_auto_ss(me, in_combo, now)
 									end
 								end
 							end
-						elseif tr.idle_since and (now - tr.idle_since) >= ui.ss_idle_time:Get() then
-							local split = H.ss_split_count(me, pos, h)
-							local dmg = raw_dmg / split
-							if dmg >= eff and not H.ss_allies_overkilling(me, h, dmg) then
-								if H.cast_ss_or_cata(me, false, pos, h, "moving", now, allow_inv) then
-									return
+						else
+							local need_idle = NPC.IsAttacking(h) and math.max(ui.ss_idle_time:Get() + 0.75, 2.0) or ui.ss_idle_time:Get()
+							if tr.idle_since and (now - tr.idle_since) >= need_idle then
+								local split = H.ss_split_count(me, pos, h)
+								local dmg = raw_dmg / split
+								if dmg >= eff and not H.ss_allies_overkilling(me, h, dmg) then
+									if H.cast_ss_or_cata(me, false, pos, h, "moving", now, allow_inv) then
+										return
+									end
 								end
 							end
 						end

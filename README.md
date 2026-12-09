@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.6** (`1126768` bytes, SHA-256 `6669127F62AE`)
+Latest Version: **v3.2.7** (`1131696` bytes, SHA-256 `21BE9D326A8C`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,14 +29,14 @@ Latest Version: **v3.2.6** (`1126768` bytes, SHA-256 `6669127F62AE`)
 
 ---
 
-## What's New in v3.2.6 / Что нового в v3.2.6
+## What's New in v3.2.7 / Что нового в v3.2.7
 
 ### Русский
-- Умный прекаст и защита слотов D/F на 10-14 уровнях: прекаст больше не заменяет готовые скиллы на спеллы в КД, в Динамике соблюдается правильный FIFO-порядок (первый спелл в F, второй в D), а при долгом Invoke (10-14 лвл) комбо сначала тратит готовый спелл в F и не уводит оба слота в КД
-- Плавность и Meteor Hammer: удалены дерганые подмены и лишние инвоки из v3.2.5 (в окне ожидания докидываются только уже скрафченные спеллы и не мешают Хаммеру); улучшены края и тайминги каста Meteor Hammer / Starforge в полете Tornado и с дальней границы радиуса
-- Точность Ice Wall, отказ от захода в толпу и синхронность Sun Strike: заужены допуски попадания обычной Стенки (без промахов 1х1 на линии), Динамик без Аганима не бежит в гущу файта за Стенкой раньше дальних спеллов, а кольцо на земле и алерты Sun Strike синхронизированы с реальным фактом и готовностью каста
+- Анти-оверкилл Auto Sun Strike: скрипт теперь видит догоняющих союзников с готовым Блинком или прыжком (например, Anti-Mage) и повышенной скоростью бега, а также не тратит глобальный СС по целям на очень низком ХП под активной погоней тиммейтов
+- Точность Auto Sun Strike по бегущим и стоячим целям: улучшено упреждение при ровном беге (0.98x времени СС), добавлен якорный контроль отклонения траектории и проверка поворота корпуса от кругового уклонения
+- Умные фильтры Auto-SS и настройки по умолчанию: ужесточено окно циклона и требования к контролю против целей с Блинком/БКБ; СС по движению блокируется при готовом эскейпе или БКБ; увеличены пороги ожидания для стабильного бега (2.0с), стояния (1.5с) и пауз на ластхит крипов
 
 ### English
-- Smart Precast FIFO & Level 10-14 Slot Protection: preparation no longer overwrites ready D/F spells with on-CD abilities, Dynamic uses optimal FIFO ordering (first cast in F, second in D), and slow-Invoke combos cast ready F spells before invoking
-- Snappier Dynamic Flow & Meteor Hammer: removed clunky mid-wait uninvoked swaps from v3.2.5 (wait windows only weave already-invoked D/F spells and never stall Hammer); improved Meteor Hammer / Starforge edge reach and mid-Tornado-flight channeling
-- Lane-Accurate Ice Wall & Synced Sun Strike HUD: tightened Ice Wall hit thresholds for reliable 1v1 laning, non-Scepter Dynamic prefers ranged spells over diving into teamfights for Ice Wall, and Sun Strike world timers & lethal badges now strictly match confirmed casts and Auto-SS readiness
+- Smarter Auto Sun Strike Anti-Overkill: now detects chasing allies with ready Blink/gap-closers (e.g. Anti-Mage) or speed advantage and holds global Sun Strike on very low-HP targets actively being chased down
+- Auto Sun Strike Trajectory & Lead Accuracy: improved straight-runner lead scaling (0.98x delay), added anchored cumulative direction drift detection and hero turn/facing checks to reject subtle curved juking
+- Stricter Auto-SS Escape & Default Filters: tightened Cyclone drop timing and disable thresholds against Blink/BKB targets; moving Auto-SS now respects ready escapes/BKB; increased default walk (2.0s), idle (1.5s), and attack-pause thresholds
