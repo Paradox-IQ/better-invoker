@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.8** (`1140673` bytes, SHA-256 `5DBEEAD08C79`)
+Latest Version: **v3.2.9** (`1142007` bytes, SHA-256 `822E48BF6A4E`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,14 +29,12 @@ Latest Version: **v3.2.8** (`1140673` bytes, SHA-256 `5DBEEAD08C79`)
 
 ---
 
-## What's New in v3.2.8 / Что нового в v3.2.8
+## What's New in v3.2.9 / Что нового в v3.2.9
 
 ### Русский
-- Дальние касты без подхода в упор: EMP, Chaos Meteor (с прокаткой), Deafening Blast (волна 1000+), Meteor Hammer / Starforge (край радиуса) и векторная Ice Wall (с Аганимом) теперь клиппуются к дальней кромке каста и не тянут Инвокера пешком в мили-зону из-за упреждения
-- Удержание дистанции во время каста и ожидания: при инвоке дальнего скилла, полете Tornado, ожидании циклона или Метеора перед Бластом комбо больше не бежит к цели на дистанцию тычки и не подходит вплотную из-за Keep Distance в move_step
-- Оптимальная дистанция обычной Ice Wall: восстановлена нормальная дистанция сближения под Стенку без лишнего захода в упор (435-505 вместо 345)
+- Очистка списка прерываемых и СС-ченнел скиллов (K.CHANNELS): убраны короткие и спам-способности вроде Powershot у Windranger, Primal Spring, Illuminate, Fortune's End, Impalement и Mana Drain; Tornado, Cold Snap и Auto-SS больше не тратятся впустую на них
+- Фильтр Sun Strike для небезопасных ченнелов (K.SS_SKIP_CHANNELS): Auto-SS больше не бьет в Echo Stomp Титана или Solar Guardian ДБ, а также проверяет реальный остаток времени ченнела до приземления СС
 
 ### English
-- True Max-Range Casting (No Point-Blank Walk-In): EMP, Chaos Meteor (roll reach), Deafening Blast (1000+ wave), Meteor Hammer / Starforge (edge reach), and Quas Scepter Ice Wall vectors now clamp to cast range without dragging Invoker into melee on predicted lead
-- Hold Range During Invoke, Tornado Flight & Waits: combo no longer marches into 390-555u auto-attack range while invoking ranged spells, waiting for Tornado impact, or timing Cyclone/Meteor follow-ups
-- Fixed Normal Ice Wall Spacing & move_step: restored comfortable Ice Wall approach distance (435-505u instead of 345u point-blank) and aligned move_step keep-distance floor with outer attack range
+- Channel Interrupt & Auto-SS Cleanup (K.CHANNELS): removed short/spam abilities such as Windranger Powershot, Primal Spring, Illuminate, Fortune's End, Impalement, and Mana Drain so Tornado, Cold Snap, and Auto-SS are not wasted on them
+- Auto-SS Channel Duration & Safety Filter (K.SS_SKIP_CHANNELS): skipped Echo Stomp and Solar Guardian for Auto-SS and enforced remaining channel duration check before firing Sun Strike

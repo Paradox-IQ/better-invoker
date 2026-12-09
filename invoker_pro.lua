@@ -1820,20 +1820,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.8",
+	VERSION = "v3.2.9",
 	CHANGELOG = {
 		ru = {
-			"Дальние касты без подхода в упор: EMP, Chaos Meteor (с прокаткой), Deafening Blast (волна 1000+), Meteor Hammer / Starforge (край радиуса) и векторная Ice Wall (с Аганимом) теперь клиппуются к дальней кромке каста и не тянут Инвокера пешком в мили-зону из-за упреждения",
-			"Удержание дистанции во время каста и ожидания: при инвоке дальнего скилла, полете Tornado, ожидании циклона или Метеора перед Бластом комбо больше не бежит к цели на дистанцию тычки и не подходит вплотную из-за Keep Distance в move_step",
-			"Оптимальная дистанция обычной Ice Wall: восстановлена нормальная дистанция сближения под Стенку без лишнего захода в упор (435-505 вместо 345)",
+			"Очистка списка прерываемых и СС-ченнел скиллов (K.CHANNELS): убраны короткие и спам-способности вроде Powershot у Windranger, Primal Spring, Illuminate, Fortune's End, Impalement и Mana Drain; Tornado, Cold Snap и Auto-SS больше не тратятся впустую на них",
+			"Фильтр Sun Strike для небезопасных ченнелов (K.SS_SKIP_CHANNELS): Auto-SS больше не бьет в Echo Stomp Титана или Solar Guardian ДБ, а также проверяет реальный остаток времени ченнела до приземления СС",
 		},
 		en = {
-			"True Max-Range Casting (No Point-Blank Walk-In): EMP, Chaos Meteor (roll reach), Deafening Blast (1000+ wave), Meteor Hammer / Starforge (edge reach), and Quas Scepter Ice Wall vectors now clamp to cast range without dragging Invoker into melee on predicted lead",
-			"Hold Range During Invoke, Tornado Flight & Waits: combo no longer marches into 390-555u auto-attack range while invoking ranged spells, waiting for Tornado impact, or timing Cyclone/Meteor follow-ups",
-			"Fixed Normal Ice Wall Spacing & move_step: restored comfortable Ice Wall approach distance (435-505u instead of 345u point-blank) and aligned move_step keep-distance floor with outer attack range",
+			"Channel Interrupt & Auto-SS Cleanup (K.CHANNELS): removed short/spam abilities such as Windranger Powershot, Primal Spring, Illuminate, Fortune's End, Impalement, and Mana Drain so Tornado, Cold Snap, and Auto-SS are not wasted on them",
+			"Auto-SS Channel Duration & Safety Filter (K.SS_SKIP_CHANNELS): skipped Echo Stomp and Solar Guardian for Auto-SS and enforced remaining channel duration check before firing Sun Strike",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.9",
+			ru = {
+				"Очистка списка прерываемых и СС-ченнел скиллов (K.CHANNELS): убраны короткие и спам-способности вроде Powershot у Windranger, Primal Spring, Illuminate, Fortune's End, Impalement и Mana Drain; Tornado, Cold Snap и Auto-SS больше не тратятся впустую на них",
+				"Фильтр Sun Strike для небезопасных ченнелов (K.SS_SKIP_CHANNELS): Auto-SS больше не бьет в Echo Stomp Титана или Solar Guardian ДБ, а также проверяет реальный остаток времени ченнела до приземления СС",
+			},
+			en = {
+				"Channel Interrupt & Auto-SS Cleanup (K.CHANNELS): removed short/spam abilities such as Windranger Powershot, Primal Spring, Illuminate, Fortune's End, Impalement, and Mana Drain so Tornado, Cold Snap, and Auto-SS are not wasted on them",
+				"Auto-SS Channel Duration & Safety Filter (K.SS_SKIP_CHANNELS): skipped Echo Stomp and Solar Guardian for Auto-SS and enforced remaining channel duration check before firing Sun Strike",
+			},
+		},
 		{
 			ver = "v3.2.8",
 			ru = {
@@ -2866,20 +2875,18 @@ local K = {
 		pugna_life_drain = true,
 		sandking_epicenter = true,
 		warlock_upheaval = true,
-		oracle_fortunes_end = true,
 		tinker_rearm = true,
 		tinker_keen_teleport = true,
-		lion_mana_drain = true,
-		keeper_of_the_light_illuminate = true,
 		snapfire_mortimer_kisses = true,
-		ringmaster_impalement = true,
 		elder_titan_echo_stomp = true,
 		dawnbreaker_solar_guardian = true,
 		lich_sinister_gaze = true,
-		monkey_king_primal_spring = true,
-		windrunner_powershot = true,
 		item_meteor_hammer = true,
 		item_starforge = true,
+	},
+	SS_SKIP_CHANNELS = {
+		elder_titan_echo_stomp = true,
+		dawnbreaker_solar_guardian = true,
 	},
 	HARD_LOCK_MODS = {
 		modifier_faceless_void_chronosphere_freeze = true,
@@ -9757,13 +9764,29 @@ function H.update_enemies(me, now)
 					end
 					if K.CHANNELS[ch_nm] then
 						tr.channel_spell = true
-						if H.ss_enemy_skill_allowed(ch_nm) then
+						if not K.SS_SKIP_CHANNELS[ch_nm] and H.ss_enemy_skill_allowed(ch_nm) then
 							tr.ss_channel_spell = true
 						end
 						if ch_st > 0 then
 							local cdur = Ability.GetLevelSpecialValueFor(ch_ab, "channel_time")
 							if not cdur or cdur <= 0 then
+								cdur = Ability.GetLevelSpecialValueFor(ch_ab, "AbilityChannelTime")
+							end
+							if not cdur or cdur <= 0 then
 								cdur = Ability.GetLevelSpecialValueFor(ch_ab, "duration")
+							end
+							if not cdur or cdur <= 0 then
+								cdur = Ability.GetLevelSpecialValueFor(ch_ab, "channel_duration")
+							end
+							if not cdur or cdur <= 0 then
+								if ch_nm == "tinker_rearm" then
+									local rlv = Ability.GetLevel(ch_ab) or 1
+									cdur = (rlv >= 3 and 1.25) or (rlv == 2 and 2.25) or 3.25
+								elseif ch_nm == "sandking_epicenter" or ch_nm == "item_meteor_hammer" or ch_nm == "item_starforge" then
+									cdur = 2.0
+								elseif ch_nm == "pudge_dismember" then
+									cdur = 3.0
+								end
 							end
 							if cdur and cdur > 0 and (ch_st + cdur) > now then
 								tr.channel_end = math.max(tr.channel_end, ch_st + cdur)
@@ -17466,7 +17489,7 @@ function H.sync_ss_skill_filters(me, now)
 						local ab = NPC.GetAbilityByIndex(h, i)
 						if ab and not Ability.IsHidden(ab) then
 							local an = Ability.GetName(ab)
-							if an and K.CHANNELS[an] and an ~= "tinker_keen_teleport" and not K.SS_ENEMY_ITEMS[an] and not enemy_seen[an] then
+							if an and K.CHANNELS[an] and not K.SS_SKIP_CHANNELS[an] and an ~= "tinker_keen_teleport" and not K.SS_ENEMY_ITEMS[an] and not enemy_seen[an] then
 								enemy_seen[an] = true
 								enemy_found[#enemy_found + 1] = {
 									ab = an,
@@ -23251,7 +23274,8 @@ function H.tick_auto_ss(me, in_combo, now)
 						local has_inst_esc = tr.ready_escape or tr.ready_mobility or tr.ready_bkb_immune
 						local need_lock = has_inst_esc and (s_lead + 0.02) or math.max(1.62, s_lead - 0.14)
 						local cand_hard = ui.ss_hard_always:Get() and ((tr.ss_hard_lock_end or 0) - now) >= need_lock
-						local cand_chan = ui.ss_channel:Get() and tr.ss_channel_spell and not tr.channel_tp and not int_pending
+						local ch_rem_ok = ((tr.channel_end or 0) <= 0) or (((tr.channel_end or 0) - now) >= (has_inst_esc and s_lead or (s_lead - 0.12)))
+						local cand_chan = ui.ss_channel:Get() and tr.ss_channel_spell and ch_rem_ok and not tr.channel_tp and not int_pending
 						local cand_dis = ((tr.ss_disable_end or 0) - now) >= math.max(need_lock, 1.65)
 						local cand_short = short_end > now
 						if cand_hard or cand_chan or cand_dis or cand_short then
