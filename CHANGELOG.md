@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.3
+
+### Русский
+- Исправлен кривой прогресс-бар перезарядки на иконках Spell Bar и Combo Bar: вместо искривляющейся рамки теперь рисуется ровный аккуратный нижний индикатор КД внутри иконки
+- Добавлен новый режим предварительного каста Только слоты (1-12): авто-подготовка работает только когда выбран кастомный слот 1-12, а в Динамике (D) не вмешивается
+- Улучшена читаемость меню: Атакующие предметы свернуты в аккуратный выпадающий MultiSelect как остальные списки, Предвар. каст в D переименован в Первый спелл в слот D, а Пауза авто-функций после каста отделена от задержки Автосфер и получила точное описание
+
+### English
+- Fixed crooked cooldown progress border on Spell Bar and Combo Bar icons: replaced with a crisp pixel-aligned bottom cooldown bar inside each icon
+- Added Custom Slots Only (1-12) mode to Prepare Spells: auto-preparation runs only when a custom slot 1-12 is active and stays hands-off in Dynamic (D)
+- Menu clarity polish: collapsed Offensive Items into a compact dropdown MultiSelect matching other item selectors, clarified First Spell in Slot D wording, and cleanly decoupled Manual Cast Auto-Pause from Auto Orbs delay with updated tooltips
+
 ## v3.2.2
 
 ### Русский

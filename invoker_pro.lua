@@ -331,8 +331,8 @@ local localization = qLocalization.new({
 		ivp_gear_extra = "Dynamic & Timing",
 		ivp_debug = "Debug log",
 		ivp_debug_tip = "Writes invoke, combo, and timing info to log.",
-		ivp_manual_pause = "Manual order pause",
-		ivp_manual_pause_tip = "Pause Auto Orbs after your own ability or orb order.",
+		ivp_manual_pause = "Manual Cast Auto-Pause",
+		ivp_manual_pause_tip = "Pause Auto-Alacrity, Auto Sun Strike, and Auto-Precast after your manual spell or item cast (Auto Orbs uses its own Delay After User Order slider).",
 		ivp_timing_offset = "Landing Timing Offset",
 		ivp_timing_offset_tip = "Fine-tune Tornado/Eul drop timing (negative = cast earlier).",
 		ivp_combo_speed = "Combo Speed",
@@ -355,7 +355,7 @@ local localization = qLocalization.new({
 		ivp_smart_dyn_ss = "Smart Dynamic Sun Strike",
 		ivp_smart_dyn_ss_tip = "In Dynamic, cast Sun Strike only under disable, cyclone, or heavy Ice Wall + Cold Snap slow.",
 		ivp_dyn_spells = "Dynamic Combo Spells",
-		ivp_dyn_spells_tip = "Enable or disable specific spells in Dynamic mode.",
+		ivp_dyn_spells_tip = "Enable or disable specific spells in Dynamic mode (synced with tab D in Combo Builder).",
 		ivp_fog_combo_time = "Continue Combo in Fog",
 		ivp_fog_combo_time_tip = "Seconds to keep casting AoE and timing spells onto last known position after target enters fog.",
 		ivp_fog_chase = "Chase Into Fog",
@@ -368,11 +368,12 @@ local localization = qLocalization.new({
 		ivp_cursor_follow = "Follow live cursor",
 		ivp_cursor_follow_tip = "Update aim point continuously instead of locking on press.",
 		ivp_precast_mode = "Prepare Spells",
-		ivp_precast_mode_tip = "Automatically invoke opening spells from active slot.",
+		ivp_precast_mode_tip = "Automatically invoke opening spells from the active slot (or only for custom slots 1-12).",
 		ivp_precast_off = "Off",
 		ivp_precast_key_mode = "By Key",
 		ivp_precast_auto = "Always",
 		ivp_precast_smart = "Auto (Combat)",
+		ivp_precast_slots_only = "Custom Slots Only",
 		ivp_precast_key = "Preparation Key",
 		ivp_precast_key_tip = "Prepare opening spells on press/hold. In Dynamic mode, pressing near an enemy hero prepares the ideal spell pair against that target's live escapes, BKB, and dispels.",
 		ivp_precast_d = "First Spell in Slot D",
@@ -1060,8 +1061,8 @@ local localization = qLocalization.new({
 		ivp_gear_extra = "Динамика и тайминги",
 		ivp_debug = "Подробный лог",
 		ivp_debug_tip = "Пишет в лог шаги инвока, комбо и таймингов.",
-		ivp_manual_pause = "Пауза после ручного приказа",
-		ivp_manual_pause_tip = "Приостановка автосфер после нажатия ваших способностей или сфер.",
+		ivp_manual_pause = "Пауза авто-функций после каста",
+		ivp_manual_pause_tip = "Пауза Авто-Алакрити, Авто-SS и авто-прекаста после вашего ручного каста спелла или предмета (для Автосфер используется отдельная задержка во вкладке Автосферы).",
 		ivp_timing_offset = "Коррекция тайминга ветров",
 		ivp_timing_offset_tip = "Точная подстройка падения под ветра/Еул (отрицательное = раньше).",
 		ivp_combo_speed = "Скорость комбо",
@@ -1084,7 +1085,7 @@ local localization = qLocalization.new({
 		ivp_smart_dyn_ss = "Умный Sun Strike в Динамике",
 		ivp_smart_dyn_ss_tip = "В Динамике кидает СС только под контроль, ветра или замедление стенкой и снэпом.",
 		ivp_dyn_spells = "Заклинания в Динамике",
-		ivp_dyn_spells_tip = "Какие способности разрешены в динамическом комбо.",
+		ivp_dyn_spells_tip = "Включить или выключить отдельные спеллы в Динамике (синхронизировано с вкладкой D в Combo Builder).",
 		ivp_fog_combo_time = "Память цели в тумане",
 		ivp_fog_combo_time_tip = "Сколько секунд продолжать тайминги и AoE касты в последнюю точку после ухода цели в туман войны.",
 		ivp_fog_chase = "Идти в туман за целью",
@@ -1097,14 +1098,15 @@ local localization = qLocalization.new({
 		ivp_cursor_follow = "Следовать за курсором",
 		ivp_cursor_follow_tip = "Обновлять точку в реальном времени вместо фиксации при нажатии.",
 		ivp_precast_mode = "Режим предвар. каста",
-		ivp_precast_mode_tip = "Автоматически вызывать стартовые спеллы выбранного слота.",
+		ivp_precast_mode_tip = "Автоматически вызывать стартовые спеллы выбранного слота (или только для своих слотов 1-12).",
 		ivp_precast_off = "Выкл",
 		ivp_precast_key_mode = "Клавиша",
 		ivp_precast_auto = "Всегда",
 		ivp_precast_smart = "Авто (в бою)",
+		ivp_precast_slots_only = "Только слоты (1-12)",
 		ivp_precast_key = "Клавиша предвар. каста",
 		ivp_precast_key_tip = "Готовит стартовые спеллы при нажатии или удержании. В Динамике при нажатии рядом с врагом подбирает пару именно под его готовые эскейпы, БКБ и диспелы.",
-		ivp_precast_d = "Предвар. каст в D",
+		ivp_precast_d = "Первый спелл в слот D",
 		ivp_precast_d_tip = "Ставить первый спелл комбо именно в слот D при подготовке.",
 		ivp_cast_crafted = "Кастовать, если создано",
 		ivp_cast_crafted_tip = "В Динамике сначала тратит подходящие готовые спеллы из D/F.",
@@ -1776,18 +1778,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.2",
+	VERSION = "v3.2.3",
 	CHANGELOG = {
 		ru = {
-			"Исправлен пропуск Авто Sun Strike после перевода камеры: сначала выполняется самоинвок Sun Strike и повторная проверка цели, и только потом двигается камера (нет холостых рывков), случайное движение камеры игроком больше не сбрасывает отложенный выстрел, увеличен таймаут ожидания серверной камеры Humanizer (с автодоводкой при смещении) и добавлен безопасный фоллбек force_minimap при выключенном ограничении SS только в пределах камеры",
-			"Добавлена Кровавая граната (Blood Grenade) в комбо: работает в Динамике (с предиктом перехвата, защитой от броска в воздух под ветрами и без спама нескольких зарядов поверх активного дебаффа), в палитре Combo Builder (ровно 30 иконок в 3 полных ряда), в списке предметов меню, экспорте/импорте конфигов и бейджах Вкл/Выкл в инвентаре",
+			"Исправлен кривой прогресс-бар перезарядки на иконках Spell Bar и Combo Bar: вместо искривляющейся рамки теперь рисуется ровный аккуратный нижний индикатор КД внутри иконки",
+			"Добавлен новый режим предварительного каста Только слоты (1-12): авто-подготовка работает только когда выбран кастомный слот 1-12, а в Динамике (D) не вмешивается",
+			"Улучшена читаемость меню: Атакующие предметы свернуты в аккуратный выпадающий MultiSelect как остальные списки, Предвар. каст в D переименован в Первый спелл в слот D, а Пауза авто-функций после каста отделена от задержки Автосфер и получила точное описание",
 		},
 		en = {
-			"Fixed Auto Sun Strike moving camera without casting: self-invoke and target re-check now finish before moving the camera (preventing empty camera snaps), accidental player camera nudges before launch no longer cancel the pending shot, Humanizer server camera wait timeout was extended with recenter recovery, and off-bounds casts safely use force_minimap when SS-only-inside-camera is off",
-			"Added Blood Grenade to combos: supported in Dynamic combo (intercept prediction, anti-airborne Tornado guard, and debuff/flight guard so stacked charges are not spammed), Combo Builder palette (completing an exact 3x10 grid), menu offensive items, config import/export, and inventory On/Off badges",
+			"Fixed crooked cooldown progress border on Spell Bar and Combo Bar icons: replaced with a crisp pixel-aligned bottom cooldown bar inside each icon",
+			"Added Custom Slots Only (1-12) mode to Prepare Spells: auto-preparation runs only when a custom slot 1-12 is active and stays hands-off in Dynamic (D)",
+			"Menu clarity polish: collapsed Offensive Items into a compact dropdown MultiSelect matching other item selectors, clarified First Spell in Slot D wording, and cleanly decoupled Manual Cast Auto-Pause from Auto Orbs delay with updated tooltips",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.3",
+			ru = {
+				"Исправлен кривой прогресс-бар перезарядки на иконках Spell Bar и Combo Bar: вместо искривляющейся рамки теперь рисуется ровный аккуратный нижний индикатор КД внутри иконки",
+				"Добавлен новый режим предварительного каста Только слоты (1-12): авто-подготовка работает только когда выбран кастомный слот 1-12, а в Динамике (D) не вмешивается",
+				"Улучшена читаемость меню: Атакующие предметы свернуты в аккуратный выпадающий MultiSelect как остальные списки, Предвар. каст в D переименован в Первый спелл в слот D, а Пауза авто-функций после каста отделена от задержки Автосфер и получила точное описание",
+			},
+			en = {
+				"Fixed crooked cooldown progress border on Spell Bar and Combo Bar icons: replaced with a crisp pixel-aligned bottom cooldown bar inside each icon",
+				"Added Custom Slots Only (1-12) mode to Prepare Spells: auto-preparation runs only when a custom slot 1-12 is active and stays hands-off in Dynamic (D)",
+				"Menu clarity polish: collapsed Offensive Items into a compact dropdown MultiSelect matching other item selectors, clarified First Spell in Slot D wording, and cleanly decoupled Manual Cast Auto-Pause from Auto Orbs delay with updated tooltips",
+			},
+		},
 		{
 			ver = "v3.2.2",
 			ru = {
@@ -3682,7 +3699,7 @@ do
 	ui.cursor_follow = g_cur:Switch("ivp_cursor_follow", false, "\u{f245}")
 	ui.cursor_follow:ToolTip("ivp_cursor_follow_tip")
 
-	ui.precast_mode = g_hero:Combo("ivp_precast_mode", { "ivp_precast_off", "ivp_precast_key_mode", "ivp_precast_auto", "ivp_precast_smart" }, 1)
+	ui.precast_mode = g_hero:Combo("ivp_precast_mode", { "ivp_precast_off", "ivp_precast_key_mode", "ivp_precast_auto", "ivp_precast_smart", "ivp_precast_slots_only" }, 1)
 	ui.precast_mode:Icon("\u{f0d0}")
 	ui.precast_mode:ToolTip("ivp_precast_mode_tip")
 
@@ -3756,7 +3773,7 @@ do
 		local d = K.ITEMS[id]
 		off_list[#off_list + 1] = { d.menu, d.icon, true }
 	end
-	ui.items = g_items:MultiSelect("ivp_items", off_list, true)
+	ui.items = g_items:MultiSelect("ivp_items", off_list, false)
 	ui.items:Icon("\u{f009}")
 	ui.items:ToolTip("ivp_items_tip")
 	ui.items:DragAllowed(true)
@@ -4981,7 +4998,7 @@ do
 		{ k = "fc", w = "fog_combo_time", t = "f", min = 0.0, max = 2.5, def = 1.5, prec = 1 },
 		{ k = "fh", w = "fog_chase", t = "b", def = false },
 		{ k = "cf", w = "cursor_follow", t = "b", def = false },
-		{ k = "pm", w = "precast_mode", t = "i", min = 0, max = 3, def = 1 },
+		{ k = "pm", w = "precast_mode", t = "i", min = 0, max = 4, def = 1 },
 		{ k = "pd", w = "precast_d", t = "b", def = true },
 		{ k = "cc", w = "cast_crafted", t = "b", def = true },
 		{ k = "cd", w = "cast_crafted_disabled", t = "b", def = false },
@@ -15559,7 +15576,7 @@ function H.tick_auto_orbs(me, in_combo, now)
 	if state.invoke_q or state.pending_cast or state.wall_turn or state.quick_wall or H.is_ss_priority_active(now) then return end
 	if H.is_hero_channelling(me) then return end
 	if H.is_ext_cast_yielding(now) or not H.humanizer_ready() then return end
-	if now < state.manual_pause_until or now < (state.orb_manual_pause_until or 0) or H.queue_len() >= 2 then return end
+	if now < (state.orb_manual_pause_until or 0) or H.queue_len() >= 2 then return end
 	local om = ui.orb_mode:Get()
 	if om == 0 and in_combo then return end
 	if in_combo and (now - (state.last_combo_cast_at or 0)) < 0.80 then return end
@@ -17224,6 +17241,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	end
 	if (not manual_pre) and (new_sim_tick == false) then return end
 	if (pm == 0 or pm == 1) and not manual_pre then return end
+	if pm == 4 and not manual_pre and state.active_slot == 0 then return end
 	if not manual_pre and now < (state.precast_manual_lock_until or 0) then return end
 	if H.queue_len() >= 2 then return end
 	if not manual_pre and not is_tp and (now < state.manual_pause_until or now < (state.orb_manual_pause_until or 0) or now < (state.precast_pause_until or 0)) then return end
@@ -18176,15 +18194,26 @@ function H.draw_spell_bar(me, scr, now)
 		end
 		if learned and cd > 0.05 and ui.cd_show_cd:Get() then
 			Render.FilledRect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), H.panel_alpha(theme.main_background, 0.76), round_icon, Enum.DrawFlags.RoundCornersAll)
+			local has_bar = false
 			if st_ui >= 1 then
 				local tot = R.bar_cd_len_cache[id] or cd
 				if tot > 0.1 then
 					local pct = H.clamp(cd / tot, 0, 1)
-					Render.RoundedProgressRect(Vec2(ix + 1, iy + 1), Vec2(ix + sz - 1, iy + sz - 1), H.panel_alpha(theme.primary, 0.85), pct, math.max(2, round_icon - 1), 1.4)
+					local bar_m = math.max(2, math.floor(sz * 0.10))
+					local bar_w = math.max(4, sz - bar_m * 2)
+					local bar_h = math.max(2, math.floor(2.2 * sc))
+					local bx0 = math.floor(ix + bar_m)
+					local by0 = math.floor(iy + sz - bar_h - 2)
+					Render.FilledRect(Vec2(bx0, by0), Vec2(bx0 + bar_w, by0 + bar_h), H.panel_alpha(theme.main_background, 0.90), 1, Enum.DrawFlags.RoundCornersAll)
+					local fill_w = math.floor(bar_w * pct + 0.5)
+					if fill_w >= 1 then
+						Render.FilledRect(Vec2(bx0, by0), Vec2(bx0 + fill_w, by0 + bar_h), H.panel_alpha(theme.primary, 0.94), 1, Enum.DrawFlags.RoundCornersAll)
+					end
+					has_bar = true
 				end
 			end
 			local txt = cd >= 10 and string.format("%d", math.ceil(cd)) or string.format("%.1f", cd)
-			H.panel_center(R.font_panel, cd_fsz, txt, ix, iy, sz, sz, theme.active_widgets_text)
+			H.panel_center(R.font_panel, cd_fsz, txt, ix, has_bar and (iy - 1) or iy, sz, sz, theme.active_widgets_text)
 		end
 		if ext then
 			local sub = inv and (inv_slot == 3 and "D" or "F") or (K.RECIPE_STR[id] or "")
@@ -18485,12 +18514,23 @@ function H.draw_combo_bar(me, scr, now)
 			local x, iy = bq.x0 + icon.dx, y + icon.dy
 			if cdi and cdi.cd and cdi.cd > 0.05 then
 				H.panel_fill(x, iy, sz, sz, H.panel_alpha(theme.main_background, 0.72), 5)
+				local has_cbar = false
 				if st_ui >= 1 and (cdi.len or 0) > 0.1 then
 					local pct = H.clamp(cdi.cd / cdi.len, 0, 1)
-					Render.RoundedProgressRect(Vec2(x + 1, iy + 1), Vec2(x + sz - 1, iy + sz - 1), H.panel_alpha(theme.primary, 0.85), pct, 4, 1.3)
+					local bar_m = math.max(2, math.floor(sz * 0.10))
+					local bar_w = math.max(4, sz - bar_m * 2)
+					local bar_h = math.max(2, math.floor(2.2 * sc))
+					local bx0 = math.floor(x + bar_m)
+					local by0 = math.floor(iy + sz - bar_h - 2)
+					Render.FilledRect(Vec2(bx0, by0), Vec2(bx0 + bar_w, by0 + bar_h), H.panel_alpha(theme.main_background, 0.90), 1, Enum.DrawFlags.RoundCornersAll)
+					local fill_w = math.floor(bar_w * pct + 0.5)
+					if fill_w >= 1 then
+						Render.FilledRect(Vec2(bx0, by0), Vec2(bx0 + fill_w, by0 + bar_h), H.panel_alpha(theme.primary, 0.94), 1, Enum.DrawFlags.RoundCornersAll)
+					end
+					has_cbar = true
 				end
 				local ctxt = cdi.cd >= 10 and string.format("%d", math.ceil(cdi.cd)) or string.format("%.1f", cdi.cd)
-				H.panel_center(R.font_panel, cd_fsz, ctxt, x, iy, sz, sz, theme.active_widgets_text)
+				H.panel_center(R.font_panel, cd_fsz, ctxt, x, has_cbar and (iy - 1) or iy, sz, sz, theme.active_widgets_text)
 			end
 			if state.wave and not state.wave.dynamic and state.wave.idx == i then
 				Render.Rect(Vec2(x, iy), Vec2(x + sz, iy + sz), H.panel_alpha(theme.indication_active, icon.alpha / 255), 5, Enum.DrawFlags.RoundCornersAll, 1.6)
@@ -23619,7 +23659,7 @@ function script.OnPrepareUnitOrders(data)
 				state.precast_req_until = 0
 			end
 			local orb_u = ui.orb_user_delay:Get()
-			local orb_p = math.max(ui.manual_pause:Get(), orb_u, ui.default_orb_delay:Get())
+			local orb_p = math.max(orb_u, ui.default_orb_delay:Get())
 			if ab_name == K.ORBS.Q or ab_name == K.ORBS.W or ab_name == K.ORBS.E then
 				state.last_cast_at = now
 				state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_u)
@@ -23733,7 +23773,7 @@ function script.OnPrepareUnitOrders(data)
 	end
 	if me_ord and (data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE) then
 		if ui.auto_orbs:Get() and ui.exort_attack:Get() and ui.orb_allowed:Get("Exort") and (state.orb_lv.E or 0) > 0 then
-			if not state.invoke_q and not state.pending_cast and not state.wall_turn and not state.quick_wall and now >= state.manual_pause_until and now >= (state.orb_manual_pause_until or 0) then
+			if not state.invoke_q and not state.pending_cast and not state.wall_turn and not state.quick_wall and now >= (state.orb_manual_pause_until or 0) then
 				local captured = Input.IsInputCaptured()
 				local in_combo = (not captured) and (ui.combo_key:IsDown() or ui.cursor_key:IsDown())
 				local om = ui.orb_mode:Get()
