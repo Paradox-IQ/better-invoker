@@ -1,7 +1,9 @@
-[v3.2.9]
+[v3.2.10]
 ru:
-- Очистка списка прерываемых и СС-ченнел скиллов (K.CHANNELS): убраны короткие и спам-способности вроде Powershot у Windranger, Primal Spring, Illuminate, Fortune's End, Impalement и Mana Drain; Tornado, Cold Snap и Auto-SS больше не тратятся впустую на них
-- Фильтр Sun Strike для небезопасных ченнелов (K.SS_SKIP_CHANNELS): Auto-SS больше не бьет в Echo Stomp Титана или Solar Guardian ДБ, а также проверяет реальный остаток времени ченнела до приземления СС
+- Ожидание попадания Tornado перед Meteor Hammer / Starforge: Хаммер больше не начинает кастоваться в момент полета ветров до поднятия цели и не уходит в неуязвимость
+- Точная Ice Wall в автофарме и захват двойных кемпов: при стане (например, Spirit Breaker) таймеры разворота и шага к точке сбрасываются, разворот перед Стенкой выполняется на месте без забега вперед и без кривого каста, а оценка задевания крипов (и кемпов в тумане) сужена до реального радиуса Стенки
+- Надежный Refresher после Auto-Cataclysm и агрессивный Auto-SS: исправлена отмена Refresher из-за задержки наложения КД / Humanizer и ручных кликов движения, добавлен учет ультимативных ченнелов в Катаклизм, а дефолтные тайминги Auto-SS снижены (бег 1.6с, стояние 1.2с)
 en:
-- Channel Interrupt & Auto-SS Cleanup (K.CHANNELS): removed short/spam abilities such as Windranger Powershot, Primal Spring, Illuminate, Fortune's End, Impalement, and Mana Drain so Tornado, Cold Snap, and Auto-SS are not wasted on them
-- Auto-SS Channel Duration & Safety Filter (K.SS_SKIP_CHANNELS): skipped Echo Stomp and Solar Guardian for Auto-SS and enforced remaining channel duration check before firing Sun Strike
+- Meteor Hammer / Starforge waits for Tornado hit: no longer starts channeling mid-Tornado-flight before lift confirms
+- Accurate Auto-Farm Ice Wall & double-camp aggro: resets turn/move timers while stunned, turns in place cleanly without walking forward across the camp, re-checks facing dot before cast, and tightens wall reach estimates (plus fog aggro safety) so dual camps are not missed
+- Reliable Auto-Cataclysm Refresher & tuned Auto-SS defaults: fixed Refresher cancellation during Humanizer / CD latency and move-click pauses, included channeled enemy ults in Cataclysm scoring, and tuned default Auto-SS walk (1.6s) / idle (1.2s) timers

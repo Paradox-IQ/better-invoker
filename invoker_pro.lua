@@ -1820,18 +1820,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.9",
+	VERSION = "v3.2.10",
 	CHANGELOG = {
 		ru = {
-			"Очистка списка прерываемых и СС-ченнел скиллов (K.CHANNELS): убраны короткие и спам-способности вроде Powershot у Windranger, Primal Spring, Illuminate, Fortune's End, Impalement и Mana Drain; Tornado, Cold Snap и Auto-SS больше не тратятся впустую на них",
-			"Фильтр Sun Strike для небезопасных ченнелов (K.SS_SKIP_CHANNELS): Auto-SS больше не бьет в Echo Stomp Титана или Solar Guardian ДБ, а также проверяет реальный остаток времени ченнела до приземления СС",
+			"Ожидание попадания Tornado перед Meteor Hammer / Starforge: Хаммер больше не начинает кастоваться в момент полета ветров до поднятия цели и не уходит в неуязвимость",
+			"Точная Ice Wall в автофарме и захват двойных кемпов: при стане (например, Spirit Breaker) таймеры разворота и шага к точке сбрасываются, разворот перед Стенкой выполняется на месте без забега вперед и без кривого каста, а оценка задевания крипов (и кемпов в тумане) сужена до реального радиуса Стенки",
+			"Надежный Refresher после Auto-Cataclysm и агрессивный Auto-SS: исправлена отмена Refresher из-за задержки наложения КД / Humanizer и ручных кликов движения, добавлен учет ультимативных ченнелов в Катаклизм, а дефолтные тайминги Auto-SS снижены (бег 1.6с, стояние 1.2с)",
 		},
 		en = {
-			"Channel Interrupt & Auto-SS Cleanup (K.CHANNELS): removed short/spam abilities such as Windranger Powershot, Primal Spring, Illuminate, Fortune's End, Impalement, and Mana Drain so Tornado, Cold Snap, and Auto-SS are not wasted on them",
-			"Auto-SS Channel Duration & Safety Filter (K.SS_SKIP_CHANNELS): skipped Echo Stomp and Solar Guardian for Auto-SS and enforced remaining channel duration check before firing Sun Strike",
+			"Meteor Hammer / Starforge waits for Tornado hit: no longer starts channeling mid-Tornado-flight before lift confirms",
+			"Accurate Auto-Farm Ice Wall & double-camp aggro: resets turn/move timers while stunned, turns in place cleanly without walking forward across the camp, re-checks facing dot before cast, and tightens wall reach estimates (plus fog aggro safety) so dual camps are not missed",
+			"Reliable Auto-Cataclysm Refresher & tuned Auto-SS defaults: fixed Refresher cancellation during Humanizer / CD latency and move-click pauses, included channeled enemy ults in Cataclysm scoring, and tuned default Auto-SS walk (1.6s) / idle (1.2s) timers",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.10",
+			ru = {
+				"Ожидание попадания Tornado перед Meteor Hammer / Starforge: Хаммер больше не начинает кастоваться в момент полета ветров до поднятия цели и не уходит в неуязвимость",
+				"Точная Ice Wall в автофарме и захват двойных кемпов: при стане (например, Spirit Breaker) таймеры разворота и шага к точке сбрасываются, разворот перед Стенкой выполняется на месте без забега вперед и без кривого каста, а оценка задевания крипов (и кемпов в тумане) сужена до реального радиуса Стенки",
+				"Надежный Refresher после Auto-Cataclysm и агрессивный Auto-SS: исправлена отмена Refresher из-за задержки наложения КД / Humanizer и ручных кликов движения, добавлен учет ультимативных ченнелов в Катаклизм, а дефолтные тайминги Auto-SS снижены (бег 1.6с, стояние 1.2с)",
+			},
+			en = {
+				"Meteor Hammer / Starforge waits for Tornado hit: no longer starts channeling mid-Tornado-flight before lift confirms",
+				"Accurate Auto-Farm Ice Wall & double-camp aggro: resets turn/move timers while stunned, turns in place cleanly without walking forward across the camp, re-checks facing dot before cast, and tightens wall reach estimates (plus fog aggro safety) so dual camps are not missed",
+				"Reliable Auto-Cataclysm Refresher & tuned Auto-SS defaults: fixed Refresher cancellation during Humanizer / CD latency and move-click pauses, included channeled enemy ults in Cataclysm scoring, and tuned default Auto-SS walk (1.6s) / idle (1.2s) timers",
+			},
+		},
 		{
 			ver = "v3.2.9",
 			ru = {
@@ -4138,9 +4153,9 @@ do
 	ui.ss_moving = g_ss:Switch("ivp_ss_moving", true, "\u{f70c}")
 	ui.ss_moving:ToolTip("ivp_ss_moving_tip")
 	local g_ssm = ui.ss_moving:Gear("ivp_gear_ss_moving")
-	ui.ss_walk_time = g_ssm:Slider("ivp_ss_walk_time", 0.8, 3.5, 2.0, "%.1f s")
+	ui.ss_walk_time = g_ssm:Slider("ivp_ss_walk_time", 0.8, 3.5, 1.6, "%.1f s")
 	ui.ss_walk_time:Icon("\u{f04e}")
-	ui.ss_idle_time = g_ssm:Slider("ivp_ss_idle_time", 0.5, 3.0, 1.5, "%.1f s")
+	ui.ss_idle_time = g_ssm:Slider("ivp_ss_idle_time", 0.5, 3.0, 1.2, "%.1f s")
 	ui.ss_idle_time:Icon("\u{f017}")
 	ui.ss_dodge_pause = g_ssm:Switch("ivp_ss_dodge_pause", true, "\u{f04c}")
 	ui.ss_steady_check = g_ssm:Switch("ivp_ss_steady_check", true, "\u{f140}")
@@ -4648,6 +4663,7 @@ local state = {
 	ss_blocked = {},
 	ss_last_cast_at = 0,
 	ss_priority_until = 0,
+	cata_refreshed_until = 0,
 	alac_roster_sig = nil,
 	alac_roster_at = 0,
 	alac_id_to_unit = {},
@@ -5220,8 +5236,8 @@ do
 		{ k = "sha", w = "ss_hard_always", t = "b", def = true },
 		{ k = "sch", w = "ss_channel", t = "b", def = true },
 		{ k = "smv", w = "ss_moving", t = "b", def = true },
-		{ k = "swt", w = "ss_walk_time", t = "f", min = 0.8, max = 3.5, def = 2.0, prec = 1 },
-		{ k = "sit", w = "ss_idle_time", t = "f", min = 0.5, max = 3.0, def = 1.5, prec = 1 },
+		{ k = "swt", w = "ss_walk_time", t = "f", min = 0.8, max = 3.5, def = 1.6, prec = 1 },
+		{ k = "sit", w = "ss_idle_time", t = "f", min = 0.5, max = 3.0, def = 1.2, prec = 1 },
 		{ k = "sdp", w = "ss_dodge_pause", t = "b", def = true },
 		{ k = "ssc", w = "ss_steady_check", t = "b", def = true },
 		{ k = "ssr", w = "ss_safety_rad", t = "i", min = 0, max = 1500, def = 550 },
@@ -6679,8 +6695,8 @@ function H.migrate_legacy_tab_settings()
 		{ "ivp_group_ss/ivp_ss_controlled/ivp_gear_ss_ctrl/ivp_ss_hard_always", ui.ss_hard_always, "bool", true },
 		{ "ivp_group_ss/ivp_ss_controlled/ivp_gear_ss_ctrl/ivp_ss_channel", ui.ss_channel, "bool", true },
 		{ "ivp_group_ss/ivp_ss_moving", ui.ss_moving, "bool", true },
-		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_walk_time", ui.ss_walk_time, "float", 2.0, 0.8, 3.5 },
-		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_idle_time", ui.ss_idle_time, "float", 1.5, 0.5, 3.0 },
+		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_walk_time", ui.ss_walk_time, "float", 1.6, 0.8, 3.5 },
+		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_idle_time", ui.ss_idle_time, "float", 1.2, 0.5, 3.0 },
 		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_dodge_pause", ui.ss_dodge_pause, "bool", true },
 		{ "ivp_group_ss/ivp_ss_moving/ivp_gear_ss_moving/ivp_ss_steady_check", ui.ss_steady_check, "bool", true },
 		{ "ivp_group_ss/ivp_ss_safety_rad", ui.ss_safety_rad, "int", 550, 0, 1500 },
@@ -11722,12 +11738,11 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 		if id == "forge_spirit" or id == "alacrity" or (K.ITEMS[id] and K.ITEMS[id].target == "none" and id ~= "meteor_hammer" and id ~= "starforge" and id ~= "shiva") then
 			return 0
 		end
-		local mh_pre = (id == "meteor_hammer" or id == "starforge") and (lift_dur >= 1.15) and ((flight_rem + lift_dur) <= H.hammer_total_delay(me, id) + 0.25) and (flight_rem <= 0.90) and not (tr and tr.ready_bkb_immune)
 		local t_now_pos = H.target_pos(target, tr)
 		local torn_on_track = t_now_pos and tf_pos and H.dist2d(t_now_pos, tf_pos) <= 165
 		local ss_pre = ((id == "sun_strike" or id == "cataclysm") and lift_dur < 1.65 and flight_rem <= 0.08 and torn_on_track)
 		local emp_pre = (id == "emp") and (flight_rem <= 0.45) and torn_on_track
-		if ss_pre or mh_pre or emp_pre then
+		if ss_pre or emp_pre then
 			lift_end = tf_hit + lift_dur
 		elseif flight_rem > 0.02 then
 			return math.max(0.05, flight_rem)
@@ -12878,10 +12893,8 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 	local _, edge_r = H.hammer_edge_reach(me, ent_mh, def_mh or K.ITEMS[id], id)
 	local walk_t = math.max(0, dist - edge_r) / math.max(200, NPC.GetMoveSpeed(me) or 300)
 	local flight_rem = (state.tornado_flight and state.tornado_flight.target == target and state.tornado_flight.hit_at > now) and (state.tornado_flight.hit_at - now) or nil
-	local lift_dur = H.tornado_lift_duration(me, target)
 	local tgt_esc = tr ~= nil and (tr.ready_escape or tr.ready_bkb_immune or tr.ready_dispel)
-	local pre_torn_ok = (not confirmed_air) and flight_rem ~= nil and flight_rem <= 0.90 and (lift_dur >= 1.15) and ((flight_rem + lift_dur) <= mh_d + 0.25) and not (tr and tr.ready_bkb_immune)
-	if confirmed_air or pre_torn_ok then
+	if confirmed_air then
 		if not ui.mhammer_control_only:Get() then return true end
 		local air_slack = (tr and tr.ready_bkb_immune) and 0.55 or (tgt_esc and 0.85 or 1.25)
 		return (air_rem - walk_t) >= (mh_d - air_slack) and air_rem <= mh_d + 1.25
@@ -16764,6 +16777,10 @@ function H.eval_cata_targets(me, now, c_lead, cata_mode, tornado_only)
 							end
 						elseif short_end > now and H.ss_mode_allows(cata_mode, eff, cata_dmg) and H.short_stun_ss_safe(h, tr, short_end, c_lead, now) then
 							entries[#entries + 1] = { kind = "short_stun", h = h, tr = tr, short_end = short_end }
+						elseif tr.ss_channel_spell and not tr.channel_tp and (((tr.channel_end or 0) <= 0) or (((tr.channel_end or 0) - now) >= c_lead - 0.12)) then
+							if H.ss_mode_allows(cata_mode, eff, cata_dmg) or cata_mode == 2 or ui.ss_hard_always:Get() then
+								entries[#entries + 1] = { kind = "disabled", d_end = ((tr.channel_end or 0) > 0) and tr.channel_end or (now + c_lead + 0.5) }
+							end
 						end
 					end
 				end
@@ -20505,8 +20522,10 @@ function H.build_farm_spots(now)
 			camp_a_box = c.camp_a_box,
 			camp_b_box = c.camp_b_box,
 			pair_dist = c.d,
-			wall_aggros_a = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (a_al_s <= 615 and a_pe_s <= 112),
-			wall_aggros_b = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (b_al_s <= 615 and b_pe_s <= 112),
+			wall_aggros_a = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (a_al_s <= 505 and a_pe_s <= 84),
+			wall_aggros_b = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (b_al_s <= 505 and b_pe_s <= 84),
+			wall_aggros_a_deep = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (a_al_s <= 450 and a_pe_s <= 72),
+			wall_aggros_b_deep = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (b_al_s <= 450 and b_pe_s <= 72),
 			hits_both = c.hits_both,
 			bounty_side = c.bounty_side,
 			is_dire_tri = is_dtri_s,
@@ -20920,7 +20939,7 @@ function H.farm_wall_hits_creeps(spot, camp_creeps)
 				local al = math.abs(dx * wrx + dy * wry)
 				local pe = math.abs(dx * fx + dy * fy)
 				local ranged = NPC.IsRanged(u) and ((NPC.GetAttackRange(u) or 0) >= 350)
-				if (ranged and al <= 565 and pe <= 96) or ((not ranged) and al <= 595 and pe <= 108) then
+				if (ranged and al <= 505 and pe <= 82) or ((not ranged) and al <= 525 and pe <= 88) then
 					return true
 				end
 			end
@@ -21435,7 +21454,14 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 			return
 		end
 	end
-	if NPC.IsStunned(me) or NPC.IsSilenced(me) then return end
+	if NPC.IsStunned(me) or NPC.IsSilenced(me) then
+		if state.farm_run then
+			state.farm_run.turn_started_at = nil
+			state.farm_run.wall_held_at = nil
+			state.farm_run.move_stand_started_at = nil
+		end
+		return
+	end
 	if H.is_ss_priority_active(now) then return end
 
 	H.ensure_farm_spots(now)
@@ -21482,8 +21508,10 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				end
 			end
 		end
-		local skip_a_wall = best_spot.wall_aggros_a == true and (#info.a == 0 or H.farm_wall_hits_creeps(best_spot, info.a))
-		local skip_b_for_wall = best_spot.wall_aggros_b == true and (#info.b == 0 or H.farm_wall_hits_creeps(best_spot, info.b))
+		local skip_a_wall = (best_spot.wall_aggros_a == true and #info.a > 0 and H.farm_wall_hits_creeps(best_spot, info.a))
+			or (best_spot.wall_aggros_a_deep == true and #info.a == 0)
+		local skip_b_for_wall = (best_spot.wall_aggros_b == true and #info.b > 0 and H.farm_wall_hits_creeps(best_spot, info.b))
+			or (best_spot.wall_aggros_b_deep == true and #info.b == 0)
 		local aggro_queue = {}
 		if ui.iw_farm_auto_aggro:Get() then
 			local pull_a = (not skip_a_wall) and (not H.farm_camp_already_pulled(me, info.a, best_spot.camp_a, best_spot.camp_a_box, best_spot))
@@ -21763,7 +21791,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				return
 			end
 		end
-		local arrived = (d_st <= 18) or ((now - fr.move_stand_started_at) >= 0.85 and d_st <= (fr.hammer_done and 105 or 95))
+		local arrived = (d_st <= 22) or ((now - fr.move_stand_started_at) >= 2.40 and d_st <= 52)
 		if arrived then
 			local player = Players.GetLocal()
 			if player and H.queue_len() < 3 then
@@ -21923,8 +21951,8 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 		end
 
 		local d_st = H.dist2d(mp, spot.stand)
-		local max_st_d = fr.hammer_done and 135 or 110
-		if not fr.wall_cast_sent_at and not fr.wall_held_at and d_st > max_st_d then
+		local max_st_d = fr.hammer_done and 95 or 72
+		if not fr.wall_cast_sent_at and d_st > max_st_d then
 			fr.phase = "move_stand"
 			fr.move_stand_started_at = now
 			fr.held = false
@@ -21958,7 +21986,18 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 		local hfx, hfy = H.hero_forward_2d(me)
 		local dot = (hfx and hfy) and (hfx * spot.fx + hfy * spot.fy) or -1
 		local turn_el = now - fr.turn_started_at
-		if not fr.wall_cast_sent_at and dot < 0.985 and not (turn_el >= 0.35 and dot >= 0.960) and not (turn_el >= 0.75 and dot >= 0.920) and turn_el < 1.05 then
+		local is_turning = NPC.IsTurning(me) == true
+		local min_dot = (turn_el >= 0.70) and 0.955 or 0.972
+		local need_turn = (dot < min_dot) or (is_turning and dot < 0.985)
+		if not fr.wall_cast_sent_at and turn_el >= 2.20 and dot < 0.945 then
+			fr.phase = "move_stand"
+			fr.move_stand_started_at = now
+			fr.held = false
+			fr.turn_started_at = nil
+			fr.wall_held_at = nil
+			return
+		end
+		if not fr.wall_cast_sent_at and need_turn then
 			fr.held = false
 			fr.wall_held_at = nil
 			if now - fr.last_order_at >= 0.08 and H.queue_len() < 4 then
@@ -21969,23 +22008,33 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 						break
 					end
 				end
-				H.turn_hero_to(me, spot.fx, spot.fy, now, "ivp_farm", 28, (not creep_close) and turn_el >= 0.36 and dot < 0.90)
+				local use_step = (not creep_close) and H.turn_path_clear(mp, spot.fx, spot.fy, 20)
+				H.turn_hero_to(me, spot.fx, spot.fy, now, "ivp_farm", 14, use_step)
 				fr.last_order_at = now
 			end
 			return
 		end
 		local player = Players.GetLocal()
 		if not fr.wall_held_at then
-			if player then
+			if NPC.IsRunning(me) and player then
 				Player.HoldPosition(player, me, false, false, true, "ivp_farm")
 				fr.last_order_at = now
+				fr.wall_held_at = now
+				return
 			end
 			fr.wall_held_at = now
-			return
 		end
 		local held_el = now - fr.wall_held_at
-		if held_el < 0.04 or (H.queue_len() > 0 and held_el < 0.12) then
+		if (NPC.IsRunning(me) and held_el < 0.03) or (H.queue_len() > 0 and held_el < 0.08) then
 			return
+		end
+		if not fr.wall_cast_sent_at then
+			local fx_c, fy_c = H.hero_forward_2d(me)
+			local dot_c = (fx_c and fy_c) and (fx_c * spot.fx + fy_c * spot.fy) or -1
+			if dot_c < 0.945 then
+				fr.wall_held_at = nil
+				return
+			end
 		end
 		if not fr.wall_cast_sent_at or (now - fr.wall_cast_sent_at) >= 0.28 then
 			Ability.CastNoTarget(ent, false, false, true, "ivp_farm")
@@ -22926,12 +22975,14 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		end
 		local t_now = GameRules.GetGameTime()
 		if is_cata then
+			local was_refreshed = (state.cata_refreshed_until or 0) > t_now
+			state.cata_refreshed_until = 0
 			Ability.CastTarget(ent, me, false, false, true, "ivp_ss")
 			H.mark_auto_order_tick()
 			state.ss_last_cast_at = t_now
 			state.last_cast_at = t_now
-			if ui.cata_refresher:Get() then
-				state.pending_cata_refresh = { at = t_now + 0.24, expire_at = t_now + 0.90 }
+			if ui.cata_refresher:Get() and not was_refreshed then
+				state.pending_cata_refresh = { at = t_now + 0.18, expire_at = t_now + 1.35 }
 			end
 			return true
 		end
@@ -23025,24 +23076,25 @@ function H.tick_auto_ss(me, in_combo, now)
 			local ss_ab = NPC.GetAbility(me, "invoker_sun_strike")
 			if ss_ab and Ability.GetCooldown(ss_ab) > 2.0 then
 				local ok_r, ref_ent = H.can_cast_action(me, "refresher", false, false)
-				if ok_r and ref_ent then
+				local need_mana_r = (ref_ent and Ability.GetManaCost(ref_ent) or 0) + (Ability.GetManaCost(ss_ab) or 175)
+				if ok_r and ref_ent and (NPC.GetMana(me) or 0) >= need_mana_r then
 					local min_h_r = ui.cata_min_heroes:Get()
 					local need_inv_r = not H.is_invoked(me, "invoker_sun_strike")
 					local one_way_r = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
 					local ss_d_r = H.ss_impact_delay(me)
-					local r_lead = ss_d_r + 0.05 + one_way_r + (need_inv_r and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
+					local r_lead = ss_d_r + 0.14 + one_way_r + (need_inv_r and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
 					local live_cata = H.eval_cata_targets(me, now, r_lead, ui.cata_mode:Get(), false)
 					state.pending_cata_refresh = nil
 					if live_cata >= min_h_r then
 						Ability.CastNoTarget(ref_ent, false, false, false, "ivp_ss")
-						state.ss_last_cast_at = now - 0.55
+						H.mark_auto_order_tick()
+						state.cata_refreshed_until = now + 1.25
+						state.ss_last_cast_at = now - 0.68
 						return
 					end
 				else
 					state.pending_cata_refresh = nil
 				end
-			elseif ss_ab and Ability.GetCooldown(ss_ab) <= 0.1 then
-				state.pending_cata_refresh = nil
 			end
 		end
 	end
@@ -23051,7 +23103,14 @@ function H.tick_auto_ss(me, in_combo, now)
 	if not H.can_issue_auto_order(now) then return end
 	local manual_blocked = now < state.manual_pause_until
 	local own_torn_active = (now - (state.own_tornado_cast_at or -99)) <= 4.5
-	if (manual_blocked and not own_torn_active) or now - (state.ss_last_cast_at or 0) < 0.75 or H.queue_len() >= 3 then return end
+	local cata_ref_active = now < (state.cata_refreshed_until or 0)
+	if (manual_blocked and not own_torn_active and not cata_ref_active)
+		or (not cata_ref_active and now - (state.ss_last_cast_at or 0) < 0.75)
+		or (cata_ref_active and now - (state.ss_last_cast_at or 0) < 0.10)
+		or H.queue_len() >= 3
+	then
+		return
+	end
 	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.IsSilenced(me) then return end
 	if H.is_invis_or_fading(me, now) and not ui.ss_in_invis:Get() then return end
 	if (state.orb_lv and state.orb_lv.E or 0) <= 0 then return end
@@ -23062,7 +23121,7 @@ function H.tick_auto_ss(me, in_combo, now)
 	local scep = H.has_scepter(me)
 	local ss_delay = H.ss_impact_delay(me)
 
-	if scep and ui.cata_enable:Get() and H.ss_mana_ok(me, ui.cata_min_mana:Get()) and (not manual_blocked or ui.cata_tornado:Get()) then
+	if scep and ui.cata_enable:Get() and H.ss_mana_ok(me, ui.cata_min_mana:Get()) and (not manual_blocked or ui.cata_tornado:Get() or cata_ref_active) then
 		local cata_mode = ui.cata_mode:Get()
 		local min_h = ui.cata_min_heroes:Get()
 		local need_inv_c = not H.is_invoked(me, "invoker_sun_strike")
@@ -23070,7 +23129,7 @@ function H.tick_auto_ss(me, in_combo, now)
 		local can_inv_c = (not need_inv_c) or (ui.cata_self_invoke:Get() and inv_ab_c ~= nil and Ability.GetCooldown(inv_ab_c) <= 0.05)
 		local one_way_c = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
 		local c_lead = ss_delay + 0.05 + one_way_c + (need_inv_c and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
-		local cata_now, cata_future = H.eval_cata_targets(me, now, c_lead, cata_mode, manual_blocked)
+		local cata_now, cata_future = H.eval_cata_targets(me, now, c_lead, cata_mode, manual_blocked and not cata_ref_active)
 		if can_inv_c and cata_future >= min_h and cata_future > cata_now then
 			return
 		end
@@ -25156,6 +25215,7 @@ function H.reset_match_state()
 	ui.ss_flt_empty_enemy:Visible(true)
 	state.ss_flt_updating = false
 	state.pending_cata_refresh = nil
+	state.cata_refreshed_until = 0
 	state.farm_run = nil
 	state.farm_toggle_on = false
 	state.cached_bears = {}

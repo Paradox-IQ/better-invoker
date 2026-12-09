@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.10
+
+### Русский
+- Ожидание попадания Tornado перед Meteor Hammer / Starforge: Хаммер больше не начинает кастоваться в момент полета ветров до поднятия цели и не уходит в неуязвимость
+- Точная Ice Wall в автофарме и захват двойных кемпов: при стане (например, Spirit Breaker) таймеры разворота и шага к точке сбрасываются, разворот перед Стенкой выполняется на месте без забега вперед и без кривого каста, а оценка задевания крипов (и кемпов в тумане) сужена до реального радиуса Стенки
+- Надежный Refresher после Auto-Cataclysm и агрессивный Auto-SS: исправлена отмена Refresher из-за задержки наложения КД / Humanizer и ручных кликов движения, добавлен учет ультимативных ченнелов в Катаклизм, а дефолтные тайминги Auto-SS снижены (бег 1.6с, стояние 1.2с)
+
+### English
+- Meteor Hammer / Starforge waits for Tornado hit: no longer starts channeling mid-Tornado-flight before lift confirms
+- Accurate Auto-Farm Ice Wall & double-camp aggro: resets turn/move timers while stunned, turns in place cleanly without walking forward across the camp, re-checks facing dot before cast, and tightens wall reach estimates (plus fog aggro safety) so dual camps are not missed
+- Reliable Auto-Cataclysm Refresher & tuned Auto-SS defaults: fixed Refresher cancellation during Humanizer / CD latency and move-click pauses, included channeled enemy ults in Cataclysm scoring, and tuned default Auto-SS walk (1.6s) / idle (1.2s) timers
+
 ## v3.2.9
 
 ### Русский
