@@ -1820,20 +1820,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.10",
+	VERSION = "v3.2.11",
 	CHANGELOG = {
 		ru = {
-			"Ожидание попадания Tornado перед Meteor Hammer / Starforge: Хаммер больше не начинает кастоваться в момент полета ветров до поднятия цели и не уходит в неуязвимость",
-			"Точная Ice Wall в автофарме и захват двойных кемпов: при стане (например, Spirit Breaker) таймеры разворота и шага к точке сбрасываются, разворот перед Стенкой выполняется на месте без забега вперед и без кривого каста, а оценка задевания крипов (и кемпов в тумане) сужена до реального радиуса Стенки",
-			"Надежный Refresher после Auto-Cataclysm и агрессивный Auto-SS: исправлена отмена Refresher из-за задержки наложения КД / Humanizer и ручных кликов движения, добавлен учет ультимативных ченнелов в Катаклизм, а дефолтные тайминги Auto-SS снижены (бег 1.6с, стояние 1.2с)",
+			"Поддержка нового героя Bex & Bogg (Auto-SS и Cataclysm): Cosmic Horrors (Q, оцепенение 2.0-2.5с на 3-4 уровне) добавлен в фильтр союзных умений для автоматического Sun Strike и Cataclysm по 1+ и 2+ целям; 4-секундный ченнел Shriek of Shuggoth (E) вне ульта добавлен в авто-прерывание (Tornado/Cold Snap), Auto-SS и Cataclysm",
+			"Защита от ложных кастов на Engorge, Eldritch Grasp и Madness: жертвы в движущемся Engorge больше не принимаются за стационарный Астрал, авто-СС и Катаклизм ждут окончания выплева и притяжки с W, а Безумие (Madness) не считается стоячим таунтом",
+			"Адаптация против ульта The Howling Mass: ченнел Shriek на ходу внутри ульта игнорируется авто-прерыванием и СС, а Динамик без Аганима не бежит в радиус Engorge ставить бесполезную против 100% резиста к замедлению обычную Стенку",
 		},
 		en = {
-			"Meteor Hammer / Starforge waits for Tornado hit: no longer starts channeling mid-Tornado-flight before lift confirms",
-			"Accurate Auto-Farm Ice Wall & double-camp aggro: resets turn/move timers while stunned, turns in place cleanly without walking forward across the camp, re-checks facing dot before cast, and tightens wall reach estimates (plus fog aggro safety) so dual camps are not missed",
-			"Reliable Auto-Cataclysm Refresher & tuned Auto-SS defaults: fixed Refresher cancellation during Humanizer / CD latency and move-click pauses, included channeled enemy ults in Cataclysm scoring, and tuned default Auto-SS walk (1.6s) / idle (1.2s) timers",
+			"Full Bex & Bogg support (Auto-SS & Cataclysm): Cosmic Horrors (Q, 2.0-2.5s root at lvl 3-4) added to the ally skill filter for automatic Sun Strike and multi-target Cataclysm; enemy Shriek of Shuggoth (E, 4.0s channel outside ult) added to Auto-Interrupt (Tornado/Cold Snap), Auto-SS, and Cataclysm",
+			"False-cast protection on Engorge, Eldritch Grasp & Madness: moving Engorge victims are no longer misclassified as stationary Astral banish, Auto-SS and Cataclysm pause during Engorge carry, ejection knockback, and W pull, and Madness (+35% MS) is no longer treated as a stationary taunt",
+			"The Howling Mass combat awareness: rolling Shriek inside ult is ignored by channel interrupt/SS, and non-Scepter Dynamic Combo skips walking into Engorge range for melee Ice Wall against 100% slow resistance",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.11",
+			ru = {
+				"Поддержка нового героя Bex & Bogg (Auto-SS и Cataclysm): Cosmic Horrors (Q, оцепенение 2.0-2.5с на 3-4 уровне) добавлен в фильтр союзных умений для автоматического Sun Strike и Cataclysm по 1+ и 2+ целям; 4-секундный ченнел Shriek of Shuggoth (E) вне ульта добавлен в авто-прерывание (Tornado/Cold Snap), Auto-SS и Cataclysm",
+				"Защита от ложных кастов на Engorge, Eldritch Grasp и Madness: жертвы в движущемся Engorge больше не принимаются за стационарный Астрал, авто-СС и Катаклизм ждут окончания выплева и притяжки с W, а Безумие (Madness) не считается стоячим таунтом",
+				"Адаптация против ульта The Howling Mass: ченнел Shriek на ходу внутри ульта игнорируется авто-прерыванием и СС, а Динамик без Аганима не бежит в радиус Engorge ставить бесполезную против 100% резиста к замедлению обычную Стенку",
+			},
+			en = {
+				"Full Bex & Bogg support (Auto-SS & Cataclysm): Cosmic Horrors (Q, 2.0-2.5s root at lvl 3-4) added to the ally skill filter for automatic Sun Strike and multi-target Cataclysm; enemy Shriek of Shuggoth (E, 4.0s channel outside ult) added to Auto-Interrupt (Tornado/Cold Snap), Auto-SS, and Cataclysm",
+				"False-cast protection on Engorge, Eldritch Grasp & Madness: moving Engorge victims are no longer misclassified as stationary Astral banish, Auto-SS and Cataclysm pause during Engorge carry, ejection knockback, and W pull, and Madness (+35% MS) is no longer treated as a stationary taunt",
+				"The Howling Mass combat awareness: rolling Shriek inside ult is ignored by channel interrupt/SS, and non-Scepter Dynamic Combo skips walking into Engorge range for melee Ice Wall against 100% slow resistance",
+			},
+		},
 		{
 			ver = "v3.2.10",
 			ru = {
@@ -2896,6 +2909,7 @@ local K = {
 		elder_titan_echo_stomp = true,
 		dawnbreaker_solar_guardian = true,
 		lich_sinister_gaze = true,
+		bex_shriek = true,
 		item_meteor_hammer = true,
 		item_starforge = true,
 	},
@@ -3011,6 +3025,7 @@ local K = {
 		keeper_of_the_light_will_o_wisp = true,
 		disruptor_kinetic_field = true,
 		muerta_dead_shot = true,
+		bex_cosmic_horrors = true,
 	},
 	SS_ALLY_ALIAS = {
 		alchemist_unstable_concoction_throw = "alchemist_unstable_concoction",
@@ -3061,6 +3076,7 @@ local K = {
 		modifier_brewmaster_storm_cyclone = "brewmaster_storm_cyclone",
 		modifier_ancientapparition_coldfeet_freeze = "ancient_apparition_cold_feet",
 		modifier_nyx_assassin_impale = "nyx_assassin_impale",
+		modifier_bex_cosmic_horrors_rooted = "bex_cosmic_horrors",
 		modifier_eul_cyclone = "item_cyclone",
 		modifier_wind_waker = "item_wind_waker",
 		modifier_windwaker = "item_wind_waker",
@@ -3082,6 +3098,9 @@ local K = {
 		modifier_marci_grapple_victim_motion = true,
 		modifier_magnataur_horn_toss = true,
 		modifier_invoker_deafening_blast_knockback = true,
+		modifier_bex_engorge_victim = true,
+		modifier_bex_howling_mass_ejection_knockback = true,
+		modifier_bex_eldritch_grasp_pull = true,
 	},
 	LANDING_MODS = {
 		modifier_invoker_tornado = "cyclone",
@@ -9311,7 +9330,8 @@ function H.update_enemies(me, now)
 			tr.lotus = NPC.HasModifier(h, "modifier_item_lotus_orb_active") == true
 			tr.cold_snapped = NPC.HasModifier(h, "modifier_invoker_cold_snap") == true
 			local was_iw = tr.ice_walled == true
-			tr.ice_walled = NPC.HasModifier(h, "modifier_invoker_ice_wall_slow_debuff") == true
+			tr.slow_immune = NPC.HasModifier(h, "modifier_bex_howling_mass") == true
+			tr.ice_walled = (not tr.slow_immune) and (NPC.HasModifier(h, "modifier_invoker_ice_wall_slow_debuff") == true)
 			if tr.ice_walled then
 				if not was_iw or not tr.ice_wall_since then
 					tr.ice_wall_since = now
@@ -9362,6 +9382,7 @@ function H.update_enemies(me, now)
 			local had_blocked_ally_cc = false
 			local nyx_exact_end, nyx_air_est = 0, 0
 			local ss_nyx_exact_end, ss_nyx_air_est = 0, 0
+			local has_bex_madness, has_real_taunt = false, false
 			for _, m in ipairs(NPC.GetModifiers(h) or {}) do
 				local mn = Modifier.GetName(m)
 				local dt = Modifier.GetDieTime(m) or 0
@@ -9374,6 +9395,12 @@ function H.update_enemies(me, now)
 				local m_froz = ((es >> Enum.ModifierState.MODIFIER_STATE_FROZEN) & 1) > 0
 				local m_oog = ((es >> Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) & 1) > 0
 				local m_taunt = ((es >> Enum.ModifierState.MODIFIER_STATE_TAUNTED) & 1) > 0
+				if mn == "modifier_bex_madness_debuff" then
+					has_bex_madness = true
+					m_taunt = false
+				elseif m_taunt then
+					has_real_taunt = true
+				end
 				local has_cc_bit = m_root or m_stun or m_hex or m_inv or m_night or m_froz or m_oog or m_taunt
 				local is_item_mod = mn ~= nil and mn:sub(1, 14) == "modifier_item_"
 				local skip_passive = is_item_mod and dt <= now and not has_cc_bit
@@ -9393,11 +9420,14 @@ function H.update_enemies(me, now)
 						or (mn and (m_inv or m_oog or not is_item_mod) and (mn:find("cyclone") or mn:find("wind_waker") or mn:find("windwaker")))
 					)
 					local land_kind = ((not is_passive_item_cyc) and has_active_air) and ((mn and K.LANDING_MODS[mn]) or (is_cyc and "cyclone" or nil)) or nil
-					if not land_kind and (m_inv or m_oog) and dt > now and (dt - now) <= 6.5 then
+					if not land_kind and mn ~= "modifier_bex_engorge_victim" and (m_inv or m_oog) and dt > now and (dt - now) <= 6.5 then
 						is_debuff = Modifier.IsDebuff(m) == true
 						if is_debuff or (mn and (mn:find("astral") or mn:find("disruption") or mn:find("imprison") or mn:find("reincarnation"))) then
 							land_kind = "astral"
 						end
+					end
+					if mn == "modifier_bex_shriek" and dt > now and not tr.slow_immune and dt > tr.channel_end then
+						tr.channel_end = dt
 					end
 					if K.BKB_MODS[mn] and dt > tr.bkb_end then
 						tr.bkb_end = dt
@@ -9663,6 +9693,9 @@ function H.update_enemies(me, now)
 			end
 			tr.nyx_stun_end = (nyx_exact_end > now) and nyx_exact_end or nyx_air_est
 			tr.ss_nyx_stun_end = (ss_nyx_exact_end > now) and ss_nyx_exact_end or ss_nyx_air_est
+			if has_bex_madness and not has_real_taunt then
+				tr.taunted = false
+			end
 			if tr.lasso_end > now then
 				if not tr.lasso_since then tr.lasso_since = now end
 			else
@@ -9778,7 +9811,9 @@ function H.update_enemies(me, now)
 							end
 						end
 					end
-					if K.CHANNELS[ch_nm] then
+					local is_bex_rolling = (ch_nm == "bex_shriek")
+						and (tr.slow_immune or NPC.HasModifier(h, "modifier_bex_howling_mass") or NPC.HasModifier(h, "modifier_bex_shriek_radial"))
+					if K.CHANNELS[ch_nm] and not is_bex_rolling then
 						tr.channel_spell = true
 						if not K.SS_SKIP_CHANNELS[ch_nm] and H.ss_enemy_skill_allowed(ch_nm) then
 							tr.ss_channel_spell = true
@@ -9802,6 +9837,8 @@ function H.update_enemies(me, now)
 									cdur = 2.0
 								elseif ch_nm == "pudge_dismember" then
 									cdur = 3.0
+								elseif ch_nm == "bex_shriek" then
+									cdur = 4.0
 								end
 							end
 							if cdur and cdur > 0 and (ch_st + cdur) > now then
@@ -12050,7 +12087,7 @@ function H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now)
 	local tr = target and state.enemies[target] or nil
 	if target and Entity.IsNPC(target) then
 		if NPC.HasModifier(target, "modifier_legion_commander_duel")
-			or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_TAUNTED)
+			or (not tr and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_TAUNTED))
 		then
 			return true
 		end
@@ -12839,6 +12876,9 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 		slack = 30
 	end
 	if sid == "ice_wall" and not H.has_quas_scepter(me) then
+		if not is_cursor and target and tr and tr.slow_immune then
+			return false
+		end
 		local has_ranged = H.dyn_spell_can_use(me, "tornado") or H.dyn_spell_can_use(me, "cold_snap") or H.dyn_spell_can_use(me, "emp") or H.dyn_spell_can_use(me, "chaos_meteor") or H.dyn_spell_can_use(me, "deafening_blast")
 		eff_r = has_ranged and 430 or 540
 		if slack == 60 then slack = 25 end

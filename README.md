@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.10** (`1146407` bytes, SHA-256 `64B63655E5A9`)
+Latest Version: **v3.2.11** (`1149954` bytes, SHA-256 `8B27322DC4EF`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,14 +29,14 @@ Latest Version: **v3.2.10** (`1146407` bytes, SHA-256 `64B63655E5A9`)
 
 ---
 
-## What's New in v3.2.10 / Что нового в v3.2.10
+## What's New in v3.2.11 / Что нового в v3.2.11
 
 ### Русский
-- Ожидание попадания Tornado перед Meteor Hammer / Starforge: Хаммер больше не начинает кастоваться в момент полета ветров до поднятия цели и не уходит в неуязвимость
-- Точная Ice Wall в автофарме и захват двойных кемпов: при стане (например, Spirit Breaker) таймеры разворота и шага к точке сбрасываются, разворот перед Стенкой выполняется на месте без забега вперед и без кривого каста, а оценка задевания крипов (и кемпов в тумане) сужена до реального радиуса Стенки
-- Надежный Refresher после Auto-Cataclysm и агрессивный Auto-SS: исправлена отмена Refresher из-за задержки наложения КД / Humanizer и ручных кликов движения, добавлен учет ультимативных ченнелов в Катаклизм, а дефолтные тайминги Auto-SS снижены (бег 1.6с, стояние 1.2с)
+- Поддержка нового героя Bex & Bogg (Auto-SS и Cataclysm): Cosmic Horrors (Q, оцепенение 2.0-2.5с на 3-4 уровне) добавлен в фильтр союзных умений для автоматического Sun Strike и Cataclysm по 1+ и 2+ целям; 4-секундный ченнел Shriek of Shuggoth (E) вне ульта добавлен в авто-прерывание (Tornado/Cold Snap), Auto-SS и Cataclysm
+- Защита от ложных кастов на Engorge, Eldritch Grasp и Madness: жертвы в движущемся Engorge больше не принимаются за стационарный Астрал, авто-СС и Катаклизм ждут окончания выплева и притяжки с W, а Безумие (Madness) не считается стоячим таунтом
+- Адаптация против ульта The Howling Mass: ченнел Shriek на ходу внутри ульта игнорируется авто-прерыванием и СС, а Динамик без Аганима не бежит в радиус Engorge ставить бесполезную против 100% резиста к замедлению обычную Стенку
 
 ### English
-- Meteor Hammer / Starforge waits for Tornado hit: no longer starts channeling mid-Tornado-flight before lift confirms
-- Accurate Auto-Farm Ice Wall & double-camp aggro: resets turn/move timers while stunned, turns in place cleanly without walking forward across the camp, re-checks facing dot before cast, and tightens wall reach estimates (plus fog aggro safety) so dual camps are not missed
-- Reliable Auto-Cataclysm Refresher & tuned Auto-SS defaults: fixed Refresher cancellation during Humanizer / CD latency and move-click pauses, included channeled enemy ults in Cataclysm scoring, and tuned default Auto-SS walk (1.6s) / idle (1.2s) timers
+- Full Bex & Bogg support (Auto-SS & Cataclysm): Cosmic Horrors (Q, 2.0-2.5s root at lvl 3-4) added to the ally skill filter for automatic Sun Strike and multi-target Cataclysm; enemy Shriek of Shuggoth (E, 4.0s channel outside ult) added to Auto-Interrupt (Tornado/Cold Snap), Auto-SS, and Cataclysm
+- False-cast protection on Engorge, Eldritch Grasp & Madness: moving Engorge victims are no longer misclassified as stationary Astral banish, Auto-SS and Cataclysm pause during Engorge carry, ejection knockback, and W pull, and Madness (+35% MS) is no longer treated as a stationary taunt
+- The Howling Mass combat awareness: rolling Shriek inside ult is ignored by channel interrupt/SS, and non-Scepter Dynamic Combo skips walking into Engorge range for melee Ice Wall against 100% slow resistance
