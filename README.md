@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.4** (`1091119` bytes, SHA-256 `A11FE80D825D`)
+Latest Version: **v3.2.5** (`1120198` bytes, SHA-256 `EC5AEE58D260`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,14 +29,14 @@ Latest Version: **v3.2.4** (`1091119` bytes, SHA-256 `A11FE80D825D`)
 
 ---
 
-## What's New in v3.2.4 / Что нового в v3.2.4
+## What's New in v3.2.5 / Что нового в v3.2.5
 
 ### Русский
-- Комплексная чистка понятности меню без потери настроек: убран дубликат названия Прерывать способности в Авто-сбиве, переименованы неочевидные пункты (Добивать Динамиком после слота 1-12, Визуалы и летал-алерты SS, Приземления только на добивание, Защита от мисклика Ctrl + ЛКМ / Быстрый Alt + ЛКМ) и добавлена 21 подробная подсказка при наведении на ключевые настройки СС, Катаклизма, выбора цели, Hit-and-Run и панелей
-- Автоскрытие неиспользуемых биндов слотов: на вкладке Binds теперь показываются только активные слоты по слайдеру Слотов в комбо (лишние скрываются без потери привязок), а заблокированные подпункты предметов и биндов корректно затемняются при выключении
-- Оптимизация FPS и чистота кэшей: отключен лишний GPU Render.Blur на мелких плавающих плашках (индикатор D/F над головой и 1-сек тост слота, минус 33% проходов блюра в кадр), исправлено отображение D/F по клавише прекаста во всех режимах и добавлен полный сброс HUD-кэшей между матчами
+- Защита от захода в Chronosphere и Black Hole: комбо, атака, сближение под дистанцию каста и выравнивание Ice Wall больше не заводят Инвокера пешком в купол Войда или ульту Энигмы и обходят край опасной зоны
+- Улучшенная логика Динамика и кнопки Top-Bar SS: кнопка SS сверху теперь ждёт падения цели из Tornado/Eul (повторный клик отменяет); добавлена реализация дальности прокатки Chaos Meteor (700+) и волны Deafening Blast (1000+); повышен приоритет добивания Blast по low-HP; убраны рисковые Sun Strike под конец контроля и пустые Tornado в конце 1х1 комбо; в паузе ожидания Blast/циклона докидываются готовые спеллы; добавлена связка Cold Snap + Tornado против уклонений и после ветров
+- Фланговый развод Forged Spirits против клива и AoE: при игре против Kunkka, Sven, Timbersaw, Magnus, Battle Fury и др. форжи разводятся по боковым флангам вокруг цели вдали от оси Инвокера и не сбиваются командой атаки
 
 ### English
-- Full menu clarity overhaul with 100% config compatibility: resolved duplicate label in Auto Interrupt, clarified ambiguous switches (Continue With Dynamic After Slot, SS Visuals & Lethal Alerts, Landings: Lethal Only, Misclick Guard Ctrl+Click / Quick Alt+Click), and added 21 hover tooltips across Auto Sun Strike, Cataclysm, Target Selection, Hit-and-Run, and Panel Settings
-- Clean Binds tab & proper disabled states: unused slot binds above Slot Count are automatically hidden without losing bindings, and item condition / spell bind sub-options now grey out cleanly when disabled
-- GPU FPS optimization & inter-match cache hygiene: skipped redundant Render.Blur passes on tiny floating pills (overhead D/F indicator and 1s slot toast, cutting steady-state blur passes by ~33%), fixed overhead D/F visibility while holding Preparation Key in all modes, and cleared all HUD caches on match end
+- Chronosphere & Black Hole walk-in protection: combo movement, attack-chasing, cast-range approach, and Ice Wall alignment no longer walk Invoker into Void Chrono or enemy Black Hole
+- Dynamic Combo & Top-Bar SS overhaul: Top-Bar SS clicks wait cleanly for Tornado/Eul drop timers (click again to cancel); long-range Chaos Meteor (700 + roll) and Deafening Blast (1000+ wave) fire without forced walking; Blast prioritizes lethal low-HP kills; removed risky late-control Sun Strikes and pointless end-of-combo Tornadoes; wait windows weave ready fillers; added Cold Snap <-> Tornado sequencing
+- Anti-cleave Forged Spirit flanking: against Kunkka, Sven, Timbersaw, Magnus, Battle Fury, and similar cleave/AoE threats, Forged Spirits spread to side flanks away from Invoker's axis without being cancelled by attack orders

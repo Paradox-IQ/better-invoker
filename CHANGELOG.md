@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.5
+
+### Русский
+- Защита от захода в Chronosphere и Black Hole: комбо, атака, сближение под дистанцию каста и выравнивание Ice Wall больше не заводят Инвокера пешком в купол Войда или ульту Энигмы и обходят край опасной зоны
+- Улучшенная логика Динамика и кнопки Top-Bar SS: кнопка SS сверху теперь ждёт падения цели из Tornado/Eul (повторный клик отменяет); добавлена реализация дальности прокатки Chaos Meteor (700+) и волны Deafening Blast (1000+); повышен приоритет добивания Blast по low-HP; убраны рисковые Sun Strike под конец контроля и пустые Tornado в конце 1х1 комбо; в паузе ожидания Blast/циклона докидываются готовые спеллы; добавлена связка Cold Snap + Tornado против уклонений и после ветров
+- Фланговый развод Forged Spirits против клива и AoE: при игре против Kunkka, Sven, Timbersaw, Magnus, Battle Fury и др. форжи разводятся по боковым флангам вокруг цели вдали от оси Инвокера и не сбиваются командой атаки
+
+### English
+- Chronosphere & Black Hole walk-in protection: combo movement, attack-chasing, cast-range approach, and Ice Wall alignment no longer walk Invoker into Void Chrono or enemy Black Hole
+- Dynamic Combo & Top-Bar SS overhaul: Top-Bar SS clicks wait cleanly for Tornado/Eul drop timers (click again to cancel); long-range Chaos Meteor (700 + roll) and Deafening Blast (1000+ wave) fire without forced walking; Blast prioritizes lethal low-HP kills; removed risky late-control Sun Strikes and pointless end-of-combo Tornadoes; wait windows weave ready fillers; added Cold Snap <-> Tornado sequencing
+- Anti-cleave Forged Spirit flanking: against Kunkka, Sven, Timbersaw, Magnus, Battle Fury, and similar cleave/AoE threats, Forged Spirits spread to side flanks away from Invoker's axis without being cancelled by attack orders
+
 ## v3.2.4
 
 ### Русский
