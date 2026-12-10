@@ -1878,22 +1878,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.22",
+	VERSION = "v3.2.23",
 	CHANGELOG = {
 		ru = {
-			"Усилена анти-руин защита Ветрами (Tornado / Eul / Wind Waker) и Бластом под союзных инициаторов и ульты: теперь учитываются не только уже висящие ульты вроде Black Hole, Хроносферы и РП, но и сам момент влета, блинка, прыжка и кастпоинта (Шейкер с Аганимом в полете или с готовым Echo Slam у пачки, SF Requiem, Sand King Epicenter / Burrowstrike, Марс с Ареной, Тайд Ravage, Магнус, Акс, Дарк Сир, МК, Дисраптор, Elder Titan и др.)",
-			"Ветра больше не перебивают 2+ уже застаненных врагов по траектории (не сбивают командный чейн-стан), а проверка союзных инициаторов теперь работает также для авто-Еула, Анти-инициации, Авто-диспела, Авто-прерывания и Авто-комбо слотов даже при выключенном тумблере Умное Tornado",
-			"Deafening Blast в Динамике не отталкивает врагов (кроме добивания и сбития опасного каста), пока союзный Энигма, Войд, Магнус, Акс, SF, Шейкер или Дарк Сир замахивается в них ультой или контролем, а сон Elder Titan больше не сбивается впустую",
-			"Добавлено распознавание опасных зон вражеских Mars Arena of Blood и Disruptor Static Storm (Инвокер больше не блинкается и не заходит туда сам во время кайта/погони)",
+			"Точная постановка Ice Wall при автофарме без шага вперед: убран лишний шаг вперед во время разворота (герой крутится строго на месте без сползания со спота), добавлен живой подбор угла Стенки в секторе +-30 градусов по реальным позициям крипов обоих кемпов и ужесточен допуск поворота до 6 градусов с анти-спамом приказов",
+			"Сильно ускорен цикл автофарма кемпов: сразу после вылета тычки по первому кемпу скрипт отменяет бэксвинг моментальной командой на второй кемп или точку фарма, выбирает ближайший к герою оптимальный порядок агра (в том числе если кемп уже в рендже атаки), не тормозит на лишних паузах в тумане, начинает разворот параллельно с Инвоком Стенки, заранее переключает сферы на Exort при подходе к точке и быстрее кидает Meteor Hammer / Starforge по фактическому углу Стенки",
+			"Боевая Стенка (Ice Wall) вдоль пути убегания под Ветра и Еул (wall_air_plan): пока враг подброшен (от 0.35с) и время подхода позволяет, Инвокер заблаговременно смещается сбоку на 200 юнитов и ставит обычную Ice Wall вдоль его траектории бегства вместо поперечной стенки (ближний бой и точечный фикс в упоре сохранены полностью)",
 		},
 		en = {
-			"Upgraded Tornado / Eul's / Wind Waker and Deafening Blast ally-initiation anti-ruin protection: blocks lifting enemies not only during active Black Hole / Chrono / RP / Duel, but also when allied Earthshaker jumps with Aghs or blinks into a pack with Echo Slam ready, SF winds up Requiem, Sand King channels/leaps with Epicenter, Mars casts Arena, Tidehunter casts Ravage, plus Magnus, Axe, Dark Seer, MK, Disruptor, Elder Titan and others",
-			"Tornado corridor check now also aborts if the line would lift 2+ already-stunned enemies, and ally lock protection is enforced across Tornado, Eul's/Wind Waker, Slot Builder, Auto-Dispel, Auto-Interrupt, Defensive Tornado, Anti-Init, and Cast Guard even if Smart Tornado is toggled off",
-			"Dynamic Deafening Blast now holds knockback (except lethal KS or channel interrupt) while nearby allies are winding up tight AoE disables/ults (Requiem, RP, Berserker's Call, Black Hole, Chrono, Enchant Totem, Vacuum, Echo Stomp) or sleeping targets under Elder Titan Stomp",
-			"Added enemy Mars Arena of Blood and Disruptor Static Storm thinkers to danger-zone avoidance so Invoker will not walk or Blink into them",
+			"Accurate Ice Wall auto-farm placement without forward stepping: turns strictly in place without drifting off the spot, dynamically sweeps +-30 degrees around the preset angle against live creep positions of both camps (H.farm_wall_best_dir), and tightens turn precision to ~6 deg with anti-spam turn cooldown",
+			"Much faster Ice Wall auto-farm cycle: cancels attack backswing immediately after projectile launch into the next camp attack or stand move, picks shortest-path camp aggro order using Invoker's position, removes redundant fog hold stalls when camp corners are still hidden, turns in parallel while invoking Ice Wall, switches to Exort early during final approach, and speeds up Meteor Hammer / Starforge synced to actual wall angle",
+			"Combat Ice Wall runway alignment during Tornado / Eul's lift (wall_air_plan): when an enemy is airborne (>= 0.35s) and safely reachable without entering enemy danger zones, Invoker sidesteps 200u off the target's escape axis and faces it so non-Scepter Ice Wall lies along the escape path instead of horizontally across it (all point-blank melee fixes preserved)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.23",
+			ru = {
+				"Точная постановка Ice Wall при автофарме без шага вперед: убран лишний шаг вперед во время разворота (герой крутится строго на месте без сползания со спота), добавлен живой подбор угла Стенки в секторе +-30 градусов по реальным позициям крипов обоих кемпов и ужесточен допуск поворота до 6 градусов с анти-спамом приказов",
+				"Сильно ускорен цикл автофарма кемпов: сразу после вылета тычки по первому кемпу скрипт отменяет бэксвинг моментальной командой на второй кемп или точку фарма, выбирает ближайший к герою оптимальный порядок агра (в том числе если кемп уже в рендже атаки), не тормозит на лишних паузах в тумане, начинает разворот параллельно с Инвоком Стенки, заранее переключает сферы на Exort при подходе к точке и быстрее кидает Meteor Hammer / Starforge по фактическому углу Стенки",
+				"Боевая Стенка (Ice Wall) вдоль пути убегания под Ветра и Еул (wall_air_plan): пока враг подброшен (от 0.35с) и время подхода позволяет, Инвокер заблаговременно смещается сбоку на 200 юнитов и ставит обычную Ice Wall вдоль его траектории бегства вместо поперечной стенки (ближний бой и точечный фикс в упоре сохранены полностью)",
+			},
+			en = {
+				"Accurate Ice Wall auto-farm placement without forward stepping: turns strictly in place without drifting off the spot, dynamically sweeps +-30 degrees around the preset angle against live creep positions of both camps (H.farm_wall_best_dir), and tightens turn precision to ~6 deg with anti-spam turn cooldown",
+				"Much faster Ice Wall auto-farm cycle: cancels attack backswing immediately after projectile launch into the next camp attack or stand move, picks shortest-path camp aggro order using Invoker's position, removes redundant fog hold stalls when camp corners are still hidden, turns in parallel while invoking Ice Wall, switches to Exort early during final approach, and speeds up Meteor Hammer / Starforge synced to actual wall angle",
+				"Combat Ice Wall runway alignment during Tornado / Eul's lift (wall_air_plan): when an enemy is airborne (>= 0.35s) and safely reachable without entering enemy danger zones, Invoker sidesteps 200u off the target's escape axis and faces it so non-Scepter Ice Wall lies along the escape path instead of horizontally across it (all point-blank melee fixes preserved)",
+			},
+		},
 		{
 			ver = "v3.2.22",
 			ru = {
@@ -11087,6 +11098,128 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now)
 	return best_c.x, best_c.y, best_c.side
 end
 
+function H.wall_escape_axis(target, tr, now, pt)
+	if tr and (now - (tr.last_move_at or -99)) <= 4.0 and (tr.last_move_spd or 0) >= 100 then
+		local lx, ly, ll = H.norm2d(tr.last_move_vx or 0, tr.last_move_vy or 0)
+		if ll and ll > 0.5 then
+			return lx, ly
+		end
+	end
+	local me = Heroes.GetLocal()
+	local mp = me and Entity.GetAbsOrigin(me) or nil
+	local tp = pt or (target and H.target_pos(target, tr)) or nil
+	local ux, uy, d = nil, nil, 0
+	if mp and tp then
+		ux, uy, d = H.norm2d(tp.x - mp.x, tp.y - mp.y)
+	end
+	if tr and tr.last_fwd_x and tr.last_fwd_y then
+		local fx, fy, fl = H.norm2d(tr.last_fwd_x, tr.last_fwd_y)
+		if fl and fl > 0.5 and (not ux or (fx * ux + fy * uy) >= 0.25) then
+			return fx, fy
+		end
+	end
+	if ux and d and d > 1 then
+		return ux, uy
+	end
+	return nil, nil
+end
+
+function H.wall_air_plan(me, target, tr, pt, now, max_walk)
+	if not me or not target or not tr or not pt or tr.dormant then return nil end
+	local eul_f_r = (state.eul_flight and state.eul_flight.target == target and now < (state.eul_flight.expire_at or 0))
+		and math.max(0, (state.eul_flight.lift_end or 0) - now) or 0
+	local air_rem = math.max(
+		math.max(0, (tr.cyclone_end or 0) - now),
+		((tr.invuln or tr.out_of_game) and math.max(0, (tr.landing_end or 0) - now) or 0),
+		eul_f_r
+	)
+	local tf_hit, tf_lift = H.tornado_flight_eta(me, target, tr, now)
+	if tf_hit then
+		air_rem = math.max(air_rem, math.max(0, tf_hit - now) + (tf_lift or 0))
+	end
+	if air_rem < 0.35 then return nil end
+	local ax, ay = H.wall_escape_axis(target, tr, now, pt)
+	if not ax then return nil end
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return nil end
+	local px, py = -ay, ax
+	local hx, hy = mp.x - pt.x, mp.y - pt.y
+	local h_a = hx * ax + hy * ay
+	local h_p = hx * px + hy * py
+	local s = H.clamp(h_a + 100, -160, 200)
+	local side = (h_p >= 0) and 1 or -1
+	local plan = nil
+	for _, sg in ipairs({ side, -side }) do
+		local stand = Vector(pt.x + ax * s + px * 200 * sg, pt.y + ay * s + py * 200 * sg, pt.z)
+		local nav_ok = not GridNav or not GridNav.IsTraversable or GridNav.IsTraversable(stand)
+		if nav_ok and not H.point_in_danger_zone(me, stand) then
+			plan = { stand = stand, fx = -px * sg, fy = -py * sg }
+			break
+		end
+	end
+	if not plan then return nil end
+	local travel = H.dist2d(mp, plan.stand)
+	local ms = math.max(200, NPC.GetMoveSpeed(me) or 300)
+	local lim_walk = (max_walk and max_walk > 0) and math.min(max_walk, 680) or 680
+	if travel > lim_walk or ((travel / ms) + 0.16) > air_rem then return nil end
+	plan.air_rem = air_rem
+	return plan
+end
+
+function H.align_wall_air(me, target, pt_cast, plan, now, prealign)
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp or not pt_cast then return nil end
+	if not prealign and H.dist2d(mp, plan.stand) > 55 and (plan.air_rem or 0) <= 0.45 and H.ice_wall_hits_point(me, pt_cast, false) then
+		state.wall_turn = nil
+		return "cast"
+	end
+	local wt = state.wall_turn
+	if not wt or wt.target ~= target or wt.mode ~= "air" then
+		wt = { target = target, mode = "air", started_at = now, held = false }
+		state.wall_turn = wt
+	end
+	local d_st = H.dist2d(mp, plan.stand)
+	if d_st > 42 then
+		if now - (state.last_move_at or 0) >= 0.14 and H.queue_len() < 2 then
+			local safe_mv, blk_mv = H.safe_move_pos(me, mp, plan.stand)
+			if blk_mv or not safe_mv then
+				state.wall_turn = nil
+				return nil
+			end
+			NPC.MoveTo(me, safe_mv, false, false, false, false, "ivp_wall", false)
+			state.last_move_at = now
+			state.last_move_pos = H.copy_vec(safe_mv)
+			wt.held = false
+		end
+		return "wait"
+	end
+	local cfx, cfy = H.hero_forward_2d(me)
+	local dot = cfx and (cfx * plan.fx + cfy * plan.fy) or -1
+	local pf, pr = H.ice_wall_proj(me, pt_cast)
+	local geo_ok = pf ~= nil and pf >= 120 and pf <= 265 and pr <= 495
+	if geo_ok and dot >= 0.965 and not NPC.IsTurning(me) then
+		if prealign then
+			if NPC.IsRunning(me) and not wt.held and H.queue_len() < 3 then
+				local player = Players.GetLocal()
+				if player then
+					Player.HoldPosition(player, me, false, false, true, "ivp_wall")
+					wt.held = true
+				end
+			end
+			return "wait"
+		end
+		state.wall_turn = nil
+		return "cast"
+	end
+	if not prealign and geo_ok and dot >= 0.93 and (now - (wt.started_at or now)) >= 1.2 then
+		state.wall_turn = nil
+		return "cast"
+	end
+	wt.held = false
+	H.turn_hero_to(me, plan.fx, plan.fy, now, "ivp_turn", 30, false)
+	return "wait"
+end
+
 function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_slot)
 	if not aim_pos then return "skip" end
 	local pt = H.ice_wall_target_point(me, target, aim_pos, tr, now, false)
@@ -11097,6 +11230,13 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	local rooted = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED)
 	local no_walk = rooted or (ui.move_style:Get() == 2)
 	local ax, ay = H.preferred_wall_axis(target, tr, now)
+	local air_plan = (not no_walk) and target and tr and H.wall_air_plan(me, target, tr, pt, now, max_walk) or nil
+	if air_plan then
+		local ar = H.align_wall_air(me, target, pt_cast, air_plan, now, prealign)
+		if ar then return ar end
+	elseif state.wall_turn and state.wall_turn.mode == "air" then
+		state.wall_turn = nil
+	end
 
 	if H.ice_wall_centered_now(me, pt_cast, ax, ay) then
 		if prealign then
@@ -22447,11 +22587,13 @@ function H.farm_camp_already_pulled(me, camp_creeps, camp_pos, camp_box, spot)
 	return false
 end
 
-function H.farm_best_hammer_pos(me, spot, creeps_info, cast_r, mh_first)
+function H.farm_best_hammer_pos(me, spot, creeps_info, cast_r, mh_first, wfx, wfy)
 	local mp = Entity.GetAbsOrigin(me)
 	local max_r = math.max(200, (cast_r or 600) - 15)
-	local ax = spot.stand.x + spot.fx * 115
-	local ay = spot.stand.y + spot.fy * 115
+	local eff_fx = wfx or spot.fx
+	local eff_fy = wfy or spot.fy
+	local ax = spot.stand.x + eff_fx * 115
+	local ay = spot.stand.y + eff_fy * 115
 	local d_anc = math.sqrt((ax - mp.x) ^ 2 + (ay - mp.y) ^ 2)
 	if d_anc > max_r then
 		local nx, ny, dl = H.norm2d(ax - mp.x, ay - mp.y)
@@ -22766,6 +22908,82 @@ function H.farm_set_orbs(me, desired, now)
 	end
 end
 
+function H.farm_wall_dir_score(mp, fx, fy, groups)
+	local rx, ry = -fy, fx
+	local total = 0
+	for _, g in ipairs(groups) do
+		local cov, cnt, min_margin = 0, 0, 999
+		for _, t in ipairs(g.pts) do
+			local dx, dy = t.p.x - mp.x, t.p.y - mp.y
+			local pf = dx * fx + dy * fy
+			local pr = dx * rx + dy * ry
+			local margin
+			if t.strict then
+				local m_f = math.min(pf - 95, 305 - pf)
+				local m_r = 600 - math.abs(pr)
+				margin = math.min(m_f * 2.5, m_r)
+			elseif pf < 70 then
+				margin = -300
+			else
+				local lat = (pf >= 200) and (pr * 200 / pf) or pr
+				margin = 590 - math.abs(lat)
+			end
+			cnt = cnt + t.w
+			if margin >= 0 then cov = cov + t.w end
+			if margin < min_margin then min_margin = margin end
+		end
+		if cnt > 0 then
+			total = total + (cov / cnt) * 100 + H.clamp(min_margin, -200, 220) * 0.12
+		end
+	end
+	return total
+end
+
+function H.farm_wall_best_dir(me, spot, mp, cur_fx, cur_fy)
+	if not me or not spot or not mp then
+		return spot and spot.fx, spot and spot.fy, 0, -1e9
+	end
+	local info = H.farm_spot_creeps(me, spot)
+	local groups = {}
+	for _, side in ipairs({ "a", "b" }) do
+		local pts = {}
+		local aggro_by_wall = (side == "a" and spot.wall_aggros_a) or (side == "b" and spot.wall_aggros_b)
+		for _, u in ipairs(info[side] or {}) do
+			local up = Entity.GetAbsOrigin(u)
+			if up and Entity.IsAlive(u) then
+				local moving = NPC.IsRunning(u) or NPC.IsAttacking(u)
+				pts[#pts + 1] = { p = up, strict = (not moving) and aggro_by_wall == true, w = 1 }
+			end
+		end
+		if #pts == 0 then
+			local cp = (side == "a") and spot.camp_a or spot.camp_b
+			if cp then pts[1] = { p = cp, strict = aggro_by_wall == true, w = 0.5 } end
+		end
+		if #pts > 0 then groups[#groups + 1] = { pts = pts } end
+	end
+	if #groups == 0 or (#(info.a or {}) == 0 and #(info.b or {}) == 0) then
+		local cur_sc = (cur_fx and cur_fy) and 0 or -1e9
+		return spot.fx, spot.fy, 0, cur_sc
+	end
+	local base = math.atan(spot.fy, spot.fx)
+	local best_fx, best_fy, best_sc = spot.fx, spot.fy, -1e9
+	for deg = -30, 30, 2 do
+		local ang = base + math.rad(deg)
+		local fx, fy = math.cos(ang), math.sin(ang)
+		local sc = H.farm_wall_dir_score(mp, fx, fy, groups) - math.abs(deg) * 0.35
+		if sc > best_sc then
+			best_sc, best_fx, best_fy = sc, fx, fy
+		end
+	end
+	local cur_sc = -1e9
+	if cur_fx and cur_fy then
+		local dot_cur = H.clamp(cur_fx * spot.fx + cur_fy * spot.fy, -1, 1)
+		local deg_cur = math.deg(math.acos(dot_cur))
+		cur_sc = H.farm_wall_dir_score(mp, cur_fx, cur_fy, groups) - deg_cur * 0.35
+	end
+	return best_fx, best_fy, best_sc, cur_sc
+end
+
 function H.tick_ice_wall_farm(me, in_combo, now)
 	local key_mode = ui.iw_farm_key_mode:Get()
 	if in_combo then
@@ -22861,13 +23079,23 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				local tb = H.farm_interrupt_threat(me, info.b, best_spot.stand)
 				local a_boulder = ta and ta.kind == "boulder"
 				local b_boulder = tb and tb.kind == "boulder"
+				local a_in_r = H.dist2d(mp, best_spot.camp_a) <= atk_r + 80
+				local b_in_r = H.dist2d(mp, best_spot.camp_b) <= atk_r + 80
 				local a_first = true
 				if best_spot.is_dire_tri or best_spot.is_dire_mid_rock then
 					a_first = (best_spot.camp_a.y < best_spot.camp_b.y)
 				elseif a_boulder ~= b_boulder then
 					a_first = not a_boulder
+				elseif a_in_r ~= b_in_r then
+					a_first = a_in_r
 				else
-					a_first = H.dist2d(best_spot.camp_a, best_spot.stand) >= H.dist2d(best_spot.camp_b, best_spot.stand)
+					local d_ab = H.dist2d(mp, best_spot.camp_a) + H.dist2d(best_spot.camp_a, best_spot.camp_b) + H.dist2d(best_spot.camp_b, best_spot.stand)
+					local d_ba = H.dist2d(mp, best_spot.camp_b) + H.dist2d(best_spot.camp_b, best_spot.camp_a) + H.dist2d(best_spot.camp_a, best_spot.stand)
+					if math.abs(d_ab - d_ba) >= 140 then
+						a_first = (d_ab < d_ba)
+					else
+						a_first = H.dist2d(best_spot.camp_a, best_spot.stand) >= H.dist2d(best_spot.camp_b, best_spot.stand)
+					end
 				end
 				if a_first then
 					aggro_queue = {
@@ -22925,6 +23153,11 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 			wall_cast_sent_at = nil,
 			wall_first_sent_at = nil,
 			wall_cd_before = 0,
+			wall_fx = nil,
+			wall_fy = nil,
+			wall_dir_at = nil,
+			wall_dir_sc = nil,
+			wall_min_dot = nil,
 			step_wall_until = nil,
 			step_wall_after = nil,
 			step_wall_wait_mh = nil,
@@ -22956,11 +23189,28 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 	then
 		local orb_target = spot.stand
 		local d_st_orb = H.dist2d(mp, orb_target)
-		local desired_orb = ((fr.phase == "aggro") or (fr.phase == "move_stand" and not fr.hammer_done and d_st_orb > 55)) and "W" or "E"
+		local desired_orb = ((fr.phase == "aggro") or (fr.phase == "move_stand" and not fr.hammer_done and d_st_orb > 175)) and "W" or "E"
 		H.farm_set_orbs(me, desired_orb, now)
 	end
 
 	if fr.phase == "aggro" then
+		local function pick_aggro_creep(c_list)
+			local best_u, best_sc = nil, math.huge
+			for _, u in ipairs(c_list or {}) do
+				local up = Entity.GetAbsOrigin(u)
+				if up then
+					local d_u = H.dist2d(mp, up)
+					local stun_pen = (NPC.GetAbility(u, "mud_golem_hurl_big_boulder")
+						or NPC.GetAbility(u, "mud_golem_hurl_boulder")
+						or NPC.GetAbility(u, "dark_troll_warlord_ensnare")) and 120 or 0
+					if d_u + stun_pen < best_sc then
+						best_sc = d_u + stun_pen
+						best_u = u
+					end
+				end
+			end
+			return best_u
+		end
 		local item = fr.aggro_queue and fr.aggro_queue[fr.aggro_idx] or nil
 		if not item then
 			fr.phase = "move_stand"
@@ -22998,8 +23248,8 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 					fr.aggro_empty_since = nil
 				end
 			end
-			local confirmed_empty = (fr.box_vis_since ~= nil and (now - fr.box_vis_since) >= 0.22 and d_camp <= atk_r + 220)
-				or (fr.aggro_empty_since ~= nil and (now - fr.aggro_empty_since) >= 0.24)
+			local confirmed_empty = (fr.box_vis_since ~= nil and (now - fr.box_vis_since) >= 0.14 and d_camp <= atk_r + 220)
+				or (fr.aggro_empty_since ~= nil and (now - fr.aggro_empty_since) >= 0.16)
 			local launched = fr.aggro_cmd_at and (state.last_atk_launch_at or 0) >= fr.aggro_cmd_at
 			local pulled = H.farm_camp_already_pulled(me, cur_creeps, item.pos, item.box, spot)
 			local done_cur = launched or pulled or confirmed_empty or ((now - (fr.aggro_started_at or now)) >= 6.8)
@@ -23018,29 +23268,38 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 					fr.phase = "move_stand"
 					fr.move_stand_started_at = now
 					fr.last_order_at = 0
+					if H.dist2d(mp, spot.stand) > 24 and H.queue_len() < 3 then
+						NPC.MoveTo(me, spot.stand, false, false, false, false, "ivp_farm")
+						fr.last_order_at = now
+					end
+				elseif H.queue_len() < 3 then
+					local nxt = fr.aggro_queue[fr.aggro_idx]
+					local nxt_creeps = nxt and ((nxt.side == "a") and info.a or info.b) or nil
+					local nxt_u = nxt_creeps and #nxt_creeps > 0 and pick_aggro_creep(nxt_creeps) or nil
+					if nxt_u and H.dist2d(mp, Entity.GetAbsOrigin(nxt_u)) <= atk_r + 350 then
+						local player = Players.GetLocal()
+						if player then
+							Player.AttackTarget(player, me, nxt_u, false, false, false, "ivp_farm", false)
+							fr.aggro_target = nxt_u
+							fr.aggro_cmd_at = now
+							fr.last_order_at = now
+						end
+					elseif nxt then
+						fr.aggro_vantage = H.farm_best_aggro_point(nxt.pos, nxt.box, spot.stand, mp, atk_r)
+						local dst_nxt = fr.aggro_vantage or nxt.pos
+						NPC.MoveTo(me, dst_nxt, false, false, false, false, "ivp_farm")
+						fr.last_order_at = now
+					end
 				end
 				return
 			end
 			if #cur_creeps > 0 then
-				local best_u, best_sc = nil, math.huge
-				for _, u in ipairs(cur_creeps) do
-					local up = Entity.GetAbsOrigin(u)
-					if up then
-						local d_u = H.dist2d(mp, up)
-						local stun_pen = (NPC.GetAbility(u, "mud_golem_hurl_big_boulder")
-							or NPC.GetAbility(u, "mud_golem_hurl_boulder")
-							or NPC.GetAbility(u, "dark_troll_warlord_ensnare")) and 120 or 0
-						if d_u + stun_pen < best_sc then
-							best_sc = d_u + stun_pen
-							best_u = u
-						end
-					end
-				end
+				local best_u = pick_aggro_creep(cur_creeps)
 				if best_u then
 					local d_u = H.dist2d(mp, Entity.GetAbsOrigin(best_u))
 					if d_u <= atk_r + 350 then
 						local same_t = (fr.aggro_target == best_u)
-						local atk_cd = (same_t and NPC.IsAttacking(me)) and 0.45 or (same_t and 0.22 or 0.02)
+						local atk_cd = (same_t and NPC.IsAttacking(me)) and 0.36 or (same_t and 0.14 or 0.02)
 						if H.queue_len() < 3 and now - (fr.last_order_at or 0) >= atk_cd then
 							local player = Players.GetLocal()
 							if player then
@@ -23071,16 +23330,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 						fr.vantage_reached = true
 					end
 				end
-				if center_vis == true and d_camp <= atk_r + 60 and fr.camp_vis_since and (now - fr.camp_vis_since) < 0.22 then
-					if not fr.vis_hold_sent and H.queue_len() < 3 then
-						local player = Players.GetLocal()
-						if player then
-							Player.HoldPosition(player, me, false, false, false, "ivp_farm")
-							fr.last_order_at = now
-						end
-						fr.vis_hold_sent = true
-					end
-				elseif center_vis == true and box_vis == true and d_camp <= atk_r + 220 then
+				if center_vis == true and box_vis == true and d_camp <= atk_r + 220 then
 					if not fr.vis_hold_sent and H.queue_len() < 3 then
 						local player = Players.GetLocal()
 						if player then
@@ -23131,22 +23381,30 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				return
 			end
 		end
-		local arrived = (d_st <= 22) or ((now - fr.move_stand_started_at) >= 2.40 and d_st <= 52)
+		local arrived = (d_st <= 24) or ((now - fr.move_stand_started_at) >= 1.80 and d_st <= 52)
 		if arrived then
-			local player = Players.GetLocal()
-			if player and H.queue_len() < 3 then
-				Player.HoldPosition(player, me, false, false, false, "ivp_farm")
-				fr.held = true
-				fr.last_order_at = now
-			end
 			fr.phase = fr.mh_first and not fr.hammer_done and "cast_hammer_first" or "turn_wall"
 			if fr.phase == "cast_hammer_first" then
+				local player = Players.GetLocal()
+				if player and NPC.IsRunning(me) and H.queue_len() < 3 then
+					Player.HoldPosition(player, me, false, false, false, "ivp_farm")
+					fr.held = true
+					fr.last_order_at = now
+				end
 				fr.wait_creeps_until = now + 0.70
 			else
-				fr.turn_started_at = nil
+				local nfx, nfy, nsc = H.farm_wall_best_dir(me, spot, mp)
+				fr.wall_fx, fr.wall_fy, fr.wall_dir_sc = nfx or spot.fx, nfy or spot.fy, nsc or 0
+				fr.wall_dir_at = now
+				fr.turn_started_at = now
 				fr.wall_held_at = nil
 				fr.wall_cast_sent_at = nil
 				fr.wall_first_sent_at = nil
+				fr.held = false
+				if H.queue_len() < 4 then
+					H.turn_hero_to(me, fr.wall_fx, fr.wall_fy, now, "ivp_farm", 14, false)
+					fr.last_order_at = now
+				end
 			end
 		elseif now - fr.last_order_at >= 0.14 and H.queue_len() < 3 then
 			NPC.MoveTo(me, move_dst, false, false, false, false, "ivp_farm")
@@ -23249,7 +23507,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 			elseif next_ph == "cast_hammer_after" then
 				fr.phase = "cast_hammer_after"
 				fr.hammer_at = now + (wait_before_mh or 0.06)
-				fr.hammer_max_wait = now + 1.35
+				fr.hammer_max_wait = now + 0.90
 			else
 				fr.phase = "finish"
 				fr.finish_entered_at = now
@@ -23300,10 +23558,37 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 			fr.wall_held_at = nil
 			fr.wall_cast_sent_at = nil
 			fr.wall_first_sent_at = nil
+			fr.wall_fx, fr.wall_fy, fr.wall_dir_sc = nil, nil, nil
+			fr.wall_dir_at = nil
 			return
 		end
+		if not fr.turn_started_at then
+			fr.turn_started_at = now
+			fr.wall_fx, fr.wall_fy, fr.wall_dir_sc = nil, nil, nil
+			fr.wall_dir_at = nil
+		end
+		if not fr.wall_cast_sent_at and not fr.wall_held_at and (not fr.wall_dir_at or (now - fr.wall_dir_at) >= 0.35) then
+			local nfx, nfy, nsc, csc = H.farm_wall_best_dir(me, spot, mp, fr.wall_fx, fr.wall_fy)
+			if nfx and nfy then
+				if (not fr.wall_fx) or ((nfx * fr.wall_fx + nfy * fr.wall_fy) < 0.9962 and (nsc or 0) >= (csc or -1e9) + 8) then
+					fr.wall_fx, fr.wall_fy, fr.wall_dir_sc = nfx, nfy, nsc
+				end
+			end
+			fr.wall_dir_at = now
+		end
+		local wfx, wfy = fr.wall_fx or spot.fx, fr.wall_fy or spot.fy
+		local hfx, hfy = H.hero_forward_2d(me)
+		local dot = (hfx and hfy) and (hfx * wfx + hfy * wfy) or -1
+		local is_turning = NPC.IsTurning(me) == true
+		local turn_cd = (is_turning and dot >= 0.90) and 0.22 or 0.08
 		if state.invoke_q or not H.is_invoked(me, K.SPELLS.ice_wall.ability) then
-			if not fr.held and NPC.IsRunning(me) and H.queue_len() < 2 then
+			if dot < 0.9945 then
+				fr.held = false
+				if now - fr.last_order_at >= turn_cd and H.queue_len() < 4 then
+					H.turn_hero_to(me, wfx, wfy, now, "ivp_farm", 14, false)
+					fr.last_order_at = now
+				end
+			elseif not fr.held and NPC.IsRunning(me) and H.queue_len() < 2 then
 				local player = Players.GetLocal()
 				if player then
 					Player.HoldPosition(player, me, false, false, false, "ivp_farm")
@@ -23320,16 +23605,11 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 			advance_after_wall(0.15)
 			return
 		end
-		if not fr.turn_started_at then
-			fr.turn_started_at = now
-		end
-		local hfx, hfy = H.hero_forward_2d(me)
-		local dot = (hfx and hfy) and (hfx * spot.fx + hfy * spot.fy) or -1
 		local turn_el = now - fr.turn_started_at
-		local is_turning = NPC.IsTurning(me) == true
-		local min_dot = (turn_el >= 0.70) and 0.955 or 0.972
-		local need_turn = (dot < min_dot) or (is_turning and dot < 0.985)
-		if not fr.wall_cast_sent_at and turn_el >= 2.20 and dot < 0.945 then
+		local min_dot = (turn_el >= 1.40) and 0.978 or ((turn_el >= 0.80) and 0.988 or 0.9945)
+		fr.wall_min_dot = min_dot
+		local need_turn = (dot < min_dot) or (is_turning and dot < 0.998)
+		if not fr.wall_cast_sent_at and turn_el >= 2.60 and dot < 0.945 then
 			fr.phase = "move_stand"
 			fr.move_stand_started_at = now
 			fr.held = false
@@ -23340,16 +23620,8 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 		if not fr.wall_cast_sent_at and need_turn then
 			fr.held = false
 			fr.wall_held_at = nil
-			if now - fr.last_order_at >= 0.08 and H.queue_len() < 4 then
-				local creep_close = false
-				for _, u in ipairs(Entity.GetUnitsInRadius(me, 140, Enum.TeamType.TEAM_ENEMY, false, true) or {}) do
-					if Entity.IsAlive(u) and NPC.IsNeutral(u) then
-						creep_close = true
-						break
-					end
-				end
-				local use_step = (not creep_close) and H.turn_path_clear(mp, spot.fx, spot.fy, 20)
-				H.turn_hero_to(me, spot.fx, spot.fy, now, "ivp_farm", 14, use_step)
+			if now - fr.last_order_at >= turn_cd and H.queue_len() < 4 then
+				H.turn_hero_to(me, wfx, wfy, now, "ivp_farm", 14, false)
 				fr.last_order_at = now
 			end
 			return
@@ -23365,13 +23637,13 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 			fr.wall_held_at = now
 		end
 		local held_el = now - fr.wall_held_at
-		if (NPC.IsRunning(me) and held_el < 0.03) or (H.queue_len() > 0 and held_el < 0.08) then
+		if NPC.IsRunning(me) and held_el < 0.03 then
 			return
 		end
 		if not fr.wall_cast_sent_at then
 			local fx_c, fy_c = H.hero_forward_2d(me)
-			local dot_c = (fx_c and fy_c) and (fx_c * spot.fx + fy_c * spot.fy) or -1
-			if dot_c < 0.945 then
+			local dot_c = (fx_c and fy_c) and (fx_c * wfx + fy_c * wfy) or -1
+			if dot_c < (fr.wall_min_dot or 0.988) - 0.003 then
 				fr.wall_held_at = nil
 				return
 			end
@@ -23403,7 +23675,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				end
 				fr.phase = "cast_hammer_after"
 				fr.hammer_at = now + (fr.step_wall_wait_mh or 0.08)
-				fr.hammer_max_wait = now + 1.35
+				fr.hammer_max_wait = now + 0.90
 			else
 				fr.phase = "finish"
 				fr.finish_entered_at = now
@@ -23423,8 +23695,10 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 		if H.queue_len() >= 3 then return end
 		local info = H.farm_spot_creeps(me, spot)
 		if fr.hammer_max_wait and now < fr.hammer_max_wait and #info.all > 0 then
-			local ax = spot.stand.x + spot.fx * 115
-			local ay = spot.stand.y + spot.fy * 115
+			local wfx_m = fr.wall_fx or spot.fx
+			local wfy_m = fr.wall_fy or spot.fy
+			local ax = spot.stand.x + wfx_m * 115
+			local ay = spot.stand.y + wfy_m * 115
 			local function side_min_dist(list)
 				local md, any_run = 9999, false
 				for _, u in ipairs(list or {}) do
@@ -23432,7 +23706,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 					if up and Entity.IsAlive(u) then
 						local dd = math.sqrt((up.x - ax) ^ 2 + (up.y - ay) ^ 2)
 						if dd < md then md = dd end
-						if dd <= 780 and (NPC.IsRunning(u) or NPC.HasModifier(u, "modifier_invoker_ice_wall_slow_debuff")) then
+						if dd <= 780 and NPC.IsRunning(u) and not NPC.HasModifier(u, "modifier_invoker_ice_wall_slow_debuff") then
 							any_run = true
 						end
 					end
@@ -23464,7 +23738,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 					end
 				end
 				fr.waiting_stun = false
-				local h_pos = H.farm_best_hammer_pos(me, spot, info, r_h, false)
+				local h_pos = H.farm_best_hammer_pos(me, spot, info, r_h, false, fr.wall_fx, fr.wall_fy)
 				fr.hammer_ent = ent_h
 				fr.hammer_cd_before = Ability.GetCooldown(ent_h) or 0
 				fr.hammer_saw_channel = false

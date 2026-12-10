@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.23
+
+### Русский
+- Точная постановка Ice Wall при автофарме без шага вперед: убран лишний шаг вперед во время разворота (герой крутится строго на месте без сползания со спота), добавлен живой подбор угла Стенки в секторе +-30 градусов по реальным позициям крипов обоих кемпов и ужесточен допуск поворота до 6 градусов с анти-спамом приказов
+- Сильно ускорен цикл автофарма кемпов: сразу после вылета тычки по первому кемпу скрипт отменяет бэксвинг моментальной командой на второй кемп или точку фарма, выбирает ближайший к герою оптимальный порядок агра (в том числе если кемп уже в рендже атаки), не тормозит на лишних паузах в тумане, начинает разворот параллельно с Инвоком Стенки, заранее переключает сферы на Exort при подходе к точке и быстрее кидает Meteor Hammer / Starforge по фактическому углу Стенки
+- Боевая Стенка (Ice Wall) вдоль пути убегания под Ветра и Еул (wall_air_plan): пока враг подброшен (от 0.35с) и время подхода позволяет, Инвокер заблаговременно смещается сбоку на 200 юнитов и ставит обычную Ice Wall вдоль его траектории бегства вместо поперечной стенки (ближний бой и точечный фикс в упоре сохранены полностью)
+
+### English
+- Accurate Ice Wall auto-farm placement without forward stepping: turns strictly in place without drifting off the spot, dynamically sweeps +-30 degrees around the preset angle against live creep positions of both camps (H.farm_wall_best_dir), and tightens turn precision to ~6 deg with anti-spam turn cooldown
+- Much faster Ice Wall auto-farm cycle: cancels attack backswing immediately after projectile launch into the next camp attack or stand move, picks shortest-path camp aggro order using Invoker's position, removes redundant fog hold stalls when camp corners are still hidden, turns in parallel while invoking Ice Wall, switches to Exort early during final approach, and speeds up Meteor Hammer / Starforge synced to actual wall angle
+- Combat Ice Wall runway alignment during Tornado / Eul's lift (wall_air_plan): when an enemy is airborne (>= 0.35s) and safely reachable without entering enemy danger zones, Invoker sidesteps 200u off the target's escape axis and faces it so non-Scepter Ice Wall lies along the escape path instead of horizontally across it (all point-blank melee fixes preserved)
+
 ## v3.2.22
 
 ### Русский
