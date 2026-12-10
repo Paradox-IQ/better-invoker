@@ -1820,16 +1820,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.15",
+	VERSION = "v3.2.16",
 	CHANGELOG = {
 		ru = {
-			"Срочный фикс отображения вкладки Invoker Pro: убран LinkHero, из-за которого Umbrella скрывала вкладку скрипта из списка героев при пике Инвокера (верхний слот занят встроенным Invoker)",
+			"EMP и Sun Strike больше не улетают в молоко и под ноги Инвокеру: ограничен максимальный вынос точки EMP от цели (до 360 при ровном беге и 0 по стоящей/контролируемой цели вместо 1000+ за 2.95с), добавлен учет бумеранга Phoenix Icarus Dive и фильтр ровной траектории для Sun Strike, чтобы скиллы не улетали на крипов и в пустоту",
+			"Исправлена работа Ice Wall в Динамик комбо: увеличена рабочая дистанция Стенки (до 460-580 вместо 350-450), Стенка в контроле ставится до Deafening Blast, убрана блокировка уже заинвоченной Стенки и ускорен разворот в align_ice_wall",
+			"Убрана огромная задержка при переключении и переходе в Динамик комбо: защита слота F больше не тратит Invoke впустую на перекладку при долгом КД Invoke (> 1.2с), слот 1-12 быстрее передает эстафету Динамику при КД Invoke, а переключение в бою не стирает таймеры активных скиллов и не фризит кадр записью конфига",
+			"Защита Ethereal Blade и союзного Decrepify от Ветров: Tornado (в комбо и авто-диспеле) больше не сдиспеливает наш или союзный Ethereal Blade / Decrepify с врага и не поднимает цель в неуязвимость под усиление магического урона",
 		},
 		en = {
-			"Hotfix for missing Invoker Pro menu tab: removed LinkHero which caused Umbrella to hide the script tab from Hero List during Invoker matches because the top slot is already claimed by built-in Invoker",
+			"Fixed EMP & Sun Strike flying off-target or onto Invoker/creeps: capped EMP lead offset (max 360u when running, 0u when standing/controlled instead of uncapped 2.95s / 1000u projection), added Phoenix Icarus Dive boomerang handling, and enforced steady-course + 520u cap on combo Sun Strike",
+			"Fixed Ice Wall being ignored or delayed in Dynamic Combo: raised non-Scepter wall reach (460-580u instead of 350-450u), prioritized Ice Wall before Deafening Blast under control, unblocked invoked Ice Wall, and sped up align_ice_wall turn acceptance",
+			"Removed huge delay when switching/transitioning into Dynamic Combo: slot2_swap no longer burns Invoke on an F->D swap when Invoke CD > 1.2s, Slot 1-12 hands off sooner during Invoke CD, and mid-combo slot switches keep active spell timers without blocking the frame on config save",
+			"Protected allied Ethereal Blade & Decrepify from Tornado: combo and auto-dispel Tornado no longer dispels your or an ally's Ethereal Blade / Decrepify off the target",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.16",
+			ru = {
+				"EMP и Sun Strike больше не улетают в молоко и под ноги Инвокеру: ограничен максимальный вынос точки EMP от цели (до 360 при ровном беге и 0 по стоящей/контролируемой цели вместо 1000+ за 2.95с), добавлен учет бумеранга Phoenix Icarus Dive и фильтр ровной траектории для Sun Strike, чтобы скиллы не улетали на крипов и в пустоту",
+				"Исправлена работа Ice Wall в Динамик комбо: увеличена рабочая дистанция Стенки (до 460-580 вместо 350-450), Стенка в контроле ставится до Deafening Blast, убрана блокировка уже заинвоченной Стенки и ускорен разворот в align_ice_wall",
+				"Убрана огромная задержка при переключении и переходе в Динамик комбо: защита слота F больше не тратит Invoke впустую на перекладку при долгом КД Invoke (> 1.2с), слот 1-12 быстрее передает эстафету Динамику при КД Invoke, а переключение в бою не стирает таймеры активных скиллов и не фризит кадр записью конфига",
+				"Защита Ethereal Blade и союзного Decrepify от Ветров: Tornado (в комбо и авто-диспеле) больше не сдиспеливает наш или союзный Ethereal Blade / Decrepify с врага и не поднимает цель в неуязвимость под усиление магического урона",
+			},
+			en = {
+				"Fixed EMP & Sun Strike flying off-target or onto Invoker/creeps: capped EMP lead offset (max 360u when running, 0u when standing/controlled instead of uncapped 2.95s / 1000u projection), added Phoenix Icarus Dive boomerang handling, and enforced steady-course + 520u cap on combo Sun Strike",
+				"Fixed Ice Wall being ignored or delayed in Dynamic Combo: raised non-Scepter wall reach (460-580u instead of 350-450u), prioritized Ice Wall before Deafening Blast under control, unblocked invoked Ice Wall, and sped up align_ice_wall turn acceptance",
+				"Removed huge delay when switching/transitioning into Dynamic Combo: slot2_swap no longer burns Invoke on an F->D swap when Invoke CD > 1.2s, Slot 1-12 hands off sooner during Invoke CD, and mid-combo slot switches keep active spell timers without blocking the frame on config save",
+				"Protected allied Ethereal Blade & Decrepify from Tornado: combo and auto-dispel Tornado no longer dispels your or an ally's Ethereal Blade / Decrepify off the target",
+			},
+		},
 		{
 			ver = "v3.2.15",
 			ru = {
@@ -3145,6 +3166,7 @@ local K = {
 		modifier_bex_engorge_victim = true,
 		modifier_bex_howling_mass_ejection_knockback = true,
 		modifier_bex_eldritch_grasp_pull = true,
+		modifier_phoenix_icarus_dive = true,
 	},
 	LANDING_MODS = {
 		modifier_invoker_tornado = "cyclone",
@@ -9455,6 +9477,8 @@ function H.update_enemies(me, now)
 			tr.nyx_stun_end = 0
 			tr.unkillable = false
 			tr.dispel_buff = false
+			tr.ally_ethereal_end = 0
+			tr.phoenix_dive = false
 			tr.hex_end = 0
 			tr.tp_end = 0
 			tr.blast_kb_end = 0
@@ -9505,6 +9529,7 @@ function H.update_enemies(me, now)
 					and not K.HARD_LOCK_MODS[mn]
 					and mn ~= "modifier_item_sphere_target"
 					and mn ~= "modifier_item_lotus_orb_active"
+					and mn ~= "modifier_item_ethereal_blade_ethereal"
 				if not skip_passive then
 					local is_debuff = nil
 					local is_passive_item_cyc = mn ~= nil and (mn == "modifier_item_cyclone" or mn == "modifier_item_wind_waker")
@@ -9546,7 +9571,20 @@ function H.update_enemies(me, now)
 						local r_dt = (dt > now) and dt or (now + 2.0)
 						if r_dt > tr.reflect_end then tr.reflect_end = r_dt end
 					end
-					if K.DISPEL_TARGETS[mn] then
+					if mn == "modifier_phoenix_icarus_dive" then
+						tr.phoenix_dive = true
+						local pd_dt = (dt > now) and dt or (now + 0.85)
+						if pd_dt > tr.forced_move_end then tr.forced_move_end = pd_dt end
+					end
+					if mn == "modifier_item_ethereal_blade_ethereal" or mn == "modifier_pugna_decrepify" then
+						local m_eth_c = Modifier.GetCaster and Modifier.GetCaster(m) or nil
+						if m_eth_c and Entity.IsSameTeam(me, m_eth_c) then
+							local eth_dt = (dt > now) and dt or (now + 2.0)
+							if eth_dt > tr.ally_ethereal_end then tr.ally_ethereal_end = eth_dt end
+						else
+							tr.dispel_buff = true
+						end
+					elseif K.DISPEL_TARGETS[mn] then
 						tr.dispel_buff = true
 					end
 					if mn == "modifier_invoker_deafening_blast_knockback" then
@@ -10108,7 +10146,7 @@ function H.predict_enemy_pos(target, seconds, now, opts)
 	local pos = H.target_pos(target, tr)
 	if not pos then return nil end
 	if not tr or seconds <= 0.03 then return pos end
-	if tr.cyclone_end > now or tr.invuln or tr.out_of_game then
+	if tr.cyclone_end > now or tr.invuln or tr.out_of_game or tr.phoenix_dive then
 		return pos
 	end
 	if tr.dormant then
@@ -10711,20 +10749,20 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 		local turn_elapsed = wt.turn_started_at and (now - wt.turn_started_at) or 0
 		local pf_min = (d > 380) and 145 or 125
 		if pf_now and pf_now >= pf_min and pf_now <= 250 and pr_now <= 495 then
-			if (not NPC.IsTurning(me)) or (dot >= 0.965 and pf_now >= math.max(120, pf_min) and pf_now <= 240) then
+			if (not NPC.IsTurning(me)) or (dot >= 0.93 and pf_now >= math.max(120, pf_min) and pf_now <= 245) then
 				state.wall_turn = nil
 				return "cast"
 			end
 		end
-		if turn_elapsed >= 0.30 and (not NPC.IsTurning(me) or dot >= 0.92) and H.ice_wall_hits_point(me, pt_cast, false) then
+		if turn_elapsed >= 0.18 and (not NPC.IsTurning(me) or dot >= 0.90) and H.ice_wall_hits_point(me, pt_cast, false) then
 			state.wall_turn = nil
 			return "cast"
 		end
-		local stalled = turn_elapsed >= 0.24 and ((wt.best_dot or -2) - (wt.init_dot or 0)) < 0.04 and dot < 0.90
+		local stalled = turn_elapsed >= 0.22 and ((wt.best_dot or -2) - (wt.init_dot or 0)) < 0.04 and dot < 0.90
 		if stalled then
 			wt.stuck_moveto = true
 		end
-		if turn_elapsed >= 0.42 and not wt.flipped and (wt.side == 1 or wt.side == 2) and not H.ice_wall_hits_point(me, pt_cast, true) then
+		if turn_elapsed >= 0.36 and not wt.flipped and (wt.side == 1 or wt.side == 2) and not H.ice_wall_hits_point(me, pt_cast, false) then
 			wt.side = (wt.side == 1) and 2 or 1
 			wt.locked_fx = nil
 			wt.locked_fy = nil
@@ -11068,6 +11106,9 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 	if tr.is_hex or (tr.disable_end or 0) > now then
 		return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t, now, pred_opts) or tp, target, allow_detour)
 	end
+	if tr.phoenix_dive then
+		return tp
+	end
 	local is_forced_ss = (tr.forced_move_end or 0) > now or (not tr.dormant and Entity.IsNPC(target) and NPC.HasModifier(target, "modifier_spirit_breaker_charge_of_darkness") == true)
 	if (not tr.dormant) and Entity.IsNPC(target) and (not is_forced_ss)
 		and ((not NPC.IsRunning(target)) or NPC.IsAttacking(target) or H.is_hero_channelling(target))
@@ -11120,7 +11161,7 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 	if is_fighting_ss then
 		return tp
 	end
-	local steady_run = (tr.straight_since ~= nil) and ((now - tr.straight_since) >= 0.65) and (not turning) and (dot >= 0.88) and (now >= (tr.zigzag_until or 0))
+	local steady_run = (tr.straight_since ~= nil) and ((now - tr.straight_since) >= 0.65) and (not turning) and (dot >= 0.88) and (now >= (tr.zigzag_until or 0)) and H.enemy_motion_steady(tr, now, target)
 	if turning or dot < 0.72 then
 		local bx, by = H.norm2d(vx * 0.45 + (tfx or vx) * 0.55, vy * 0.45 + (tfy or vy) * 0.55)
 		local spd = math.min(vlen, (tr.ms and tr.ms > 40) and tr.ms or vlen)
@@ -11129,10 +11170,15 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 	end
 	if not steady_run then
 		local spd = math.min(vlen, (tr.ms and tr.ms > 40) and tr.ms or vlen)
-		local lead = math.min(270, spd * ss_t * 0.66)
+		local lead = math.min(255, spd * ss_t * 0.62)
 		return H.clamp_traversable(tp, Vector(tp.x + vx * lead, tp.y + vy * lead, tp.z), target, allow_detour)
 	end
-	return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t * 0.98, now, pred_opts) or tp, target, allow_detour)
+	local raw_ss = H.predict_enemy_pos(target, ss_t * 0.98, now, pred_opts) or tp
+	local sdx, sdy, sdl = H.norm2d(raw_ss.x - tp.x, raw_ss.y - tp.y)
+	if sdl > 520 then
+		raw_ss = Vector(tp.x + sdx * 520, tp.y + sdy * 520, tp.z)
+	end
+	return H.clamp_traversable(tp, raw_ss, target, allow_detour)
 end
 
 function H.get_danger_zones(me, now)
@@ -11341,10 +11387,33 @@ function H.aim_for_action(me, id, target, locked_point, now)
 		return H.cluster_aim(me, target, p, 200, 0.30, false, true), nil
 	elseif id == "emp" then
 		local d = H.action_delay(me, "emp", 0) + lat
+		local function emp_aim_for(u, u_tr, u_tp)
+			if not u_tp then return nil end
+			if not u_tr then return u_tp end
+			if (u_tr.cyclone_end or 0) > now or (u_tr.landing_end or 0) > now or u_tr.invuln or u_tr.out_of_game or u_tr.phoenix_dive then
+				return u_tp
+			end
+			if (u_tr.disable_end or 0) >= now + 1.10 or u_tr.ice_walled then
+				return u_tp
+			end
+			if (not u_tr.dormant) and Entity.IsNPC(u) and ((not NPC.IsRunning(u)) or NPC.IsAttacking(u) or H.is_hero_channelling(u)) then
+				return u_tp
+			end
+			local raw_e = H.predict_enemy_pos(u, math.min(d, 1.35), now) or u_tp
+			local ex_d, ey_d, el_d = H.norm2d(raw_e.x - u_tp.x, raw_e.y - u_tp.y)
+			local turning_e = (not u_tr.dormant) and Entity.IsNPC(u) and NPC.IsTurning(u) == true
+			local max_lead_e = (u_tr.cold_snapped or (u_tr.ms or 320) <= 270 or turning_e or now < (u_tr.zigzag_until or 0)) and 160 or 360
+			if el_d > max_lead_e then
+				raw_e = Vector(u_tp.x + ex_d * max_lead_e, u_tp.y + ey_d * max_lead_e, u_tp.z)
+			end
+			return raw_e
+		end
 		if H.target_is_manaless(target) then
 			local mh = H.emp_find_mana_target(me, target, tr, now)
 			if mh then
-				local p_m = H.predict_enemy_pos(mh, d, now) or Entity.GetAbsOrigin(mh)
+				local m_tr = state.enemies[mh]
+				local m_tp = H.target_pos(mh, m_tr) or Entity.GetAbsOrigin(mh)
+				local p_m = emp_aim_for(mh, m_tr, m_tp)
 				if p_m then
 					p_m = H.cluster_aim(me, mh, p_m, 360)
 					local emp_ab = NPC.GetAbility(me, "invoker_emp")
@@ -11360,7 +11429,7 @@ function H.aim_for_action(me, id, target, locked_point, now)
 				end
 			end
 		end
-		local p = H.predict_enemy_pos(target, d, now) or tp
+		local p = emp_aim_for(target, tr, tp) or tp
 		p = H.cluster_aim(me, target, p, 360)
 		local emp_ab = NPC.GetAbility(me, "invoker_emp")
 		local emp_r = H.spell_cast_range(me, emp_ab, K.SPELLS.emp, "emp")
@@ -12338,6 +12407,10 @@ function H.should_cast_tornado(me, target, dist, tr, now, crafted_force)
 		if crafted_force then H.log("crafted tornado skip: invuln/oog") end
 		return false
 	end
+	if (tr.ally_ethereal_end or 0) > now + 0.10 and not (tr.channel_tp or tr.channel_spell) then
+		if crafted_force then H.log("crafted tornado skip: ally ethereal") end
+		return false
+	end
 	local cc_rem = math.max(0, (tr.non_cs_cc_end or 0) - now)
 	local cyclone_rem = math.max(0, (tr.cyclone_end or 0) - now)
 	local landing_rem = math.max(0, (tr.landing_end or 0) - now)
@@ -12495,6 +12568,10 @@ function H.should_cast_slot_tornado(me, target, dist, tr, now, prev_action, wave
 	if not target or not tr then return true end
 	if tr.invuln or tr.out_of_game then
 		H.log("slot tornado skip: invuln/oog")
+		return false
+	end
+	if (tr.ally_ethereal_end or 0) > now + 0.10 and not (tr.channel_tp or tr.channel_spell) then
+		H.log("slot tornado skip: ally ethereal")
 		return false
 	end
 	local cyclone_rem = math.max(0, (tr.cyclone_end or 0) - now)
@@ -13235,6 +13312,10 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 								elseif dist > 640 and not (cc_rem >= 0.60 and dist <= 780) then
 									item_ok = false
 								end
+							elseif id == "ethereal" then
+								if tf_hit_i ~= nil or air_rem > 0.25 or (tr and (tr.ally_ethereal_end or 0) > now + 0.25) then
+									item_ok = false
+								end
 							end
 							local sil_catch_ok = (id == "orchid" or id == "bloodthorn") and tr ~= nil and tr.ready_active_ab_escape == true and not (not tr.dormant and Entity.IsNPC(target) and NPC.IsSilenced(target))
 							local is_catch_override = sil_catch_ok or (id == "nullifier" and H.should_open_with_hard_cc_item(me, target, dist, tr, now, true))
@@ -13728,7 +13809,7 @@ function H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_
 		is_tanky = is_tanky,
 		save_mana_for_meteor = my_mana < 420 and meteor_ready and meteor_just and dmg_meteor >= dmg_emp * 1.35,
 		save_mana_for_ss = my_mana < 360 and ss_lethal_ready,
-		wall_max_d = H.has_quas_scepter(me) and 700 or ((not has_ranged_dyn) and 540 or (near_count >= 2 and 350 or (kite_on and 450 or 425))),
+		wall_max_d = H.has_quas_scepter(me) and 700 or ((not has_ranged_dyn) and 580 or (near_count >= 2 and 460 or 540)),
 		target_silenced = visible and NPC.IsSilenced(target) == true or false,
 		target_muted = visible and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_MUTED) == true or false,
 	}
@@ -13911,7 +13992,7 @@ function H.apply_slot2_protection(me, target, tr, chosen_id, info, now)
 			end
 			local is_delayed = (f_sid == "chaos_meteor" or f_sid == "sun_strike" or f_sid == "cataclysm" or f_sid == "emp")
 			local d_busy = d_is_combat or (d_sid and H.is_slot2_high_value(d_sid) and H.can_dyn_spell(me, d_sid, target, tr, false, dist) and not H.dyn_mana_skip_filler(me, d_sid, ctx, lv))
-			if is_delayed and chosen_id == "tornado" and not d_busy and inv_cd <= 0.05 and now >= (state.slot2_swap_cd or 0) and H.evade_ratio(me, target, tr, f_sid, now) > 1.0 then
+			if is_delayed and chosen_id == "tornado" and not d_busy and inv_cd <= 0.05 and (info.est_inv_cd or 9) <= 1.20 and now >= (state.slot2_swap_cd or 0) and H.evade_ratio(me, target, tr, f_sid, now) > 1.0 then
 				local pay_id = (f_sid == "cataclysm" and "sun_strike" or f_sid)
 				state.lift_plan = {
 					target = target,
@@ -14165,7 +14246,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 					elseif curse_rem > 1.30 and sid == "chaos_meteor" then
 					elseif curse_rem > 2.85 and sid == "emp" then
 					elseif sid == "cold_snap" and is_cs_now then
-					elseif sid == "ice_wall" and ((tr and tr.ice_walled) or melee_dive_avoid_wall or (not is_cursor and not H.has_quas_scepter(me) and (dist > (ctx and ctx.wall_max_d or 440) or (target and dist > 400 and inv_cd <= 0.35 and not is_cs_now and H.can_dyn_spell(me, "cold_snap", target, tr, false, dist))))) then
+					elseif sid == "ice_wall" and ((tr and tr.ice_walled) or melee_dive_avoid_wall or (not is_cursor and not H.has_quas_scepter(me) and dist > ((ctx and ctx.wall_max_d or 540) + 40))) then
 					elseif sid == "chaos_meteor" and target and not is_cursor and (overkill_low or not H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now, ctx)) then
 					elseif sid == "deafening_blast" and target and not is_cursor and not H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx) then
 					elseif sid == "emp" and target and not is_cursor and not H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now) then
@@ -14362,7 +14443,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				or ((not ctx.target_muted) and tr and tr.ready_item_mobility)
 			))
 		)
-		local ctrl_seq = (H.has_quas_scepter(me) or dist <= 370)
+		local ctrl_seq = (H.has_quas_scepter(me) or dist <= 520)
 			and { "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "ice_wall", "deafening_blast", "emp", "forge_spirit", "alacrity" }
 			or { "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "emp", "ice_wall", "forge_spirit", "alacrity" }
 		for _, sid in ipairs(ctrl_seq) do
@@ -14375,7 +14456,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 					return sid, false
 				elseif sid == "sun_strike" and not cata_blocks_ss and not overkill_low and not elusive_root and ((not ui.smart_dyn_ss:Get() and ctrl_rem >= 1.15) or hard_ss_rem >= 1.55 or (hard_ss_rem >= 1.38 and not (ctx and ctx.is_elusive) and (tr.ms or 320) <= 290)) then
 					return sid, false
-				elseif sid == "ice_wall" and (H.has_quas_scepter(me) or dist <= (ctx and ctx.wall_max_d or 440)) and not (tr and tr.ice_walled) then
+				elseif sid == "ice_wall" and (H.has_quas_scepter(me) or dist <= ((ctx and ctx.wall_max_d or 540) + 40)) and not (tr and tr.ice_walled) then
 					return sid, false
 				elseif sid == "chaos_meteor" and not overkill_low and ctrl_rem >= 0.50 then
 					return sid, false
@@ -14439,19 +14520,19 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	elseif ctx and ctx.is_melee_threat and dist <= 360 and hard_rem < 0.35 then
 		free_seq = { "tornado", "deafening_blast", "cold_snap", "chaos_meteor", "emp", "ice_wall", "alacrity", "forge_spirit", "cataclysm", "sun_strike" }
 	elseif ctx and ctx.ready_bkb_immune and dist <= 920 and hard_rem < 0.35 then
-		if H.has_quas_scepter(me) or dist <= 370 then
+		if H.has_quas_scepter(me) or dist <= 500 then
 			free_seq = { "cold_snap", "ice_wall", "emp", "deafening_blast", "tornado", "chaos_meteor", "sun_strike", "forge_spirit", "alacrity" }
 		else
 			free_seq = { "cold_snap", "emp", "deafening_blast", "tornado", "chaos_meteor", "ice_wall", "sun_strike", "forge_spirit", "alacrity" }
 		end
 	elseif ctx and ctx.ready_mobility and dist <= 920 then
-		if H.has_quas_scepter(me) or dist <= 370 then
+		if H.has_quas_scepter(me) or dist <= 500 then
 			free_seq = { "cold_snap", "ice_wall", "deafening_blast", "sun_strike", "chaos_meteor", "emp", "tornado", "alacrity", "forge_spirit" }
 		else
 			free_seq = { "cold_snap", "deafening_blast", "sun_strike", "chaos_meteor", "emp", "tornado", "ice_wall", "alacrity", "forge_spirit" }
 		end
 	elseif ctx and ctx.ready_dispel and dist <= 920 then
-		if H.has_quas_scepter(me) or dist <= 370 then
+		if H.has_quas_scepter(me) or dist <= 500 then
 			free_seq = { "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "sun_strike", "emp", "tornado", "alacrity", "forge_spirit" }
 		else
 			free_seq = { "cold_snap", "chaos_meteor", "deafening_blast", "sun_strike", "emp", "tornado", "ice_wall", "alacrity", "forge_spirit" }
@@ -16072,7 +16153,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			local lv = state.orb_lv or H.orb_levels(me)
 			local function can_skip_long_inv(cand, inv_ab)
 				if not ui.continue_dynamic:Get() then return false end
-				if not inv_ab or Ability.GetCooldown(inv_ab) <= 1.80 then return false end
+				if not inv_ab or Ability.GetCooldown(inv_ab) <= 0.85 then return false end
 				local tr_s = (not is_cursor and target) and state.enemies[target] or nil
 				local air_wait = (tr_s ~= nil and (tr_s.invuln or tr_s.out_of_game or (tr_s.cyclone_end or 0) > now or (tr_s.landing_end or 0) > now))
 					or (state.tornado_flight ~= nil and state.tornado_flight.target == target and state.tornado_flight.expire_at > now)
@@ -16508,7 +16589,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		if not smart_injected and not state.wave.dynamic then
 			state.wave.idx = state.wave.idx + 1
 		else
-			state.wall_skip_until = now + 0.50
+			state.wall_skip_until = now + 0.25
 		end
 		if not is_cursor and target then
 			H.try_attack_or_move(me, target, now)
@@ -16605,7 +16686,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			if not smart_injected and not state.wave.dynamic then
 				state.wave.idx = state.wave.idx + 1
 			else
-				state.wall_skip_until = now + 0.35
+				state.wall_skip_until = now + 0.25
 			end
 			return true
 		end
@@ -18150,7 +18231,7 @@ function H.tick_automation(me, in_combo, now)
 			local r = math.min(ui.dispel_range:Get(), H.spell_cast_range(me, ent, def, "tornado"))
 			local lat = NetChannel.GetAvgLatency()
 			for enemy, tr in pairs(state.enemies) do
-				if tr.dispel_buff and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.25 and (tr.teamfight_lock_end or 0) <= now + 0.15 and (tr.curse_end or 0) <= now + 0.15 and (tr.cc_end or 0) <= now + 0.35 and not H.enemy_under_active_ss(enemy, tr, now) and not tr.dormant and H.dist2d(mp, Entity.GetAbsOrigin(enemy)) <= r and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now) then
+				if tr.dispel_buff and (tr.ally_ethereal_end or 0) <= now + 0.10 and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.25 and (tr.teamfight_lock_end or 0) <= now + 0.15 and (tr.curse_end or 0) <= now + 0.15 and (tr.cc_end or 0) <= now + 0.35 and not H.enemy_under_active_ss(enemy, tr, now) and not tr.dormant and H.dist2d(mp, Entity.GetAbsOrigin(enemy)) <= r and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now) then
 					H.queue_invoke(me, "tornado", false, function()
 						local t_now = GameRules.GetGameTime()
 						if H.is_invis_or_fading(me, t_now) then return end
@@ -18645,11 +18726,19 @@ function H.step_combo_slot(dir, now)
 	local target_slot = list[next_idx]
 	if target_slot == cur then return false end
 	state.active_slot = target_slot
-	H.reset_combo_run()
+	if state.was_in_combo then
+		state.wave = nil
+		state.wall_turn = nil
+		state.scep_wall_q_wait = nil
+		state.lift_plan = nil
+		state.slot2_swap_cd = 0
+	else
+		H.reset_combo_run()
+	end
 	if state.invoke_q and not state.invoke_q.is_auto_ss and not state.invoke_q.invoked_sent and not state.was_in_combo then
 		state.invoke_q = nil
 	end
-	state.precast_pause_until = math.max(state.precast_pause_until or 0, now + 0.35)
+	state.precast_pause_until = math.max(state.precast_pause_until or 0, now + 0.12)
 	state.switch_save_at = now + 0.40
 	if ui.switch_toast:Get() then
 		local clk = os.clock()
@@ -18707,14 +18796,30 @@ function H.tick_ui_binds(now)
 	end
 	if ui.slot_bind_d:IsPressed() then
 		state.active_slot = 0
-		H.reset_combo_run()
-		H.save_store()
+		if state.was_in_combo then
+			state.wave = nil
+			state.wall_turn = nil
+			state.scep_wall_q_wait = nil
+			state.lift_plan = nil
+			state.slot2_swap_cd = 0
+		else
+			H.reset_combo_run()
+		end
+		state.switch_save_at = now + 0.40
 	end
 	for i = 1, ui.slot_count:Get() do
 		if ui.slot_binds[i]:IsPressed() then
 			state.active_slot = i
-			H.reset_combo_run()
-			H.save_store()
+			if state.was_in_combo then
+				state.wave = nil
+				state.wall_turn = nil
+				state.scep_wall_q_wait = nil
+				state.lift_plan = nil
+				state.slot2_swap_cd = 0
+			else
+				H.reset_combo_run()
+			end
+			state.switch_save_at = now + 0.40
 		end
 	end
 end
@@ -24818,15 +24923,41 @@ function script.OnKeyEvent(data)
 							return false
 						elseif hb.kind == "select_slot" and is_lmb then
 							state.active_slot = hb.payload
-							H.reset_combo_run()
-							H.save_store()
+							if state.was_in_combo then
+								state.wave = nil
+								state.wall_turn = nil
+								state.scep_wall_q_wait = nil
+								state.lift_plan = nil
+								state.slot2_swap_cd = 0
+							else
+								H.reset_combo_run()
+							end
+							local now_sw = GameRules.GetGameTime()
+							if now_sw and now_sw > 0 then
+								state.switch_save_at = now_sw + 0.40
+							else
+								H.save_store()
+							end
 							R.swallow = true
 							return false
 						elseif hb.kind == "builder_tab" and is_lmb then
 							state.builder_slot = hb.payload
 							state.active_slot = hb.payload
-							H.reset_combo_run()
-							H.save_store()
+							if state.was_in_combo then
+								state.wave = nil
+								state.wall_turn = nil
+								state.scep_wall_q_wait = nil
+								state.lift_plan = nil
+								state.slot2_swap_cd = 0
+							else
+								H.reset_combo_run()
+							end
+							local now_sw = GameRules.GetGameTime()
+							if now_sw and now_sw > 0 then
+								state.switch_save_at = now_sw + 0.40
+							else
+								H.save_store()
+							end
 							R.swallow = true
 							return false
 						elseif hb.kind == "toggle_dyn_spell" and is_lmb then
