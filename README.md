@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.19** (`1220363` bytes, SHA-256 `8F98C6ED7BB3`)
+Latest Version: **v3.2.20** (`1224280` bytes, SHA-256 `25FFC722A173`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,12 +29,14 @@ Latest Version: **v3.2.19** (`1220363` bytes, SHA-256 `8F98C6ED7BB3`)
 
 ---
 
-## What's New in v3.2.19 / Что нового в v3.2.19
+## What's New in v3.2.20 / Что нового в v3.2.20
 
 ### Русский
-- Панель биндов теперь точно различает режимы Hold и Toggle: удержание (Комбо, Агр, Блокер, Ластхит в Hold, слоты, скиллы и др.) подсвечивается только пока клавиша зажата и не залипает как ВКЛ, переключатели (Билдер, Авто-фарм в Toggle, панели Доджера и Киллстилера, Ластхит v2 в Toggle) показывают реальный статус ВКЛ, а выключенные модули Umbrella скрываются
-- Улучшена точность Auto-SS при резком разгоне по прямой (Slardar Sprint, Haste, Phase Boots, Drum active, Silver Edge), а окно подброса Eul's/Wind Waker (eul_flight) теперь ставится строго в радиусе каста с коротким таймаутом 0.35с, чтобы не залипать при подходе издалека или срабатывании Linken's
+- Исправлена постановка обычной Ice Wall в упоре: убран лишний отход назад на дистанции 80-145 юнитов (который разворачивал Инвокера спиной к цели и вызывал задержки и промахи), допуск ближней зоны приведен к реальной геометрии Стенки (pf >= 92), а каст больше не срабатывает посреди разворота
+- Уточнена связка Hex + Shard EMP + Ice Wall в Динамике: после Хекса скрипт сразу ставит Shard EMP и сразу следом Ice Wall (не сливая заранее Cold Snap, Meteor и Blast до Стенки и не опуская Стенку вниз после КД EMP)
+- Убран зазор на Meteor Hammer после Tornado: EMP больше не влезает перед Хаммером при нехватке запаса времени (требуется запас 0.65-0.90с вместо 0.25с), добавлен ранний старт Хаммера в конце полета Tornado при коротком подбросе и поджат тайминг падения под цели с Eul / BKB
 
 ### English
-- Keybinds HUD now accurately distinguishes Hold vs Toggle binds: hold keys (Combo, Aggro, Blocker, Last Hit in Hold mode, slots, spell binds, etc.) highlight strictly while held instead of sticking as ON via CMenuBind:IsToggled(), true toggles (Builder, Auto-Farm in Toggle mode, Dodger/KS panels, Last Hit v2 in Toggle mode) reflect real toggle state, and disabled Umbrella modules are hidden
-- Improved Auto-SS lead acceptance during straight-line speed bursts (Slardar Sprint, Haste, Phase Boots, active Drums, Silver Edge), and restricted optimistic Eul/Wind Waker flight tracking (eul_flight) to true cast range with a tight 0.35s expiry so long walks or Linken's procs cannot stall follow-up casts
+- Fixed point-blank non-Scepter Ice Wall: stopped unnecessary backwards stepout at 80-145u (which turned Invoker away from melee targets and caused delays/misses), aligned near-edge geometry with true Ice Wall reach (pf >= 92), and tightened mid-turn cast gating
+- Refined Dynamic Hex + Shard EMP -> Ice Wall sequencing: after Hex, Dynamic immediately casts Shard EMP followed directly by Ice Wall instead of dumping Cold Snap/Meteor/Blast first or dropping Ice Wall priority once EMP goes on cooldown
+- Tightened Tornado -> Meteor Hammer timing: stopped EMP from squeezing before Hammer without sufficient time buffer (0.65-0.90s instead of 0.25s), enabled late-flight Hammer pre-channeling for shorter lifts, and tightened landing offset against Eul/BKB owners

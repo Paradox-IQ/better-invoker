@@ -1878,18 +1878,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.19",
+	VERSION = "v3.2.20",
 	CHANGELOG = {
 		ru = {
-			"Панель биндов теперь точно различает режимы Hold и Toggle: удержание (Комбо, Агр, Блокер, Ластхит в Hold, слоты, скиллы и др.) подсвечивается только пока клавиша зажата и не залипает как ВКЛ, переключатели (Билдер, Авто-фарм в Toggle, панели Доджера и Киллстилера, Ластхит v2 в Toggle) показывают реальный статус ВКЛ, а выключенные модули Umbrella скрываются",
-			"Улучшена точность Auto-SS при резком разгоне по прямой (Slardar Sprint, Haste, Phase Boots, Drum active, Silver Edge), а окно подброса Eul's/Wind Waker (eul_flight) теперь ставится строго в радиусе каста с коротким таймаутом 0.35с, чтобы не залипать при подходе издалека или срабатывании Linken's",
+			"Исправлена постановка обычной Ice Wall в упоре: убран лишний отход назад на дистанции 80-145 юнитов (который разворачивал Инвокера спиной к цели и вызывал задержки и промахи), допуск ближней зоны приведен к реальной геометрии Стенки (pf >= 92), а каст больше не срабатывает посреди разворота",
+			"Уточнена связка Hex + Shard EMP + Ice Wall в Динамике: после Хекса скрипт сразу ставит Shard EMP и сразу следом Ice Wall (не сливая заранее Cold Snap, Meteor и Blast до Стенки и не опуская Стенку вниз после КД EMP)",
+			"Убран зазор на Meteor Hammer после Tornado: EMP больше не влезает перед Хаммером при нехватке запаса времени (требуется запас 0.65-0.90с вместо 0.25с), добавлен ранний старт Хаммера в конце полета Tornado при коротком подбросе и поджат тайминг падения под цели с Eul / BKB",
 		},
 		en = {
-			"Keybinds HUD now accurately distinguishes Hold vs Toggle binds: hold keys (Combo, Aggro, Blocker, Last Hit in Hold mode, slots, spell binds, etc.) highlight strictly while held instead of sticking as ON via CMenuBind:IsToggled(), true toggles (Builder, Auto-Farm in Toggle mode, Dodger/KS panels, Last Hit v2 in Toggle mode) reflect real toggle state, and disabled Umbrella modules are hidden",
-			"Improved Auto-SS lead acceptance during straight-line speed bursts (Slardar Sprint, Haste, Phase Boots, active Drums, Silver Edge), and restricted optimistic Eul/Wind Waker flight tracking (eul_flight) to true cast range with a tight 0.35s expiry so long walks or Linken's procs cannot stall follow-up casts",
+			"Fixed point-blank non-Scepter Ice Wall: stopped unnecessary backwards stepout at 80-145u (which turned Invoker away from melee targets and caused delays/misses), aligned near-edge geometry with true Ice Wall reach (pf >= 92), and tightened mid-turn cast gating",
+			"Refined Dynamic Hex + Shard EMP -> Ice Wall sequencing: after Hex, Dynamic immediately casts Shard EMP followed directly by Ice Wall instead of dumping Cold Snap/Meteor/Blast first or dropping Ice Wall priority once EMP goes on cooldown",
+			"Tightened Tornado -> Meteor Hammer timing: stopped EMP from squeezing before Hammer without sufficient time buffer (0.65-0.90s instead of 0.25s), enabled late-flight Hammer pre-channeling for shorter lifts, and tightened landing offset against Eul/BKB owners",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.20",
+			ru = {
+				"Исправлена постановка обычной Ice Wall в упоре: убран лишний отход назад на дистанции 80-145 юнитов (который разворачивал Инвокера спиной к цели и вызывал задержки и промахи), допуск ближней зоны приведен к реальной геометрии Стенки (pf >= 92), а каст больше не срабатывает посреди разворота",
+				"Уточнена связка Hex + Shard EMP + Ice Wall в Динамике: после Хекса скрипт сразу ставит Shard EMP и сразу следом Ice Wall (не сливая заранее Cold Snap, Meteor и Blast до Стенки и не опуская Стенку вниз после КД EMP)",
+				"Убран зазор на Meteor Hammer после Tornado: EMP больше не влезает перед Хаммером при нехватке запаса времени (требуется запас 0.65-0.90с вместо 0.25с), добавлен ранний старт Хаммера в конце полета Tornado при коротком подбросе и поджат тайминг падения под цели с Eul / BKB",
+			},
+			en = {
+				"Fixed point-blank non-Scepter Ice Wall: stopped unnecessary backwards stepout at 80-145u (which turned Invoker away from melee targets and caused delays/misses), aligned near-edge geometry with true Ice Wall reach (pf >= 92), and tightened mid-turn cast gating",
+				"Refined Dynamic Hex + Shard EMP -> Ice Wall sequencing: after Hex, Dynamic immediately casts Shard EMP followed directly by Ice Wall instead of dumping Cold Snap/Meteor/Blast first or dropping Ice Wall priority once EMP goes on cooldown",
+				"Tightened Tornado -> Meteor Hammer timing: stopped EMP from squeezing before Hammer without sufficient time buffer (0.65-0.90s instead of 0.25s), enabled late-flight Hammer pre-channeling for shorter lifts, and tightened landing offset against Eul/BKB owners",
+			},
+		},
 		{
 			ver = "v3.2.19",
 			ru = {
@@ -10591,9 +10606,9 @@ function H.ice_wall_hits_point(me, pt, loose)
 	local pf, pr = H.ice_wall_proj(me, pt)
 	if not pf then return false end
 	if loose then
-		return pf >= 115 and pf <= 265 and pr <= 535
+		return pf >= 80 and pf <= 285 and pr <= 540
 	end
-	return pf >= 130 and pf <= 255 and pr <= 495
+	return pf >= 92 and pf <= 275 and pr <= 505
 end
 
 function H.ice_wall_hits_now(me, aim_pos, loose)
@@ -10611,11 +10626,11 @@ function H.ice_wall_centered_now(me, pt, ax, ay)
 		local mp = Entity.GetAbsOrigin(me)
 		local d = mp and H.dist2d(mp, pt) or 0
 		local wall_align = math.abs((-cfy) * ax + cfx * ay)
-		if d >= 165 and pr < 85 and wall_align < 0.50 then
+		if d >= 175 and pr < 85 and wall_align < 0.50 then
 			return false
 		end
 	end
-	return pf >= 130 and pf <= 250 and pr <= 490
+	return pf >= 92 and pf <= 275 and pr <= 500
 end
 
 function H.preferred_wall_axis(target, tr, now)
@@ -10715,7 +10730,7 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now)
 			end
 		end
 	end
-	if d <= 155 and not runway_fx then
+	if d <= 175 and not runway_fx then
 		return ux, uy, 0
 	end
 	local max_d = 540
@@ -10876,7 +10891,7 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 		return "wait"
 	end
 
-	if d < 115 or (wt.mode == "stepout" and d < 145) then
+	if d < 78 or (wt.mode == "stepout" and d < 108) then
 		wt.mode = "stepout"
 		wt.turn_started_at = nil
 		wt.approach_started_at = nil
@@ -10886,12 +10901,12 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 			state.wall_turn = nil
 			return "cast"
 		end
-		if not wt.stand or H.dist2d(pt, wt.stand) < 135 then
+		if not wt.stand or H.dist2d(pt, wt.stand) < 115 then
 			local s_pt = nil
 			if ax then
 				local px, py = -ay, ax
-				local p1 = Vector(pt.x + px * 160, pt.y + py * 160, pt.z)
-				local p2 = Vector(pt.x - px * 160, pt.y - py * 160, pt.z)
+				local p1 = Vector(pt.x + px * 135, pt.y + py * 135, pt.z)
+				local p2 = Vector(pt.x - px * 135, pt.y - py * 135, pt.z)
 				local t1 = (not GridNav or not GridNav.IsTraversable or GridNav.IsTraversable(p1))
 				local t2 = (not GridNav or not GridNav.IsTraversable or GridNav.IsTraversable(p2))
 				if t1 and t2 then
@@ -10908,7 +10923,7 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 					local cfx, cfy = H.hero_forward_2d(me)
 					bx, by = cfx or 1, cfy or 0
 				end
-				s_pt = H.clamp_traversable(pt, Vector(pt.x - bx * 160, pt.y - by * 160, pt.z))
+				s_pt = H.clamp_traversable(pt, Vector(pt.x - bx * 135, pt.y - by * 135, pt.z))
 			end
 			wt.stand = s_pt
 		end
@@ -10961,14 +10976,14 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	local pf_now, pr_now = H.ice_wall_proj(me, pt_cast)
 	if not prealign then
 		local turn_elapsed = wt.turn_started_at and (now - wt.turn_started_at) or 0
-		local pf_min = (d > 380) and 145 or 125
-		if pf_now and pf_now >= pf_min and pf_now <= 250 and pr_now <= 495 then
-			if (not NPC.IsTurning(me)) or (dot >= 0.93 and pf_now >= math.max(120, pf_min) and pf_now <= 245) then
+		local pf_min = (d > 380) and 140 or (d < 155 and 92 or 115)
+		if pf_now and pf_now >= pf_min and pf_now <= 275 and pr_now <= 505 then
+			if (not NPC.IsTurning(me)) or (dot >= 0.97 and pf_now >= pf_min and pf_now <= 270) then
 				state.wall_turn = nil
 				return "cast"
 			end
 		end
-		if turn_elapsed >= 0.18 and (not NPC.IsTurning(me) or dot >= 0.90) and H.ice_wall_hits_point(me, pt_cast, false) then
+		if turn_elapsed >= 0.18 and (not NPC.IsTurning(me) or dot >= 0.96) and H.ice_wall_hits_point(me, pt_cast, false) then
 			state.wall_turn = nil
 			return "cast"
 		end
@@ -10986,7 +11001,7 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 			wt.best_dot = -2
 			wt.turn_started_at = now
 		elseif turn_elapsed >= (is_slot and 0.85 or 0.50) then
-			if (not NPC.IsTurning(me) or dot >= 0.88) and H.ice_wall_hits_point(me, pt_cast, true) then
+			if (not NPC.IsTurning(me) or dot >= 0.95) and H.ice_wall_hits_point(me, pt_cast, true) then
 				state.wall_turn = nil
 				return "cast"
 			end
@@ -12234,7 +12249,8 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 		local torn_on_track = t_now_pos and tf_pos and perp_ok and H.dist2d(t_now_pos, tf_pos) <= 135
 		local ss_pre = ((id == "sun_strike" or id == "cataclysm") and lift_dur < 1.65 and flight_rem > 0.015 and flight_rem <= 0.08 and torn_on_track)
 		local emp_pre = (id == "emp") and (flight_rem > 0.015 and flight_rem <= 0.45) and torn_on_track
-		if ss_pre or emp_pre then
+		local mh_pre = ((id == "meteor_hammer" or id == "starforge") and lift_dur < (H.hammer_total_delay(me, id) + 0.12) and flight_rem > 0.015 and flight_rem <= 0.35 and torn_on_track)
+		if ss_pre or emp_pre or mh_pre then
 			lift_end = tf_hit + lift_dur
 		elseif flight_rem > 0.02 then
 			return math.max(0.05, flight_rem)
@@ -12303,7 +12319,8 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 				end
 			end
 		end
-		local mh_lead = H.hammer_total_delay(me, id) - 0.04 + one_way + mh_turn + off
+		local mh_esc = tr and (tr.ready_escape or tr.ready_bkb_immune or tr.ready_dispel)
+		local mh_lead = H.hammer_total_delay(me, id) - (mh_esc and 0.01 or 0.025) + one_way + mh_turn + off
 		if rem > mh_lead + 0.02 then
 			return rem - mh_lead
 		end
@@ -14473,12 +14490,15 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		if want_long_torn then
 			return "tornado", false
 		end
-		local hex_shard_burst = tr ~= nil and tr.is_hex and ctrl_rem >= 0.80 and H.has_emp_shard(me)
+		local hex_ctrl_now = tr ~= nil and tr.is_hex and ctrl_rem >= 1.00
+		local hex_shard_burst = hex_ctrl_now and ctrl_rem >= 1.20 and H.has_emp_shard(me)
 		local crafted_order
 		if hex_shard_burst then
 			crafted_order = (H.has_quas_scepter(me) or dist <= 540)
-				and { "emp", "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "tornado", "forge_spirit", "alacrity" }
+				and { "emp", "ice_wall", "cold_snap", "chaos_meteor", "deafening_blast", "tornado", "forge_spirit", "alacrity" }
 				or { "emp", "cold_snap", "chaos_meteor", "deafening_blast", "tornado", "ice_wall", "forge_spirit", "alacrity" }
+		elseif hex_ctrl_now and (H.has_quas_scepter(me) or dist <= 540) then
+			crafted_order = { "ice_wall", "cold_snap", "chaos_meteor", "deafening_blast", "tornado", "emp", "forge_spirit", "alacrity" }
 		elseif H.has_quas_scepter(me) or dist <= 520 then
 			crafted_order = { "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "tornado", "emp", "forge_spirit", "alacrity" }
 		else
@@ -14488,6 +14508,14 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			crafted_order[#crafted_order + 1] = "cataclysm"
 			crafted_order[#crafted_order + 1] = "sun_strike"
 		end
+		local need_hex_emp = hex_shard_burst and inv_cd <= 0.35
+			and H.can_dyn_spell(me, "emp", target, tr, false, dist)
+			and H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now)
+			and not H.is_invoked(me, K.SPELLS.emp.ability)
+		local need_hex_wall = hex_shard_burst and inv_cd <= 0.35 and not need_hex_emp
+			and (H.has_quas_scepter(me) or dist <= 540) and not (tr and tr.ice_walled)
+			and H.can_dyn_spell(me, "ice_wall", target, tr, false, dist)
+			and not H.is_invoked(me, K.SPELLS.ice_wall.ability)
 		local hex_burst_pending = hex_shard_burst and (
 			H.can_dyn_spell(me, "emp", target, tr, false, dist)
 			or H.can_dyn_spell(me, "chaos_meteor", target, tr, false, dist)
@@ -14496,24 +14524,26 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			or ((H.has_quas_scepter(me) or dist <= 540) and not tr.ice_walled and H.can_dyn_spell(me, "ice_wall", target, tr, false, dist))
 		)
 		local blast_finish_now = target and not is_cursor and ctx and (ctx.target_eff_hp <= math.max(340, (ctx.dmg_blast or 220) * 1.15)) and H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist)
-		for _, sid in ipairs(crafted_order) do
-			if H.dyn_spell_can_use(me, sid) and H.is_invoked(me, K.SPELLS[sid].ability) then
-				if H.can_dyn_spell(me, sid, target, tr, is_cursor, dist) then
-					if H.dyn_mana_skip_filler(me, sid, ctx, lv) then
-					elseif (sid == "forge_spirit" or sid == "alacrity") and target and not is_cursor and (hex_burst_pending or (inv_cd <= 0.35 and (dist > 540 or blast_finish_now))) then
-					elseif curse_rem > 0.25 and (sid == "cold_snap" or sid == "ice_wall" or sid == "deafening_blast") then
-					elseif curse_rem > 1.30 and sid == "chaos_meteor" then
-					elseif curse_rem > 2.85 and sid == "emp" then
-					elseif sid == "cold_snap" and is_cs_now then
-					elseif sid == "ice_wall" and ((tr and tr.ice_walled) or (not is_cursor and not H.has_quas_scepter(me) and dist > ((ctx and ctx.wall_max_d or 540) + 40))) then
-					elseif sid == "chaos_meteor" and target and not is_cursor and (overkill_low or not H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now, ctx)) then
-					elseif sid == "deafening_blast" and target and not is_cursor and not H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx) then
-					elseif sid == "emp" and target and not is_cursor and not H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now) then
-					elseif sid == "tornado" and target and not is_cursor and ((suppress_torn_escape and not (ctx and ctx.is_melee_threat and dist <= 400)) or not H.should_cast_tornado(me, target, dist, tr, now, ui.cast_crafted:Get())) then
-					elseif sid == "cataclysm" and not cata_free_ok then
-					elseif sid == "sun_strike" and not ss_free_ok then
-					else
-						return sid, false
+		if not need_hex_emp and not need_hex_wall then
+			for _, sid in ipairs(crafted_order) do
+				if H.dyn_spell_can_use(me, sid) and H.is_invoked(me, K.SPELLS[sid].ability) then
+					if H.can_dyn_spell(me, sid, target, tr, is_cursor, dist) then
+						if H.dyn_mana_skip_filler(me, sid, ctx, lv) then
+						elseif (sid == "forge_spirit" or sid == "alacrity") and target and not is_cursor and (hex_burst_pending or (inv_cd <= 0.35 and (dist > 540 or blast_finish_now))) then
+						elseif curse_rem > 0.25 and (sid == "cold_snap" or sid == "ice_wall" or sid == "deafening_blast") then
+						elseif curse_rem > 1.30 and sid == "chaos_meteor" then
+						elseif curse_rem > 2.85 and sid == "emp" then
+						elseif sid == "cold_snap" and is_cs_now then
+						elseif sid == "ice_wall" and ((tr and tr.ice_walled) or (not is_cursor and not H.has_quas_scepter(me) and dist > ((ctx and ctx.wall_max_d or 540) + 40))) then
+						elseif sid == "chaos_meteor" and target and not is_cursor and (overkill_low or not H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now, ctx)) then
+						elseif sid == "deafening_blast" and target and not is_cursor and not H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx) then
+						elseif sid == "emp" and target and not is_cursor and not H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now) then
+						elseif sid == "tornado" and target and not is_cursor and ((suppress_torn_escape and not (ctx and ctx.is_melee_threat and dist <= 400)) or not H.should_cast_tornado(me, target, dist, tr, now, ui.cast_crafted:Get())) then
+						elseif sid == "cataclysm" and not cata_free_ok then
+						elseif sid == "sun_strike" and not ss_free_ok then
+						else
+							return sid, false
+						end
 					end
 				end
 			end
@@ -14541,11 +14571,12 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		end
 		local emp_skip = (lv.W < 5) and H.dyn_mana_skip_filler(me, "emp", ctx, lv)
 		if ready_hammer then
+			local emp_mh_buf = (tr and (tr.ready_escape or tr.ready_bkb_immune or tr.ready_dispel)) and 0.90 or 0.65
 			if not emp_skip and H.can_dyn_spell(me, "emp", target, tr, false, dist)
 				and H.is_invoked(me, K.SPELLS.emp.ability)
 				and lv.W >= 2
 				and H.emp_has_value(me, target, tr, lv, now)
-				and (air_rem - ready_hammer_walk) >= ready_hammer_d + 0.25
+				and (air_rem - ready_hammer_walk) >= ready_hammer_d + emp_mh_buf
 			then
 				return "emp", false
 			end
@@ -14702,14 +14733,17 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				or ((not ctx.target_muted) and tr and tr.ready_item_mobility)
 			))
 		)
-		local hex_shard_ctrl = tr and tr.is_hex and H.has_emp_shard(me) and ctrl_rem >= 2.20 and H.can_dyn_spell(me, "emp", target, tr, false, dist)
+		local hex_ctrl = tr and tr.is_hex and ctrl_rem >= 1.00
+		local hex_shard_ctrl = hex_ctrl and H.has_emp_shard(me)
 		local ctrl_seq
 		if hex_shard_ctrl then
 			ctrl_seq = (H.has_quas_scepter(me) or dist <= 540)
-				and { "emp", "cataclysm", "sun_strike", "ice_wall", "chaos_meteor", "cold_snap", "deafening_blast", "forge_spirit", "alacrity" }
+				and { "emp", "ice_wall", "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "forge_spirit", "alacrity" }
 				or { "emp", "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "ice_wall", "forge_spirit", "alacrity" }
+		elseif hex_ctrl and (H.has_quas_scepter(me) or dist <= 540) then
+			ctrl_seq = { "ice_wall", "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "emp", "forge_spirit", "alacrity" }
 		elseif H.has_quas_scepter(me) or dist <= 520 then
-			ctrl_seq = { "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "ice_wall", "deafening_blast", "emp", "forge_spirit", "alacrity" }
+			ctrl_seq = { "cataclysm", "sun_strike", "ice_wall", "chaos_meteor", "cold_snap", "deafening_blast", "emp", "forge_spirit", "alacrity" }
 		else
 			ctrl_seq = { "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "emp", "ice_wall", "forge_spirit", "alacrity" }
 		end
