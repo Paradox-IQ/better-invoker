@@ -2,6 +2,20 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.25
+
+### Русский
+- Исправлен выбор центра падения Meteor Hammer / Starforge на двойных спотах: при двух живых кемпах Хаммер больше не уводится в один из кемпов, а бьет строго по середине Ice Wall с упреждением сближения обоих кемпов (для одного оставшегося кемпа сохранено точное наведение по всей дистанции без бросков в пустоту)
+- Убран лишний отход с точки ВСТАТЬ после каста Ice Wall перед Хаммером: при активном Meteor Hammer / Starforge герой больше не сбегает в стенку или в сторону до ченнелинга и кастует предмет строго из безопасной позиции спота
+- Исправлено центрирование и стеночный агр двойных спотов (включая низ Radiant Safelane): стенка ложится точнее между двумя кемпами без захода в верхний кемп, когда он достается краем Ice Wall
+- Убрано ложное забегание и резкий разворот в тумане: пустой кемп больше не засчитывается издалека сквозь деревья с еще закрытым центром, а застрявший подход к обзорной точке быстрее сменяется прямым выходом на кемп
+
+### English
+- Fixed Meteor Hammer / Starforge targeting on double camps: when both camps are alive, Hammer stays anchored in the middle of Ice Wall to hit both converging camps instead of drifting onto a single camp (single-camp full-range aiming preserved)
+- Stopped stepping off the STAND point after casting Ice Wall when Hammer is ready: skips ranged pull sidestep before Meteor Hammer / Starforge so Invoker channels safely from the stand circle
+- Improved double-camp Ice Wall centering and wall-aggro coverage (including Radiant Safelane): shifts the wall evenly across both camps so the second camp is aggroed cleanly without running into its trees
+- Fixed running in and out on fogged camps: stops marking a camp empty from behind trees while its center is still fogged, and clears stalled vantage approaches faster
+
 ## v3.2.24
 
 ### Русский

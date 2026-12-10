@@ -1878,22 +1878,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.24",
+	VERSION = "v3.2.25",
 	CHANGELOG = {
 		ru = {
-			"Исправлен пропуск агра второго кемпа при автофарме Ice Wall: сброс базовой метки вылета тычки (aggro_launch_base) и проверка цели снаряда больше не засчитывают тычку по первому кемпу как атаку второго кемпа на следующем тике",
-			"Исправлена кривая Стенка и уход с кружка ВСТАТЬ: герой немедленно фиксируется HoldPosition (bypass = true) при завершении поворота или дрифте дальше 30 юнитов во время Инвока, ужесточен возврат к точке, а подбор угла Стенки придерживается разметки в узком секторе +-8 градусов без ложного штрафа ближних крипов",
-			"Исправлен промах Meteor Hammer / Starforge в пустую воду при одном живом кемпе: убран ранний сброс в базовую точку и ограничение смещения 220 юнитами, добавлен поиск лучшего кластера по реальному радиусу падения и пропуск каста без целей",
-			"Ускорено прохождение кемпов в тумане и при боди-агре: снижен порог остановки в тумане, ускорено подтверждение пустого кемпа и добавлено мгновенное распознавание уже сагренных крипов без ожидания лишней тычки",
+			"Исправлен выбор центра падения Meteor Hammer / Starforge на двойных спотах: при двух живых кемпах Хаммер больше не уводится в один из кемпов, а бьет строго по середине Ice Wall с упреждением сближения обоих кемпов (для одного оставшегося кемпа сохранено точное наведение по всей дистанции без бросков в пустоту)",
+			"Убран лишний отход с точки ВСТАТЬ после каста Ice Wall перед Хаммером: при активном Meteor Hammer / Starforge герой больше не сбегает в стенку или в сторону до ченнелинга и кастует предмет строго из безопасной позиции спота",
+			"Исправлено центрирование и стеночный агр двойных спотов (включая низ Radiant Safelane): стенка ложится точнее между двумя кемпами без захода в верхний кемп, когда он достается краем Ice Wall",
+			"Убрано ложное забегание и резкий разворот в тумане: пустой кемп больше не засчитывается издалека сквозь деревья с еще закрытым центром, а застрявший подход к обзорной точке быстрее сменяется прямым выходом на кемп",
 		},
 		en = {
-			"Fixed skipped aggro on the second camp in Ice Wall auto-farm: snapshotting aggro_launch_base and checking the launched projectile target prevents camp 1's attack projectile from completing camp 2 on the next tick",
-			"Fixed crooked Ice Wall angles and hero drifting past the STAND circle: sends HoldPosition (bypass = true) immediately on turn completion or >30u drift during Invoke, tightens stand re-centering, and keeps angle sweep within +-8 deg around the preset frame without penalizing close melee creeps",
-			"Fixed Meteor Hammer / Starforge landing on empty river ground when only one camp is visible: removed early anchor fallback and the 220u tether, picking the best predicted creep cluster across full cast range and skipping cast if 0 creeps are hit",
-			"Eliminated fog and body-aggro stalls: lowered fog walk stop distance, shortened empty-camp confirmation timers, and immediately marks chasing body-aggroed creeps as pulled without winding up a redundant right-click",
+			"Fixed Meteor Hammer / Starforge targeting on double camps: when both camps are alive, Hammer stays anchored in the middle of Ice Wall to hit both converging camps instead of drifting onto a single camp (single-camp full-range aiming preserved)",
+			"Stopped stepping off the STAND point after casting Ice Wall when Hammer is ready: skips ranged pull sidestep before Meteor Hammer / Starforge so Invoker channels safely from the stand circle",
+			"Improved double-camp Ice Wall centering and wall-aggro coverage (including Radiant Safelane): shifts the wall evenly across both camps so the second camp is aggroed cleanly without running into its trees",
+			"Fixed running in and out on fogged camps: stops marking a camp empty from behind trees while its center is still fogged, and clears stalled vantage approaches faster",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.25",
+			ru = {
+				"Исправлен выбор центра падения Meteor Hammer / Starforge на двойных спотах: при двух живых кемпах Хаммер больше не уводится в один из кемпов, а бьет строго по середине Ice Wall с упреждением сближения обоих кемпов (для одного оставшегося кемпа сохранено точное наведение по всей дистанции без бросков в пустоту)",
+				"Убран лишний отход с точки ВСТАТЬ после каста Ice Wall перед Хаммером: при активном Meteor Hammer / Starforge герой больше не сбегает в стенку или в сторону до ченнелинга и кастует предмет строго из безопасной позиции спота",
+				"Исправлено центрирование и стеночный агр двойных спотов (включая низ Radiant Safelane): стенка ложится точнее между двумя кемпами без захода в верхний кемп, когда он достается краем Ice Wall",
+				"Убрано ложное забегание и резкий разворот в тумане: пустой кемп больше не засчитывается издалека сквозь деревья с еще закрытым центром, а застрявший подход к обзорной точке быстрее сменяется прямым выходом на кемп",
+			},
+			en = {
+				"Fixed Meteor Hammer / Starforge targeting on double camps: when both camps are alive, Hammer stays anchored in the middle of Ice Wall to hit both converging camps instead of drifting onto a single camp (single-camp full-range aiming preserved)",
+				"Stopped stepping off the STAND point after casting Ice Wall when Hammer is ready: skips ranged pull sidestep before Meteor Hammer / Starforge so Invoker channels safely from the stand circle",
+				"Improved double-camp Ice Wall centering and wall-aggro coverage (including Radiant Safelane): shifts the wall evenly across both camps so the second camp is aggroed cleanly without running into its trees",
+				"Fixed running in and out on fogged camps: stops marking a camp empty from behind trees while its center is still fogged, and clears stalled vantage approaches faster",
+			},
+		},
 		{
 			ver = "v3.2.24",
 			ru = {
@@ -21710,7 +21725,7 @@ function H.build_farm_spots(now)
 						local is_rad_mid_bot = (not bounty_side) and (mx >= -3600 and mx <= -400 and my >= -5600 and my <= -2400)
 						local is_rad_bot_right = (not bounty_side) and (mx >= 2400 and mx <= 5800 and my >= -6800 and my <= -3200) and dz_pair < 64
 						local is_dire_top_left = (not bounty_side) and (mx >= -5600 and mx <= -2400 and my >= 3000 and my <= 6200) and dz_pair < 64
-						local slides = bounty_side and { 0, -80, 80, -160, 160, -240, 240 } or { 0, -75, 75, -150, 150, -225, 225 }
+						local slides = bounty_side and { 0, -80, 80, -160, 160, -240, 240 } or { 0, -50, 50, -100, 100, -150, 150, -200, 200 }
 						if not bounty_side and d > 940 then
 							local se = math.min(580, math.max(180, d * 0.5 - 105))
 							slides[#slides + 1] = se
@@ -21856,13 +21871,22 @@ function H.build_farm_spots(now)
 															rb_bonus = rb_bonus + 12.0
 														end
 														local low_y = (a.pos.y <= b.pos.y) and a.pos or b.pos
+														local high_y = (a.pos.y <= b.pos.y) and b.pos or a.pos
 														local lydx, lydy = low_y.x - w_cx, low_y.y - w_cy
+														local hydx, hydy = high_y.x - w_cx, high_y.y - w_cy
 														local ly_al = math.abs(lydx * wrx + lydy * wry)
 														local ly_pe = math.abs(lydx * fx + lydy * fy)
-														if ly_al <= 605 and ly_pe <= 105 then
-															rb_bonus = rb_bonus + 8.5
-															if ly_pe <= 55 then
+														local hy_al = math.abs(hydx * wrx + hydy * wry)
+														local hy_pe = math.abs(hydx * fx + hydy * fy)
+														if ly_al <= 545 and ly_pe <= 92 and hy_al <= 545 and hy_pe <= 92 then
+															rb_bonus = rb_bonus + 16.0 - math.abs(ly_al - hy_al) / 70
+															if ly_pe <= 55 and hy_pe <= 55 then
 																rb_bonus = rb_bonus + 2.5
+															end
+														elseif ly_al <= 605 and ly_pe <= 105 then
+															rb_bonus = rb_bonus + 7.0
+															if ly_pe <= 55 then
+																rb_bonus = rb_bonus + 1.5
 															end
 														end
 													end
@@ -21873,12 +21897,19 @@ function H.build_farm_spots(now)
 														local a_pe = math.abs(dax * fx + day * fy)
 														local b_al = math.abs(dbx * wrx + dby * wry)
 														local b_pe = math.abs(dbx * fx + dby * fy)
+														local a_true = (a_al <= 545 and a_pe <= 92)
+														local b_true = (b_al <= 545 and b_pe <= 92)
 														local a_hit = (a_al <= 615 and a_pe <= 108)
 														local b_hit = (b_al <= 615 and b_pe <= 108)
-														if a_hit and b_hit then
-															rb_bonus = rb_bonus + 12.0
-															if a_pe <= 50 and b_pe <= 50 then
+														if a_true and b_true then
+															rb_bonus = rb_bonus + 16.0 - math.abs(a_al - b_al) / 90
+															if a_pe <= 55 and b_pe <= 55 then
 																rb_bonus = rb_bonus + 2.5
+															end
+														elseif a_hit and b_hit then
+															rb_bonus = rb_bonus + 8.0
+															if a_pe <= 50 and b_pe <= 50 then
+																rb_bonus = rb_bonus + 1.5
 															end
 														elseif (a_hit or b_hit) and far_w <= 820 then
 															rb_bonus = rb_bonus + 5.0
@@ -22019,10 +22050,10 @@ function H.build_farm_spots(now)
 			camp_a_box = c.camp_a_box,
 			camp_b_box = c.camp_b_box,
 			pair_dist = c.d,
-			wall_aggros_a = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (a_al_s <= 505 and a_pe_s <= 84),
-			wall_aggros_b = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (b_al_s <= 505 and b_pe_s <= 84),
-			wall_aggros_a_deep = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (a_al_s <= 450 and a_pe_s <= 72),
-			wall_aggros_b_deep = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (b_al_s <= 450 and b_pe_s <= 72),
+			wall_aggros_a = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (a_al_s <= 545 and a_pe_s <= 92),
+			wall_aggros_b = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (b_al_s <= 545 and b_pe_s <= 92),
+			wall_aggros_a_deep = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (a_al_s <= 525 and a_pe_s <= 84),
+			wall_aggros_b_deep = (not c.bounty_side) and (not is_dtri_s) and (not is_dmrock_s) and (b_al_s <= 525 and b_pe_s <= 84),
 			hits_both = c.hits_both,
 			bounty_side = c.bounty_side,
 			is_dire_tri = is_dtri_s,
@@ -22436,7 +22467,7 @@ function H.farm_wall_hits_creeps(spot, camp_creeps)
 				local al = math.abs(dx * wrx + dy * wry)
 				local pe = math.abs(dx * fx + dy * fy)
 				local ranged = NPC.IsRanged(u) and ((NPC.GetAttackRange(u) or 0) >= 350)
-				if (ranged and al <= 505 and pe <= 82) or ((not ranged) and al <= 525 and pe <= 88) then
+				if (ranged and al <= 535 and pe <= 88) or ((not ranged) and al <= 555 and pe <= 94) then
 					return true
 				end
 			end
@@ -22460,7 +22491,7 @@ function H.farm_ranged_pull_pos(me, spot, info)
 				local up = Entity.GetAbsOrigin(u)
 				if up then
 					local d_u = H.dist2d(up, mp)
-					local aggroed = (d_u <= creep_r + 220) or NPC.IsAttacking(u) or NPC.IsRunning(u)
+					local aggroed = NPC.IsAttacking(u) and not NPC.IsRunning(u)
 					if aggroed then
 						local dx_m, dy_m, dl_m = H.norm2d(mp.x - up.x, mp.y - up.y)
 						local step = math.max(0, dl_m - creep_r)
@@ -22492,7 +22523,7 @@ function H.farm_ranged_pull_pos(me, spot, info)
 			local py = mp.y + math.sin(ang) * dist_back
 			local pz = H.ground_z(px, py, mp.z)
 			local pt = Vector(px, py, pz)
-			if math.abs(pz - mp.z) <= 84 and H.dist2d(pt, spot.wall_center) <= 520 and H.farm_stand_clear(pt) then
+			if math.abs(pz - mp.z) <= 84 and H.dist2d(pt, spot.wall_center) <= 520 and ((px - spot.stand.x) * fx + (py - spot.stand.y) * fy) <= 25 and H.farm_stand_clear(pt) then
 				if not Trees or not Trees.InRadius or #Trees.InRadius(pt, 34, true) == 0 then
 					local path_ok = true
 					for _, t in ipairs({ 0.33, 0.67 }) do
@@ -22653,7 +22684,7 @@ function H.farm_best_hammer_pos(me, spot, creeps_info, cast_r, mh_first, wfx, wf
 	if NPC.GetModifierProperty and Enum.ModifierFunction and Enum.ModifierFunction.MODIFIER_PROPERTY_AOE_BONUS_CONSTANT then
 		aoe_b = math.max(0, NPC.GetModifierProperty(me, Enum.ModifierFunction.MODIFIER_PROPERTY_AOE_BONUS_CONSTANT) or 0)
 	end
-	local eff_rad = math.max(260, imp_rad + aoe_b - 30)
+	local eff_rad = math.max(300, imp_rad + aoe_b - 15)
 	local rad2 = eff_rad * eff_rad
 
 	local a_set = {}
@@ -22662,7 +22693,7 @@ function H.farm_best_hammer_pos(me, spot, creeps_info, cast_r, mh_first, wfx, wf
 	end
 
 	local focus_pt = mh_first and spot.stand or mp
-	local lead = mh_first and 1.75 or 1.05
+	local lead = both_vis and (mh_first and 2.10 or 1.65) or (mh_first and 1.75 or 1.05)
 	local preds = {}
 	for _, u in ipairs(creeps_info.all) do
 		local up = Entity.GetAbsOrigin(u)
@@ -22674,7 +22705,7 @@ function H.farm_best_hammer_pos(me, spot, creeps_info, cast_r, mh_first, wfx, wf
 			local stop_d = is_r and math.min(480, (NPC.GetAttackRange(u) or 340)) or 110
 			local dx, dy, dl = H.norm2d(focus_pt.x - up.x, focus_pt.y - up.y)
 			local px, py = up.x, up.y
-			if (running or slowed or mh_first) and dl > stop_d + 15 then
+			if (both_vis or running or slowed or mh_first) and dl > stop_d + 15 then
 				local step = math.min(dl - stop_d, ms * lead)
 				px = up.x + dx * step
 				py = up.y + dy * step
@@ -22707,24 +22738,6 @@ function H.farm_best_hammer_pos(me, spot, creeps_info, cast_r, mh_first, wfx, wf
 		return w_sum, cnt, ha, hb, d_sum
 	end
 
-	local cands = { anchor }
-	local function push_cand(cx, cy, cz)
-		local d_me = math.sqrt((cx - mp.x) ^ 2 + (cy - mp.y) ^ 2)
-		if d_me > max_r then
-			local nx, ny, dl = H.norm2d(cx - mp.x, cy - mp.y)
-			if dl <= 1 then return end
-			cx = mp.x + nx * max_r
-			cy = mp.y + ny * max_r
-		end
-		cands[#cands + 1] = Vector(cx, cy, H.ground_z(cx, cy, cz or anchor.z))
-	end
-
-	if spot.wall_stand then
-		push_cand(spot.wall_stand.x, spot.wall_stand.y, spot.wall_stand.z)
-	end
-	push_cand(spot.stand.x, spot.stand.y, spot.stand.z)
-	push_cand(spot.wall_center.x, spot.wall_center.y, spot.wall_center.z)
-
 	local sx, sy, sz, n_all = 0, 0, 0, 0
 	local sax, say, saz, na = 0, 0, 0, 0
 	local sbx, sby, sbz, nb = 0, 0, 0, 0
@@ -22735,27 +22748,128 @@ function H.farm_best_hammer_pos(me, spot, creeps_info, cast_r, mh_first, wfx, wf
 		else
 			sbx = sbx + pr.x; sby = sby + pr.y; sbz = sbz + pr.z; nb = nb + 1
 		end
-		push_cand(pr.x, pr.y, pr.z)
 	end
-	if n_all > 0 then push_cand(sx / n_all, sy / n_all, sz / n_all) end
-	if na > 0 then push_cand(sax / na, say / na, saz / na) end
-	if nb > 0 then push_cand(sbx / nb, sby / nb, sbz / nb) end
+
+	if both_vis then
+		local cands = { anchor }
+		local function push_two(cx, cy, cz)
+			local dax, day = cx - anchor.x, cy - anchor.y
+			local da_len = math.sqrt(dax * dax + day * day)
+			if da_len > 190 then
+				cx = anchor.x + (dax / da_len) * 190
+				cy = anchor.y + (day / da_len) * 190
+			end
+			local d_me = math.sqrt((cx - mp.x) ^ 2 + (cy - mp.y) ^ 2)
+			if d_me > max_r then
+				local nx, ny, dl = H.norm2d(cx - mp.x, cy - mp.y)
+				if dl <= 1 then return end
+				cx = mp.x + nx * max_r
+				cy = mp.y + ny * max_r
+			end
+			cands[#cands + 1] = Vector(cx, cy, H.ground_z(cx, cy, cz or anchor.z))
+		end
+
+		if spot.wall_stand then
+			push_two(spot.wall_stand.x, spot.wall_stand.y, spot.wall_stand.z)
+		end
+		push_two(spot.stand.x, spot.stand.y, spot.stand.z)
+		push_two(spot.wall_center.x, spot.wall_center.y, spot.wall_center.z)
+		if n_all > 0 then
+			push_two(sx / n_all, sy / n_all, sz / n_all)
+		end
+		if na > 0 and nb > 0 then
+			push_two((sax / na + sbx / nb) * 0.5, (say / na + sby / nb) * 0.5, (saz / na + sbz / nb) * 0.5)
+		end
+		local lim = math.min(#preds, 14)
+		if lim >= 2 then
+			for i = 1, lim - 1 do
+				for j = i + 1, lim do
+					if preds[i].side ~= preds[j].side then
+						push_two((preds[i].x + preds[j].x) * 0.5, (preds[i].y + preds[j].y) * 0.5, preds[i].z)
+					end
+				end
+			end
+		end
+
+		local anc_w, anc_cnt, anc_ha, anc_hb = eval_cand(anchor)
+		local best_pos = anchor
+		local best_cnt = math.max(1, anc_cnt)
+		local best_sc = (anc_ha > 0 and anc_hb > 0) and anc_w or -1e9
+		for _, cand in ipairs(cands) do
+			local w_sum, cnt, ha, hb, d_sum = eval_cand(cand)
+			if ha > 0 and hb > 0 and cnt > 0 then
+				local sc = w_sum - H.dist2d(cand, anchor) / 700 - (d_sum / cnt) * 0.0008
+				if sc > best_sc then
+					best_sc = sc
+					best_pos = cand
+					best_cnt = cnt
+				end
+			end
+		end
+		if best_sc <= -1e8 and na > 0 and nb > 0 then
+			local abx = (sax / na + sbx / nb) * 0.5
+			local aby = (say / na + sby / nb) * 0.5
+			local dax, day = abx - anchor.x, aby - anchor.y
+			local da_len = math.sqrt(dax * dax + day * day)
+			if da_len > 180 then
+				abx = anchor.x + (dax / da_len) * 180
+				aby = anchor.y + (day / da_len) * 180
+			end
+			local d_me = math.sqrt((abx - mp.x) ^ 2 + (aby - mp.y) ^ 2)
+			if d_me > max_r then
+				local nx, ny, dl = H.norm2d(abx - mp.x, aby - mp.y)
+				if dl > 1 then
+					abx = mp.x + nx * max_r
+					aby = mp.y + ny * max_r
+				end
+			end
+			local ab_cand = Vector(abx, aby, H.ground_z(abx, aby, anchor.z))
+			local ac_x, ac_y = sax / na, say / na
+			local bc_x, bc_y = sbx / nb, sby / nb
+			local mm_anc = math.max(math.sqrt((anchor.x - ac_x) ^ 2 + (anchor.y - ac_y) ^ 2), math.sqrt((anchor.x - bc_x) ^ 2 + (anchor.y - bc_y) ^ 2))
+			local mm_ab = math.max(math.sqrt((ab_cand.x - ac_x) ^ 2 + (ab_cand.y - ac_y) ^ 2), math.sqrt((ab_cand.x - bc_x) ^ 2 + (ab_cand.y - bc_y) ^ 2))
+			local _, ab_cnt = eval_cand(ab_cand)
+			if mm_ab < mm_anc - 20 and ab_cnt >= anc_cnt then
+				best_pos = ab_cand
+				best_cnt = math.max(1, ab_cnt)
+			end
+		end
+		return best_pos, best_cnt
+	end
+
+	local cands = { anchor }
+	local function push_one(cx, cy, cz)
+		local d_me = math.sqrt((cx - mp.x) ^ 2 + (cy - mp.y) ^ 2)
+		if d_me > max_r then
+			local nx, ny, dl = H.norm2d(cx - mp.x, cy - mp.y)
+			if dl <= 1 then return end
+			cx = mp.x + nx * max_r
+			cy = mp.y + ny * max_r
+		end
+		cands[#cands + 1] = Vector(cx, cy, H.ground_z(cx, cy, cz or anchor.z))
+	end
+
+	push_one(spot.wall_center.x, spot.wall_center.y, spot.wall_center.z)
+	if n_all > 0 then
+		push_one(sx / n_all, sy / n_all, sz / n_all)
+	end
+	for _, pr in ipairs(preds) do
+		push_one(pr.x, pr.y, pr.z)
+	end
 	local lim = math.min(#preds, 14)
 	if lim >= 2 then
 		for i = 1, lim - 1 do
 			for j = i + 1, lim do
-				push_cand((preds[i].x + preds[j].x) * 0.5, (preds[i].y + preds[j].y) * 0.5, preds[i].z)
+				push_one((preds[i].x + preds[j].x) * 0.5, (preds[i].y + preds[j].y) * 0.5, preds[i].z)
 			end
 		end
 	end
 
 	local best_pos, best_sc, best_cnt = nil, -1e9, 0
 	for _, cand in ipairs(cands) do
-		local w_sum, cnt, ha, hb, d_sum = eval_cand(cand)
+		local w_sum, cnt, _, _, d_sum = eval_cand(cand)
 		if cnt > 0 then
-			local both_bonus = (both_vis and ha > 0 and hb > 0) and 4.5 or 0
-			local mean_d = d_sum / cnt
-			local sc = both_bonus + w_sum - mean_d * 0.0012
+			local sc = w_sum - (d_sum / cnt) * 0.0012
 			if sc > best_sc then
 				best_sc = sc
 				best_pos = cand
@@ -23283,8 +23397,8 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 					fr.box_vis_since = nil
 					fr.vis_hold_sent = false
 				end
-				if (d_camp <= 320 and math.abs(mp.z - item.pos.z) <= 80)
-					or (center_vis == true and d_camp <= 440 and math.abs(mp.z - item.pos.z) <= 80)
+				if (center_vis == true and d_camp <= 440 and math.abs(mp.z - item.pos.z) <= 80)
+					or (d_camp <= 165 and math.abs(mp.z - item.pos.z) <= 80)
 				then
 					fr.aggro_empty_since = fr.aggro_empty_since or now
 				else
@@ -23386,6 +23500,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				if not fr.vantage_reached then
 					if (not fr.aggro_vantage)
 						or H.dist2d(mp, fr.aggro_vantage) <= 75
+						or (not NPC.IsRunning(me) and (now - (fr.aggro_started_at or now)) >= 0.35 and H.dist2d(mp, fr.aggro_vantage) <= 145)
 						or (center_vis == true and d_camp <= atk_r + 60)
 						or (now - (fr.aggro_started_at or now)) >= 1.8
 					then
@@ -23573,6 +23688,12 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 	if fr.phase == "turn_wall" then
 		local function advance_after_wall(wait_before_mh)
 			local next_ph = (ui.iw_farm_hammer:Get() and not fr.hammer_done) and "cast_hammer_after" or "finish"
+			if next_ph == "cast_hammer_after" then
+				fr.phase = "cast_hammer_after"
+				fr.hammer_at = now + (wait_before_mh or 0.06)
+				fr.hammer_max_wait = now + 0.90
+				return
+			end
 			local info_w = H.farm_spot_creeps(me, spot)
 			local pull_pt = H.farm_ranged_pull_pos(me, spot, info_w)
 			if pull_pt then
@@ -23582,10 +23703,6 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				fr.step_wall_after = next_ph
 				fr.step_wall_wait_mh = wait_before_mh or 0.08
 				fr.last_order_at = 0
-			elseif next_ph == "cast_hammer_after" then
-				fr.phase = "cast_hammer_after"
-				fr.hammer_at = now + (wait_before_mh or 0.06)
-				fr.hammer_max_wait = now + 0.65
 			else
 				fr.phase = "finish"
 				fr.finish_entered_at = now
@@ -23760,7 +23877,7 @@ function H.tick_ice_wall_farm(me, in_combo, now)
 				end
 				fr.phase = "cast_hammer_after"
 				fr.hammer_at = now + (fr.step_wall_wait_mh or 0.08)
-				fr.hammer_max_wait = now + 0.65
+				fr.hammer_max_wait = now + 0.90
 			else
 				fr.phase = "finish"
 				fr.finish_entered_at = now
