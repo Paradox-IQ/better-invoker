@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.18** (`1214489` bytes, SHA-256 `FE872724EFFB`)
+Latest Version: **v3.2.19** (`1220363` bytes, SHA-256 `8F98C6ED7BB3`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,12 +29,12 @@ Latest Version: **v3.2.18** (`1214489` bytes, SHA-256 `FE872724EFFB`)
 
 ---
 
-## What's New in v3.2.18 / Что нового в v3.2.18
+## What's New in v3.2.19 / Что нового в v3.2.19
 
 ### Русский
-- Срочный хотфикс v3.2.17: исправлен критический Lua-краш в update_enemies (tr.ms_boost_end при первом тике врага), из-за которого останавливался OnUpdate и не работали комбо, выбор цели, прекаст и бинды
-- Убрана потенциальная ошибка Enum.ButtonCode при включении новой панели биндов (безопасное чтение имен клавиш без pairs по userdata) и уточнен замер базовой скорости цели после сканирования баффов
+- Панель биндов теперь точно различает режимы Hold и Toggle: удержание (Комбо, Агр, Блокер, Ластхит в Hold, слоты, скиллы и др.) подсвечивается только пока клавиша зажата и не залипает как ВКЛ, переключатели (Билдер, Авто-фарм в Toggle, панели Доджера и Киллстилера, Ластхит v2 в Toggle) показывают реальный статус ВКЛ, а выключенные модули Umbrella скрываются
+- Улучшена точность Auto-SS при резком разгоне по прямой (Slardar Sprint, Haste, Phase Boots, Drum active, Silver Edge), а окно подброса Eul's/Wind Waker (eul_flight) теперь ставится строго в радиусе каста с коротким таймаутом 0.35с, чтобы не залипать при подходе издалека или срабатывании Linken's
 
 ### English
-- Urgent v3.2.17 hotfix: fixed critical Lua error in update_enemies (nil tr.ms_boost_end on an enemy's first tick) that halted OnUpdate and broke combos, target lock, precast, and binds
-- Hardened Keybinds HUD key-name lookup against non-table Enum.ButtonCode userdata and moved base move-speed estimation after modifier scanning
+- Keybinds HUD now accurately distinguishes Hold vs Toggle binds: hold keys (Combo, Aggro, Blocker, Last Hit in Hold mode, slots, spell binds, etc.) highlight strictly while held instead of sticking as ON via CMenuBind:IsToggled(), true toggles (Builder, Auto-Farm in Toggle mode, Dodger/KS panels, Last Hit v2 in Toggle mode) reflect real toggle state, and disabled Umbrella modules are hidden
+- Improved Auto-SS lead acceptance during straight-line speed bursts (Slardar Sprint, Haste, Phase Boots, active Drums, Silver Edge), and restricted optimistic Eul/Wind Waker flight tracking (eul_flight) to true cast range with a tight 0.35s expiry so long walks or Linken's procs cannot stall follow-up casts

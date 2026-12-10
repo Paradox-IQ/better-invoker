@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.19
+
+### Русский
+- Панель биндов теперь точно различает режимы Hold и Toggle: удержание (Комбо, Агр, Блокер, Ластхит в Hold, слоты, скиллы и др.) подсвечивается только пока клавиша зажата и не залипает как ВКЛ, переключатели (Билдер, Авто-фарм в Toggle, панели Доджера и Киллстилера, Ластхит v2 в Toggle) показывают реальный статус ВКЛ, а выключенные модули Umbrella скрываются
+- Улучшена точность Auto-SS при резком разгоне по прямой (Slardar Sprint, Haste, Phase Boots, Drum active, Silver Edge), а окно подброса Eul's/Wind Waker (eul_flight) теперь ставится строго в радиусе каста с коротким таймаутом 0.35с, чтобы не залипать при подходе издалека или срабатывании Linken's
+
+### English
+- Keybinds HUD now accurately distinguishes Hold vs Toggle binds: hold keys (Combo, Aggro, Blocker, Last Hit in Hold mode, slots, spell binds, etc.) highlight strictly while held instead of sticking as ON via CMenuBind:IsToggled(), true toggles (Builder, Auto-Farm in Toggle mode, Dodger/KS panels, Last Hit v2 in Toggle mode) reflect real toggle state, and disabled Umbrella modules are hidden
+- Improved Auto-SS lead acceptance during straight-line speed bursts (Slardar Sprint, Haste, Phase Boots, active Drums, Silver Edge), and restricted optimistic Eul/Wind Waker flight tracking (eul_flight) to true cast range with a tight 0.35s expiry so long walks or Linken's procs cannot stall follow-up casts
+
 ## v3.2.18
 
 ### Русский

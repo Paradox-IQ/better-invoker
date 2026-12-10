@@ -1878,18 +1878,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.18",
+	VERSION = "v3.2.19",
 	CHANGELOG = {
 		ru = {
-			"Срочный хотфикс v3.2.17: исправлен критический Lua-краш в update_enemies (tr.ms_boost_end при первом тике врага), из-за которого останавливался OnUpdate и не работали комбо, выбор цели, прекаст и бинды",
-			"Убрана потенциальная ошибка Enum.ButtonCode при включении новой панели биндов (безопасное чтение имен клавиш без pairs по userdata) и уточнен замер базовой скорости цели после сканирования баффов",
+			"Панель биндов теперь точно различает режимы Hold и Toggle: удержание (Комбо, Агр, Блокер, Ластхит в Hold, слоты, скиллы и др.) подсвечивается только пока клавиша зажата и не залипает как ВКЛ, переключатели (Билдер, Авто-фарм в Toggle, панели Доджера и Киллстилера, Ластхит v2 в Toggle) показывают реальный статус ВКЛ, а выключенные модули Umbrella скрываются",
+			"Улучшена точность Auto-SS при резком разгоне по прямой (Slardar Sprint, Haste, Phase Boots, Drum active, Silver Edge), а окно подброса Eul's/Wind Waker (eul_flight) теперь ставится строго в радиусе каста с коротким таймаутом 0.35с, чтобы не залипать при подходе издалека или срабатывании Linken's",
 		},
 		en = {
-			"Urgent v3.2.17 hotfix: fixed critical Lua error in update_enemies (nil tr.ms_boost_end on an enemy's first tick) that halted OnUpdate and broke combos, target lock, precast, and binds",
-			"Hardened Keybinds HUD key-name lookup against non-table Enum.ButtonCode userdata and moved base move-speed estimation after modifier scanning",
+			"Keybinds HUD now accurately distinguishes Hold vs Toggle binds: hold keys (Combo, Aggro, Blocker, Last Hit in Hold mode, slots, spell binds, etc.) highlight strictly while held instead of sticking as ON via CMenuBind:IsToggled(), true toggles (Builder, Auto-Farm in Toggle mode, Dodger/KS panels, Last Hit v2 in Toggle mode) reflect real toggle state, and disabled Umbrella modules are hidden",
+			"Improved Auto-SS lead acceptance during straight-line speed bursts (Slardar Sprint, Haste, Phase Boots, active Drums, Silver Edge), and restricted optimistic Eul/Wind Waker flight tracking (eul_flight) to true cast range with a tight 0.35s expiry so long walks or Linken's procs cannot stall follow-up casts",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.19",
+			ru = {
+				"Панель биндов теперь точно различает режимы Hold и Toggle: удержание (Комбо, Агр, Блокер, Ластхит в Hold, слоты, скиллы и др.) подсвечивается только пока клавиша зажата и не залипает как ВКЛ, переключатели (Билдер, Авто-фарм в Toggle, панели Доджера и Киллстилера, Ластхит v2 в Toggle) показывают реальный статус ВКЛ, а выключенные модули Umbrella скрываются",
+				"Улучшена точность Auto-SS при резком разгоне по прямой (Slardar Sprint, Haste, Phase Boots, Drum active, Silver Edge), а окно подброса Eul's/Wind Waker (eul_flight) теперь ставится строго в радиусе каста с коротким таймаутом 0.35с, чтобы не залипать при подходе издалека или срабатывании Linken's",
+			},
+			en = {
+				"Keybinds HUD now accurately distinguishes Hold vs Toggle binds: hold keys (Combo, Aggro, Blocker, Last Hit in Hold mode, slots, spell binds, etc.) highlight strictly while held instead of sticking as ON via CMenuBind:IsToggled(), true toggles (Builder, Auto-Farm in Toggle mode, Dodger/KS panels, Last Hit v2 in Toggle mode) reflect real toggle state, and disabled Umbrella modules are hidden",
+				"Improved Auto-SS lead acceptance during straight-line speed bursts (Slardar Sprint, Haste, Phase Boots, active Drums, Silver Edge), and restricted optimistic Eul/Wind Waker flight tracking (eul_flight) to true cast range with a tight 0.35s expiry so long walks or Linken's procs cannot stall follow-up casts",
+			},
+		},
 		{
 			ver = "v3.2.18",
 			ru = {
@@ -3256,10 +3267,14 @@ local K = {
 		modifier_windrunner_windrun = true,
 		modifier_centaur_stampede = true,
 		modifier_item_boots_of_bearing_active = true,
-		modifier_drums_of_endurance_aura = true,
+		modifier_item_ancient_janggo_active = true,
 		modifier_item_spider_legs = true,
 		modifier_weaver_shukuchi = true,
 		modifier_clinkz_wind_walk = true,
+		modifier_item_invisibility_edge_windwalk = true,
+		modifier_item_silver_edge_windwalk = true,
+		modifier_mirana_leap_buff = true,
+		modifier_invoker_ghost_walk_self = true,
 	},
 	LANDING_MODS = {
 		modifier_invoker_tornado = "cyclone",
@@ -9308,7 +9323,7 @@ function H.enemy_motion_steady(tr, now, h)
 	if not rvx or not evx or rspd < 140 or espd < 140 then return false end
 	local cos_a = (rvx * evx + rvy * evy) / (rspd * espd)
 	local spd_ratio = math.min(rspd, espd) / math.max(rspd, espd)
-	local min_sr = (cos_a >= 0.985) and 0.62 or 0.80
+	local min_sr = (cos_a >= 0.985) and ((rspd >= espd) and 0.45 or 0.68) or 0.80
 	if cos_a < 0.970 or spd_ratio < min_sr then return false end
 	if h and H.hero_forward_2d then
 		local fx, fy = H.hero_forward_2d(h)
@@ -16248,7 +16263,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			elseif (pc.id == "eul" or pc.id == "wind_waker") and pc_target then
 				if not (state.enemies[pc_target] and (state.enemies[pc_target].cyclone_end or 0) > now) then
 					local eul_d = 2.50 * H.status_resist_factor(pc_target)
-					state.eul_flight = { target = pc_target, lift_end = now + eul_d, expire_at = now + 0.55 }
+					state.eul_flight = { target = pc_target, lift_end = now + eul_d, expire_at = now + 0.35 }
 				end
 			elseif pc.id == "tornado" and pc_target then
 				local tp = pc.pos or H.target_pos(pc_target, state.enemies[pc_target]) or mp
@@ -17035,9 +17050,9 @@ function H.tick_combo(me, target, is_cursor, now)
 		if action_id == "blink" then
 			state.last_blink_at = now
 		end
-		if (action_id == "eul" or action_id == "wind_waker") and eff_target then
+		if (action_id == "eul" or action_id == "wind_waker") and eff_target and dist_to_aim <= H.spell_cast_range(me, ent, def, action_id) + 60 then
 			local eul_dur = 2.50 * H.status_resist_factor(eff_target)
-			state.eul_flight = { target = eff_target, lift_end = now + eul_dur, expire_at = now + 0.65 }
+			state.eul_flight = { target = eff_target, lift_end = now + eul_dur, expire_at = now + 0.35 }
 		elseif action_id == "tornado" and eff_target then
 			state.cs_for_tornado = nil
 			local tp_t = cast_sent_pos or aim_pos or H.target_pos(eff_target, state.enemies[eff_target]) or mp
@@ -24878,7 +24893,7 @@ function H.key_code_name(code)
 				{ bc.KEY_PAD_DECIMAL, "NUM." },
 			}
 			for _, pair in ipairs(custom) do
-				if pair[1] and pair[1] > 0 then
+				if type(pair[1]) == "number" and pair[1] > 0 then
 					map[pair[1]] = pair[2]
 				end
 			end
@@ -24910,18 +24925,18 @@ function H.probe_umbrella_binds(now)
 	end
 	if not R.umb_kb_defs then
 		R.umb_kb_defs = {
-			{ lk = "ivp_kb_u_aggro", p = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Aggro Key" } },
-			{ lk = "ivp_kb_u_deaggro", p = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Deaggro Key" } },
-			{ lk = "ivp_kb_u_block", p = { "Creeps", "Main", "Creep Blocker", "Main", "General", "Key" } },
-			{ lk = "ivp_kb_u_lasthit", p = { "Creeps", "Main", "[v2]Last Hit Helper", "Main", "Global Settings", "Key" }, fb = { "Creeps", "Main", "Last Hit Helper", "Main", "Global Settings", "Key" } },
-			{ lk = "ivp_kb_u_stack", p = { "Creeps", "Main", "Auto Stack", "Main", "General", "Stack Key" } },
-			{ lk = "ivp_kb_u_dodger", p = { "General", "Main", "Dodger", "Main", "General", "Panel Key" }, fb = { "General", "Main", "Dodger", "Main", "General", "Open Panel" } },
-			{ lk = "ivp_kb_u_ks", p = { "General", "Main", "Kill Stealer", "Main", "Panel Settings", "Panel" } },
-			{ lk = "ivp_kb_u_smoke", p = { "General", "Main", "Items Manager", "General", "General", "Instantly Smoke Key" } },
-			{ lk = "ivp_kb_u_blink", p = { "General", "Main", "Items Manager", "General", "General", "Blink Spam" } },
-			{ lk = "ivp_kb_u_ill_j", p = { "Creeps", "Main", "Illusion Controller", "Main", "General", "Send to Jungle" } },
-			{ lk = "ivp_kb_u_ill_l", p = { "Creeps", "Main", "Illusion Controller", "Main", "General", "Send to Lanes" } },
-			{ lk = "ivp_kb_u_abuse", p = { "General", "Main", "Abuse", "Main", "General", "Auto for Bubble" } },
+			{ lk = "ivp_kb_u_aggro", mode = "hold", p = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Aggro Key" }, en = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Enable" } },
+			{ lk = "ivp_kb_u_deaggro", mode = "hold", p = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Deaggro Key" }, en = { "Creeps", "Main", "Aggro Deaggro", "Main", "Settings", "Enable" } },
+			{ lk = "ivp_kb_u_block", mode = "hold", p = { "Creeps", "Main", "Creep Blocker", "Main", "General", "Key" }, en = { "Creeps", "Main", "Creep Blocker", "Main", "General", "Enable" } },
+			{ lk = "ivp_kb_u_lasthit", mode = "hold", p = { "Creeps", "Main", "[v2]Last Hit Helper", "Main", "Global Settings", "Key" }, en = { "Creeps", "Main", "[v2]Last Hit Helper", "Main", "Global Settings", "Enable" }, mode_p = { "Creeps", "Main", "[v2]Last Hit Helper", "Main", "Global Settings", "Key", "Key", "Bind Type" }, fb = { "Creeps", "Main", "Last Hit Helper", "Main", "Global Settings", "Key" }, fb_en = { "Creeps", "Main", "Last Hit Helper", "Main", "Global Settings", "Enable" } },
+			{ lk = "ivp_kb_u_stack", mode = "hold", p = { "Creeps", "Main", "Auto Stack", "Main", "General", "Stack Key" }, en = { "Creeps", "Main", "Auto Stack", "Main", "General", "Enable" } },
+			{ lk = "ivp_kb_u_dodger", mode = "toggle", p = { "General", "Main", "Dodger", "Main", "General", "Panel Key" }, fb = { "General", "Main", "Dodger", "Main", "General", "Open Panel" }, en = { "General", "Main", "Dodger", "Main", "General", "Enable" } },
+			{ lk = "ivp_kb_u_ks", mode = "toggle", p = { "General", "Main", "Kill Stealer", "Main", "Panel Settings", "Panel" }, en = { "General", "Main", "Kill Stealer", "Main", "Main Settings", "Enable" } },
+			{ lk = "ivp_kb_u_smoke", mode = "hold", p = { "General", "Main", "Items Manager", "General", "General", "Instantly Smoke Key" }, en = { "General", "Main", "Items Manager", "General", "General", "Enable Script" } },
+			{ lk = "ivp_kb_u_blink", mode = "hold", p = { "General", "Main", "Items Manager", "General", "General", "Blink Spam" }, en = { "General", "Main", "Items Manager", "General", "General", "Enable Script" } },
+			{ lk = "ivp_kb_u_ill_j", mode = "hold", p = { "Creeps", "Main", "Illusion Controller", "Main", "General", "Send to Jungle" }, en = { "Creeps", "Main", "Illusion Controller", "Main", "General", "Enable" } },
+			{ lk = "ivp_kb_u_ill_l", mode = "hold", p = { "Creeps", "Main", "Illusion Controller", "Main", "General", "Send to Lanes" }, en = { "Creeps", "Main", "Illusion Controller", "Main", "General", "Enable" } },
+			{ lk = "ivp_kb_u_abuse", mode = "hold", p = { "General", "Main", "Abuse", "Main", "General", "Auto for Bubble" }, en = { "General", "Main", "Abuse", "Main", "General", "Enable" } },
 		}
 	end
 	local function find_bind(p)
@@ -24932,17 +24947,35 @@ function H.probe_umbrella_binds(now)
 		end
 		return nil
 	end
+	local function is_mod_enabled(p)
+		if p == nil then return true end
+		local sw = Menu.Find(p[1], p[2], p[3], p[4], p[5], p[6])
+		if sw ~= nil and type(sw.Get) == "function" and sw:Get() == false then
+			return false
+		end
+		return true
+	end
+	local function find_widget_8(p)
+		if not p then return nil end
+		local w = Menu.Find(p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])
+		if w ~= nil and type(w.Get) == "function" then
+			return w
+		end
+		return nil
+	end
 	local out = {}
 	for i, spec in ipairs(R.umb_kb_defs) do
-		local w = find_bind(spec.p)
+		local w = is_mod_enabled(spec.en) and find_bind(spec.p) or nil
+		local mode_w = w and find_widget_8(spec.mode_p) or nil
 		if spec.fb and (not w or not H.format_bind_keys(w)) then
-			local w2 = find_bind(spec.fb)
+			local w2 = is_mod_enabled(spec.fb_en or spec.en) and find_bind(spec.fb) or nil
 			if w2 and (not w or H.format_bind_keys(w2)) then
 				w = w2
+				mode_w = nil
 			end
 		end
 		if w then
-			out[#out + 1] = { id = "u_" .. i, label_key = spec.lk, w = w }
+			out[#out + 1] = { id = "u_" .. i, label_key = spec.lk, w = w, mode = spec.mode, mode_w = mode_w }
 		end
 	end
 	R.kb_umb_cache = out
@@ -24955,38 +24988,39 @@ function H.refresh_kb_entries(now)
 	end
 	R.kb_entries_at = now
 	local list = {}
-	local function add_entry(id, label, w, sec)
+	local function add_entry(id, label, w, sec, mode, mode_w)
 		local keys = H.format_bind_keys(w)
 		if keys then
-			list[#list + 1] = { id = id, label = label, keys = keys, w = w, sec = sec }
+			list[#list + 1] = { id = id, label = label, keys = keys, w = w, sec = sec, mode = mode or "hold", mode_w = mode_w }
 		end
 	end
-	add_entry("combo", L("ivp_combo_key"), ui.combo_key, "inv")
-	add_entry("cursor", L("ivp_cursor_key"), ui.cursor_key, "inv")
-	add_entry("precast", L("ivp_precast_key"), ui.precast_key, "inv")
-	add_entry("iw_farm", L("ivp_iw_farm_key"), ui.iw_farm_key, "inv")
-	add_entry("builder", L("ivp_builder_key"), ui.builder_key, "inv")
-	add_entry("self_ghost", L("ivp_bind_self_ghost"), ui.bind_self_ghost, "inv")
-	add_entry("self_alac", L("ivp_bind_self_alacrity"), ui.bind_self_alacrity, "inv")
+	add_entry("combo", L("ivp_combo_key"), ui.combo_key, "inv", "hold")
+	add_entry("cursor", L("ivp_cursor_key"), ui.cursor_key, "inv", "hold")
+	add_entry("precast", L("ivp_precast_key"), ui.precast_key, "inv", "hold")
+	local iwf_mode = (ui.iw_farm_key_mode and ui.iw_farm_key_mode:Get() == 1) and "toggle" or "hold"
+	add_entry("iw_farm", L("ivp_iw_farm_key"), ui.iw_farm_key, "inv", iwf_mode)
+	add_entry("builder", L("ivp_builder_key"), ui.builder_key, "inv", "toggle")
+	add_entry("self_ghost", L("ivp_bind_self_ghost"), ui.bind_self_ghost, "inv", "hold")
+	add_entry("self_alac", L("ivp_bind_self_alacrity"), ui.bind_self_alacrity, "inv", "hold")
 	if ui.switch_enable:Get() then
-		add_entry("sw_next", L("ivp_switch_next"), ui.switch_next, "inv")
-		add_entry("sw_prev", L("ivp_switch_prev"), ui.switch_prev, "inv")
+		add_entry("sw_next", L("ivp_switch_next"), ui.switch_next, "inv", "hold")
+		add_entry("sw_prev", L("ivp_switch_prev"), ui.switch_prev, "inv", "hold")
 	end
 	if ui.kb_show_slots:Get() then
-		add_entry("slot_d", L("ivp_slot_bind_d"), ui.slot_bind_d, "inv")
+		add_entry("slot_d", L("ivp_slot_bind_d"), ui.slot_bind_d, "inv", "hold")
 		local cnt = ui.slot_count:Get()
 		for i = 1, cnt do
-			add_entry("slot_" .. i, L("ivp_slot_bind_" .. i), ui.slot_binds[i], "inv")
+			add_entry("slot_" .. i, L("ivp_slot_bind_" .. i), ui.slot_binds[i], "inv", "hold")
 		end
 	end
 	if ui.kb_show_spells:Get() then
 		for _, id in ipairs(K.BIND_SPELLS) do
-			add_entry("sp_" .. id, L("ivp_sb_" .. id), ui.spell_binds[id], "inv")
+			add_entry("sp_" .. id, L("ivp_sb_" .. id), ui.spell_binds[id], "inv", "hold")
 		end
 	end
 	if ui.kb_show_umbrella:Get() then
 		for _, u in ipairs(H.probe_umbrella_binds(now)) do
-			add_entry(u.id, L(u.label_key), u.w, "umb")
+			add_entry(u.id, L(u.label_key), u.w, "umb", u.mode, u.mode_w)
 		end
 	end
 	R.kb_entries = list
@@ -25009,34 +25043,41 @@ function H.draw_keybinds_panel(me, scr, now)
 	local rows = {}
 	local active_cnt = 0
 	for _, e in ipairs(entries) do
-		local down = (not captured) and type(e.w.IsDown) == "function" and (e.w:IsDown() == true)
-		local tog = type(e.w.IsToggled) == "function" and (e.w:IsToggled() == true)
-		if e.id == "builder" and state.builder_open then
-			tog = true
-		elseif e.id == "iw_farm" and state.farm_toggle_on then
-			tog = true
-		elseif e.id == "precast" and now < (state.precast_req_until or 0) then
-			tog = true
+		local is_toggle = (e.mode == "toggle")
+		if e.mode_w and type(e.mode_w.Get) == "function" then
+			local mv = e.mode_w:Get()
+			is_toggle = (mv == 1 or mv == "Toggle")
 		end
-		local active = down or tog
+		local down = (not captured) and type(e.w.IsDown) == "function" and (e.w:IsDown() == true)
+		local tog = false
+		if e.id == "builder" then
+			tog = state.builder_open == true
+		elseif e.id == "iw_farm" then
+			tog = is_toggle and (state.farm_toggle_on == true)
+		elseif e.id == "precast" then
+			tog = now < (state.precast_req_until or 0)
+		elseif is_toggle then
+			tog = type(e.w.IsToggled) == "function" and (e.w:IsToggled() == true)
+		end
+		local active = is_toggle and tog or (down or tog)
 		if active then
 			active_cnt = active_cnt + 1
-			R.kb_last_mode[e.id] = down and 1 or 2
+			R.kb_last_mode[e.id] = is_toggle and 2 or (down and 1 or 2)
 		elseif not R.kb_last_mode[e.id] then
-			R.kb_last_mode[e.id] = 2
+			R.kb_last_mode[e.id] = is_toggle and 2 or 1
 		end
 		local a = H.clamp((R.kb_anim[e.id] or 0) + (active and dt_rate or -dt_rate), 0, 1)
 		R.kb_anim[e.id] = a
 		if (not only_active) or active or a > 0.03 then
-			local mode = R.kb_last_mode[e.id] or 2
+			local mode_num = R.kb_last_mode[e.id] or (is_toggle and 2 or 1)
 			rows[#rows + 1] = {
 				id = e.id,
 				label = e.label,
 				keys = e.keys,
 				sec = e.sec,
 				anim = a,
-				is_hold = (mode == 1),
-				state_txt = (mode == 1) and st_hold or st_on,
+				is_hold = (mode_num == 1),
+				state_txt = (mode_num == 1) and st_hold or st_on,
 			}
 		end
 	end
@@ -26016,9 +26057,15 @@ function script.OnPrepareUnitOrders(data)
 				if combo_down and state.invoke_q and not state.invoke_q.is_auto_ss then
 					state.invoke_q = nil
 				end
-				if (ab_name == "item_cyclone" or ab_name == "item_wind_waker") and data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET and data.target and Entity.IsNPC(data.target) and not Entity.IsSameTeam(me, data.target) and NPC.IsHero(data.target) then
-					local eul_dur = 2.50 * H.status_resist_factor(data.target)
-					state.eul_flight = { target = data.target, lift_end = now + eul_dur, expire_at = now + 0.65 }
+				if (ab_name == "item_cyclone" or ab_name == "item_wind_waker") and data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET and data.ability and data.target and Entity.IsNPC(data.target) and not Entity.IsSameTeam(me, data.target) and NPC.IsHero(data.target) and (Ability.GetCooldown(data.ability) or 0) <= 0.05 then
+					local mp_e = Entity.GetAbsOrigin(me)
+					local tp_e = Entity.GetAbsOrigin(data.target)
+					local e_rng = (Ability.GetCastRange and Ability.GetCastRange(data.ability)) or 550
+					if e_rng <= 0 then e_rng = 550 end
+					if mp_e and tp_e and H.dist2d(mp_e, tp_e) <= e_rng + 120 then
+						local eul_dur = 2.50 * H.status_resist_factor(data.target)
+						state.eul_flight = { target = data.target, lift_end = now + eul_dur, expire_at = now + 0.35 }
+					end
 				end
 				if ab_name == "invoker_tornado" and data.position then
 					local torn_tgt = nil
