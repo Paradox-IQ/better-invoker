@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.20** (`1224280` bytes, SHA-256 `25FFC722A173`)
+Latest Version: **v3.2.21** (`1239048` bytes, SHA-256 `449178E6C273`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,14 +29,16 @@ Latest Version: **v3.2.20** (`1224280` bytes, SHA-256 `25FFC722A173`)
 
 ---
 
-## What's New in v3.2.20 / Что нового в v3.2.20
+## What's New in v3.2.21 / Что нового в v3.2.21
 
 ### Русский
-- Исправлена постановка обычной Ice Wall в упоре: убран лишний отход назад на дистанции 80-145 юнитов (который разворачивал Инвокера спиной к цели и вызывал задержки и промахи), допуск ближней зоны приведен к реальной геометрии Стенки (pf >= 92), а каст больше не срабатывает посреди разворота
-- Уточнена связка Hex + Shard EMP + Ice Wall в Динамике: после Хекса скрипт сразу ставит Shard EMP и сразу следом Ice Wall (не сливая заранее Cold Snap, Meteor и Blast до Стенки и не опуская Стенку вниз после КД EMP)
-- Убран зазор на Meteor Hammer после Tornado: EMP больше не влезает перед Хаммером при нехватке запаса времени (требуется запас 0.65-0.90с вместо 0.25с), добавлен ранний старт Хаммера в конце полета Tornado при коротком подбросе и поджат тайминг падения под цели с Eul / BKB
+- Убрано вклинивание EMP между Tornado и Meteor Hammer на ближней и средней дистанции: Хаммер теперь резервируется еще во время полета Ветров, EMP не съедает 0.25-0.35с перед началом каста, а в Динамике Хаммер идет через единую логику приоритетов без обхода буферов
+- Умные связки Meteor Hammer без срабатывания на голый Cold Snap: Хаммер больше не ченнелится только под Cold Snap при наличии нормального сетапа, зато уверенно кидается в Cold Snap + Ice Wall (с упреждением ползущей цели) и под отталкивание Deafening Blast (с точным предсказанием точки остановки и мгновенным кастом краем)
+- Исправлена нулевая секунда после Hex (hex_flight): на самом первом тике сразу после Хекса больше не проскакивают Cold Snap или Forge Spirit перед связкой Shard EMP -> Ice Wall
+- Dynamic Sun Strike больше не отменяется после Chaos Meteor + Deafening Blast или в Ice Wall только из-за наличия Eul / Force Staff / BKB у врага: СС стабильно дожимает урон в отбрасывании Бластом, под Стенкой с Метеором и в ближней драке (пропуск остается только для немолчащих и незарученных блинков)
 
 ### English
-- Fixed point-blank non-Scepter Ice Wall: stopped unnecessary backwards stepout at 80-145u (which turned Invoker away from melee targets and caused delays/misses), aligned near-edge geometry with true Ice Wall reach (pf >= 92), and tightened mid-turn cast gating
-- Refined Dynamic Hex + Shard EMP -> Ice Wall sequencing: after Hex, Dynamic immediately casts Shard EMP followed directly by Ice Wall instead of dumping Cold Snap/Meteor/Blast first or dropping Ice Wall priority once EMP goes on cooldown
-- Tightened Tornado -> Meteor Hammer timing: stopped EMP from squeezing before Hammer without sufficient time buffer (0.65-0.90s instead of 0.25s), enabled late-flight Hammer pre-channeling for shorter lifts, and tightened landing offset against Eul/BKB owners
+- Fixed EMP squeezing between Tornado and Meteor Hammer at close/mid range: Dynamic now detects ready Hammer during Tornado flight so EMP respects the 0.65-0.90s time buffer instead of stealing 0.25-0.35s before Hammer, and routes Dynamic Hammer through one unified path
+- Smarter Meteor Hammer combos without bare Cold Snap triggers: stopped channeling Hammer on Cold Snap alone when better setup is available, while enabling Hammer under Cold Snap + Ice Wall (with movement lead) and Deafening Blast knockback (predicting exact knockback landing spot with immediate edge-cast)
+- Added frame-0 Hex tracking (hex_flight): prevents Cold Snap or Forge Spirit from leaking on the single tick between Hex cast and modifier sync before Shard EMP -> Ice Wall
+- Dynamic Sun Strike after Chaos Meteor + Deafening Blast + Ice Wall is no longer blocked just because the enemy owns Eul's / Force Staff / BKB: follows through during Blast knockback, Ice Wall + Meteor, and melee engagement (skipping only unsilenced, unrooted mobility abilities)
