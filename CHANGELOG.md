@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.12
+
+### Русский
+- Умный тайминг Orchid и Bloodthorn с Tornado: безмолвие до ветров теперь дается только в героев с готовым скиллом-эскейпом, диспелом или неуязвимостью (Storm Spirit, AM, QoP, Puck, Ember, Slark, Jugg, LS и т.п.); в остальных героев (включая Bex & Bogg, даже с Блинком/Еулом/БКБ) сначала летят ветра, а Orchid/Bloodthorn накладывается уже на приземление без потери длительности в воздухе
+- Защита от случайного инвока Ghost Walk в Динамик комбо: добавлено чередование сфер в 2+1 рецептах (W-Q-W вместо W-W-Q), безопасный интервал между одинаковыми сферами и обязательная проверка активных сфер перед нажатием Invoke с авто-повтором при потере сферы, а также запрет срабатывания Ghost Walk в конце комбо пока Динамик ждет откат Invoke или тик Метеора/Бласта
+
+### English
+- Smart Orchid & Bloodthorn timing with Tornado: pre-Tornado silence is now only cast against heroes with a ready active ability escape, dispel, or spell immunity (Storm Spirit, AM, QoP, Puck, Ember, Slark, Jugg, LS, etc.); against other heroes (including Bex & Bogg, even with Blink/Eul/BKB items), Tornado opens first and Orchid/Bloodthorn lands right after drop so full silence and Soul Burn amp are not wasted mid-air
+- Prevented accidental Ghost Walk invokes in Dynamic Combo: interleaved 2+1 orb recipes (e.g. W-Q-W instead of W-W-Q), enforced 1-tick spacing for identical consecutive orbs, added mandatory active-orb verification with retry before pressing Invoke, and blocked mid-Dynamic combo-end Ghost Walk while Invoke CD or active Meteor/Blast is still running
+
 ## v3.2.11
 
 ### Русский

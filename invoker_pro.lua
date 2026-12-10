@@ -1820,20 +1820,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.11",
+	VERSION = "v3.2.12",
 	CHANGELOG = {
 		ru = {
-			"Поддержка нового героя Bex & Bogg (Auto-SS и Cataclysm): Cosmic Horrors (Q, оцепенение 2.0-2.5с на 3-4 уровне) добавлен в фильтр союзных умений для автоматического Sun Strike и Cataclysm по 1+ и 2+ целям; 4-секундный ченнел Shriek of Shuggoth (E) вне ульта добавлен в авто-прерывание (Tornado/Cold Snap), Auto-SS и Cataclysm",
-			"Защита от ложных кастов на Engorge, Eldritch Grasp и Madness: жертвы в движущемся Engorge больше не принимаются за стационарный Астрал, авто-СС и Катаклизм ждут окончания выплева и притяжки с W, а Безумие (Madness) не считается стоячим таунтом",
-			"Адаптация против ульта The Howling Mass: ченнел Shriek на ходу внутри ульта игнорируется авто-прерыванием и СС, а Динамик без Аганима не бежит в радиус Engorge ставить бесполезную против 100% резиста к замедлению обычную Стенку",
+			"Умный тайминг Orchid и Bloodthorn с Tornado: безмолвие до ветров теперь дается только в героев с готовым скиллом-эскейпом, диспелом или неуязвимостью (Storm Spirit, AM, QoP, Puck, Ember, Slark, Jugg, LS и т.п.); в остальных героев (включая Bex & Bogg, даже с Блинком/Еулом/БКБ) сначала летят ветра, а Orchid/Bloodthorn накладывается уже на приземление без потери длительности в воздухе",
+			"Защита от случайного инвока Ghost Walk в Динамик комбо: добавлено чередование сфер в 2+1 рецептах (W-Q-W вместо W-W-Q), безопасный интервал между одинаковыми сферами и обязательная проверка активных сфер перед нажатием Invoke с авто-повтором при потере сферы, а также запрет срабатывания Ghost Walk в конце комбо пока Динамик ждет откат Invoke или тик Метеора/Бласта",
 		},
 		en = {
-			"Full Bex & Bogg support (Auto-SS & Cataclysm): Cosmic Horrors (Q, 2.0-2.5s root at lvl 3-4) added to the ally skill filter for automatic Sun Strike and multi-target Cataclysm; enemy Shriek of Shuggoth (E, 4.0s channel outside ult) added to Auto-Interrupt (Tornado/Cold Snap), Auto-SS, and Cataclysm",
-			"False-cast protection on Engorge, Eldritch Grasp & Madness: moving Engorge victims are no longer misclassified as stationary Astral banish, Auto-SS and Cataclysm pause during Engorge carry, ejection knockback, and W pull, and Madness (+35% MS) is no longer treated as a stationary taunt",
-			"The Howling Mass combat awareness: rolling Shriek inside ult is ignored by channel interrupt/SS, and non-Scepter Dynamic Combo skips walking into Engorge range for melee Ice Wall against 100% slow resistance",
+			"Smart Orchid & Bloodthorn timing with Tornado: pre-Tornado silence is now only cast against heroes with a ready active ability escape, dispel, or spell immunity (Storm Spirit, AM, QoP, Puck, Ember, Slark, Jugg, LS, etc.); against other heroes (including Bex & Bogg, even with Blink/Eul/BKB items), Tornado opens first and Orchid/Bloodthorn lands right after drop so full silence and Soul Burn amp are not wasted mid-air",
+			"Prevented accidental Ghost Walk invokes in Dynamic Combo: interleaved 2+1 orb recipes (e.g. W-Q-W instead of W-W-Q), enforced 1-tick spacing for identical consecutive orbs, added mandatory active-orb verification with retry before pressing Invoke, and blocked mid-Dynamic combo-end Ghost Walk while Invoke CD or active Meteor/Blast is still running",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.12",
+			ru = {
+				"Умный тайминг Orchid и Bloodthorn с Tornado: безмолвие до ветров теперь дается только в героев с готовым скиллом-эскейпом, диспелом или неуязвимостью (Storm Spirit, AM, QoP, Puck, Ember, Slark, Jugg, LS и т.п.); в остальных героев (включая Bex & Bogg, даже с Блинком/Еулом/БКБ) сначала летят ветра, а Orchid/Bloodthorn накладывается уже на приземление без потери длительности в воздухе",
+				"Защита от случайного инвока Ghost Walk в Динамик комбо: добавлено чередование сфер в 2+1 рецептах (W-Q-W вместо W-W-Q), безопасный интервал между одинаковыми сферами и обязательная проверка активных сфер перед нажатием Invoke с авто-повтором при потере сферы, а также запрет срабатывания Ghost Walk в конце комбо пока Динамик ждет откат Invoke или тик Метеора/Бласта",
+			},
+			en = {
+				"Smart Orchid & Bloodthorn timing with Tornado: pre-Tornado silence is now only cast against heroes with a ready active ability escape, dispel, or spell immunity (Storm Spirit, AM, QoP, Puck, Ember, Slark, Jugg, LS, etc.); against other heroes (including Bex & Bogg, even with Blink/Eul/BKB items), Tornado opens first and Orchid/Bloodthorn lands right after drop so full silence and Soul Burn amp are not wasted mid-air",
+				"Prevented accidental Ghost Walk invokes in Dynamic Combo: interleaved 2+1 orb recipes (e.g. W-Q-W instead of W-W-Q), enforced 1-tick spacing for identical consecutive orbs, added mandatory active-orb verification with retry before pressing Invoke, and blocked mid-Dynamic combo-end Ghost Walk while Invoke CD or active Meteor/Blast is still running",
+			},
+		},
 		{
 			ver = "v3.2.11",
 			ru = {
@@ -8694,6 +8703,17 @@ function H.orbs_match_recipe(cur, recipe)
 	return c.Q == r.Q and c.W == r.W and c.E == r.E
 end
 
+function H.order_orb_presses(recipe)
+	if not recipe or #recipe ~= 3 then return H.copy_list(recipe or {}) end
+	local a, b, c = recipe[1], recipe[2], recipe[3]
+	if a == b and b ~= c then
+		return { a, c, b }
+	elseif b == c and a ~= b then
+		return { b, a, c }
+	end
+	return { a, b, c }
+end
+
 function H.queue_invoke(me, spell_id, prefer_primary, on_done, is_auto_ss, on_fail)
 	local def = K.SPELLS[spell_id]
 	if not def then
@@ -8747,18 +8767,22 @@ function H.queue_invoke(me, spell_id, prefer_primary, on_done, is_auto_ss, on_fa
 	end
 	local cur = H.active_orbs(me)
 	local exact_ready = (now - (state.last_orb_press_at or 0) >= 0.35) and H.orbs_match_recipe(cur, def.recipe)
-	local presses = exact_ready and {} or H.copy_list(def.recipe)
+	local presses = exact_ready and {} or H.order_orb_presses(def.recipe)
 	state.invoke_q = {
 		spell_id = spell_id,
 		ability = def.ability,
+		recipe = def.recipe,
 		presses = presses,
 		idx = 1,
 		prefer_primary = want_d,
 		invoked_sent = false,
 		invoked_at = 0,
 		started_at = now,
-		hard_deadline = now + 1.15,
+		hard_deadline = now + 1.55,
 		next_at = now,
+		orbs_done_at = nil,
+		orb_retries = 0,
+		retry_gap = 0,
 		deadline = nil,
 		on_done = on_done,
 		on_fail = on_fail,
@@ -8821,23 +8845,47 @@ function H.tick_invoke(me, now)
 	end
 	if not q.invoked_sent then
 		if now < q.next_at or H.queue_len() >= 4 then return true end
+		local use_fast = sp.fast_exec and (q.orb_retries or 0) == 0
 		if q.idx <= #q.presses then
 			local orb_ab = NPC.GetAbility(me, K.ORBS[q.presses[q.idx]])
 			if not orb_ab or Ability.GetLevel(orb_ab) <= 0 then
 				return abort_q("no_orb")
 			end
-			Ability.CastNoTarget(orb_ab, false, false, sp.fast_exec, "ivp_orb")
+			Ability.CastNoTarget(orb_ab, false, false, use_fast, "ivp_orb")
 			state.last_orb_press_at = now
 			local is_last_orb = (q.idx == #q.presses)
+			local same_next = (not is_last_orb) and (q.presses[q.idx + 1] == q.presses[q.idx])
+			local step_gap = is_last_orb and sp.inv_gap or (same_next and math.max(sp.orb_gap, 0.036) or sp.orb_gap)
+			step_gap = math.max(step_gap, q.retry_gap or 0)
 			q.idx = q.idx + 1
-			q.next_at = now + (is_last_orb and sp.inv_gap or sp.orb_gap)
+			q.next_at = now + step_gap
 			return true
+		end
+		if q.recipe and not H.orbs_match_recipe(H.active_orbs(me), q.recipe) then
+			if not q.orbs_done_at then
+				q.orbs_done_at = now
+			end
+			local confirm_wait = math.max(0.085, lat + 0.055)
+			if now < q.orbs_done_at + confirm_wait then
+				return true
+			end
+			if (q.orb_retries or 0) < 2 then
+				q.orb_retries = (q.orb_retries or 0) + 1
+				q.presses = H.order_orb_presses(q.recipe)
+				q.idx = 1
+				q.orbs_done_at = nil
+				q.retry_gap = 0.042
+				q.next_at = now
+				q.hard_deadline = math.max(q.hard_deadline or now, now + 0.75)
+				return true
+			end
+			return abort_q("orb_mismatch")
 		end
 		local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 		if not inv_ab or Ability.GetCooldown(inv_ab) > 0.05 then
 			return abort_q("inv_cd")
 		end
-		Ability.CastNoTarget(inv_ab, false, false, sp.fast_exec, "ivp_inv")
+		Ability.CastNoTarget(inv_ab, false, false, use_fast, "ivp_inv")
 		q.invoked_sent = true
 		q.invoked_at = now
 		q.deadline = now + math.max(K.INVOKE_TIMEOUT, 0.18 + lat * 2.5)
@@ -8903,6 +8951,7 @@ function H.scan_enemy_buttons(target)
 		ready_item_dispel = false,
 		ready_reflect = false,
 		ready_escape = false,
+		ready_active_ab_escape = false,
 	}
 	if not target or not Entity.IsNPC(target) or not Entity.IsAlive(target) or Entity.IsDormant(target) then
 		return res
@@ -8925,16 +8974,25 @@ function H.scan_enemy_buttons(target)
 					if K.BKB_IMMUNE_ABILITIES[nm] then
 						res.ready_bkb_immune = true
 						res.ready_ab_bkb = true
+						if not is_pass then
+							res.ready_active_ab_escape = true
+						end
 					elseif K.ESCAPE_ABILITIES[nm] then
 						local needs_unit = (nm == "phantom_assassin_phantom_strike" or nm == "riki_blink_strike" or nm == "marci_companion_run")
 						if (not needs_unit) or H.has_unit_blink_escape_target(target, nm) then
 							res.ready_mobility = true
 							res.ready_ab_mobility = true
+							if not is_pass then
+								res.ready_active_ab_escape = true
+							end
 						end
 					end
 					if K.DISPEL_ABILITIES[nm] then
 						res.ready_dispel = true
 						res.ready_ab_dispel = true
+						if not is_pass then
+							res.ready_active_ab_escape = true
+						end
 					end
 					if K.REFLECT_ABILITIES[nm] then
 						res.ready_reflect = true
@@ -9897,6 +9955,7 @@ function H.update_enemies(me, now)
 				tr.ready_ab_dispel = btn.ready_ab_dispel
 				tr.ready_item_dispel = btn.ready_item_dispel
 				tr.ready_reflect = btn.ready_reflect
+				tr.ready_active_ab_escape = btn.ready_active_ab_escape
 			end
 			if tr.cyclone_end > now and state.tornado_flight and state.tornado_flight.target == h then
 				state.tornado_flight = nil
@@ -12328,7 +12387,8 @@ function H.should_cast_tornado(me, target, dist, tr, now, crafted_force)
 	end
 	if not crafted_force and ui.tornado_escape_check:Get() and (tr.ready_escape or tr.ready_dispel) and not tr.lotus and not tr.linken then
 		local melee_ready_torn = dist <= 360 and H.is_invoked(me, K.SPELLS.tornado.ability) and not tr.dormant and Entity.IsNPC(target) and not NPC.IsRanged(target)
-		local check_ctrls = melee_ready_torn and { "hex" } or { "hex", "bloodthorn", "orchid" }
+		local sil_stops_target = tr.ready_active_ab_escape == true and not (not tr.dormant and Entity.IsNPC(target) and NPC.IsSilenced(target))
+		local check_ctrls = (melee_ready_torn or not sil_stops_target) and { "hex" } or { "hex", "bloodthorn", "orchid" }
 		for _, ctrl_id in ipairs(check_ctrls) do
 			if H.is_hud_item_enabled(ctrl_id, "off") and ui.items_enable:Get() then
 				local ok, ent, def = H.can_cast_action(me, ctrl_id, false)
@@ -13029,7 +13089,10 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 									end
 								end
 							elseif id == "orchid" or id == "bloodthorn" then
-								if tr and (tr.ready_item_dispel or tr.ready_item_bkb) and hard_rem < 0.35 and not (tr.linken or tr.lotus or tr.dormant) then
+								local want_sil_pre = tr ~= nil and tr.ready_active_ab_escape == true and not (not tr.dormant and Entity.IsNPC(target) and NPC.IsSilenced(target))
+								if (tf_hit_i ~= nil or air_rem > 0.25) and not force_pre_torn and not want_sil_pre then
+									item_ok = false
+								elseif tr and (tr.ready_item_dispel or tr.ready_item_bkb) and hard_rem < 0.35 and not (tr.linken or tr.lotus or tr.dormant) then
 									if H.is_hud_item_enabled("hex", "off") and not (explicit_skip and explicit_skip.hex) then
 										local ok_hx, ent_hx, def_hx = H.can_cast_action(me, "hex", false)
 										if ok_hx and ent_hx and def_hx and dist <= H.spell_cast_range(me, ent_hx, def_hx, "hex") + 40 then
@@ -13054,7 +13117,8 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 									item_ok = false
 								end
 							end
-							local is_catch_override = (id == "orchid" or id == "bloodthorn" or id == "nullifier") and H.should_open_with_hard_cc_item(me, target, dist, tr, now, true)
+							local sil_catch_ok = (id == "orchid" or id == "bloodthorn") and tr ~= nil and tr.ready_active_ab_escape == true and not (not tr.dormant and Entity.IsNPC(target) and NPC.IsSilenced(target))
+							local is_catch_override = sil_catch_ok or (id == "nullifier" and H.should_open_with_hard_cc_item(me, target, dist, tr, now, true))
 							if item_ok and defer_for_tornado and not force_pre_torn and (not is_ch_hammer) and id ~= "hex" and id ~= "abyssal" and id ~= "atos" and id ~= "gleipnir" and not is_catch_override then
 								item_ok = false
 							end
@@ -13885,7 +13949,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		local crafted_torn_after_cs = ui.cast_crafted:Get()
 			and H.is_invoked(me, K.SPELLS.tornado.ability)
 			and state.recent_cold_snap ~= nil and state.recent_cold_snap.target == target and now < (state.recent_cold_snap.until_at or 0)
-		local defer_dyn_tornado = ((not state.combo_did_cast) or crafted_torn_after_cs)
+		local cs_for_torn_now = state.cs_for_tornado ~= nil and state.cs_for_tornado.target == target and now < (state.cs_for_tornado.until_at or 0)
+		local long_torn_ready = air_rem <= 0.05 and not invuln and not oog and dist > 480 and H.is_invoked(me, K.SPELLS.tornado.ability)
+		local defer_dyn_tornado = ((not state.combo_did_cast) or crafted_torn_after_cs or cs_for_torn_now or long_torn_ready)
 			and H.can_dyn_spell(me, "tornado", target, tr, false, dist)
 			and H.should_cast_tornado(me, target, dist, tr, now, crafted_torn_after_cs)
 		local smart_id = H.pick_smart_item_internal(me, target, dist, tr, now, nil, defer_dyn_tornado)
@@ -16036,7 +16102,11 @@ function H.tick_combo(me, target, is_cursor, now)
 			end
 			state.status_key = "ivp_st_done"
 			state.status_detail = ""
-			if H.try_combo_end_ghost(me, "done", now) or state.combo_ghost_fired then
+			local inv_ab_d = NPC.GetAbility(me, "invoker_invoke")
+			local inv_soon = inv_ab_d ~= nil and Ability.GetCooldown(inv_ab_d) <= 1.5
+			local active_fx = (state.active_meteor ~= nil and now < (state.active_meteor.end_at or 0))
+				or (state.active_blast ~= nil and now < (state.active_blast.end_at or 0))
+			if (not inv_soon and not active_fx) and (H.try_combo_end_ghost(me, "done", now) or state.combo_ghost_fired) then
 				return true
 			end
 			H.try_attack_or_move(me, target, now)
@@ -18071,7 +18141,7 @@ function H.dynamic_opener_pair(me, target)
 				end
 			end
 		elseif btn.ready_mobility then
-			if has_hex or (has_silence and not btn.ready_item_dispel) then
+			if has_hex or (has_silence and btn.ready_active_ab_escape and not btn.ready_item_dispel) then
 				if lv.E >= lv.W then
 					pref = { "cold_snap", "chaos_meteor", "sun_strike", "ice_wall", "deafening_blast", "tornado" }
 				else
