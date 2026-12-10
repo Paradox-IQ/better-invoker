@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.16** (`1181650` bytes, SHA-256 `B0BA3000DDF5`)
+Latest Version: **v3.2.17** (`1214969` bytes, SHA-256 `E3E483FF8E1E`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,16 +29,16 @@ Latest Version: **v3.2.16** (`1181650` bytes, SHA-256 `B0BA3000DDF5`)
 
 ---
 
-## What's New in v3.2.16 / Что нового в v3.2.16
+## What's New in v3.2.17 / Что нового в v3.2.17
 
 ### Русский
-- EMP и Sun Strike больше не улетают в молоко и под ноги Инвокеру: ограничен максимальный вынос точки EMP от цели (до 360 при ровном беге и 0 по стоящей/контролируемой цели вместо 1000+ за 2.95с), добавлен учет бумеранга Phoenix Icarus Dive и фильтр ровной траектории для Sun Strike, чтобы скиллы не улетали на крипов и в пустоту
-- Исправлена работа Ice Wall в Динамик комбо: увеличена рабочая дистанция Стенки (до 460-580 вместо 350-450), Стенка в контроле ставится до Deafening Blast, убрана блокировка уже заинвоченной Стенки и ускорен разворот в align_ice_wall
-- Убрана огромная задержка при переключении и переходе в Динамик комбо: защита слота F больше не тратит Invoke впустую на перекладку при долгом КД Invoke (> 1.2с), слот 1-12 быстрее передает эстафету Динамику при КД Invoke, а переключение в бою не стирает таймеры активных скиллов и не фризит кадр записью конфига
-- Защита Ethereal Blade и союзного Decrepify от Ветров: Tornado (в комбо и авто-диспеле) больше не сдиспеливает наш или союзный Ethereal Blade / Decrepify с врага и не поднимает цель в неуязвимость под усиление магического урона
+- Авто Sun Strike по быстрым героям и владельцам Eul / BKB: снят жесткий потолок упреждения 520, который ломал выстрелы в героев со скоростью 380-550+, исправлено запаздывание скорости и догорающие баффы вроде Phase Boots / Sprint / Haste, а владельцы Eul's / Wind Waker / BKB больше не блокируются от Авто SS (не стреляет на бегу только по героям с готовым блинком)
+- Тайминг Eul's / Wind Waker и Tornado + Sun Strike / Meteor: при касте Eul's сразу фиксируется окно подброса (комбо больше не сбрасывает СС и Метеор на 0-й секунде до появления баффа циклона), а под летящее Tornado убран преждевременный выстрел СС перед промахом
+- Ice Wall, Хекс + Шардовый EMP и Метеор Хаммер в Динамике: убрано отключение Стенки по милишникам и поднята ее приоритетность по мили/танкам, починена горизонтальная постановка Стенки после Tornado/Blast, в Динамике Хекс теперь открывает комбо и бьет связкой Shard EMP + СС/Метеор + Стенка + Cold Snap + Blast, а Метеор Хаммер больше не кастуется в один Cold Snap и не опаздывает на 1.25с
+- Быстрые бинды спеллов не тратят Invoke впустую, если спелл уже лежит в слоте F, а в Панелях добавлена настраиваемая визуальная панель биндов (Invoker Pro + Umbrella) с живой подсветкой активных нажатий
 
 ### English
-- Fixed EMP & Sun Strike flying off-target or onto Invoker/creeps: capped EMP lead offset (max 360u when running, 0u when standing/controlled instead of uncapped 2.95s / 1000u projection), added Phoenix Icarus Dive boomerang handling, and enforced steady-course + 520u cap on combo Sun Strike
-- Fixed Ice Wall being ignored or delayed in Dynamic Combo: raised non-Scepter wall reach (460-580u instead of 350-450u), prioritized Ice Wall before Deafening Blast under control, unblocked invoked Ice Wall, and sped up align_ice_wall turn acceptance
-- Removed huge delay when switching/transitioning into Dynamic Combo: slot2_swap no longer burns Invoke on an F->D swap when Invoke CD > 1.2s, Slot 1-12 hands off sooner during Invoke CD, and mid-combo slot switches keep active spell timers without blocking the frame on config save
-- Protected allied Ethereal Blade & Decrepify from Tornado: combo and auto-dispel Tornado no longer dispels your or an ally's Ethereal Blade / Decrepify off the target
+- Auto Sun Strike vs fast heroes & Eul/BKB owners: removed the 520u lead cap that caused misses at 380-550+ MS, fixed EMA velocity lag and expiring speed buffs (Phase Boots, Sprint, Haste), and stopped blocking Auto-SS on Eul's / Wind Waker / BKB owners (only instant blink-ability heroes are skipped while moving)
+- Eul's / Wind Waker & Tornado + SS / Meteor timing: added optimistic Eul flight tracking so follow-up SS / Meteor / Hammer never fire prematurely on frame 0 before cyclone applies, and blocked premature SS pre-fire after Tornado passes or whiffs
+- Dynamic Combo Ice Wall, Hex + Shard EMP & Meteor Hammer: removed melee self-block and raised Ice Wall priority vs melee/tanky targets, fixed horizontal wall orientation under Tornado/Blast, Dynamic Hex opens immediately into Shard EMP + burst instead of deferring to Tornado, and Meteor Hammer no longer channels on Cold Snap alone or lands 1.25s late
+- Quick-cast spell binds no longer waste Invoke CD when the spell is already in slot F, plus a new toggleable HUD Keybinds Panel (Panels tab) showing both Invoker Pro and Umbrella binds with live active highlights
