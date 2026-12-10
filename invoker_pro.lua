@@ -1820,22 +1820,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.13",
+	VERSION = "v3.2.14",
 	CHANGELOG = {
 		ru = {
-			"Точный Meteor и Deafening Blast после Tornado: уменьшен лишний отступ центра Метеора назад по целям в воздухе (55-85 вместо 195, чтобы враги падали в центр, а не на край радиуса), уточнено упреждение каста Метеора с учетом докатки и сокращена задержка Deafening Blast после приземления (до 0.14с вместо 0.70с), чтобы цели не успевали выбегать",
-			"Точность Sun Strike в комбо (Cold Snap, Ice Wall, Atos/Gleipnir, Слот 2 и 9): учтен полет снаряда Atos/Gleipnir (1500 ед/с) для SS и Метеора, исправлен пропуск ветки Ice Wall во время мини-стана Cold Snap и добавлена задержка на свежую Стенку, снижено избыточное упреждение под Cold Snap и по неровно бегущим целям в комбо",
-			"Тычки в комбо при кайтинге, удержание дистанции после Tornado и анти-оверкилл Auto-SS: Инвокер больше не пропускает готовые автоатаки ради отхода назад внутри радиуса атаки и начинает замах под свой attack point; исправлено прижатие точки подхода к врагу через препятствия; Auto-SS больше не бьет по критически лоу-ХП целям (на 1 тычку) рядом с союзником",
-			"Исправлены боковой кликабельный тост летала SS и стил Рошана: добавлена собственная кликабельная карточка уведомления справа (ЛКМ переводит камеру на цель, ПКМ скрывает), а стил Рошана/Торментора теперь делит урон СС на количество целей в пите, учитывает реген Рошана и использует устойчивое окно ДПС без ложных срабатываний от одного крита",
+			"Закрепление вкладки Invoker Pro сверху во вкладке Герои: добавлена привязка LinkHero к Инвокеру (интеллект), чтобы скрипт сразу появлялся наверху при пике Инвокера без сброса настроек и биндов",
+			"Точный Meteor Hammer и Starforge после Tornado: во время подброса в ветрах Инвокер подходит в радиус каста и кидает молоток ровно по центру цели, а при экстренном касте издалека убран перелет за край зоны (минимальный запас внутрь круга увеличен с 45 до 180, чтобы враг не мог выбежать)",
+			"Исправлены промахи Sun Strike по стоящим, замедленным и задетым Cold Snap / Ice Wall целям: добавлена жесткая проверка неподвижности перед упреждением, убрано ложное смещение от затухающей скорости и от сорванного Deafening Blast, а Auto-SS по стоящей цели теперь бьет ровно в центр и отменяется, если цель начала бежать до каста",
 		},
 		en = {
-			"Tighter Meteor & Deafening Blast after Tornado: reduced backward Meteor center pull on lifted targets (55-85u instead of 195u so enemies drop dead-center instead of on the outer edge), refined Meteor landing lead, and tightened post-Tornado Deafening Blast wait cap (0.14s instead of 0.70s) so enemies cannot walk out",
-			"Combo Sun Strike accuracy (Cold Snap, Ice Wall, Atos/Gleipnir, Slots 2 & 9): predicted Atos/Gleipnir projectile impact (1500 speed) for SS and Meteor, fixed Ice Wall aim being bypassed by Cold Snap mini-stuns plus fresh Ice Wall grace window, and reduced over-leading under Cold Snap and non-steady combat movement",
-			"Combo auto-attacks while kiting, post-Tornado Keep Distance, and Auto-SS anti-overkill: Invoker now weaves ready attacks before kiting inside attack range and starts attack windup on schedule; fixed ring-approach clamping onto enemy coordinates across terrain; Auto-SS holds fire when an adjacent ally can finish the target in 1 hit",
-			"Fixed clickable side lethal SS toast & Roshan steal timing: added native themed clickable side toast card (LMB snaps camera to target, RMB dismisses) and upgraded Roshan/Tormentor steal to divide SS damage by pit split count, subtract boss regen, and require a sustained 1s+ DPS window",
+			"Pinned Invoker Pro tab at the top of Heroes menu: added LinkHero binding for Invoker (Intellect) so the script surfaces at the top during Invoker matches without resetting configs or binds",
+			"Accurate Meteor Hammer & Starforge after Tornado: Invoker now walks into true cast range during Tornado lift to drop Meteor Hammer dead-center, and emergency edge-casts keep the target at least 180u inside the 400u impact zone instead of grazing the outer edge",
+			"Fixed Sun Strike misses on standing, slowed, Cold Snapped, and post-Blast enemies: enforced stationary check before leading, removed phantom drift from decaying velocity and aborted Deafening Blast, and made Auto-SS lock dead-center on idle targets and cancel if they start moving",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.14",
+			ru = {
+				"Закрепление вкладки Invoker Pro сверху во вкладке Герои: добавлена привязка LinkHero к Инвокеру (интеллект), чтобы скрипт сразу появлялся наверху при пике Инвокера без сброса настроек и биндов",
+				"Точный Meteor Hammer и Starforge после Tornado: во время подброса в ветрах Инвокер подходит в радиус каста и кидает молоток ровно по центру цели, а при экстренном касте издалека убран перелет за край зоны (минимальный запас внутрь круга увеличен с 45 до 180, чтобы враг не мог выбежать)",
+				"Исправлены промахи Sun Strike по стоящим, замедленным и задетым Cold Snap / Ice Wall целям: добавлена жесткая проверка неподвижности перед упреждением, убрано ложное смещение от затухающей скорости и от сорванного Deafening Blast, а Auto-SS по стоящей цели теперь бьет ровно в центр и отменяется, если цель начала бежать до каста",
+			},
+			en = {
+				"Pinned Invoker Pro tab at the top of Heroes menu: added LinkHero binding for Invoker (Intellect) so the script surfaces at the top during Invoker matches without resetting configs or binds",
+				"Accurate Meteor Hammer & Starforge after Tornado: Invoker now walks into true cast range during Tornado lift to drop Meteor Hammer dead-center, and emergency edge-casts keep the target at least 180u inside the 400u impact zone instead of grazing the outer edge",
+				"Fixed Sun Strike misses on standing, slowed, Cold Snapped, and post-Blast enemies: enforced stationary check before leading, removed phantom drift from decaying velocity and aborted Deafening Blast, and made Auto-SS lock dead-center on idle targets and cancel if they start moving",
+			},
+		},
 		{
 			ver = "v3.2.13",
 			ru = {
@@ -3825,6 +3836,10 @@ local ui = {}
 do
 	local tab = UI.Create("Heroes", "Hero List", "Invoker Pro")
 	tab:Image("panorama/images/heroes/icons/npc_dota_hero_invoker_png.vtex_c")
+	if tab.LinkHero then
+		local inv_hid = (Engine and type(Engine.GetHeroIDByName) == "function" and Engine.GetHeroIDByName("npc_dota_hero_invoker")) or 74
+		tab:LinkHero(inv_hid, Enum.Attributes.DOTA_ATTRIBUTE_INTELLECT)
+	end
 
 	local p_main = tab:Create("Main Settings")
 	local g_hero = p_main:Create("ivp_group_hero", Enum.GroupSide.Left)
@@ -8087,7 +8102,8 @@ function H.clamp_traversable(from_pos, to_pos, target_hero, allow_detour)
 end
 
 function H.emp_drag_speed(me)
-	local ab = me and NPC.GetAbility(me, "invoker_emp") or nil
+	if not me or not NPC.HasShard(me) then return 0 end
+	local ab = NPC.GetAbility(me, "invoker_emp")
 	if not ab then return 0 end
 	local spd = Ability.GetLevelSpecialValueFor(ab, "drag_speed") or 0
 	return spd > 0 and spd or 0
@@ -8646,7 +8662,7 @@ function H.cast_order(me, id, target, pos, aim_vec, allow_pair)
 			local max_cast_h = math.max(200, cr_h - 12)
 			if mp_h and max_cast_h > 0 then
 				local dx_h, dy_h, d_h = H.norm2d(pos.x - mp_h.x, pos.y - mp_h.y)
-				if d_h > max_cast_h and d_h <= edge_h + 95 then
+				if d_h > max_cast_h and d_h <= edge_h then
 					local cx_h = mp_h.x + dx_h * max_cast_h
 					local cy_h = mp_h.y + dy_h * max_cast_h
 					cast_pos = Vector(cx_h, cy_h, H.ground_z(cx_h, cy_h, pos.z))
@@ -10871,6 +10887,11 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 	local live_kb_rem = (tr ~= nil) and math.max(0, (tr.blast_kb_end or 0) - now) or 0
 	local ab_stale = ab ~= nil and tr ~= nil and (not tr.dormant) and (tr.cyclone_end or 0) <= now and now > (ab.hit_at or 0) + 0.35 and live_kb_rem <= 0.05
 	local has_ab = ab ~= nil and (not ab_stale) and ab.target == target and now < (ab.end_at or 0)
+	local no_kb_t = (tr ~= nil) and (tr.immune or tr.slow_immune or ((not tr.dormant) and Entity.IsNPC(target) and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_CANNOT_BE_MOTION_CONTROLLED) == true))
+	if no_kb_t then
+		has_ab = false
+		live_kb_rem = 0
+	end
 	if not tr or tr.cyclone_end > now or tr.invuln then
 		if tr and tr.cyclone_end > now and has_ab and (ab.hit_at or 0) + 0.35 >= tr.cyclone_end then
 			local sr_c = H.status_resist_factor(target)
@@ -10958,7 +10979,7 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 			end
 		end
 		local vx, vy, vlen = H.norm2d(rvx, rvy)
-		local iw_stopped = (not tr.dormant) and Entity.IsNPC(target) and (NPC.IsAttacking(target) or (vlen < 20 and not NPC.IsRunning(target)))
+		local iw_stopped = (not tr.dormant) and Entity.IsNPC(target) and ((not NPC.IsRunning(target)) or NPC.IsAttacking(target) or H.is_hero_channelling(target))
 		if not iw_stopped and vlen < 20 and not tr.dormant and NPC.IsRunning(target) then
 			local fx, fy = H.hero_forward_2d(target)
 			if fx then
@@ -10980,8 +11001,8 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 	local hard_rem = math.max(0, (tr.hard_lock_end or 0) - now)
 	local non_cs_rem = math.max(0, (tr.non_cs_cc_end or 0) - now)
 	if tr.cold_snapped and hard_rem <= 0 and non_cs_rem <= 0.05 and dis_rem <= 0.55 then
-		if (not tr.dormant) and Entity.IsNPC(target) and (NPC.IsAttacking(target) or (dis_rem <= 0.02 and not NPC.IsRunning(target))) then
-			return tp
+		if (not tr.dormant) and Entity.IsNPC(target) and (NPC.IsAttacking(target) or H.is_hero_channelling(target) or (dis_rem <= 0.05 and not NPC.IsRunning(target))) then
+			return H.clamp_traversable(tp, H.apply_emp_pull(tp, tr, now, now + ss_t), target, allow_detour)
 		end
 		local vx, vy, vlen = H.norm2d(tr.vx, tr.vy)
 		local tfx, tfy = nil, nil
@@ -10990,7 +11011,7 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 			tfx, tfy = H.hero_forward_2d(target)
 			cs_turning = NPC.IsTurning(target) == true
 		end
-		local recent_move = (tr.last_move_spd or 0) >= 45 and (now - (tr.last_move_at or 0)) <= 0.45
+		local recent_move = (not tr.idle_since) and (tr.last_move_spd or 0) >= 135 and (now - (tr.last_move_at or 0)) <= 0.28
 		local spd = vlen
 		if vlen < 25 or (dis_rem > 0.02 and recent_move and vlen < (tr.last_move_spd or 0) * 0.65) then
 			if recent_move then
@@ -11037,14 +11058,20 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 		elseif state.active_meteor and now < state.active_meteor.end_at and H.dist2d(tp, state.active_meteor.pos) <= 520 then
 			lead_dist = math.min(175, spd * math.max(0, ss_t - dis_rem) * 0.48)
 		elseif cs_press or d_me <= atk_r + 120 then
-			lead_dist = math.min(cs_turning and 135 or 205, spd * math.max(0, ss_t - dis_rem - 0.80) * (cs_turning and 0.55 or 0.72))
+			lead_dist = math.min(cs_turning and 115 or 165, spd * math.max(0, ss_t - dis_rem - 0.80) * (cs_turning and 0.55 or 0.72))
 		else
-			lead_dist = math.min(cs_turning and 180 or 310, spd * math.max(0, ss_t - dis_rem) * (cs_turning and 0.55 or 0.76))
+			lead_dist = math.min(cs_turning and 150 or 235, spd * math.max(0, ss_t - dis_rem) * (cs_turning and 0.55 or 0.76))
 		end
-		return H.clamp_traversable(tp, Vector(tp.x + vx * lead_dist, tp.y + vy * lead_dist, tp.z), target, allow_detour)
+		return H.clamp_traversable(tp, H.apply_emp_pull(Vector(tp.x + vx * lead_dist, tp.y + vy * lead_dist, tp.z), tr, now, now + ss_t), target, allow_detour)
 	end
 	if tr.is_hex or (tr.disable_end or 0) > now then
 		return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t, now, pred_opts) or tp, target, allow_detour)
+	end
+	local is_forced_ss = (tr.forced_move_end or 0) > now or (not tr.dormant and Entity.IsNPC(target) and NPC.HasModifier(target, "modifier_spirit_breaker_charge_of_darkness") == true)
+	if (not tr.dormant) and Entity.IsNPC(target) and (not is_forced_ss)
+		and ((not NPC.IsRunning(target)) or NPC.IsAttacking(target) or H.is_hero_channelling(target))
+	then
+		return H.clamp_traversable(tp, H.apply_emp_pull(tp, tr, now, now + ss_t), target, allow_detour)
 	end
 	local vx, vy, vlen = H.norm2d(tr.vx, tr.vy)
 	local tfx, tfy = nil, nil
@@ -11649,7 +11676,7 @@ function H.aim_for_action(me, id, target, locked_point, now)
 		if not (tr and ((tr.cyclone_end or 0) > now or (tr.hard_disable_end or 0) > now or (tr.cc_end or 0) > now)) then
 			base_mh = H.predict_enemy_pos(target, 0.45 + lat, now) or tp
 		end
-		return H.hammer_edge_aim(me, id, base_mh), nil
+		return H.hammer_edge_aim(me, id, base_mh, target, tr, now), nil
 	elseif id == "bloodslinger" then
 		local bs_p = H.predict_intercept(me, target, 1400, 0.20 + lat, now)
 		return bs_p or tp, nil
@@ -13020,11 +13047,11 @@ function H.hammer_edge_reach(me, ent, def, id)
 		aoe_b = math.max(0, NPC.GetModifierProperty(me, Enum.ModifierFunction.MODIFIER_PROPERTY_AOE_BONUS_CONSTANT) or 0)
 	end
 	rad = rad + aoe_b
-	local safe_rad = math.max(0, rad - 45)
+	local safe_rad = math.max(0, rad - 180)
 	return r, math.max(r, r - 12 + safe_rad), rad
 end
 
-function H.hammer_edge_aim(me, id, target_pos)
+function H.hammer_edge_aim(me, id, target_pos, target, tr, now)
 	if not me or not target_pos then return target_pos end
 	local mp = Entity.GetAbsOrigin(me)
 	if not mp then return target_pos end
@@ -13032,8 +13059,37 @@ function H.hammer_edge_aim(me, id, target_pos)
 	local r, edge_r = H.hammer_edge_reach(me, ent, def, id)
 	local max_cast = math.max(200, r - 12)
 	local dx, dy, dist = H.norm2d(target_pos.x - mp.x, target_pos.y - mp.y)
-	if dist <= max_cast or dist > edge_r + 85 then
+	if dist <= max_cast or dist > edge_r then
 		return target_pos
+	end
+	if ui.move_style:Get() ~= 2 and tr and now then
+		local walk_center = (dist - max_cast) / math.max(200, NPC.GetMoveSpeed(me) or 300)
+		local mh_d = H.hammer_total_delay(me, id)
+		local air_rem = math.max(
+			math.max(0, (tr.cyclone_end or 0) - now),
+			(tr.invuln or tr.out_of_game) and math.max(0, (tr.landing_end or 0) - now) or 0
+		)
+		if target then
+			local tf_hit_h, tf_lift_h = H.tornado_flight_eta(me, target, tr, now)
+			if tf_hit_h then
+				air_rem = math.max(air_rem, math.max(0, tf_hit_h - now) + tf_lift_h)
+			end
+		end
+		if air_rem > 0 then
+			if (air_rem - walk_center) >= (mh_d + 0.08) then
+				return target_pos
+			end
+		else
+			local hard_rem = math.max(0, (tr.hard_disable_end or 0) - now)
+			local cc_rem = math.max(0, (tr.cc_end or 0) - now)
+			if hard_rem > 0 then
+				if (hard_rem - walk_center) >= (mh_d + 0.08) then
+					return target_pos
+				end
+			elseif cc_rem <= 0 then
+				return target_pos
+			end
+		end
 	end
 	local cx = mp.x + dx * max_cast
 	local cy = mp.y + dy * max_cast
@@ -13106,7 +13162,7 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 						local eff_reach = r + 40
 						if is_ch_hammer then
 							local _, edge_r = H.hammer_edge_reach(me, ent, def, id)
-							eff_reach = edge_r + 80
+							eff_reach = edge_r + 40
 						end
 						if dist <= eff_reach then
 							local item_ok = true
@@ -15928,6 +15984,10 @@ function H.tick_combo(me, target, is_cursor, now)
 				state.tornado_flight = nil
 			end
 			state.auto_tornado_corridor = nil
+		elseif not fired and finished_id == "deafening_blast" then
+			if state.active_blast and (not state.active_blast.target or state.active_blast.target == pc.target) then
+				state.active_blast = nil
+			end
 		end
 		if fired then
 			state.last_cast_at = now
@@ -16312,6 +16372,12 @@ function H.tick_combo(me, target, is_cursor, now)
 						end
 						local n_ent, n_def = H.get_action_entity(me, action_id, (not state.wave.dynamic) and (not smart_injected))
 						local n_r = H.action_effective_reach(me, action_id, n_ent, n_def)
+						if (action_id == "meteor_hammer" or action_id == "starforge") and n_ent then
+							local mh_cr = H.spell_cast_range(me, n_ent, n_def, action_id)
+							if mh_cr > 200 then
+								n_r = math.min(n_r, mh_cr)
+							end
+						end
 						local close_r
 						if (not ui.hitrun:Get() and not keep_on) or (d_tp > atk_r + 25 and not want_wall_close) then
 							close_r = math.huge
@@ -22958,6 +23024,9 @@ function H.ss_target_still_valid(target, kind)
 	if tr and (tr.dormant or tr.invuln or tr.out_of_game) then
 		return false
 	end
+	if kind == "idle" and NPC.IsRunning(target) then
+		return false
+	end
 	if not tr and Entity.IsDormant(target) then
 		return false
 	end
@@ -23003,6 +23072,11 @@ function H.tick_ss_camera(me, now)
 						end
 					end
 				end
+			end
+		elseif pend.target and state.enemies[pend.target] and pend.kind == "idle" then
+			local tr_p = state.enemies[pend.target]
+			if not tr_p.dormant then
+				fire_pos = H.target_pos(pend.target, tr_p) or fire_pos
 			end
 		end
 		local cam_ok = H.ss_in_camera(fire_pos)
@@ -23140,6 +23214,11 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 				if not tr_f.dormant then
 					fresh_pos = H.sun_strike_aim(me, target, tr_f, t_now) or pos
 				end
+			elseif target and state.enemies[target] and kind == "idle" then
+				local tr_f = state.enemies[target]
+				if not tr_f.dormant then
+					fresh_pos = H.target_pos(target, tr_f) or pos
+				end
 			end
 			return H.cast_ss_or_cata(me, is_cata, fresh_pos, target, kind, t_now, false, bypass_cam)
 		end, true)
@@ -23217,6 +23296,11 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			if not tr.dormant then
 				aim = H.sun_strike_aim(me, target, tr, t_now) or aim
 			end
+		elseif target and state.enemies[target] and kind == "idle" then
+			local tr = state.enemies[target]
+			if not tr.dormant then
+				aim = H.target_pos(target, tr) or aim
+			end
 		end
 		if not aim then return false end
 		local in_cam_now = H.ss_in_camera(aim)
@@ -23246,7 +23330,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			confirmed = false,
 			confirm_by = t_now + 0.30,
 		}
-		if target and kind == "moving" then
+		if target and (kind == "moving" or kind == "idle") then
 			state.ss_shots[#state.ss_shots + 1] = { target = target, fire_at = t_now, check_at = t_now + 2.25, hit = false }
 		end
 		return true
@@ -23602,7 +23686,7 @@ function H.tick_auto_ss(me, in_combo, now)
 								local split = H.ss_split_count(me, pos, h)
 								local dmg = raw_dmg / split
 								if dmg >= eff and not H.ss_allies_overkilling(me, h, dmg) then
-									if H.cast_ss_or_cata(me, false, pos, h, "moving", now, allow_inv) then
+									if H.cast_ss_or_cata(me, false, pos, h, "idle", now, allow_inv) then
 										return
 									end
 								end

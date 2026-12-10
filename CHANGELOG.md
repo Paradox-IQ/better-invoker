@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.14
+
+### Русский
+- Закрепление вкладки Invoker Pro сверху во вкладке Герои: добавлена привязка LinkHero к Инвокеру (интеллект), чтобы скрипт сразу появлялся наверху при пике Инвокера без сброса настроек и биндов
+- Точный Meteor Hammer и Starforge после Tornado: во время подброса в ветрах Инвокер подходит в радиус каста и кидает молоток ровно по центру цели, а при экстренном касте издалека убран перелет за край зоны (минимальный запас внутрь круга увеличен с 45 до 180, чтобы враг не мог выбежать)
+- Исправлены промахи Sun Strike по стоящим, замедленным и задетым Cold Snap / Ice Wall целям: добавлена жесткая проверка неподвижности перед упреждением, убрано ложное смещение от затухающей скорости и от сорванного Deafening Blast, а Auto-SS по стоящей цели теперь бьет ровно в центр и отменяется, если цель начала бежать до каста
+
+### English
+- Pinned Invoker Pro tab at the top of Heroes menu: added LinkHero binding for Invoker (Intellect) so the script surfaces at the top during Invoker matches without resetting configs or binds
+- Accurate Meteor Hammer & Starforge after Tornado: Invoker now walks into true cast range during Tornado lift to drop Meteor Hammer dead-center, and emergency edge-casts keep the target at least 180u inside the 400u impact zone instead of grazing the outer edge
+- Fixed Sun Strike misses on standing, slowed, Cold Snapped, and post-Blast enemies: enforced stationary check before leading, removed phantom drift from decaying velocity and aborted Deafening Blast, and made Auto-SS lock dead-center on idle targets and cancel if they start moving
+
 ## v3.2.13
 
 ### Русский
