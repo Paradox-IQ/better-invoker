@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.18
+
+### Русский
+- Срочный хотфикс v3.2.17: исправлен критический Lua-краш в update_enemies (tr.ms_boost_end при первом тике врага), из-за которого останавливался OnUpdate и не работали комбо, выбор цели, прекаст и бинды
+- Убрана потенциальная ошибка Enum.ButtonCode при включении новой панели биндов (безопасное чтение имен клавиш без pairs по userdata) и уточнен замер базовой скорости цели после сканирования баффов
+
+### English
+- Urgent v3.2.17 hotfix: fixed critical Lua error in update_enemies (nil tr.ms_boost_end on an enemy's first tick) that halted OnUpdate and broke combos, target lock, precast, and binds
+- Hardened Keybinds HUD key-name lookup against non-table Enum.ButtonCode userdata and moved base move-speed estimation after modifier scanning
+
 ## v3.2.17
 
 ### Русский

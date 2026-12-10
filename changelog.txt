@@ -1,11 +1,7 @@
-[v3.2.17]
+[v3.2.18]
 ru:
-- Авто Sun Strike по быстрым героям и владельцам Eul / BKB: снят жесткий потолок упреждения 520, который ломал выстрелы в героев со скоростью 380-550+, исправлено запаздывание скорости и догорающие баффы вроде Phase Boots / Sprint / Haste, а владельцы Eul's / Wind Waker / BKB больше не блокируются от Авто SS (не стреляет на бегу только по героям с готовым блинком)
-- Тайминг Eul's / Wind Waker и Tornado + Sun Strike / Meteor: при касте Eul's сразу фиксируется окно подброса (комбо больше не сбрасывает СС и Метеор на 0-й секунде до появления баффа циклона), а под летящее Tornado убран преждевременный выстрел СС перед промахом
-- Ice Wall, Хекс + Шардовый EMP и Метеор Хаммер в Динамике: убрано отключение Стенки по милишникам и поднята ее приоритетность по мили/танкам, починена горизонтальная постановка Стенки после Tornado/Blast, в Динамике Хекс теперь открывает комбо и бьет связкой Shard EMP + СС/Метеор + Стенка + Cold Snap + Blast, а Метеор Хаммер больше не кастуется в один Cold Snap и не опаздывает на 1.25с
-- Быстрые бинды спеллов не тратят Invoke впустую, если спелл уже лежит в слоте F, а в Панелях добавлена настраиваемая визуальная панель биндов (Invoker Pro + Umbrella) с живой подсветкой активных нажатий
+- Срочный хотфикс v3.2.17: исправлен критический Lua-краш в update_enemies (tr.ms_boost_end при первом тике врага), из-за которого останавливался OnUpdate и не работали комбо, выбор цели, прекаст и бинды
+- Убрана потенциальная ошибка Enum.ButtonCode при включении новой панели биндов (безопасное чтение имен клавиш без pairs по userdata) и уточнен замер базовой скорости цели после сканирования баффов
 en:
-- Auto Sun Strike vs fast heroes & Eul/BKB owners: removed the 520u lead cap that caused misses at 380-550+ MS, fixed EMA velocity lag and expiring speed buffs (Phase Boots, Sprint, Haste), and stopped blocking Auto-SS on Eul's / Wind Waker / BKB owners (only instant blink-ability heroes are skipped while moving)
-- Eul's / Wind Waker & Tornado + SS / Meteor timing: added optimistic Eul flight tracking so follow-up SS / Meteor / Hammer never fire prematurely on frame 0 before cyclone applies, and blocked premature SS pre-fire after Tornado passes or whiffs
-- Dynamic Combo Ice Wall, Hex + Shard EMP & Meteor Hammer: removed melee self-block and raised Ice Wall priority vs melee/tanky targets, fixed horizontal wall orientation under Tornado/Blast, Dynamic Hex opens immediately into Shard EMP + burst instead of deferring to Tornado, and Meteor Hammer no longer channels on Cold Snap alone or lands 1.25s late
-- Quick-cast spell binds no longer waste Invoke CD when the spell is already in slot F, plus a new toggleable HUD Keybinds Panel (Panels tab) showing both Invoker Pro and Umbrella binds with live active highlights
+- Urgent v3.2.17 hotfix: fixed critical Lua error in update_enemies (nil tr.ms_boost_end on an enemy's first tick) that halted OnUpdate and broke combos, target lock, precast, and binds
+- Hardened Keybinds HUD key-name lookup against non-table Enum.ButtonCode userdata and moved base move-speed estimation after modifier scanning

@@ -1878,22 +1878,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.17",
+	VERSION = "v3.2.18",
 	CHANGELOG = {
 		ru = {
-			"Авто Sun Strike по быстрым героям и владельцам Eul / BKB: снят жесткий потолок упреждения 520, который ломал выстрелы в героев со скоростью 380-550+, исправлено запаздывание скорости и догорающие баффы вроде Phase Boots / Sprint / Haste, а владельцы Eul's / Wind Waker / BKB больше не блокируются от Авто SS (не стреляет на бегу только по героям с готовым блинком)",
-			"Тайминг Eul's / Wind Waker и Tornado + Sun Strike / Meteor: при касте Eul's сразу фиксируется окно подброса (комбо больше не сбрасывает СС и Метеор на 0-й секунде до появления баффа циклона), а под летящее Tornado убран преждевременный выстрел СС перед промахом",
-			"Ice Wall, Хекс + Шардовый EMP и Метеор Хаммер в Динамике: убрано отключение Стенки по милишникам и поднята ее приоритетность по мили/танкам, починена горизонтальная постановка Стенки после Tornado/Blast, в Динамике Хекс теперь открывает комбо и бьет связкой Shard EMP + СС/Метеор + Стенка + Cold Snap + Blast, а Метеор Хаммер больше не кастуется в один Cold Snap и не опаздывает на 1.25с",
-			"Быстрые бинды спеллов не тратят Invoke впустую, если спелл уже лежит в слоте F, а в Панелях добавлена настраиваемая визуальная панель биндов (Invoker Pro + Umbrella) с живой подсветкой активных нажатий",
+			"Срочный хотфикс v3.2.17: исправлен критический Lua-краш в update_enemies (tr.ms_boost_end при первом тике врага), из-за которого останавливался OnUpdate и не работали комбо, выбор цели, прекаст и бинды",
+			"Убрана потенциальная ошибка Enum.ButtonCode при включении новой панели биндов (безопасное чтение имен клавиш без pairs по userdata) и уточнен замер базовой скорости цели после сканирования баффов",
 		},
 		en = {
-			"Auto Sun Strike vs fast heroes & Eul/BKB owners: removed the 520u lead cap that caused misses at 380-550+ MS, fixed EMA velocity lag and expiring speed buffs (Phase Boots, Sprint, Haste), and stopped blocking Auto-SS on Eul's / Wind Waker / BKB owners (only instant blink-ability heroes are skipped while moving)",
-			"Eul's / Wind Waker & Tornado + SS / Meteor timing: added optimistic Eul flight tracking so follow-up SS / Meteor / Hammer never fire prematurely on frame 0 before cyclone applies, and blocked premature SS pre-fire after Tornado passes or whiffs",
-			"Dynamic Combo Ice Wall, Hex + Shard EMP & Meteor Hammer: removed melee self-block and raised Ice Wall priority vs melee/tanky targets, fixed horizontal wall orientation under Tornado/Blast, Dynamic Hex opens immediately into Shard EMP + burst instead of deferring to Tornado, and Meteor Hammer no longer channels on Cold Snap alone or lands 1.25s late",
-			"Quick-cast spell binds no longer waste Invoke CD when the spell is already in slot F, plus a new toggleable HUD Keybinds Panel (Panels tab) showing both Invoker Pro and Umbrella binds with live active highlights",
+			"Urgent v3.2.17 hotfix: fixed critical Lua error in update_enemies (nil tr.ms_boost_end on an enemy's first tick) that halted OnUpdate and broke combos, target lock, precast, and binds",
+			"Hardened Keybinds HUD key-name lookup against non-table Enum.ButtonCode userdata and moved base move-speed estimation after modifier scanning",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.18",
+			ru = {
+				"Срочный хотфикс v3.2.17: исправлен критический Lua-краш в update_enemies (tr.ms_boost_end при первом тике врага), из-за которого останавливался OnUpdate и не работали комбо, выбор цели, прекаст и бинды",
+				"Убрана потенциальная ошибка Enum.ButtonCode при включении новой панели биндов (безопасное чтение имен клавиш без pairs по userdata) и уточнен замер базовой скорости цели после сканирования баффов",
+			},
+			en = {
+				"Urgent v3.2.17 hotfix: fixed critical Lua error in update_enemies (nil tr.ms_boost_end on an enemy's first tick) that halted OnUpdate and broke combos, target lock, precast, and binds",
+				"Hardened Keybinds HUD key-name lookup against non-table Enum.ButtonCode userdata and moved base move-speed estimation after modifier scanning",
+			},
+		},
 		{
 			ver = "v3.2.17",
 			ru = {
@@ -9447,6 +9454,7 @@ function H.update_enemies(me, now)
 					samples = { { t = now, x = pos.x, y = pos.y } },
 					hp_hist = { { t = now, hp = Entity.GetHealth(h) } },
 					reflect_end = 0,
+					ms_boost_end = 0,
 					jump_event_at = init_jump and now or nil,
 					jump_pos = init_jump and H.copy_vec(pos) or nil,
 				}
@@ -9561,15 +9569,12 @@ function H.update_enemies(me, now)
 				end
 			end
 			local is_hex = NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_HEXED)
-			local cur_ms = NPC.GetMoveSpeed(h)
+			local cur_ms = NPC.GetMoveSpeed(h) or 300
 			if not is_hex and cur_ms > 150 then
 				tr.normal_speed = cur_ms
 			end
 			tr.is_hex = is_hex
 			tr.ms = cur_ms
-			if not is_hex and tr.ms_boost_end <= now and cur_ms >= 220 and cur_ms <= 460 then
-				tr.base_ms_est = cur_ms
-			end
 			tr.invuln = NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
 			tr.stunned = NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_STUNNED)
 			tr.rooted = NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_ROOTED)
@@ -9963,6 +9968,9 @@ function H.update_enemies(me, now)
 						end
 					end
 				end
+			end
+			if not is_hex and (tr.ms_boost_end or 0) <= now and cur_ms >= 220 and cur_ms <= 460 then
+				tr.base_ms_est = cur_ms
 			end
 			tr.nyx_stun_end = (nyx_exact_end > now) and nyx_exact_end or nyx_air_est
 			tr.ss_nyx_stun_end = (ss_nyx_exact_end > now) and ss_nyx_exact_end or ss_nyx_air_est
@@ -10610,7 +10618,7 @@ function H.preferred_wall_axis(target, tr, now)
 			return vx, vy, 3.5
 		end
 	elseif tr and not tr.dormant and ((tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now) then
-		if (tr.last_move_spd or 0) >= 45 then
+		if (tr.last_move_spd or 0) >= 45 and tr.last_move_vx and tr.last_move_vy then
 			local lvx, lvy, lvd = H.norm2d(tr.last_move_vx, tr.last_move_vy)
 			if lvd >= 0.01 then
 				return lvx, lvy, 2.2
@@ -24823,9 +24831,26 @@ function H.key_code_name(code)
 		local map = {}
 		local bc = Enum and Enum.ButtonCode or nil
 		if bc then
-			for k, v in pairs(bc) do
-				if type(k) == "string" and type(v) == "number" and v > 0 and k:sub(1, 4) == "KEY_" then
-					map[v] = k:sub(5)
+			if type(bc) == "table" then
+				for k, v in pairs(bc) do
+					if type(k) == "string" and type(v) == "number" and v > 0 and k:sub(1, 4) == "KEY_" then
+						map[v] = k:sub(5)
+					end
+				end
+			end
+			local chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+			for ci = 1, #chars do
+				local ch = chars:sub(ci, ci)
+				local kv = bc["KEY_" .. ch]
+				if type(kv) == "number" and kv > 0 then
+					map[kv] = ch
+				end
+			end
+			for fi = 1, 24 do
+				local fn = "F" .. tostring(fi)
+				local kv = bc["KEY_" .. fn]
+				if type(kv) == "number" and kv > 0 then
+					map[kv] = fn
 				end
 			end
 			local custom = {
@@ -24835,6 +24860,7 @@ function H.key_code_name(code)
 				{ bc.KEY_LCONTROL, "LCTRL" }, { bc.KEY_RCONTROL, "RCTRL" },
 				{ bc.KEY_LSHIFT, "LSHFT" }, { bc.KEY_RSHIFT, "RSHFT" },
 				{ bc.KEY_LALT, "LALT" }, { bc.KEY_RALT, "RALT" },
+				{ bc.KEY_LWIN, "LWIN" }, { bc.KEY_RWIN, "RWIN" }, { bc.KEY_APP, "APP" },
 				{ bc.KEY_SPACE, "SPACE" }, { bc.KEY_ESCAPE, "ESC" }, { bc.KEY_TAB, "TAB" },
 				{ bc.KEY_ENTER, "ENTER" }, { bc.KEY_BACKSPACE, "BKSP" }, { bc.KEY_CAPSLOCK, "CAPS" },
 				{ bc.KEY_INSERT, "INS" }, { bc.KEY_DELETE, "DEL" }, { bc.KEY_HOME, "HOME" },
