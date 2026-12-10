@@ -1878,22 +1878,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.21",
+	VERSION = "v3.2.22",
 	CHANGELOG = {
 		ru = {
-			"Убрано вклинивание EMP между Tornado и Meteor Hammer на ближней и средней дистанции: Хаммер теперь резервируется еще во время полета Ветров, EMP не съедает 0.25-0.35с перед началом каста, а в Динамике Хаммер идет через единую логику приоритетов без обхода буферов",
-			"Умные связки Meteor Hammer без срабатывания на голый Cold Snap: Хаммер больше не ченнелится только под Cold Snap при наличии нормального сетапа, зато уверенно кидается в Cold Snap + Ice Wall (с упреждением ползущей цели) и под отталкивание Deafening Blast (с точным предсказанием точки остановки и мгновенным кастом краем)",
-			"Исправлена нулевая секунда после Hex (hex_flight): на самом первом тике сразу после Хекса больше не проскакивают Cold Snap или Forge Spirit перед связкой Shard EMP -> Ice Wall",
-			"Dynamic Sun Strike больше не отменяется после Chaos Meteor + Deafening Blast или в Ice Wall только из-за наличия Eul / Force Staff / BKB у врага: СС стабильно дожимает урон в отбрасывании Бластом, под Стенкой с Метеором и в ближней драке (пропуск остается только для немолчащих и незарученных блинков)",
+			"Усилена анти-руин защита Ветрами (Tornado / Eul / Wind Waker) и Бластом под союзных инициаторов и ульты: теперь учитываются не только уже висящие ульты вроде Black Hole, Хроносферы и РП, но и сам момент влета, блинка, прыжка и кастпоинта (Шейкер с Аганимом в полете или с готовым Echo Slam у пачки, SF Requiem, Sand King Epicenter / Burrowstrike, Марс с Ареной, Тайд Ravage, Магнус, Акс, Дарк Сир, МК, Дисраптор, Elder Titan и др.)",
+			"Ветра больше не перебивают 2+ уже застаненных врагов по траектории (не сбивают командный чейн-стан), а проверка союзных инициаторов теперь работает также для авто-Еула, Анти-инициации, Авто-диспела, Авто-прерывания и Авто-комбо слотов даже при выключенном тумблере Умное Tornado",
+			"Deafening Blast в Динамике не отталкивает врагов (кроме добивания и сбития опасного каста), пока союзный Энигма, Войд, Магнус, Акс, SF, Шейкер или Дарк Сир замахивается в них ультой или контролем, а сон Elder Titan больше не сбивается впустую",
+			"Добавлено распознавание опасных зон вражеских Mars Arena of Blood и Disruptor Static Storm (Инвокер больше не блинкается и не заходит туда сам во время кайта/погони)",
 		},
 		en = {
-			"Fixed EMP squeezing between Tornado and Meteor Hammer at close/mid range: Dynamic now detects ready Hammer during Tornado flight so EMP respects the 0.65-0.90s time buffer instead of stealing 0.25-0.35s before Hammer, and routes Dynamic Hammer through one unified path",
-			"Smarter Meteor Hammer combos without bare Cold Snap triggers: stopped channeling Hammer on Cold Snap alone when better setup is available, while enabling Hammer under Cold Snap + Ice Wall (with movement lead) and Deafening Blast knockback (predicting exact knockback landing spot with immediate edge-cast)",
-			"Added frame-0 Hex tracking (hex_flight): prevents Cold Snap or Forge Spirit from leaking on the single tick between Hex cast and modifier sync before Shard EMP -> Ice Wall",
-			"Dynamic Sun Strike after Chaos Meteor + Deafening Blast + Ice Wall is no longer blocked just because the enemy owns Eul's / Force Staff / BKB: follows through during Blast knockback, Ice Wall + Meteor, and melee engagement (skipping only unsilenced, unrooted mobility abilities)",
+			"Upgraded Tornado / Eul's / Wind Waker and Deafening Blast ally-initiation anti-ruin protection: blocks lifting enemies not only during active Black Hole / Chrono / RP / Duel, but also when allied Earthshaker jumps with Aghs or blinks into a pack with Echo Slam ready, SF winds up Requiem, Sand King channels/leaps with Epicenter, Mars casts Arena, Tidehunter casts Ravage, plus Magnus, Axe, Dark Seer, MK, Disruptor, Elder Titan and others",
+			"Tornado corridor check now also aborts if the line would lift 2+ already-stunned enemies, and ally lock protection is enforced across Tornado, Eul's/Wind Waker, Slot Builder, Auto-Dispel, Auto-Interrupt, Defensive Tornado, Anti-Init, and Cast Guard even if Smart Tornado is toggled off",
+			"Dynamic Deafening Blast now holds knockback (except lethal KS or channel interrupt) while nearby allies are winding up tight AoE disables/ults (Requiem, RP, Berserker's Call, Black Hole, Chrono, Enchant Totem, Vacuum, Echo Stomp) or sleeping targets under Elder Titan Stomp",
+			"Added enemy Mars Arena of Blood and Disruptor Static Storm thinkers to danger-zone avoidance so Invoker will not walk or Blink into them",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.22",
+			ru = {
+				"Усилена анти-руин защита Ветрами (Tornado / Eul / Wind Waker) и Бластом под союзных инициаторов и ульты: теперь учитываются не только уже висящие ульты вроде Black Hole, Хроносферы и РП, но и сам момент влета, блинка, прыжка и кастпоинта (Шейкер с Аганимом в полете или с готовым Echo Slam у пачки, SF Requiem, Sand King Epicenter / Burrowstrike, Марс с Ареной, Тайд Ravage, Магнус, Акс, Дарк Сир, МК, Дисраптор, Elder Titan и др.)",
+				"Ветра больше не перебивают 2+ уже застаненных врагов по траектории (не сбивают командный чейн-стан), а проверка союзных инициаторов теперь работает также для авто-Еула, Анти-инициации, Авто-диспела, Авто-прерывания и Авто-комбо слотов даже при выключенном тумблере Умное Tornado",
+				"Deafening Blast в Динамике не отталкивает врагов (кроме добивания и сбития опасного каста), пока союзный Энигма, Войд, Магнус, Акс, SF, Шейкер или Дарк Сир замахивается в них ультой или контролем, а сон Elder Titan больше не сбивается впустую",
+				"Добавлено распознавание опасных зон вражеских Mars Arena of Blood и Disruptor Static Storm (Инвокер больше не блинкается и не заходит туда сам во время кайта/погони)",
+			},
+			en = {
+				"Upgraded Tornado / Eul's / Wind Waker and Deafening Blast ally-initiation anti-ruin protection: blocks lifting enemies not only during active Black Hole / Chrono / RP / Duel, but also when allied Earthshaker jumps with Aghs or blinks into a pack with Echo Slam ready, SF winds up Requiem, Sand King channels/leaps with Epicenter, Mars casts Arena, Tidehunter casts Ravage, plus Magnus, Axe, Dark Seer, MK, Disruptor, Elder Titan and others",
+				"Tornado corridor check now also aborts if the line would lift 2+ already-stunned enemies, and ally lock protection is enforced across Tornado, Eul's/Wind Waker, Slot Builder, Auto-Dispel, Auto-Interrupt, Defensive Tornado, Anti-Init, and Cast Guard even if Smart Tornado is toggled off",
+				"Dynamic Deafening Blast now holds knockback (except lethal KS or channel interrupt) while nearby allies are winding up tight AoE disables/ults (Requiem, RP, Berserker's Call, Black Hole, Chrono, Enchant Totem, Vacuum, Echo Stomp) or sleeping targets under Elder Titan Stomp",
+				"Added enemy Mars Arena of Blood and Disruptor Static Storm thinkers to danger-zone avoidance so Invoker will not walk or Blink into them",
+			},
+		},
 		{
 			ver = "v3.2.21",
 			ru = {
@@ -3123,6 +3138,246 @@ local K = {
 		modifier_primal_beast_pulverize = true,
 		modifier_primal_beast_pulverize_self = true,
 		modifier_void_spirit_aether_remnant_pull = true,
+	},
+	NO_TORNADO_ZONE_MODS = {
+		modifier_mars_arena_of_blood_leash = true,
+		modifier_disruptor_static_storm = true,
+		modifier_disruptor_kinetic_field = true,
+		modifier_elder_titan_echo_stomp = true,
+		modifier_dark_seer_vacuum = true,
+		modifier_kunkka_torrent = true,
+		modifier_tidehunter_ravage = true,
+	},
+	ALLY_JUMP_ABILITIES = {
+		earthshaker_enchant_totem = true,
+		faceless_void_time_walk = true,
+		sandking_burrowstrike = true,
+		magnataur_skewer = true,
+		puck_ethereal_jaunt = true,
+		primal_beast_onslaught = true,
+		rattletrap_hookshot = true,
+		phoenix_icarus_dive = true,
+		centaur_stampede = true,
+		earth_spirit_rolling_boulder = true,
+		spirit_breaker_charge_of_darkness = true,
+	},
+	ALLY_TORNADO_GUARDS = {
+		npc_dota_hero_earthshaker = {
+			br = 680, rr = 360, pack_r = 520,
+			phase_abs = { "earthshaker_echo_slam", "earthshaker_enchant_totem", "earthshaker_fissure" },
+			active_mods = { "modifier_earthshaker_enchant_totem_leap" },
+			recent_abs = {
+				{ ab = "earthshaker_enchant_totem", dur = 1.20, need_scep = true },
+				{ ab = "earthshaker_echo_slam", dur = 0.65 },
+				{ ab = "earthshaker_fissure", dur = 0.45 },
+			},
+			ready_ults = { "earthshaker_echo_slam", "earthshaker_enchant_totem", "earthshaker_fissure" },
+			pack_ults = { "earthshaker_echo_slam" },
+			blast_phase = { "earthshaker_enchant_totem" },
+		},
+		npc_dota_hero_nevermore = {
+			br = 720, rr = 380, pack_r = 520,
+			phase_abs = { "nevermore_requiem" },
+			ready_ults = { "nevermore_requiem" },
+			pack_ults = { "nevermore_requiem" },
+			blast_phase = { "nevermore_requiem" },
+		},
+		npc_dota_hero_sand_king = {
+			br = 680, rr = 360, pack_r = 500,
+			phase_abs = { "sandking_epicenter", "sandking_burrowstrike" },
+			active_mods = { "modifier_sandking_epicenter", "modifier_sandking_burrowstrike" },
+			recent_abs = { { ab = "sandking_epicenter", dur = 2.20 } },
+			ready_ults = { "sandking_epicenter", "sandking_burrowstrike" },
+			pack_ults = { "sandking_epicenter" },
+		},
+		npc_dota_hero_mars = {
+			br = 680, rr = 360, pack_r = 520,
+			phase_abs = { "mars_arena_of_blood", "mars_spear" },
+			recent_abs = { { ab = "mars_arena_of_blood", dur = 0.75 } },
+			ready_ults = { "mars_arena_of_blood" },
+			pack_ults = { "mars_arena_of_blood" },
+		},
+		npc_dota_hero_tidehunter = {
+			br = 760, rr = 380, pack_r = 520,
+			phase_abs = { "tidehunter_ravage" },
+			recent_abs = { { ab = "tidehunter_ravage", dur = 1.30 } },
+			ready_ults = { "tidehunter_ravage" },
+			pack_ults = { "tidehunter_ravage" },
+		},
+		npc_dota_hero_enigma = {
+			br = 680, rr = 360, pack_r = 500,
+			phase_abs = { "enigma_black_hole" },
+			ready_ults = { "enigma_black_hole" },
+			pack_ults = { "enigma_black_hole" },
+			blast_phase = { "enigma_black_hole" },
+		},
+		npc_dota_hero_faceless_void = {
+			br = 700, rr = 380, pack_r = 520,
+			phase_abs = { "faceless_void_chronosphere", "faceless_void_time_zone" },
+			active_mods = { "modifier_faceless_void_chronosphere_speed", "modifier_faceless_void_time_zone_effect" },
+			ready_ults = { "faceless_void_chronosphere", "faceless_void_time_zone" },
+			pack_ults = { "faceless_void_chronosphere", "faceless_void_time_zone" },
+			blast_phase = { "faceless_void_chronosphere" },
+		},
+		npc_dota_hero_magnataur = {
+			br = 580, rr = 340, pack_r = 480,
+			phase_abs = { "magnataur_reverse_polarity", "magnataur_skewer" },
+			recent_abs = { { ab = "magnataur_reverse_polarity", dur = 0.45 } },
+			ready_ults = { "magnataur_reverse_polarity" },
+			pack_ults = { "magnataur_reverse_polarity" },
+			blast_phase = { "magnataur_reverse_polarity" },
+		},
+		npc_dota_hero_axe = {
+			br = 480, rr = 320, pack_r = 480,
+			phase_abs = { "axe_berserkers_call" },
+			ready_ults = { "axe_berserkers_call" },
+			pack_ults = { "axe_berserkers_call" },
+			blast_phase = { "axe_berserkers_call" },
+		},
+		npc_dota_hero_legion_commander = {
+			br = 460, rr = 310,
+			phase_abs = { "legion_commander_duel" },
+			active_mods = { "modifier_legion_commander_duel" },
+			ready_ults = { "legion_commander_duel" },
+		},
+		npc_dota_hero_bane = {
+			br = 650, rr = 320,
+			phase_abs = { "bane_fiends_grip" },
+		},
+		npc_dota_hero_pudge = {
+			br = 420, rr = 300,
+			phase_abs = { "pudge_dismember" },
+		},
+		npc_dota_hero_shadow_shaman = {
+			br = 520, rr = 300,
+			phase_abs = { "shadow_shaman_shackles" },
+		},
+		npc_dota_hero_batrider = {
+			br = 450, rr = 300,
+			phase_abs = { "batrider_flaming_lasso" },
+			ready_ults = { "batrider_flaming_lasso" },
+		},
+		npc_dota_hero_winter_wyvern = {
+			br = 650, rr = 340,
+			phase_abs = { "winter_wyvern_winters_curse" },
+		},
+		npc_dota_hero_dark_seer = {
+			br = 620, rr = 340, pack_r = 500,
+			phase_abs = { "dark_seer_vacuum", "dark_seer_wall_of_replica" },
+			recent_abs = { { ab = "dark_seer_vacuum", dur = 0.60 } },
+			ready_ults = { "dark_seer_vacuum" },
+			pack_ults = { "dark_seer_vacuum" },
+			blast_phase = { "dark_seer_vacuum" },
+		},
+		npc_dota_hero_treant = {
+			br = 700, rr = 360, pack_r = 520,
+			phase_abs = { "treant_overgrowth" },
+			ready_ults = { "treant_overgrowth" },
+			pack_ults = { "treant_overgrowth" },
+		},
+		npc_dota_hero_elder_titan = {
+			br = 620, rr = 340,
+			phase_abs = { "elder_titan_echo_stomp", "elder_titan_earth_splitter" },
+			recent_abs = { { ab = "elder_titan_earth_splitter", dur = 1.20 } },
+			blast_phase = { "elder_titan_echo_stomp" },
+		},
+		npc_dota_hero_monkey_king = {
+			br = 620, rr = 340, pack_r = 500,
+			phase_abs = { "monkey_king_wukongs_command", "monkey_king_boundless_strike" },
+			recent_abs = { { ab = "monkey_king_wukongs_command", dur = 0.75 } },
+			ready_ults = { "monkey_king_wukongs_command" },
+			pack_ults = { "monkey_king_wukongs_command" },
+		},
+		npc_dota_hero_kunkka = {
+			br = 580, rr = 330,
+			phase_abs = { "kunkka_ghostship", "kunkka_torrent" },
+			recent_abs = {
+				{ ab = "kunkka_ghostship", dur = 0.85 },
+				{ ab = "kunkka_torrent", dur = 0.85 },
+			},
+		},
+		npc_dota_hero_disruptor = {
+			br = 600, rr = 340, pack_r = 500,
+			phase_abs = { "disruptor_static_storm", "disruptor_kinetic_field" },
+			recent_abs = {
+				{ ab = "disruptor_static_storm", dur = 0.60 },
+				{ ab = "disruptor_kinetic_field", dur = 0.70 },
+			},
+			ready_ults = { "disruptor_static_storm" },
+			pack_ults = { "disruptor_static_storm" },
+		},
+		npc_dota_hero_centaur = {
+			br = 460, rr = 310,
+			phase_abs = { "centaur_hoof_stomp" },
+			ready_ults = { "centaur_hoof_stomp" },
+			blast_phase = { "centaur_hoof_stomp" },
+		},
+		npc_dota_hero_slardar = {
+			br = 440, rr = 300,
+			phase_abs = { "slardar_slithereen_crush" },
+			ready_ults = { "slardar_slithereen_crush" },
+			blast_phase = { "slardar_slithereen_crush" },
+		},
+		npc_dota_hero_crystal_maiden = {
+			br = 680, rr = 360,
+			phase_abs = { "crystal_maiden_freezing_field" },
+		},
+		npc_dota_hero_witch_doctor = {
+			br = 650, rr = 340,
+			phase_abs = { "witch_doctor_death_ward" },
+		},
+		npc_dota_hero_primal_beast = {
+			br = 540, rr = 320,
+			phase_abs = { "primal_beast_pulverize", "primal_beast_onslaught" },
+			active_mods = { "modifier_primal_beast_onslaught_movement_adjustable", "modifier_primal_beast_pulverize_self" },
+			ready_ults = { "primal_beast_pulverize" },
+		},
+		npc_dota_hero_phoenix = {
+			br = 720, rr = 380, pack_r = 520,
+			phase_abs = { "phoenix_supernova" },
+			active_mods = { "modifier_phoenix_supernova_hiding" },
+			ready_ults = { "phoenix_supernova" },
+			pack_ults = { "phoenix_supernova" },
+		},
+		npc_dota_hero_puck = {
+			br = 540, rr = 320,
+			phase_abs = { "puck_dream_coil" },
+			ready_ults = { "puck_dream_coil" },
+		},
+		npc_dota_hero_dawnbreaker = {
+			br = 680, rr = 360,
+			phase_abs = { "dawnbreaker_solar_guardian" },
+			active_mods = { "modifier_dawnbreaker_solar_guardian_airtime" },
+		},
+		npc_dota_hero_snapfire = {
+			br = 580, rr = 330,
+			phase_abs = { "snapfire_mortimer_kisses" },
+		},
+		npc_dota_hero_rattletrap = {
+			br = 460, rr = 310,
+			phase_abs = { "rattletrap_hookshot" },
+			active_mods = { "modifier_rattletrap_hookshot" },
+		},
+		npc_dota_hero_spirit_breaker = {
+			br = 460, rr = 310,
+			phase_abs = { "spirit_breaker_nether_strike" },
+		},
+		npc_dota_hero_warlock = {
+			br = 680, rr = 360, pack_r = 500,
+			phase_abs = { "warlock_rain_of_chaos", "warlock_upheaval" },
+			recent_abs = { { ab = "warlock_rain_of_chaos", dur = 0.60 } },
+			ready_ults = { "warlock_rain_of_chaos" },
+			pack_ults = { "warlock_rain_of_chaos" },
+		},
+		npc_dota_hero_ringmaster = {
+			br = 560, rr = 320,
+			phase_abs = { "ringmaster_wheel" },
+		},
+		npc_dota_hero_bex = {
+			br = 560, rr = 330,
+			phase_abs = { "bex_shriek" },
+			active_mods = { "modifier_bex_howling_mass" },
+		},
 	},
 	SS_NON_ULT_LOCK_MODS = {
 		modifier_shadow_shaman_shackles = true,
@@ -4827,6 +5082,7 @@ local state = {
 	combo_last_target = nil,
 	locked_cursor = nil,
 	enemies = {},
+	ally_track = {},
 	cached_bears = {},
 	bears_at = 0,
 	struct_cache = {},
@@ -9446,6 +9702,33 @@ function H.update_enemies(me, now)
 			if not has_enemy_ld and NPC.GetUnitName(h) == "npc_dota_hero_lone_druid" then
 				has_enemy_ld = true
 			end
+		elseif h ~= me and Entity.GetTeamNum(h) == my_team and not NPC.IsIllusion(h) then
+			if Entity.IsAlive(h) and not NPC.IsWaitingToSpawn(h) then
+				local apos = Entity.GetAbsOrigin(h)
+				if apos then
+					local at = state.ally_track[h]
+					if not at then
+						local init_j = H.enemy_used_blink_recently(h)
+						state.ally_track[h] = {
+							pos = H.copy_vec(apos),
+							time = now,
+							jump_at = init_j and now or nil,
+						}
+					else
+						local dt_a = now - at.time
+						if dt_a >= 0.02 then
+							local da = H.dist2d(apos, at.pos)
+							if da >= 340 and da <= 1650 and dt_a <= 0.40 and not NPC.HasModifier(h, "modifier_teleporting") then
+								at.jump_at = now
+							end
+							at.pos = H.copy_vec(apos)
+							at.time = now
+						end
+					end
+				end
+			else
+				state.ally_track[h] = nil
+			end
 		end
 	end
 	state.has_enemy_ld = has_enemy_ld
@@ -9654,6 +9937,7 @@ function H.update_enemies(me, now)
 			tr.hard_disable_end = 0
 			tr.hard_lock_end = 0
 			tr.teamfight_lock_end = 0
+			tr.ally_zone_end = 0
 			tr.curse_end = 0
 			tr.curse_is_primary = false
 			tr.curse_exact = false
@@ -9820,6 +10104,10 @@ function H.update_enemies(me, now)
 					elseif (not is_item_mod) and (mn == "modifier_faceless_void_time_zone_effect" or (mn and mn:find("time_zone"))) then
 						local tz_dt = (dt > now) and dt or (now + 1.5)
 						if tz_dt > tr.teamfight_lock_end then tr.teamfight_lock_end = tz_dt end
+					end
+					if mn and K.NO_TORNADO_ZONE_MODS[mn] then
+						local az_dt = (dt > now) and dt or (now + 1.5)
+						if az_dt > tr.ally_zone_end then tr.ally_zone_end = az_dt end
 					end
 					local is_hl_name = false
 					if mn ~= nil then
@@ -11485,6 +11773,20 @@ function H.get_danger_zones(me, now)
 				add_zone(Entity.GetAbsOrigin(u), 480)
 			end
 		end
+		local amod = NPC.GetModifier(u, "modifier_mars_arena_of_blood_thinker")
+		if amod then
+			local caster = Modifier.GetCaster(amod)
+			if caster and not Entity.IsSameTeam(me, caster) then
+				add_zone(Entity.GetAbsOrigin(u), 560)
+			end
+		end
+		local smod = NPC.GetModifier(u, "modifier_disruptor_static_storm_thinker")
+		if smod then
+			local caster = Modifier.GetCaster(smod)
+			if caster and not Entity.IsSameTeam(me, caster) then
+				add_zone(Entity.GetAbsOrigin(u), 520)
+			end
+		end
 	end
 	for _, h in ipairs(Heroes.GetAll() or {}) do
 		if Entity.IsAlive(h) and not NPC.IsIllusion(h) and NPC.HasModifier(h, "modifier_faceless_void_chronosphere_freeze") then
@@ -12618,7 +12920,72 @@ function H.try_neutral_saves(me, in_combo, now)
 	return false
 end
 
-function H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now)
+function H.ally_has_scepter(ah)
+	if not ah then return false end
+	if NPC.HasModifier(ah, "modifier_item_ultimate_scepter_consumed") then
+		return true
+	end
+	return NPC.GetItem(ah, "item_ultimate_scepter") ~= nil or NPC.GetItem(ah, "item_ultimate_scepter_2") ~= nil
+end
+
+function H.ally_used_blink_or_jump_recently(ah, now, max_age)
+	if not ah then return false end
+	local t_now = now or GameRules.GetGameTime()
+	local lim = max_age or 1.35
+	local at = state.ally_track and state.ally_track[ah] or nil
+	if at and at.jump_at and (t_now - at.jump_at) <= lim then
+		return true
+	end
+	if not Ability or type(Ability.SecondsSinceLastUse) ~= "function" then
+		return false
+	end
+	for nm in pairs(K.BLINK_ITEMS) do
+		local it = NPC.GetItem(ah, nm)
+		if it then
+			local su = Ability.SecondsSinceLastUse(it)
+			if su and su >= 0 and su <= lim then return true end
+		end
+	end
+	for _, nm in ipairs({ "item_force_staff", "item_hurricane_pike" }) do
+		local it = NPC.GetItem(ah, nm)
+		if it then
+			local su = Ability.SecondsSinceLastUse(it)
+			if su and su >= 0 and su <= lim then return true end
+		end
+	end
+	for ab_nm in pairs(K.ALLY_JUMP_ABILITIES) do
+		local ab = NPC.GetAbility(ah, ab_nm)
+		if ab then
+			local su = Ability.SecondsSinceLastUse(ab)
+			if su and su >= 0 and su <= lim then return true end
+		end
+	end
+	return false
+end
+
+function H.ally_has_ready_ability(ah, ab_list)
+	if not ah or not ab_list then return false end
+	if NPC.IsStunned(ah) or NPC.IsSilenced(ah)
+		or NPC.HasState(ah, Enum.ModifierState.MODIFIER_STATE_HEXED)
+		or NPC.HasState(ah, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED)
+		or NPC.HasState(ah, Enum.ModifierState.MODIFIER_STATE_FEARED)
+	then
+		return false
+	end
+	local mana = NPC.GetMana(ah) or 0
+	for _, nm in ipairs(ab_list) do
+		local ab = NPC.GetAbility(ah, nm)
+		if ab and not Ability.IsHidden(ab) and (Ability.GetLevel(ab) or 0) > 0 and (Ability.GetCooldown(ab) or 99) <= 0.25 then
+			local cost = Ability.GetManaCost(ab) or 0
+			if mana >= cost then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now, point_only)
 	if not me then return false end
 	local t_now = now or GameRules.GetGameTime()
 	local mp = Entity.GetAbsOrigin(me)
@@ -12631,6 +12998,7 @@ function H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now)
 		end
 		if tr and ((tr.teamfight_lock_end or 0) > t_now + 0.10
 			or (tr.hard_lock_end or 0) > t_now + 0.10
+			or (tr.ally_zone_end or 0) > t_now + 0.10
 			or (tr.curse_end or 0) > t_now + 0.10
 			or tr.taunted)
 		then
@@ -12642,22 +13010,30 @@ function H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now)
 	local ux, uy, ulen = H.norm2d(ref_p.x - mp.x, ref_p.y - mp.y)
 	local wl = (state.orb_lv and state.orb_lv.W) or 1
 	local torn_r = math.max(1500, 1200 + 300 * wl) + 220
-	if ulen > 1 then
+	if not point_only and ulen > 1 then
+		local stunned_in_ray = 0
 		for eh, etr in pairs(state.enemies) do
 			if not etr.dormant and Entity.IsAlive(eh) and not NPC.IsIllusion(eh) then
-				local locked = (etr.teamfight_lock_end or 0) > t_now + 0.10
-					or (etr.hard_lock_end or 0) > t_now + 0.10
-					or (etr.curse_end or 0) > t_now + 0.10
-					or etr.taunted
-					or NPC.HasModifier(eh, "modifier_legion_commander_duel")
-				if locked then
-					local ep = H.target_pos(eh, etr)
-					if ep then
-						local dx, dy = ep.x - mp.x, ep.y - mp.y
-						local proj = dx * ux + dy * uy
-						local perp = math.abs(dx * (-uy) + dy * ux)
-						if proj >= -220 and proj <= torn_r and perp <= 290 then
+				local ep = H.target_pos(eh, etr)
+				if ep then
+					local dx, dy = ep.x - mp.x, ep.y - mp.y
+					local proj = dx * ux + dy * uy
+					local perp = math.abs(dx * (-uy) + dy * ux)
+					if proj >= -220 and proj <= torn_r and perp <= 290 then
+						local locked = (etr.teamfight_lock_end or 0) > t_now + 0.10
+							or (etr.hard_lock_end or 0) > t_now + 0.10
+							or (etr.ally_zone_end or 0) > t_now + 0.10
+							or (etr.curse_end or 0) > t_now + 0.10
+							or etr.taunted
+							or NPC.HasModifier(eh, "modifier_legion_commander_duel")
+						if locked then
 							return true
+						end
+						if (etr.non_cs_cc_end or 0) > t_now + 0.35 then
+							stunned_in_ray = stunned_in_ray + 1
+							if stunned_in_ray >= 2 then
+								return true
+							end
 						end
 					end
 				end
@@ -12665,48 +13041,84 @@ function H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now)
 		end
 	end
 	local my_team = Entity.GetTeamNum(me)
+	local has_sec = Ability and type(Ability.SecondsSinceLastUse) == "function"
 	for _, ah in ipairs(Heroes.GetAll()) do
 		if ah ~= me and Entity.GetTeamNum(ah) == my_team and Entity.IsAlive(ah) and not NPC.IsIllusion(ah) then
 			local ap = Entity.GetAbsOrigin(ah)
 			if ap then
 				local un = NPC.GetUnitName(ah)
 				local block_r, ray_r = 0, 0
-				if un == "npc_dota_hero_legion_commander" then
-					local d_ab = NPC.GetAbility(ah, "legion_commander_duel")
-					if NPC.HasModifier(ah, "modifier_legion_commander_duel") or (d_ab and Ability.IsInAbilityPhase(d_ab)) then
-						block_r, ray_r = 440, 310
+				if NPC.IsChannellingAbility(ah) then
+					local ch_ab = NPC.GetChannellingAbility(ah)
+					local ch_nm = ch_ab and Ability.GetName(ch_ab) or nil
+					if ch_nm and K.CHANNELS[ch_nm] and ch_nm ~= "tinker_rearm" and ch_nm ~= "tinker_keen_teleport" and ch_nm ~= "item_tpscroll" then
+						block_r, ray_r = 680, 360
 					end
-				elseif un == "npc_dota_hero_faceless_void" or NPC.HasModifier(ah, "modifier_faceless_void_chronosphere_speed") or NPC.HasModifier(ah, "modifier_faceless_void_time_zone_effect") then
-					local c_ab = NPC.GetAbility(ah, "faceless_void_chronosphere")
-					if NPC.HasModifier(ah, "modifier_faceless_void_chronosphere_speed")
-						or NPC.HasModifier(ah, "modifier_faceless_void_time_zone_effect")
-						or (c_ab and Ability.IsInAbilityPhase(c_ab))
-					then
-						block_r, ray_r = 700, 380
-					end
-				else
-					local check_ab, br, rr = nil, 0, 0
-					if un == "npc_dota_hero_enigma" then check_ab, br, rr = "enigma_black_hole", 680, 360
-					elseif un == "npc_dota_hero_bane" then check_ab, br, rr = "bane_fiends_grip", 650, 320
-					elseif un == "npc_dota_hero_pudge" then check_ab, br, rr = "pudge_dismember", 420, 300
-					elseif un == "npc_dota_hero_shadow_shaman" then check_ab, br, rr = "shadow_shaman_shackles", 520, 300
-					elseif un == "npc_dota_hero_batrider" then check_ab, br, rr = "batrider_flaming_lasso", 420, 300
-					elseif un == "npc_dota_hero_axe" then check_ab, br, rr = "axe_berserkers_call", 420, 300
-					elseif un == "npc_dota_hero_magnataur" then check_ab, br, rr = "magnataur_reverse_polarity", 520, 340
-					elseif un == "npc_dota_hero_winter_wyvern" then check_ab, br, rr = "winter_wyvern_winters_curse", 650, 340
-					end
-					if check_ab then
-						local ab = NPC.GetAbility(ah, check_ab)
-						if ab and (Ability.IsInAbilityPhase(ab) or Ability.IsChannelling(ab)) then
-							block_r, ray_r = br, rr
+				end
+				if NPC.HasModifier(ah, "modifier_faceless_void_chronosphere_speed")
+					or NPC.HasModifier(ah, "modifier_faceless_void_time_zone_effect")
+					or NPC.HasModifier(ah, "modifier_legion_commander_duel")
+					or NPC.HasModifier(ah, "modifier_sandking_epicenter")
+					or NPC.HasModifier(ah, "modifier_earthshaker_enchant_totem_leap")
+					or NPC.HasModifier(ah, "modifier_phoenix_supernova_hiding")
+					or NPC.HasModifier(ah, "modifier_dawnbreaker_solar_guardian_airtime")
+				then
+					block_r, ray_r = math.max(block_r, 680), math.max(ray_r, 360)
+				end
+				local g = K.ALLY_TORNADO_GUARDS[un]
+				if g and block_r == 0 then
+					local trig = false
+					if g.phase_abs then
+						for _, ab_n in ipairs(g.phase_abs) do
+							local ab = NPC.GetAbility(ah, ab_n)
+							if ab and (Ability.IsInAbilityPhase(ab) or Ability.IsChannelling(ab)) then
+								trig = true
+								break
+							end
 						end
+					end
+					if not trig and g.active_mods then
+						for _, mn in ipairs(g.active_mods) do
+							if NPC.HasModifier(ah, mn) then
+								trig = true
+								break
+							end
+						end
+					end
+					if not trig and has_sec and g.recent_abs then
+						for _, rec in ipairs(g.recent_abs) do
+							if (not rec.need_scep) or H.ally_has_scepter(ah) then
+								local ab = NPC.GetAbility(ah, rec.ab)
+								if ab then
+									local su = Ability.SecondsSinceLastUse(ab)
+									if su and su >= 0 and su <= rec.dur then
+										trig = true
+										break
+									end
+								end
+							end
+						end
+					end
+					if not trig and g.ready_ults and H.ally_used_blink_or_jump_recently(ah, t_now, 1.35) then
+						if H.ally_has_ready_ability(ah, g.ready_ults) and H.count_enemies_near_pos(me, ap, (g.pack_r or 520) + 120) >= 1 then
+							trig = true
+						end
+					end
+					if not trig and g.pack_ults and H.ally_has_ready_ability(ah, g.pack_ults) then
+						if H.count_enemies_near_pos(me, ap, g.pack_r or 500) >= 2 then
+							trig = true
+						end
+					end
+					if trig then
+						block_r = g.br or 600
+						ray_r = g.rr or 350
 					end
 				end
 				if block_r > 0 then
 					if H.dist2d(ap, ref_p) <= block_r then
 						return true
 					end
-					if ulen > 1 then
+					if not point_only and ulen > 1 then
 						local dx, dy = ap.x - mp.x, ap.y - mp.y
 						local proj = dx * ux + dy * uy
 						local perp = math.abs(dx * (-uy) + dy * ux)
@@ -12900,6 +13312,14 @@ function H.should_cast_slot_tornado(me, target, dist, tr, now, prev_action, wave
 		H.log("slot tornado skip: already lifted")
 		return false
 	end
+	if H.tornado_unsafe_for_ally_lock(me, target, H.target_pos(target, tr), now) then
+		H.log("slot tornado skip: ally lock")
+		return false
+	end
+	if (tr.hard_lock_end or 0) > now + 0.35 or (tr.teamfight_lock_end or 0) > now + 0.35 then
+		H.log("slot tornado skip: hard lock")
+		return false
+	end
 	if not ui.smart_tornado:Get() then return true end
 	if state.atos_flight and state.atos_flight.target == target and now < (state.atos_flight.until_at or 0) then
 		H.log("slot tornado skip: atos flight")
@@ -12907,14 +13327,6 @@ function H.should_cast_slot_tornado(me, target, dist, tr, now, prev_action, wave
 	end
 	if tr.rooted and (tr.non_cs_cc_end or 0) > now + 0.35 and not (tr.channel_tp or tr.channel_spell) then
 		H.log("slot tornado skip: rooted")
-		return false
-	end
-	if H.tornado_unsafe_for_ally_lock(me, target, H.target_pos(target, tr), now) then
-		H.log("slot tornado skip: ally lock")
-		return false
-	end
-	if (tr.hard_lock_end or 0) > now + 0.35 or (tr.teamfight_lock_end or 0) > now + 0.35 then
-		H.log("slot tornado skip: hard lock")
 		return false
 	end
 	if prev_action ~= "cold_snap" then
@@ -13182,14 +13594,50 @@ function H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now)
 	return false
 end
 
+function H.blast_unsafe_for_ally_setup(me, target, tr, now)
+	if not me or not target then return false end
+	if Entity.IsNPC(target) and not (tr and tr.dormant) and NPC.HasModifier(target, "modifier_elder_titan_echo_stomp") then
+		return true
+	end
+	local tp = H.target_pos(target, tr)
+	if not tp then return false end
+	local my_team = Entity.GetTeamNum(me)
+	for _, ah in ipairs(Heroes.GetAll()) do
+		if ah ~= me and Entity.GetTeamNum(ah) == my_team and Entity.IsAlive(ah) and not NPC.IsIllusion(ah) then
+			local g = K.ALLY_TORNADO_GUARDS[NPC.GetUnitName(ah)]
+			if g and g.blast_phase then
+				local ap = Entity.GetAbsOrigin(ah)
+				if ap and H.dist2d(ap, tp) <= (g.br or 620) then
+					if NPC.HasModifier(ah, "modifier_earthshaker_enchant_totem_leap") then
+						return true
+					end
+					for _, ab_n in ipairs(g.blast_phase) do
+						local ab = NPC.GetAbility(ah, ab_n)
+						if ab and Ability.IsInAbilityPhase(ab) then
+							return true
+						end
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
 function H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx)
 	if not target or not tr then return false end
-	if cyclone_rem > 0.05 and cyclone_rem <= 0.90 then return true end
-	if state.active_meteor and now < state.active_meteor.end_at then return true end
-	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local dmg_b = (ctx and ctx.dmg_blast) or 220
 	local eff_hp = (ctx and ctx.target_eff_hp) or target_hp
 	if eff_hp <= math.max(340, dmg_b * 1.15) then return true end
+	if not (tr.channel_tp or tr.channel_spell) then
+		local hp_pct_b = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
+		if not (dist <= 300 and hp_pct_b < 0.45) and H.blast_unsafe_for_ally_setup(me, target, tr, now) then
+			return false
+		end
+	end
+	if cyclone_rem > 0.05 and cyclone_rem <= 0.90 then return true end
+	if state.active_meteor and now < state.active_meteor.end_at then return true end
+	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	if eff_hp <= dmg_b + 160 and dist > atk_r - 40 then return true end
 	if not tr.dormant and dist <= 300 then
 		local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
@@ -17232,10 +17680,10 @@ function H.tick_combo(me, target, is_cursor, now)
 			order_tgt = ally_alac
 		end
 	end
-	if action_id == "tornado" and not is_cursor and target and H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now) then
+	if (action_id == "tornado" or action_id == "eul" or action_id == "wind_waker") and not is_cursor and target and H.tornado_unsafe_for_ally_lock(me, target, aim_pos, now, action_id ~= "tornado") then
 		if not smart_injected and not state.wave.dynamic then
 			state.wave.idx = state.wave.idx + 1
-		else
+		elseif action_id == "tornado" then
 			state.no_tornado_until = math.max(state.no_tornado_until or 0, now + 0.45)
 		end
 		H.try_attack_or_move(me, target, now)
@@ -17822,7 +18270,7 @@ function H.tick_cast_guard(me, now)
 			end
 		end
 	end
-	if not broken and cg.id == "tornado" and not cg.manual and cg.target and H.tornado_unsafe_for_ally_lock(me, cg.target, cg.pos, now) then
+	if not broken and (cg.id == "tornado" or cg.id == "eul" or cg.id == "wind_waker") and not cg.manual and cg.target and H.tornado_unsafe_for_ally_lock(me, cg.target, cg.pos, now, cg.id ~= "tornado") then
 		broken = true
 	end
 
@@ -17968,10 +18416,10 @@ function H.tick_anti_init(me, now)
 					local ok, ent, def = H.can_cast_action(me, sid, (pass == 2 and is_sp and allow_inv) or false)
 					if ok and ent and def then
 						local r = H.spell_cast_range(me, ent, def, sid)
-						local torn_ok = sid ~= "tornado" or (
+						local torn_ok = (sid ~= "tornado" and sid ~= "eul") or (
 							(threat_tr.teamfight_lock_end or 0) <= now + 0.15
 							and (threat_tr.curse_end or 0) <= now + 0.15
-							and not H.tornado_unsafe_for_ally_lock(me, threat, Entity.GetAbsOrigin(threat), now)
+							and not H.tornado_unsafe_for_ally_lock(me, threat, Entity.GetAbsOrigin(threat), now, sid ~= "tornado")
 							and not H.enemy_under_active_ss(threat, threat_tr, now)
 						)
 						if torn_ok and best_d <= r and not H.shield_blocks_action(me, sid, ent, def, threat, threat_tr, now) and not (def.target == "enemy" and threat_tr.linken) then
@@ -17985,7 +18433,7 @@ function H.tick_anti_init(me, now)
 											aim = p_ai
 										end
 									end
-									if sid == "tornado" and H.tornado_unsafe_for_ally_lock(me, threat, aim, t_now) then
+									if (sid == "tornado" or sid == "eul") and H.tornado_unsafe_for_ally_lock(me, threat, aim, t_now, sid ~= "tornado") then
 										return
 									end
 									if H.cast_order(me, sid, threat, aim, nil) then
@@ -18644,6 +19092,8 @@ function H.tick_automation(me, in_combo, now)
 								return
 							end
 							if H.cast_order(me, "tornado", chaser, cp, nil) then
+								local t_ent_d = select(1, H.get_action_entity(me, "tornado"))
+								H.watch_cast_guard("tornado", t_ent_d, K.SPELLS.tornado, chaser, cp, false, t_now)
 								H.record_tornado_flight(me, chaser, cp, t_now, true)
 								H.mark_auto_order_tick()
 							end
@@ -26562,6 +27012,7 @@ function H.reset_match_state()
 	state.bears_at = 0
 	state.struct_cache = {}
 	state.struct_cache_at = -1
+	state.ally_track = {}
 	state.atk_target_by_unit = {}
 	state.grenade_target_cd = {}
 	state._boss_scan_at = nil

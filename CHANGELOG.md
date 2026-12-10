@@ -2,6 +2,20 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.22
+
+### Русский
+- Усилена анти-руин защита Ветрами (Tornado / Eul / Wind Waker) и Бластом под союзных инициаторов и ульты: теперь учитываются не только уже висящие ульты вроде Black Hole, Хроносферы и РП, но и сам момент влета, блинка, прыжка и кастпоинта (Шейкер с Аганимом в полете или с готовым Echo Slam у пачки, SF Requiem, Sand King Epicenter / Burrowstrike, Марс с Ареной, Тайд Ravage, Магнус, Акс, Дарк Сир, МК, Дисраптор, Elder Titan и др.)
+- Ветра больше не перебивают 2+ уже застаненных врагов по траектории (не сбивают командный чейн-стан), а проверка союзных инициаторов теперь работает также для авто-Еула, Анти-инициации, Авто-диспела, Авто-прерывания и Авто-комбо слотов даже при выключенном тумблере Умное Tornado
+- Deafening Blast в Динамике не отталкивает врагов (кроме добивания и сбития опасного каста), пока союзный Энигма, Войд, Магнус, Акс, SF, Шейкер или Дарк Сир замахивается в них ультой или контролем, а сон Elder Titan больше не сбивается впустую
+- Добавлено распознавание опасных зон вражеских Mars Arena of Blood и Disruptor Static Storm (Инвокер больше не блинкается и не заходит туда сам во время кайта/погони)
+
+### English
+- Upgraded Tornado / Eul's / Wind Waker and Deafening Blast ally-initiation anti-ruin protection: blocks lifting enemies not only during active Black Hole / Chrono / RP / Duel, but also when allied Earthshaker jumps with Aghs or blinks into a pack with Echo Slam ready, SF winds up Requiem, Sand King channels/leaps with Epicenter, Mars casts Arena, Tidehunter casts Ravage, plus Magnus, Axe, Dark Seer, MK, Disruptor, Elder Titan and others
+- Tornado corridor check now also aborts if the line would lift 2+ already-stunned enemies, and ally lock protection is enforced across Tornado, Eul's/Wind Waker, Slot Builder, Auto-Dispel, Auto-Interrupt, Defensive Tornado, Anti-Init, and Cast Guard even if Smart Tornado is toggled off
+- Dynamic Deafening Blast now holds knockback (except lethal KS or channel interrupt) while nearby allies are winding up tight AoE disables/ults (Requiem, RP, Berserker's Call, Black Hole, Chrono, Enchant Totem, Vacuum, Echo Stomp) or sleeping targets under Elder Titan Stomp
+- Added enemy Mars Arena of Blood and Disruptor Static Storm thinkers to danger-zone avoidance so Invoker will not walk or Blink into them
+
 ## v3.2.21
 
 ### Русский
