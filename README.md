@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.23** (`1270997` bytes, SHA-256 `515F5FB6E3B0`)
+Latest Version: **v3.2.24** (`1276999` bytes, SHA-256 `CA7B3357816C`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -29,14 +29,16 @@ Latest Version: **v3.2.23** (`1270997` bytes, SHA-256 `515F5FB6E3B0`)
 
 ---
 
-## What's New in v3.2.23 / Что нового в v3.2.23
+## What's New in v3.2.24 / Что нового в v3.2.24
 
 ### Русский
-- Точная постановка Ice Wall при автофарме без шага вперед: убран лишний шаг вперед во время разворота (герой крутится строго на месте без сползания со спота), добавлен живой подбор угла Стенки в секторе +-30 градусов по реальным позициям крипов обоих кемпов и ужесточен допуск поворота до 6 градусов с анти-спамом приказов
-- Сильно ускорен цикл автофарма кемпов: сразу после вылета тычки по первому кемпу скрипт отменяет бэксвинг моментальной командой на второй кемп или точку фарма, выбирает ближайший к герою оптимальный порядок агра (в том числе если кемп уже в рендже атаки), не тормозит на лишних паузах в тумане, начинает разворот параллельно с Инвоком Стенки, заранее переключает сферы на Exort при подходе к точке и быстрее кидает Meteor Hammer / Starforge по фактическому углу Стенки
-- Боевая Стенка (Ice Wall) вдоль пути убегания под Ветра и Еул (wall_air_plan): пока враг подброшен (от 0.35с) и время подхода позволяет, Инвокер заблаговременно смещается сбоку на 200 юнитов и ставит обычную Ice Wall вдоль его траектории бегства вместо поперечной стенки (ближний бой и точечный фикс в упоре сохранены полностью)
+- Исправлен пропуск агра второго кемпа при автофарме Ice Wall: сброс базовой метки вылета тычки (aggro_launch_base) и проверка цели снаряда больше не засчитывают тычку по первому кемпу как атаку второго кемпа на следующем тике
+- Исправлена кривая Стенка и уход с кружка ВСТАТЬ: герой немедленно фиксируется HoldPosition (bypass = true) при завершении поворота или дрифте дальше 30 юнитов во время Инвока, ужесточен возврат к точке, а подбор угла Стенки придерживается разметки в узком секторе +-8 градусов без ложного штрафа ближних крипов
+- Исправлен промах Meteor Hammer / Starforge в пустую воду при одном живом кемпе: убран ранний сброс в базовую точку и ограничение смещения 220 юнитами, добавлен поиск лучшего кластера по реальному радиусу падения и пропуск каста без целей
+- Ускорено прохождение кемпов в тумане и при боди-агре: снижен порог остановки в тумане, ускорено подтверждение пустого кемпа и добавлено мгновенное распознавание уже сагренных крипов без ожидания лишней тычки
 
 ### English
-- Accurate Ice Wall auto-farm placement without forward stepping: turns strictly in place without drifting off the spot, dynamically sweeps +-30 degrees around the preset angle against live creep positions of both camps (H.farm_wall_best_dir), and tightens turn precision to ~6 deg with anti-spam turn cooldown
-- Much faster Ice Wall auto-farm cycle: cancels attack backswing immediately after projectile launch into the next camp attack or stand move, picks shortest-path camp aggro order using Invoker's position, removes redundant fog hold stalls when camp corners are still hidden, turns in parallel while invoking Ice Wall, switches to Exort early during final approach, and speeds up Meteor Hammer / Starforge synced to actual wall angle
-- Combat Ice Wall runway alignment during Tornado / Eul's lift (wall_air_plan): when an enemy is airborne (>= 0.35s) and safely reachable without entering enemy danger zones, Invoker sidesteps 200u off the target's escape axis and faces it so non-Scepter Ice Wall lies along the escape path instead of horizontally across it (all point-blank melee fixes preserved)
+- Fixed skipped aggro on the second camp in Ice Wall auto-farm: snapshotting aggro_launch_base and checking the launched projectile target prevents camp 1's attack projectile from completing camp 2 on the next tick
+- Fixed crooked Ice Wall angles and hero drifting past the STAND circle: sends HoldPosition (bypass = true) immediately on turn completion or >30u drift during Invoke, tightens stand re-centering, and keeps angle sweep within +-8 deg around the preset frame without penalizing close melee creeps
+- Fixed Meteor Hammer / Starforge landing on empty river ground when only one camp is visible: removed early anchor fallback and the 220u tether, picking the best predicted creep cluster across full cast range and skipping cast if 0 creeps are hit
+- Eliminated fog and body-aggro stalls: lowered fog walk stop distance, shortened empty-camp confirmation timers, and immediately marks chasing body-aggroed creeps as pulled without winding up a redundant right-click

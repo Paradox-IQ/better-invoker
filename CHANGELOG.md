@@ -2,6 +2,20 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.24
+
+### Русский
+- Исправлен пропуск агра второго кемпа при автофарме Ice Wall: сброс базовой метки вылета тычки (aggro_launch_base) и проверка цели снаряда больше не засчитывают тычку по первому кемпу как атаку второго кемпа на следующем тике
+- Исправлена кривая Стенка и уход с кружка ВСТАТЬ: герой немедленно фиксируется HoldPosition (bypass = true) при завершении поворота или дрифте дальше 30 юнитов во время Инвока, ужесточен возврат к точке, а подбор угла Стенки придерживается разметки в узком секторе +-8 градусов без ложного штрафа ближних крипов
+- Исправлен промах Meteor Hammer / Starforge в пустую воду при одном живом кемпе: убран ранний сброс в базовую точку и ограничение смещения 220 юнитами, добавлен поиск лучшего кластера по реальному радиусу падения и пропуск каста без целей
+- Ускорено прохождение кемпов в тумане и при боди-агре: снижен порог остановки в тумане, ускорено подтверждение пустого кемпа и добавлено мгновенное распознавание уже сагренных крипов без ожидания лишней тычки
+
+### English
+- Fixed skipped aggro on the second camp in Ice Wall auto-farm: snapshotting aggro_launch_base and checking the launched projectile target prevents camp 1's attack projectile from completing camp 2 on the next tick
+- Fixed crooked Ice Wall angles and hero drifting past the STAND circle: sends HoldPosition (bypass = true) immediately on turn completion or >30u drift during Invoke, tightens stand re-centering, and keeps angle sweep within +-8 deg around the preset frame without penalizing close melee creeps
+- Fixed Meteor Hammer / Starforge landing on empty river ground when only one camp is visible: removed early anchor fallback and the 220u tether, picking the best predicted creep cluster across full cast range and skipping cast if 0 creeps are hit
+- Eliminated fog and body-aggro stalls: lowered fog walk stop distance, shortened empty-camp confirmation timers, and immediately marks chasing body-aggroed creeps as pulled without winding up a redundant right-click
+
 ## v3.2.23
 
 ### Русский
