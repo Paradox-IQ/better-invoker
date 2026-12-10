@@ -1820,18 +1820,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.12",
+	VERSION = "v3.2.13",
 	CHANGELOG = {
 		ru = {
-			"Умный тайминг Orchid и Bloodthorn с Tornado: безмолвие до ветров теперь дается только в героев с готовым скиллом-эскейпом, диспелом или неуязвимостью (Storm Spirit, AM, QoP, Puck, Ember, Slark, Jugg, LS и т.п.); в остальных героев (включая Bex & Bogg, даже с Блинком/Еулом/БКБ) сначала летят ветра, а Orchid/Bloodthorn накладывается уже на приземление без потери длительности в воздухе",
-			"Защита от случайного инвока Ghost Walk в Динамик комбо: добавлено чередование сфер в 2+1 рецептах (W-Q-W вместо W-W-Q), безопасный интервал между одинаковыми сферами и обязательная проверка активных сфер перед нажатием Invoke с авто-повтором при потере сферы, а также запрет срабатывания Ghost Walk в конце комбо пока Динамик ждет откат Invoke или тик Метеора/Бласта",
+			"Точный Meteor и Deafening Blast после Tornado: уменьшен лишний отступ центра Метеора назад по целям в воздухе (55-85 вместо 195, чтобы враги падали в центр, а не на край радиуса), уточнено упреждение каста Метеора с учетом докатки и сокращена задержка Deafening Blast после приземления (до 0.14с вместо 0.70с), чтобы цели не успевали выбегать",
+			"Точность Sun Strike в комбо (Cold Snap, Ice Wall, Atos/Gleipnir, Слот 2 и 9): учтен полет снаряда Atos/Gleipnir (1500 ед/с) для SS и Метеора, исправлен пропуск ветки Ice Wall во время мини-стана Cold Snap и добавлена задержка на свежую Стенку, снижено избыточное упреждение под Cold Snap и по неровно бегущим целям в комбо",
+			"Тычки в комбо при кайтинге, удержание дистанции после Tornado и анти-оверкилл Auto-SS: Инвокер больше не пропускает готовые автоатаки ради отхода назад внутри радиуса атаки и начинает замах под свой attack point; исправлено прижатие точки подхода к врагу через препятствия; Auto-SS больше не бьет по критически лоу-ХП целям (на 1 тычку) рядом с союзником",
+			"Исправлены боковой кликабельный тост летала SS и стил Рошана: добавлена собственная кликабельная карточка уведомления справа (ЛКМ переводит камеру на цель, ПКМ скрывает), а стил Рошана/Торментора теперь делит урон СС на количество целей в пите, учитывает реген Рошана и использует устойчивое окно ДПС без ложных срабатываний от одного крита",
 		},
 		en = {
-			"Smart Orchid & Bloodthorn timing with Tornado: pre-Tornado silence is now only cast against heroes with a ready active ability escape, dispel, or spell immunity (Storm Spirit, AM, QoP, Puck, Ember, Slark, Jugg, LS, etc.); against other heroes (including Bex & Bogg, even with Blink/Eul/BKB items), Tornado opens first and Orchid/Bloodthorn lands right after drop so full silence and Soul Burn amp are not wasted mid-air",
-			"Prevented accidental Ghost Walk invokes in Dynamic Combo: interleaved 2+1 orb recipes (e.g. W-Q-W instead of W-W-Q), enforced 1-tick spacing for identical consecutive orbs, added mandatory active-orb verification with retry before pressing Invoke, and blocked mid-Dynamic combo-end Ghost Walk while Invoke CD or active Meteor/Blast is still running",
+			"Tighter Meteor & Deafening Blast after Tornado: reduced backward Meteor center pull on lifted targets (55-85u instead of 195u so enemies drop dead-center instead of on the outer edge), refined Meteor landing lead, and tightened post-Tornado Deafening Blast wait cap (0.14s instead of 0.70s) so enemies cannot walk out",
+			"Combo Sun Strike accuracy (Cold Snap, Ice Wall, Atos/Gleipnir, Slots 2 & 9): predicted Atos/Gleipnir projectile impact (1500 speed) for SS and Meteor, fixed Ice Wall aim being bypassed by Cold Snap mini-stuns plus fresh Ice Wall grace window, and reduced over-leading under Cold Snap and non-steady combat movement",
+			"Combo auto-attacks while kiting, post-Tornado Keep Distance, and Auto-SS anti-overkill: Invoker now weaves ready attacks before kiting inside attack range and starts attack windup on schedule; fixed ring-approach clamping onto enemy coordinates across terrain; Auto-SS holds fire when an adjacent ally can finish the target in 1 hit",
+			"Fixed clickable side lethal SS toast & Roshan steal timing: added native themed clickable side toast card (LMB snaps camera to target, RMB dismisses) and upgraded Roshan/Tormentor steal to divide SS damage by pit split count, subtract boss regen, and require a sustained 1s+ DPS window",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.13",
+			ru = {
+				"Точный Meteor и Deafening Blast после Tornado: уменьшен лишний отступ центра Метеора назад по целям в воздухе (55-85 вместо 195, чтобы враги падали в центр, а не на край радиуса), уточнено упреждение каста Метеора с учетом докатки и сокращена задержка Deafening Blast после приземления (до 0.14с вместо 0.70с), чтобы цели не успевали выбегать",
+				"Точность Sun Strike в комбо (Cold Snap, Ice Wall, Atos/Gleipnir, Слот 2 и 9): учтен полет снаряда Atos/Gleipnir (1500 ед/с) для SS и Метеора, исправлен пропуск ветки Ice Wall во время мини-стана Cold Snap и добавлена задержка на свежую Стенку, снижено избыточное упреждение под Cold Snap и по неровно бегущим целям в комбо",
+				"Тычки в комбо при кайтинге, удержание дистанции после Tornado и анти-оверкилл Auto-SS: Инвокер больше не пропускает готовые автоатаки ради отхода назад внутри радиуса атаки и начинает замах под свой attack point; исправлено прижатие точки подхода к врагу через препятствия; Auto-SS больше не бьет по критически лоу-ХП целям (на 1 тычку) рядом с союзником",
+				"Исправлены боковой кликабельный тост летала SS и стил Рошана: добавлена собственная кликабельная карточка уведомления справа (ЛКМ переводит камеру на цель, ПКМ скрывает), а стил Рошана/Торментора теперь делит урон СС на количество целей в пите, учитывает реген Рошана и использует устойчивое окно ДПС без ложных срабатываний от одного крита",
+			},
+			en = {
+				"Tighter Meteor & Deafening Blast after Tornado: reduced backward Meteor center pull on lifted targets (55-85u instead of 195u so enemies drop dead-center instead of on the outer edge), refined Meteor landing lead, and tightened post-Tornado Deafening Blast wait cap (0.14s instead of 0.70s) so enemies cannot walk out",
+				"Combo Sun Strike accuracy (Cold Snap, Ice Wall, Atos/Gleipnir, Slots 2 & 9): predicted Atos/Gleipnir projectile impact (1500 speed) for SS and Meteor, fixed Ice Wall aim being bypassed by Cold Snap mini-stuns plus fresh Ice Wall grace window, and reduced over-leading under Cold Snap and non-steady combat movement",
+				"Combo auto-attacks while kiting, post-Tornado Keep Distance, and Auto-SS anti-overkill: Invoker now weaves ready attacks before kiting inside attack range and starts attack windup on schedule; fixed ring-approach clamping onto enemy coordinates across terrain; Auto-SS holds fire when an adjacent ally can finish the target in 1 hit",
+				"Fixed clickable side lethal SS toast & Roshan steal timing: added native themed clickable side toast card (LMB snaps camera to target, RMB dismisses) and upgraded Roshan/Tormentor steal to divide SS damage by pit split count, subtract boss regen, and require a sustained 1s+ DPS window",
+			},
+		},
 		{
 			ver = "v3.2.12",
 			ru = {
@@ -10097,6 +10116,10 @@ function H.predict_enemy_pos(target, seconds, now, opts)
 	if state.tornado_flight and state.tornado_flight.target == target and state.tornado_flight.hit_at > now then
 		flight_cap = math.max(0, state.tornado_flight.hit_at - now)
 	end
+	if state.atos_flight and state.atos_flight.target == target and (state.atos_flight.hit_at or 0) > now then
+		local af_rem = math.max(0, state.atos_flight.hit_at - now)
+		flight_cap = flight_cap and math.min(flight_cap, af_rem) or af_rem
+	end
 	local pred_t = flight_cap and math.min(seconds, flight_cap) or seconds
 	local disable_rem = math.max(0, (tr.disable_end or 0) - now)
 	local move_t = math.max(0, pred_t - disable_rem)
@@ -10865,10 +10888,14 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 		local fl_t = math.max(0, state.tornado_flight.hit_at - now)
 		return H.predict_enemy_pos(target, fl_t, now, pred_opts) or tp
 	end
+	if state.atos_flight and state.atos_flight.target == target and (state.atos_flight.hit_at or 0) > now then
+		local af_t = math.max(0, state.atos_flight.hit_at - now)
+		return H.predict_enemy_pos(target, af_t, now, pred_opts) or tp
+	end
 	local sw = state.active_scepter_wall
 	local sw_phase = H.scepter_wall_state(me, target, tr, now)
 	local sw_forming = (sw_phase == "forming") and sw ~= nil
-	if live_kb_rem > 0.05 or has_ab then
+	if live_kb_rem > 0.05 or (has_ab and not tr.immune) then
 		local rem_kb = 0
 		local kb_dx, kb_dy = 0, 0
 		local sr_f = H.status_resist_factor(target)
@@ -10916,7 +10943,8 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 	if tr.rooted and (tr.disable_end or 0) >= now + 0.80 then
 		return H.clamp_traversable(tp, H.apply_emp_pull(tp, tr, now, now + ss_t), target, allow_detour)
 	end
-	if tr.ice_walled and (tr.disable_end or 0) <= now then
+	local recent_iw = state.recent_ice_wall ~= nil and state.recent_ice_wall.target == target and now < (state.recent_ice_wall.until_at or 0)
+	if (tr.ice_walled or recent_iw) and (tr.non_cs_cc_end or 0) <= now + 0.05 then
 		local rvx, rvy = tr.vx or 0, tr.vy or 0
 		local emp_iw = state.active_emp
 		if emp_iw and emp_iw.shard and emp_iw.pos and emp_iw.explode_at > now and not tr.immune
@@ -10930,17 +10958,20 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 			end
 		end
 		local vx, vy, vlen = H.norm2d(rvx, rvy)
-		if vlen < 20 and not tr.dormant and NPC.IsRunning(target) then
+		local iw_stopped = (not tr.dormant) and Entity.IsNPC(target) and (NPC.IsAttacking(target) or (vlen < 20 and not NPC.IsRunning(target)))
+		if not iw_stopped and vlen < 20 and not tr.dormant and NPC.IsRunning(target) then
 			local fx, fy = H.hero_forward_2d(target)
 			if fx then
 				vx, vy, vlen = fx, fy, tr.ms or 140
 			end
 		end
 		local walk_out = tp
-		if vlen >= 20 then
-			local spd = H.clamp(tr.ms or vlen, 75, 220)
-			local eff_t = ss_t * (tr.cold_snapped and 0.68 or 0.90)
-			walk_out = Vector(tp.x + vx * spd * eff_t, tp.y + vy * spd * eff_t, tp.z)
+		if not iw_stopped and vlen >= 20 then
+			local base_ms = tr.ice_walled and (tr.ms or vlen) or math.min(tr.ms or 160, 145)
+			local spd = H.clamp(base_ms, 60, 175)
+			local eff_t = ss_t * (tr.cold_snapped and 0.36 or 0.58)
+			local iw_shift = math.min(145, spd * eff_t)
+			walk_out = Vector(tp.x + vx * iw_shift, tp.y + vy * iw_shift, tp.z)
 		end
 		walk_out = H.apply_emp_pull(walk_out, tr, now, now + ss_t)
 		return H.clamp_traversable(tp, walk_out, target, allow_detour)
@@ -10949,18 +10980,29 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 	local hard_rem = math.max(0, (tr.hard_lock_end or 0) - now)
 	local non_cs_rem = math.max(0, (tr.non_cs_cc_end or 0) - now)
 	if tr.cold_snapped and hard_rem <= 0 and non_cs_rem <= 0.05 and dis_rem <= 0.55 then
+		if (not tr.dormant) and Entity.IsNPC(target) and (NPC.IsAttacking(target) or (dis_rem <= 0.02 and not NPC.IsRunning(target))) then
+			return tp
+		end
 		local vx, vy, vlen = H.norm2d(tr.vx, tr.vy)
 		local tfx, tfy = nil, nil
+		local cs_turning = false
 		if not tr.dormant and Entity.IsNPC(target) then
 			tfx, tfy = H.hero_forward_2d(target)
+			cs_turning = NPC.IsTurning(target) == true
 		end
-		local recent_move = (tr.last_move_spd or 0) >= 45 and (now - (tr.last_move_at or 0)) <= 0.85
+		local recent_move = (tr.last_move_spd or 0) >= 45 and (now - (tr.last_move_at or 0)) <= 0.45
 		local spd = vlen
 		if vlen < 25 or (dis_rem > 0.02 and recent_move and vlen < (tr.last_move_spd or 0) * 0.65) then
 			if recent_move then
 				vx, vy = H.norm2d(tr.last_move_vx, tr.last_move_vy)
-				if tfx and tfy and (vx * tfx + vy * tfy) > 0.35 then
-					vx, vy = H.norm2d(vx * 0.45 + tfx * 0.55, vy * 0.45 + tfy * 0.55)
+				if tfx and tfy then
+					local d_cs = vx * tfx + vy * tfy
+					if d_cs < 0.45 then
+						vx, vy = tfx, tfy
+						cs_turning = true
+					elseif d_cs < 0.85 then
+						vx, vy = H.norm2d(vx * 0.40 + tfx * 0.60, vy * 0.40 + tfy * 0.60)
+					end
 				end
 				vlen = tr.last_move_spd
 				spd = math.min(tr.last_move_spd, (tr.ms and tr.ms > 40) and tr.ms or tr.last_move_spd)
@@ -10970,27 +11012,34 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 			end
 		else
 			spd = math.min(vlen, (tr.ms and tr.ms > 40) and tr.ms or vlen)
-			if tfx and tfy and (NPC.IsTurning(target) or (vx * tfx + vy * tfy) < 0.72) then
-				vx, vy = H.norm2d(vx * 0.45 + tfx * 0.55, vy * 0.45 + tfy * 0.55)
+			if tfx and tfy then
+				local d_cs = vx * tfx + vy * tfy
+				if d_cs < 0.45 then
+					vx, vy = tfx, tfy
+					cs_turning = true
+				elseif cs_turning or d_cs < 0.78 then
+					vx, vy = H.norm2d(vx * 0.40 + tfx * 0.60, vy * 0.40 + tfy * 0.60)
+				end
 			end
 		end
 		if vlen < 25 then return tp end
 		local mp_s = Entity.GetAbsOrigin(me)
 		local d_me = mp_s and H.dist2d(mp_s, tp) or 9999
 		local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
+		local cs_press = H.cold_snap_pressure_active(me, target, tr, now)
 		local lead_dist
 		if sw_forming then
 			local erupt_rem = math.max(0, sw.erupt_at - now)
 			local pre_t = math.max(0, math.min(ss_t, erupt_rem) - dis_rem)
-			local atk_fac = (d_me <= atk_r + 120) and 0.85 or 0.94
-			local post_t = math.max(0, ss_t - erupt_rem - 0.40)
-			lead_dist = spd * pre_t * atk_fac + math.min(spd, 145) * post_t
+			local atk_fac = (cs_press or d_me <= atk_r + 120) and 0.68 or 0.84
+			local post_t = math.max(0, ss_t - erupt_rem - 0.45)
+			lead_dist = spd * pre_t * atk_fac + math.min(spd, 130) * post_t
 		elseif state.active_meteor and now < state.active_meteor.end_at and H.dist2d(tp, state.active_meteor.pos) <= 520 then
-			lead_dist = spd * math.max(0, ss_t - dis_rem) * 0.55
-		elseif d_me <= atk_r + 120 then
-			lead_dist = spd * math.max(0, ss_t - dis_rem - 0.35) * 0.88
+			lead_dist = math.min(175, spd * math.max(0, ss_t - dis_rem) * 0.48)
+		elseif cs_press or d_me <= atk_r + 120 then
+			lead_dist = math.min(cs_turning and 135 or 205, spd * math.max(0, ss_t - dis_rem - 0.80) * (cs_turning and 0.55 or 0.72))
 		else
-			lead_dist = spd * math.max(0, ss_t - dis_rem) * 0.90
+			lead_dist = math.min(cs_turning and 180 or 310, spd * math.max(0, ss_t - dis_rem) * (cs_turning and 0.55 or 0.76))
 		end
 		return H.clamp_traversable(tp, Vector(tp.x + vx * lead_dist, tp.y + vy * lead_dist, tp.z), target, allow_detour)
 	end
@@ -11039,11 +11088,21 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour)
 		local lead = (spd_r * pre_t * 0.92 + math.min(spd_r, 165) * post_t) * turn_fac
 		return H.clamp_traversable(tp, Vector(tp.x + bx * lead, tp.y + by * lead, tp.z), target, allow_detour)
 	end
+	local is_fighting_ss = (not tr.dormant) and Entity.IsNPC(target) and (NPC.IsAttacking(target) or H.is_hero_channelling(target))
+	if is_fighting_ss then
+		return tp
+	end
+	local steady_run = (tr.straight_since ~= nil) and ((now - tr.straight_since) >= 0.65) and (not turning) and (dot >= 0.88) and (now >= (tr.zigzag_until or 0))
 	if turning or dot < 0.72 then
-		local bx, by = H.norm2d(vx * 0.5 + (tfx or vx) * 0.5, vy * 0.5 + (tfy or vy) * 0.5)
+		local bx, by = H.norm2d(vx * 0.45 + (tfx or vx) * 0.55, vy * 0.45 + (tfy or vy) * 0.55)
 		local spd = math.min(vlen, (tr.ms and tr.ms > 40) and tr.ms or vlen)
-		local lead = spd * ss_t * 0.58
+		local lead = math.min(185, spd * ss_t * 0.52)
 		return H.clamp_traversable(tp, Vector(tp.x + bx * lead, tp.y + by * lead, tp.z), target, allow_detour)
+	end
+	if not steady_run then
+		local spd = math.min(vlen, (tr.ms and tr.ms > 40) and tr.ms or vlen)
+		local lead = math.min(270, spd * ss_t * 0.66)
+		return H.clamp_traversable(tp, Vector(tp.x + vx * lead, tp.y + vy * lead, tp.z), target, allow_detour)
 	end
 	return H.clamp_traversable(tp, H.predict_enemy_pos(target, ss_t * 0.98, now, pred_opts) or tp, target, allow_detour)
 end
@@ -11306,6 +11365,8 @@ function H.aim_for_action(me, id, target, locked_point, now)
 			p = tp
 		elseif state.tornado_flight and state.tornado_flight.target == target and state.tornado_flight.expire_at > now then
 			p = H.predict_enemy_pos(target, math.max(0, state.tornado_flight.hit_at - now), now) or tp
+		elseif state.atos_flight and state.atos_flight.target == target and (state.atos_flight.hit_at or 0) > now then
+			p = H.predict_enemy_pos(target, math.max(0, state.atos_flight.hit_at - now), now) or tp
 		elseif live_kb_rem > 0.05 or has_ab then
 			local vnx, vny, vlen = 0, 0, 0
 			if tr then
@@ -11387,7 +11448,8 @@ function H.aim_for_action(me, id, target, locked_point, now)
 		local nx, ny, dist = H.norm2d(p.x - mp.x, p.y - mp.y)
 		if dist > 180 then
 			local wl_m = (state.orb_lv and state.orb_lv.W) or 1
-			local max_pull = H.clamp(85 + 28 * wl_m, 105, 195)
+			local locked_cc_m = locked_air or (tr ~= nil and (tr.disable_end or 0) > now + 0.45)
+			local max_pull = locked_cc_m and H.clamp(50 + 6 * wl_m, 55, 85) or H.clamp(80 + 22 * wl_m, 95, 165)
 			local away_run = false
 			local side_run = false
 			if not locked_air and tr and (tr.disable_end or 0) <= now + 0.35 and not tr.ice_walled then
@@ -11933,7 +11995,7 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 		local mp_mw = Entity.GetAbsOrigin(me)
 		local t_dist_mw = (tp_mw and mp_mw) and H.dist2d(mp_mw, tp_mw) or dist
 		local roll_w = (t_dist_mw > m_cast_w - 20) and math.min(1.40, (t_dist_mw - (m_cast_w - 20)) / 300) or 0
-		local cm_lead = math.max(0.05, H.action_delay(me, id, dist) + roll_w - 0.02 + one_way + off)
+		local cm_lead = math.max(0.05, H.action_delay(me, id, dist) + roll_w + 0.03 + one_way + off)
 		return math.max(0, rem - cm_lead)
 	elseif id == "deafening_blast" then
 		if state.active_hammer and (not state.active_hammer.target or state.active_hammer.target == target) and (state.active_hammer.stun_end or 0) > now then
@@ -11947,12 +12009,12 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 		local m = state.active_meteor
 		if m and (m.land_at or 0) > now then
 			local has_inst_esc = tr and (tr.ready_bkb_immune or tr.ready_escape or tr.ready_dispel)
-			local sync_t = has_inst_esc and math.min(m.land_at, lift_end + 0.16) or math.min(m.land_at + 0.06, lift_end + 0.70)
+			local sync_t = has_inst_esc and math.min(m.land_at, lift_end + 0.04) or math.min(m.land_at + 0.02, lift_end + 0.14)
 			if sync_t > lift_end then
 				rem = sync_t - now
 			end
 		end
-		local blast_lead = math.max(0.04, H.blast_travel_time(dist) - 0.03 + one_way + off)
+		local blast_lead = math.max(0.04, H.blast_travel_time(dist) + 0.02 + one_way + off)
 		return math.max(0, rem - blast_lead)
 	end
 	local delay = H.action_delay(me, id, dist)
@@ -14554,7 +14616,7 @@ function H.move_step(me, target, now)
 	end
 	if not tp or ms == 2 then return end
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
-	local keep_on = ui.hitrun:Get() and ui.keep_distance:Get() > 0
+	local keep_on = ui.keep_distance:Get() > 0
 	local eff_keep = math.min(atk_r - 25, atk_r * (ui.keep_distance:Get() / 100))
 	local stop_r = keep_on and math.min(atk_r - 25, math.max(eff_keep, atk_r - 45)) or math.min(atk_r - 35, 560)
 	local d = H.dist2d(mp, tp)
@@ -14564,7 +14626,11 @@ function H.move_step(me, target, now)
 		if stop_r > 60 then
 			local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
 			if math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01 then
-				dst = H.clamp_traversable(tp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
+				dst = H.clamp_traversable(mp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
+				if stop_r >= 250 and H.dist2d(dst, tp) < stop_r * 0.72 then
+					H.hold_no_stray_attack(me, now)
+					return
+				end
 			end
 		end
 		local safe_dst, blk_dst = H.safe_move_pos(me, mp, dst)
@@ -14716,13 +14782,13 @@ function H.try_attack_or_move(me, target, now)
 			local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 			local keep_r = atk_r * (ui.keep_distance:Get() / 100)
 			local kite_on = ui.hitrun:Get() and ui.kiting:Get()
-			local keep_on = ui.hitrun:Get() and ui.keep_distance:Get() > 0
+			local keep_on = ui.keep_distance:Get() > 0
 			local eff_keep = math.min(atk_r - 25, keep_r)
 			local d = H.dist2d(mp, tp)
 			if kite_on and d < eff_keep - 20 then
 				H.move_step(me, target, now)
 				return
-			elseif ui.hitrun:Get() and ms == 0 then
+			elseif ms == 0 and (ui.hitrun:Get() or keep_on) then
 				local close_r = keep_on and math.min(atk_r - 25, math.max(eff_keep, atk_r - 45)) or math.min(atk_r - 35, 560)
 				if d > close_r then
 					if now - state.last_move_at >= 0.16 and H.queue_len() < 2 then
@@ -14730,7 +14796,11 @@ function H.try_attack_or_move(me, target, now)
 						if close_r > 60 then
 							local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
 							if math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01 then
-								dst = H.clamp_traversable(tp, Vector(tp.x + nx * close_r, tp.y + ny * close_r, tp.z))
+								dst = H.clamp_traversable(mp, Vector(tp.x + nx * close_r, tp.y + ny * close_r, tp.z))
+								if close_r >= 250 and H.dist2d(dst, tp) < close_r * 0.72 then
+									H.hold_no_stray_attack(me, now)
+									return
+								end
 							end
 						end
 						local safe_dst, blk_dst = H.safe_move_pos(me, mp, dst)
@@ -14766,7 +14836,8 @@ function H.try_attack_or_move(me, target, now)
 			local since_launch = now - (state.last_atk_launch_at or 0)
 			local target_changed = state.last_atk_target ~= target
 			if ui.hitrun:Get() then
-				local ready = since_launch >= math.max(0.20, atk_cd - (finish_now and 0.12 or 0.07))
+				local atk_pt = H.clamp(atk_cd * 0.28, 0.14, 0.32)
+				local ready = since_launch >= math.max(0.16, atk_cd - (finish_now and (atk_pt + 0.08) or atk_pt))
 				local my_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
 				local atk_pending = (state.last_attack_at or 0) > (state.last_atk_launch_at or 0)
 				local since_cmd = now - (state.last_attack_at or 0)
@@ -14777,11 +14848,11 @@ function H.try_attack_or_move(me, target, now)
 					return
 				end
 				if atk_pending and not target_changed then
-					if (attacking_now and since_cmd < swing_wait) or since_cmd < 0.30 then
+					if (attacking_now and since_cmd < swing_wait) or since_cmd < 0.22 then
 						return
 					end
 				end
-				if ready and player and (not attacking_now or target_changed or since_cmd >= swing_wait) and since_cmd >= (finish_now and 0.14 or 0.22) then
+				if ready and player and (not attacking_now or target_changed or since_cmd >= swing_wait) and since_cmd >= (finish_now and 0.11 or 0.15) then
 					if H.attack_would_enter_danger(me, target) then
 						H.hold_no_stray_attack(me, now)
 						return
@@ -15431,6 +15502,7 @@ function H.reset_combo_run()
 	state.last_combo_cast_at = 0
 	state.atos_flight = nil
 	state.recent_cold_snap = nil
+	state.recent_ice_wall = nil
 	state.cs_for_tornado = nil
 	state.combo_did_cast = false
 	state.combo_ghost_fired = false
@@ -15608,6 +15680,12 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local kite_on = ui.hitrun:Get() and ui.kiting:Get()
 	local eff_keep = math.min(atk_r - 25, atk_r * (ui.keep_distance:Get() / 100))
+	local tgt_inv = (tr ~= nil and (tr.invuln or tr.out_of_game)) or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
+	local me_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
+	if d <= atk_r + 15 and not tgt_inv and not (ms ~= 2 and kite_on and d < eff_keep - 120 and me_hp_pct < 0.30) then
+		H.try_attack_or_move(me, target, now)
+		return
+	end
 	if ms ~= 2 and kite_on and d < eff_keep - 20 then
 		H.move_step(me, target, now)
 		return
@@ -15630,7 +15708,11 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 		local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
 		local dst = tp
 		if math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01 then
-			dst = H.clamp_traversable(tp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
+			dst = H.clamp_traversable(mp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
+			if stop_r >= 250 and H.dist2d(dst, tp) < stop_r * 0.72 then
+				H.hold_no_stray_attack(me, now)
+				return
+			end
 		end
 		local safe_dst, blk_dst = H.safe_move_pos(me, mp, dst)
 		if blk_dst or not safe_dst then
@@ -16201,7 +16283,7 @@ function H.tick_combo(me, target, is_cursor, now)
 					local ms_w = ui.move_style:Get()
 					local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 					local kite_on = ui.hitrun:Get() and ui.kiting:Get()
-					local keep_on = ui.hitrun:Get() and ui.keep_distance:Get() > 0
+					local keep_on = ui.keep_distance:Get() > 0
 					local eff_keep = math.min(atk_r - 25, atk_r * (ui.keep_distance:Get() / 100))
 					local tp_w = H.target_pos(target, tr) or aim_pos
 					local d_tp = tp_w and H.dist2d(mp, tp_w) or dist_to_aim
@@ -16231,7 +16313,7 @@ function H.tick_combo(me, target, is_cursor, now)
 						local n_ent, n_def = H.get_action_entity(me, action_id, (not state.wave.dynamic) and (not smart_injected))
 						local n_r = H.action_effective_reach(me, action_id, n_ent, n_def)
 						local close_r
-						if (not ui.hitrun:Get()) or (d_tp > atk_r + 25 and not want_wall_close) then
+						if (not ui.hitrun:Get() and not keep_on) or (d_tp > atk_r + 25 and not want_wall_close) then
 							close_r = math.huge
 							if want_wall_close then
 								close_r = math.min(close_r, 480)
@@ -16254,19 +16336,27 @@ function H.tick_combo(me, target, is_cursor, now)
 						if tp_w and close_r < 50000 and d_tp > close_r then
 							if now - state.last_move_at >= 0.16 and H.queue_len() < 2 then
 								local dst_w = tp_w
+								local blocked_ring_w = false
 								if close_r > 60 then
 									local nx_w, ny_w = H.norm2d(mp.x - tp_w.x, mp.y - tp_w.y)
 									if math.abs(nx_w) >= 0.01 or math.abs(ny_w) >= 0.01 then
-										dst_w = H.clamp_traversable(tp_w, Vector(tp_w.x + nx_w * close_r, tp_w.y + ny_w * close_r, tp_w.z))
+										dst_w = H.clamp_traversable(mp, Vector(tp_w.x + nx_w * close_r, tp_w.y + ny_w * close_r, tp_w.z))
+										if close_r >= 250 and H.dist2d(dst_w, tp_w) < close_r * 0.72 then
+											blocked_ring_w = true
+										end
 									end
 								end
-								local safe_w, blk_w = H.safe_move_pos(me, mp, dst_w)
-								if blk_w or not safe_w then
+								if blocked_ring_w then
 									H.hold_no_stray_attack(me, now)
 								else
-									NPC.MoveTo(me, safe_w, false, false, false, false, "ivp_range", false)
-									state.last_move_at = now
-									state.last_move_pos = H.copy_vec(safe_w)
+									local safe_w, blk_w = H.safe_move_pos(me, mp, dst_w)
+									if blk_w or not safe_w then
+										H.hold_no_stray_attack(me, now)
+									else
+										NPC.MoveTo(me, safe_w, false, false, false, false, "ivp_range", false)
+										state.last_move_at = now
+										state.last_move_pos = H.copy_vec(safe_w)
+									end
 								end
 							end
 						else
@@ -16377,7 +16467,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		if not (tr and tr.dormant and not ui.fog_chase:Get()) and not H.is_ext_move_yielding(now) then
 			if now - state.last_move_at >= 0.24 and H.queue_len() < 3 then
 				local atk_r_m = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
-				local keep_m = (ui.hitrun:Get() and ui.keep_distance:Get() > 0) and math.min(atk_r_m - 25, math.max(atk_r_m * (ui.keep_distance:Get() / 100), atk_r_m - 45)) or math.min(atk_r_m - 35, 560)
+				local keep_m = (ui.keep_distance:Get() > 0) and math.min(atk_r_m - 25, math.max(atk_r_m * (ui.keep_distance:Get() / 100), atk_r_m - 45)) or math.min(atk_r_m - 35, 560)
 				local eff_reach_a = H.action_effective_reach(me, action_id, ent, def)
 				local move_anchor = aim_pos
 				if not is_cursor and eff_target and (action_id == "emp" or action_id == "chaos_meteor" or action_id == "deafening_blast" or action_id == "meteor_hammer" or action_id == "starforge" or action_id == "gleipnir" or action_id == "ice_wall") then
@@ -16391,11 +16481,17 @@ function H.tick_combo(me, target, is_cursor, now)
 				local stop_d = math.max(60, math.min(stop_ref - 35, math.max(keep_m, stop_ref - 55)))
 				local move_dst = move_anchor
 				if dist_anchor > stop_d + 20 then
+					local blocked_ring_r = false
 					local nx_r, ny_r = H.norm2d(mp.x - move_anchor.x, mp.y - move_anchor.y)
 					if math.abs(nx_r) >= 0.01 or math.abs(ny_r) >= 0.01 then
-						move_dst = H.clamp_traversable(move_anchor, Vector(move_anchor.x + nx_r * stop_d, move_anchor.y + ny_r * stop_d, move_anchor.z))
+						move_dst = H.clamp_traversable(mp, Vector(move_anchor.x + nx_r * stop_d, move_anchor.y + ny_r * stop_d, move_anchor.z))
+						if stop_d >= 250 and H.dist2d(move_dst, move_anchor) < stop_d * 0.72 then
+							blocked_ring_r = true
+						end
 					end
-					if not state.last_move_pos or H.dist2d(move_dst, state.last_move_pos) > 40 or now - state.last_move_at >= 0.55 then
+					if blocked_ring_r then
+						H.hold_no_stray_attack(me, now)
+					elseif not state.last_move_pos or H.dist2d(move_dst, state.last_move_pos) > 40 or now - state.last_move_at >= 0.55 then
 						local safe_r, blk_r = H.safe_move_pos(me, mp, move_dst)
 						if blk_r or not safe_r then
 							H.hold_no_stray_attack(me, now)
@@ -16526,6 +16622,9 @@ function H.tick_combo(me, target, is_cursor, now)
 			state.no_tornado_until = math.max(state.no_tornado_until or 0, now + 1.85)
 		elseif action_id == "atos" or action_id == "gleipnir" or action_id == "abyssal" or action_id == "deafening_blast" or action_id == "ice_wall" or action_id == "emp" then
 			state.no_tornado_until = math.max(state.no_tornado_until or 0, now + 0.90)
+			if action_id == "ice_wall" and not H.has_quas_scepter(me) and eff_target then
+				state.recent_ice_wall = { target = eff_target, until_at = now + 0.55 }
+			end
 		elseif action_id == "cold_snap" then
 			if not (state.cs_for_tornado and state.cs_for_tornado.target == eff_target and now < (state.cs_for_tornado.until_at or 0)) then
 				state.no_tornado_until = math.max(state.no_tornado_until or 0, now + 1.15)
@@ -16533,9 +16632,11 @@ function H.tick_combo(me, target, is_cursor, now)
 			state.recent_cold_snap = { target = eff_target, until_at = now + 0.50 }
 		end
 		if (action_id == "atos" or action_id == "gleipnir") and target then
+			local af_hit = now + (dist_to_aim / 1500) + 0.06
 			state.atos_flight = {
 				target = target,
-				until_at = now + (dist_to_aim / 1900) + 0.22,
+				hit_at = af_hit,
+				until_at = af_hit + 0.14,
 			}
 		end
 		if action_id == "deafening_blast" and target then
@@ -22726,7 +22827,7 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 								end
 							end
 						end
-					elseif toward or NPC.IsAttacking(h) or is_locked then
+					elseif d <= a_rng + 40 or toward or NPC.IsAttacking(h) or is_locked then
 						chasing = true
 					end
 					if atk_time > 0.10 then
@@ -22734,14 +22835,17 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 						if NPC.IsAttacking(h) then hitting = hitting + 1 end
 						local hit_dmg = (NPC.GetTrueDamage(h) or 70) * arm_mult
 						local aps = H.clamp((NPC.GetAttacksPerSecond and NPC.GetAttacksPerSecond(h)) or 1.0, 0.4, 4.5)
-						local swings = NPC.IsAttacking(h) and (1 + math.floor(math.max(0, atk_time - 0.12) * aps)) or math.floor(atk_time * aps)
+						local raw_swings = NPC.IsAttacking(h) and (1 + math.floor(math.max(0, atk_time - 0.12) * aps)) or math.floor(atk_time * aps)
+						local swings = (d <= a_rng + 40 and atk_time >= 0.45) and math.max(1, raw_swings) or raw_swings
+						if hp_phys <= hit_dmg * 1.15 and (d <= a_rng + 40 or (d <= math.max(a_rng + 110, 380) and (toward or is_locked or a_ms >= tgt_ms))) then
+							return true
+						end
 						ally_dmg = ally_dmg + hit_dmg * math.max(0, swings)
 					end
 				end
 			end
 		end
 	end
-	if allies == 0 then return false end
 
 	local unit_dmg = 0
 	local allies_u = NPCs.InRadius(tp, 750, my_team, Enum.TeamType.TEAM_FRIEND, false, true)
@@ -22753,6 +22857,9 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 				unit_dmg = unit_dmg + udmg * math.max(1, math.floor(hit_win * 0.85))
 			end
 		end
+	end
+	if allies == 0 then
+		return hp_phys <= 160 and unit_dmg >= hp_phys * 1.25
 	end
 
 	local hist_dmg = 0
@@ -23510,9 +23617,10 @@ function H.tick_auto_ss(me, in_combo, now)
 	local want_rosh = ui.ss_roshan:Get()
 	local want_torm = ui.ss_tormentor:Get()
 	if want_rosh or want_torm then
-		if not state._boss_scan_at or now - state._boss_scan_at >= 0.25 then
+		if not state._boss_scan_at or now - state._boss_scan_at >= 0.20 then
 			state._boss_scan_at = now
 			local bmask = (want_rosh and Enum.UnitTypeFlags.TYPE_ROSHAN or 0) | (want_torm and Enum.UnitTypeFlags.TYPE_TORMENTOR or 0)
+			local boss_lead = ss_delay + 0.05 + one_way_s + (need_inv_s and 0.14 or 0.0)
 			for _, u in ipairs(NPCs.GetAll(bmask) or {}) do
 				if Entity.IsAlive(u) then
 					local is_rosh = want_rosh and NPC.IsRoshan and NPC.IsRoshan(u)
@@ -23523,23 +23631,40 @@ function H.tick_auto_ss(me, in_combo, now)
 						else
 							local hp = Entity.GetHealth(u)
 							local b = state.boss_dps[u]
-							if not b then
-								state.boss_dps[u] = { hp = hp, at = now, dps = 0 }
+							if not b or not b.samples or (now - (b.at or 0)) > 2.5 or hp > (b.last_hp or hp) + 250 then
+								state.boss_dps[u] = { samples = { { t = now, hp = hp } }, last_hp = hp, at = now }
 							else
-								local dt = now - b.at
-								if dt > 3.0 then
-									state.boss_dps[u] = { hp = hp, at = now, dps = 0 }
-								else
-									if dt >= 0.20 then
-										local inst_dps = math.max(0, (b.hp - hp) / dt)
-										b.dps = b.dps * 0.55 + inst_dps * 0.45
-										b.hp = hp
-										b.at = now
+								local smp = b.samples
+								smp[#smp + 1] = { t = now, hp = hp }
+								while #smp > 1 and (now - smp[1].t) > 2.0 do
+									table.remove(smp, 1)
+								end
+								b.last_hp = hp
+								b.at = now
+								local win_dt = now - smp[1].t
+								if #smp >= 4 and win_dt >= 0.90 then
+									local win_dps = math.max(0, (smp[1].hp - hp) / win_dt)
+									local rec_s = smp[1]
+									for si = #smp - 1, 1, -1 do
+										if (now - smp[si].t) >= 0.55 then
+											rec_s = smp[si]
+											break
+										end
 									end
-									if b.dps >= 45 and hp > 0 and (hp - b.dps * 1.72) <= base_dmg then
-										local bp = Entity.GetAbsOrigin(u)
-										if bp and H.cast_ss_or_cata(me, false, bp, nil, "boss", now, allow_inv) then
-											return
+									local rec_dt = math.max(0.20, now - rec_s.t)
+									local rec_dps = math.max(0, (rec_s.hp - hp) / rec_dt)
+									local regen = is_rosh and 20 or 0
+									local eff_dps = math.max(0, math.min(win_dps, rec_dps * 1.15) - regen)
+									local bp = Entity.GetAbsOrigin(u)
+									if bp and eff_dps >= 40 and hp > 0 then
+										local split_b = H.ss_split_count(me, bp, u)
+										local boss_dmg = base_dmg / math.max(1, split_b)
+										local pred_hp = hp - eff_dps * boss_lead
+										if pred_hp <= boss_dmg * 0.92 and pred_hp >= -boss_dmg * 0.35 then
+											if H.cast_ss_or_cata(me, false, bp, nil, "boss", now, allow_inv) then
+												state.boss_dps[u] = nil
+												return
+											end
 										end
 									end
 								end
@@ -23669,8 +23794,6 @@ function H.tick_ss_lethal_notif(me, now)
 		return
 	end
 	local dur = ui.ss_notif_dur:Get()
-	local notif_fn = _G and _G["Notification"]
-	local ss_img = H.spell_icon("sun_strike")
 	for h, tr in pairs(state.enemies) do
 		if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable
 			and not H.ss_target_blocked(h) and not H.has_reincarnation_ready(h)
@@ -23685,15 +23808,32 @@ function H.tick_ss_lethal_notif(me, now)
 				if dmg >= eff and not H.ss_allies_overkilling(me, h, dmg) then
 					state.ss_notif_cd[h] = now + dur + 6.0
 					local un = NPC.GetUnitName(h)
-					if ui.ss_notif_side:Get() and type(notif_fn) == "function" then
-						notif_fn({
-							duration = dur,
-							timer = dur,
-							hero = un,
-							secondary_image = ss_img,
-							secondary_text = L("ivp_ss_notif_tag"),
-							position = aim,
-						})
+					if ui.ss_notif_side:Get() then
+						state.ss_toasts = state.ss_toasts or {}
+						local replaced = false
+						local rec_t = {
+							hero = h,
+							un = un,
+							name = H.pretty_hero_name(un),
+							hp = math.floor(Entity.GetHealth(h) or 0),
+							pos = H.copy_vec(aim),
+							started_at = now,
+							expire_at = now + dur,
+							dur = dur,
+						}
+						for ti = 1, #state.ss_toasts do
+							if state.ss_toasts[ti].hero == h then
+								state.ss_toasts[ti] = rec_t
+								replaced = true
+								break
+							end
+						end
+						if not replaced then
+							state.ss_toasts[#state.ss_toasts + 1] = rec_t
+							while #state.ss_toasts > 3 do
+								table.remove(state.ss_toasts, 1)
+							end
+						end
 					end
 					if ui.ss_notif_chat:Get() and Chat and type(Chat.Print) == "function" then
 						Chat.Print("ConsoleChat", string.format(L("ivp_ss_notif_chat_fmt"), H.pretty_hero_name(un), math.floor(Entity.GetHealth(h) or 0)))
@@ -23701,6 +23841,59 @@ function H.tick_ss_lethal_notif(me, now)
 				end
 			end
 		end
+	end
+end
+
+function H.draw_ss_toasts(scr, now)
+	if not ui.ss_visual:Get() or not ui.ss_notif_enable:Get() or not ui.ss_notif_side:Get() then return end
+	if ui.hide_under_menu:Get() and Menu.Opened() then return end
+	local toasts = state.ss_toasts
+	if not toasts or #toasts == 0 then return end
+	local idx = #toasts
+	while idx >= 1 do
+		local t = toasts[idx]
+		if (not t) or now >= (t.expire_at or 0) or (t.hero and (not Entity.IsNPC(t.hero) or not Entity.IsAlive(t.hero))) then
+			table.remove(toasts, idx)
+		end
+		idx = idx - 1
+	end
+	if #toasts == 0 then return end
+	local theme = H.panel_theme()
+	local accent = theme.primary
+	local tw = 216
+	local th = 46
+	local base_x = math.max(12, math.floor(scr.x - tw - 16))
+	local base_y = math.floor(scr.y * 0.28)
+	local ss_h = H.img(H.spell_icon("sun_strike"))
+	for i = 1, #toasts do
+		local t = toasts[i]
+		local ty = base_y + (i - 1) * (th + 8)
+		local rem = math.max(0, (t.expire_at or now) - now)
+		local pct = H.clamp(rem / math.max(0.5, t.dur or 4), 0, 1)
+		local fade = H.clamp(rem / 0.25, 0, 1)
+		local hov = Input.IsCursorInRect(base_x, ty, tw, th)
+		H.panel_frame(base_x, ty, tw, th, theme, theme.main_background, 6, fade * 0.94, false, true)
+		if hov then
+			Render.Rect(Vec2(base_x, ty), Vec2(base_x + tw, ty + th), H.panel_alpha(accent, fade * 0.95), 6, Enum.DrawFlags.RoundCornersAll, 1.5)
+		end
+		local a_fg = math.floor(255 * fade + 0.5)
+		local hero_img = t.un and H.img("panorama/images/heroes/icons/" .. t.un .. "_png.vtex_c") or nil
+		local cur_x = base_x + 8
+		if hero_img then
+			Render.Image(hero_img, Vec2(cur_x, ty + 9), Vec2(28, 28), Color(255, 255, 255, a_fg), 4, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+			cur_x = cur_x + 34
+		end
+		local tr_t = t.hero and state.enemies[t.hero] or nil
+		local cur_hp = (t.hero and tr_t and not tr_t.dormant) and math.floor(Entity.GetHealth(t.hero) or t.hp or 0) or (t.hp or 0)
+		local live_pos = (t.hero and tr_t and not tr_t.dormant and H.target_pos(t.hero, tr_t)) or t.pos
+		Render.Text(R.font_panel, 13, t.name or "Hero", Vec2(cur_x, ty + 7), H.panel_alpha(theme.active_widgets_text, fade))
+		Render.Text(R.font_panel, 11, string.format("%s | %d HP", L("ivp_ss_notif_tag"), cur_hp), Vec2(cur_x, ty + 24), H.panel_alpha(accent, fade))
+		if ss_h then
+			Render.Image(ss_h, Vec2(base_x + tw - 28, ty + 11), Vec2(20, 20), Color(255, 255, 255, a_fg), 4, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+		end
+		local bar_w = math.max(2, math.floor((tw - 12) * pct + 0.5))
+		H.panel_fill(base_x + 6, ty + th - 4, bar_w, 2, H.panel_alpha(accent, fade * 0.85), 1)
+		H.register_hit(base_x, ty, tw, th, "ss_toast_cam", { hero = t.hero, pos = live_pos })
 	end
 end
 
@@ -24426,6 +24619,7 @@ function script.OnDraw()
 	H.draw_combo_bar(me, scr, now)
 	H.draw_builder(me, scr)
 	H.draw_switch_toast(scr)
+	H.draw_ss_toasts(scr, now)
 end
 
 function script.OnKeyEvent(data)
@@ -24495,7 +24689,27 @@ function script.OnKeyEvent(data)
 				for i = #R.hitboxes, 1, -1 do
 					local hb = R.hitboxes[i]
 					if mx >= hb.x and mx <= hb.x + hb.w and my >= hb.y and my <= hb.y + hb.h then
-						if hb.kind == "toggle_inv_item" and is_lmb and ((not ui.inv_ctrl_toggle:Get()) or H.is_ctrl_down()) then
+						if hb.kind == "ss_toast_cam" then
+							local pay = hb.payload
+							if is_lmb and pay then
+								local cp_t = pay.pos
+								if pay.hero and Entity.IsNPC(pay.hero) and Entity.IsAlive(pay.hero) and not Entity.IsDormant(pay.hero) then
+									cp_t = Entity.GetAbsOrigin(pay.hero) or cp_t
+								end
+								if cp_t then
+									H.ss_move_camera(cp_t)
+								end
+							end
+							if state.ss_toasts and pay then
+								for ti = #state.ss_toasts, 1, -1 do
+									if state.ss_toasts[ti].hero == pay.hero then
+										table.remove(state.ss_toasts, ti)
+									end
+								end
+							end
+							R.swallow = true
+							return false
+						elseif hb.kind == "toggle_inv_item" and is_lmb and ((not ui.inv_ctrl_toggle:Get()) or H.is_ctrl_down()) then
 							local clk = os.clock()
 							local same_id = (R.last_hud_toggle_id == hb.payload.id)
 							local dt_t = clk - (R.last_hud_toggle_at or 0)
@@ -25306,6 +25520,7 @@ function H.reset_match_state()
 	state.ss_priority_until = 0
 	state.ss_notif_scan_at = 0
 	state.ss_notif_cd = {}
+	state.ss_toasts = {}
 	state.alac_roster_sig = nil
 	state.alac_roster_at = 0
 	state.alac_id_to_unit = {}
@@ -25343,6 +25558,7 @@ function H.reset_match_state()
 	state.last_combo_cast_at = 0
 	state.atos_flight = nil
 	state.recent_cold_snap = nil
+	state.recent_ice_wall = nil
 	state.last_user_input_at = -99
 	state.ext_cast_yield_until = 0
 	state.ext_move_yield_until = 0

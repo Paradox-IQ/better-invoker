@@ -2,6 +2,20 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.13
+
+### Русский
+- Точный Meteor и Deafening Blast после Tornado: уменьшен лишний отступ центра Метеора назад по целям в воздухе (55-85 вместо 195, чтобы враги падали в центр, а не на край радиуса), уточнено упреждение каста Метеора с учетом докатки и сокращена задержка Deafening Blast после приземления (до 0.14с вместо 0.70с), чтобы цели не успевали выбегать
+- Точность Sun Strike в комбо (Cold Snap, Ice Wall, Atos/Gleipnir, Слот 2 и 9): учтен полет снаряда Atos/Gleipnir (1500 ед/с) для SS и Метеора, исправлен пропуск ветки Ice Wall во время мини-стана Cold Snap и добавлена задержка на свежую Стенку, снижено избыточное упреждение под Cold Snap и по неровно бегущим целям в комбо
+- Тычки в комбо при кайтинге, удержание дистанции после Tornado и анти-оверкилл Auto-SS: Инвокер больше не пропускает готовые автоатаки ради отхода назад внутри радиуса атаки и начинает замах под свой attack point; исправлено прижатие точки подхода к врагу через препятствия; Auto-SS больше не бьет по критически лоу-ХП целям (на 1 тычку) рядом с союзником
+- Исправлены боковой кликабельный тост летала SS и стил Рошана: добавлена собственная кликабельная карточка уведомления справа (ЛКМ переводит камеру на цель, ПКМ скрывает), а стил Рошана/Торментора теперь делит урон СС на количество целей в пите, учитывает реген Рошана и использует устойчивое окно ДПС без ложных срабатываний от одного крита
+
+### English
+- Tighter Meteor & Deafening Blast after Tornado: reduced backward Meteor center pull on lifted targets (55-85u instead of 195u so enemies drop dead-center instead of on the outer edge), refined Meteor landing lead, and tightened post-Tornado Deafening Blast wait cap (0.14s instead of 0.70s) so enemies cannot walk out
+- Combo Sun Strike accuracy (Cold Snap, Ice Wall, Atos/Gleipnir, Slots 2 & 9): predicted Atos/Gleipnir projectile impact (1500 speed) for SS and Meteor, fixed Ice Wall aim being bypassed by Cold Snap mini-stuns plus fresh Ice Wall grace window, and reduced over-leading under Cold Snap and non-steady combat movement
+- Combo auto-attacks while kiting, post-Tornado Keep Distance, and Auto-SS anti-overkill: Invoker now weaves ready attacks before kiting inside attack range and starts attack windup on schedule; fixed ring-approach clamping onto enemy coordinates across terrain; Auto-SS holds fire when an adjacent ally can finish the target in 1 hit
+- Fixed clickable side lethal SS toast & Roshan steal timing: added native themed clickable side toast card (LMB snaps camera to target, RMB dismisses) and upgraded Roshan/Tormentor steal to divide SS damage by pit split count, subtract boss regen, and require a sustained 1s+ DPS window
+
 ## v3.2.12
 
 ### Русский
