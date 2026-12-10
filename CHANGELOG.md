@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.15
+
+### Русский
+- Срочный фикс отображения вкладки Invoker Pro: убран LinkHero, из-за которого Umbrella скрывала вкладку скрипта из списка героев при пике Инвокера (верхний слот занят встроенным Invoker)
+
+### English
+- Hotfix for missing Invoker Pro menu tab: removed LinkHero which caused Umbrella to hide the script tab from Hero List during Invoker matches because the top slot is already claimed by built-in Invoker
+
 ## v3.2.14
 
 ### Русский

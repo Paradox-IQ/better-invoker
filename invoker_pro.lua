@@ -1820,20 +1820,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.14",
+	VERSION = "v3.2.15",
 	CHANGELOG = {
 		ru = {
-			"Закрепление вкладки Invoker Pro сверху во вкладке Герои: добавлена привязка LinkHero к Инвокеру (интеллект), чтобы скрипт сразу появлялся наверху при пике Инвокера без сброса настроек и биндов",
-			"Точный Meteor Hammer и Starforge после Tornado: во время подброса в ветрах Инвокер подходит в радиус каста и кидает молоток ровно по центру цели, а при экстренном касте издалека убран перелет за край зоны (минимальный запас внутрь круга увеличен с 45 до 180, чтобы враг не мог выбежать)",
-			"Исправлены промахи Sun Strike по стоящим, замедленным и задетым Cold Snap / Ice Wall целям: добавлена жесткая проверка неподвижности перед упреждением, убрано ложное смещение от затухающей скорости и от сорванного Deafening Blast, а Auto-SS по стоящей цели теперь бьет ровно в центр и отменяется, если цель начала бежать до каста",
+			"Срочный фикс отображения вкладки Invoker Pro: убран LinkHero, из-за которого Umbrella скрывала вкладку скрипта из списка героев при пике Инвокера (верхний слот занят встроенным Invoker)",
 		},
 		en = {
-			"Pinned Invoker Pro tab at the top of Heroes menu: added LinkHero binding for Invoker (Intellect) so the script surfaces at the top during Invoker matches without resetting configs or binds",
-			"Accurate Meteor Hammer & Starforge after Tornado: Invoker now walks into true cast range during Tornado lift to drop Meteor Hammer dead-center, and emergency edge-casts keep the target at least 180u inside the 400u impact zone instead of grazing the outer edge",
-			"Fixed Sun Strike misses on standing, slowed, Cold Snapped, and post-Blast enemies: enforced stationary check before leading, removed phantom drift from decaying velocity and aborted Deafening Blast, and made Auto-SS lock dead-center on idle targets and cancel if they start moving",
+			"Hotfix for missing Invoker Pro menu tab: removed LinkHero which caused Umbrella to hide the script tab from Hero List during Invoker matches because the top slot is already claimed by built-in Invoker",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.15",
+			ru = {
+				"Срочный фикс отображения вкладки Invoker Pro: убран LinkHero, из-за которого Umbrella скрывала вкладку скрипта из списка героев при пике Инвокера (верхний слот занят встроенным Invoker)",
+			},
+			en = {
+				"Hotfix for missing Invoker Pro menu tab: removed LinkHero which caused Umbrella to hide the script tab from Hero List during Invoker matches because the top slot is already claimed by built-in Invoker",
+			},
+		},
 		{
 			ver = "v3.2.14",
 			ru = {
@@ -3836,10 +3841,6 @@ local ui = {}
 do
 	local tab = UI.Create("Heroes", "Hero List", "Invoker Pro")
 	tab:Image("panorama/images/heroes/icons/npc_dota_hero_invoker_png.vtex_c")
-	if tab.LinkHero then
-		local inv_hid = (Engine and type(Engine.GetHeroIDByName) == "function" and Engine.GetHeroIDByName("npc_dota_hero_invoker")) or 74
-		tab:LinkHero(inv_hid, Enum.Attributes.DOTA_ATTRIBUTE_INTELLECT)
-	end
 
 	local p_main = tab:Create("Main Settings")
 	local g_hero = p_main:Create("ivp_group_hero", Enum.GroupSide.Left)
