@@ -2,6 +2,20 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.28
+
+### Русский
+- Глубокая оптимизация FPS в тимфайтах и при игре с ботами: перебор комбо и активного автофарма привязан к серверному тику (30 Гц вместо 144-240 Гц на каждом кадре с мгновенным откликом при нажатии), добавлен кэш списка героев и активных сфер/слотов D/F на тик, убрано сканирование всех NPC в get_danger_zones при отсутствии Void/Enigma/Mars/Disruptor/Rubick, оптимизирован clamp_traversable (1 запрос деревьев на отрезок вместо 24) и убраны тяжелые A*-обходы из уведомлений летального СС, пропуск лишнего скана иллюзий в update_enemies и лишних Blur/PushClip/Menu.Style вызовов в HUD
+- Исправлен Meteor Hammer / Starforge после Tornado и контроля (включая ранний Quas 3-5): восстановлены рабочие допуски air_slack под радиус 400 юнитов (0.95с без эскейпа, 0.62с при мобильности/диспеле, 0.35с при BKB), добавлена поддержка предкаста Хаммера в полете Tornado для слот-комбо и расширено окно mh_pre до 0.55с (на Q5 Хаммер теперь идеально попадает в приземление, а не стоит АФК), возвращены рабочие допуски на наземные станы/руты и +70 юнитов дальности края
+- Исправлен приоритет боевой Ice Wall без Аганима в Динамике на средней дистанции (390-580 юнитов): Инвокер больше не бежит 300 юнитов пешком ставить Стенку вместо мгновенного каста Chaos Meteor и Deafening Blast, сохраняя высокий приоритет Стенки вблизи (<= 390) и в окнах после дальних спеллов
+- Исправлены перелеты и случайные выстрелы Авто Sun Strike по бегущим целям: убрана принудительная подстановка полного tr.ms поверх реальной скорости движения, усилен фильтр ровного курса и отмена выстрела если цель начала поворачиваться или зигзажить за время Invoke/камеры, сужен боковой обход препятствий и расширен список временных ускорений
+
+### English
+- Major FPS optimization in teamfights and bot matches: synced active combo and auto-farm ticking to 30 Hz server ticks (with 0ms keypress trigger instead of running 5-8x per tick at 144-240 FPS), added per-tick hero/orb/D-F slot caches, skipped full NPC scans in get_danger_zones when Void/Enigma/Mars/Disruptor/Rubick are absent, reduced clamp_traversable tree queries from 24 to 1 per segment and removed A* detours from lethal SS toasts, skipped heavy illusion scans in update_enemies, and reduced HUD Menu.Style/Blur/PushClip overhead
+- Fixed Meteor Hammer / Starforge after Tornado and disables (especially Quas 3-5): restored practical air_slack thresholds for the 400u impact radius (0.95s normal, 0.62s mobility/dispel, 0.35s BKB), enabled Tornado-flight pre-channeling in slot combos with a 0.55s mh_pre window so Q5 Tornado chains cleanly instead of standing idle, and restored ground stun/root tolerances plus +70u edge reach
+- Fixed mid-range Dynamic Ice Wall priority without Scepter (390-580u): Invoker now fires ranged spells (Chaos Meteor, Deafening Blast) immediately instead of walking 300u forward for Ice Wall first, while keeping close-range (<= 390u) and follow-up Ice Wall responsive
+- Fixed Auto Sun Strike overshooting and wild leads on moving targets: stopped forcing full tr.ms over lower measured velocity, tightened steady-course filtering and pre-fire turn/zigzag cancellation during Invoke/camera delay, narrowed obstacle detour angles, and expanded expiring speed-buff tracking
+
 ## v3.2.27
 
 ### Русский
