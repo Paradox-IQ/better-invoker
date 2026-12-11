@@ -1878,22 +1878,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.26",
+	VERSION = "v3.2.27",
 	CHANGELOG = {
 		ru = {
-			"Исправлен случайный разворот Ice Wall под 15-45 градусов при автофарме: полностью убрано докручивание угла мимо синей рамки и промежуточный HoldPosition прямо перед кастом (который позволял автоатаке довернуть героя в ближнего крипа), а проверка угла теперь обязательна при любой попытке каста (dot >= 0.9985)",
-			"Исправлен сдвиг Meteor Hammer / Starforge в один кемп при двух живых кемпах или тумане на втором кемпе: опора перенесена строго на середину Ice Wall (+165 от точки), допустимая подправка сжата до 75 юнитов без потери крипов с любой стороны, а при еще закрытом туманом втором кемпе Хаммер больше не уходит на первый видимый кемп",
-			"Доработан стеночный агр двойных кемпов (включая низ Radiant Safelane и Dire Safelane): расширены реальные допуски накрытия Стенкой (<= 590/104 и <= 595/104 по живым крипам) для пропуска лишнего захода во второй кемп внутри синей разметки",
-			"Убраны лишние обходы вокруг клиффа при подходе к затуманенному кемпу (farm_best_aggro_point): теперь сравниваются все кольца дистанций (320-555) и выбирается ближайшая прямая точка обзора вместо оббегания с обратной стороны горки",
+			"Исправлена блокировка боевой Ice Wall без Аганима в Динамике (H.can_dyn_spell): убран жесткий потолок дальности 455 юнитов, расширен допуск до 600 юнитов (560 при неинвокнутой стенке, до 820 под Ветрами/Еулом) и обновлен ctx.wall_max_d, чтобы Стенка снова кастовалась в обычном радиусе атаки даже при других готовых спеллах",
+			"Убрана поломка Стенки под Ветра и Еул (удален зацикливающийся забег wall_air_plan вплотную на 200 юнитов): Инвокер больше не мечется под врагом в ожидании приземления и сразу выставляет диагональную Ice Wall по касательной перед падением цели",
+			"Исправлен приоритет боевой Стенки в Динамике и защита от зависания слот-комбо: уже скрафченная Ice Wall не игнорируется до 580-640 юнитов в воздухе и контроле, в свободном Exort-комбо приоритет держится до 480 юнитов, а длинная погоня за убегающим врагом в слот-комбо с Продолжать Динамиком вовремя сбрасывается через 1.65с",
 		},
 		en = {
-			"Fixed random 15-45 deg crooked Ice Wall placement in auto-farm: locks direction strictly to the preset blue frame without +-8 deg drift, removes the idle HoldPosition tick right before casting (preventing auto-attack from snapping hero facing toward a melee creep), and enforces angle check on every cast retry (dot >= 0.9985)",
-			"Fixed Meteor Hammer / Starforge drifting onto a single camp when both camps exist or one is in fog: shifts default anchor onto Ice Wall centerline (+165u), clamps dual-camp adjustments to 75u without dropping either camp, and keeps aim dead-center whenever the second camp is fogged and not confirmed empty",
-			"Fixed wall-aggro skip on Radiant and Dire Safelane double camps: tuned wall hit bounds (<= 590/104 and live creep <= 595/104) to skip unnecessary walking into camps already inside the blue Ice Wall frame",
-			"Fixed cliff detours in farm_best_aggro_point: evaluates all range rings (320-555u) globally instead of early-returning an outer ring point on the far side of highground",
+			"Fixed non-Scepter Ice Wall being blocked in Dynamic (H.can_dyn_spell): removed the crippling 455u range ceiling when ranged spells are ready, raised reach to 600u (560u uninvoked, up to 820u during Tornado/Eul lift), and updated ctx.wall_max_d to match full attack range",
+			"Fixed Tornado / Eul Ice Wall stall by removing the unstable wall_air_plan sidestep: Invoker no longer runs 200u underneath the target waiting for landing and instead casts the fast tangential Ice Wall immediately before landing",
+			"Improved Dynamic Ice Wall priority and slot-to-Dynamic timeout: keeps invoked Ice Wall enabled up to 580u on controlled targets and 640u under Tornado/Eul, keeps close Exort Ice Wall priority up to 480u, and times out chasing an escaping target on a custom slot after 1.65s when Continue With Dynamic is enabled",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.27",
+			ru = {
+				"Исправлена блокировка боевой Ice Wall без Аганима в Динамике (H.can_dyn_spell): убран жесткий потолок дальности 455 юнитов, расширен допуск до 600 юнитов (560 при неинвокнутой стенке, до 820 под Ветрами/Еулом) и обновлен ctx.wall_max_d, чтобы Стенка снова кастовалась в обычном радиусе атаки даже при других готовых спеллах",
+				"Убрана поломка Стенки под Ветра и Еул (удален зацикливающийся забег wall_air_plan вплотную на 200 юнитов): Инвокер больше не мечется под врагом в ожидании приземления и сразу выставляет диагональную Ice Wall по касательной перед падением цели",
+				"Исправлен приоритет боевой Стенки в Динамике и защита от зависания слот-комбо: уже скрафченная Ice Wall не игнорируется до 580-640 юнитов в воздухе и контроле, в свободном Exort-комбо приоритет держится до 480 юнитов, а длинная погоня за убегающим врагом в слот-комбо с Продолжать Динамиком вовремя сбрасывается через 1.65с",
+			},
+			en = {
+				"Fixed non-Scepter Ice Wall being blocked in Dynamic (H.can_dyn_spell): removed the crippling 455u range ceiling when ranged spells are ready, raised reach to 600u (560u uninvoked, up to 820u during Tornado/Eul lift), and updated ctx.wall_max_d to match full attack range",
+				"Fixed Tornado / Eul Ice Wall stall by removing the unstable wall_air_plan sidestep: Invoker no longer runs 200u underneath the target waiting for landing and instead casts the fast tangential Ice Wall immediately before landing",
+				"Improved Dynamic Ice Wall priority and slot-to-Dynamic timeout: keeps invoked Ice Wall enabled up to 580u on controlled targets and 640u under Tornado/Eul, keeps close Exort Ice Wall priority up to 480u, and times out chasing an escaping target on a custom slot after 1.65s when Continue With Dynamic is enabled",
+			},
+		},
 		{
 			ver = "v3.2.26",
 			ru = {
@@ -11145,128 +11156,6 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now)
 	return best_c.x, best_c.y, best_c.side
 end
 
-function H.wall_escape_axis(target, tr, now, pt)
-	if tr and (now - (tr.last_move_at or -99)) <= 4.0 and (tr.last_move_spd or 0) >= 100 then
-		local lx, ly, ll = H.norm2d(tr.last_move_vx or 0, tr.last_move_vy or 0)
-		if ll and ll > 0.5 then
-			return lx, ly
-		end
-	end
-	local me = Heroes.GetLocal()
-	local mp = me and Entity.GetAbsOrigin(me) or nil
-	local tp = pt or (target and H.target_pos(target, tr)) or nil
-	local ux, uy, d = nil, nil, 0
-	if mp and tp then
-		ux, uy, d = H.norm2d(tp.x - mp.x, tp.y - mp.y)
-	end
-	if tr and tr.last_fwd_x and tr.last_fwd_y then
-		local fx, fy, fl = H.norm2d(tr.last_fwd_x, tr.last_fwd_y)
-		if fl and fl > 0.5 and (not ux or (fx * ux + fy * uy) >= 0.25) then
-			return fx, fy
-		end
-	end
-	if ux and d and d > 1 then
-		return ux, uy
-	end
-	return nil, nil
-end
-
-function H.wall_air_plan(me, target, tr, pt, now, max_walk)
-	if not me or not target or not tr or not pt or tr.dormant then return nil end
-	local eul_f_r = (state.eul_flight and state.eul_flight.target == target and now < (state.eul_flight.expire_at or 0))
-		and math.max(0, (state.eul_flight.lift_end or 0) - now) or 0
-	local air_rem = math.max(
-		math.max(0, (tr.cyclone_end or 0) - now),
-		((tr.invuln or tr.out_of_game) and math.max(0, (tr.landing_end or 0) - now) or 0),
-		eul_f_r
-	)
-	local tf_hit, tf_lift = H.tornado_flight_eta(me, target, tr, now)
-	if tf_hit then
-		air_rem = math.max(air_rem, math.max(0, tf_hit - now) + (tf_lift or 0))
-	end
-	if air_rem < 0.35 then return nil end
-	local ax, ay = H.wall_escape_axis(target, tr, now, pt)
-	if not ax then return nil end
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp then return nil end
-	local px, py = -ay, ax
-	local hx, hy = mp.x - pt.x, mp.y - pt.y
-	local h_a = hx * ax + hy * ay
-	local h_p = hx * px + hy * py
-	local s = H.clamp(h_a + 100, -160, 200)
-	local side = (h_p >= 0) and 1 or -1
-	local plan = nil
-	for _, sg in ipairs({ side, -side }) do
-		local stand = Vector(pt.x + ax * s + px * 200 * sg, pt.y + ay * s + py * 200 * sg, pt.z)
-		local nav_ok = not GridNav or not GridNav.IsTraversable or GridNav.IsTraversable(stand)
-		if nav_ok and not H.point_in_danger_zone(me, stand) then
-			plan = { stand = stand, fx = -px * sg, fy = -py * sg }
-			break
-		end
-	end
-	if not plan then return nil end
-	local travel = H.dist2d(mp, plan.stand)
-	local ms = math.max(200, NPC.GetMoveSpeed(me) or 300)
-	local lim_walk = (max_walk and max_walk > 0) and math.min(max_walk, 680) or 680
-	if travel > lim_walk or ((travel / ms) + 0.16) > air_rem then return nil end
-	plan.air_rem = air_rem
-	return plan
-end
-
-function H.align_wall_air(me, target, pt_cast, plan, now, prealign)
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp or not pt_cast then return nil end
-	if not prealign and H.dist2d(mp, plan.stand) > 55 and (plan.air_rem or 0) <= 0.45 and H.ice_wall_hits_point(me, pt_cast, false) then
-		state.wall_turn = nil
-		return "cast"
-	end
-	local wt = state.wall_turn
-	if not wt or wt.target ~= target or wt.mode ~= "air" then
-		wt = { target = target, mode = "air", started_at = now, held = false }
-		state.wall_turn = wt
-	end
-	local d_st = H.dist2d(mp, plan.stand)
-	if d_st > 42 then
-		if now - (state.last_move_at or 0) >= 0.14 and H.queue_len() < 2 then
-			local safe_mv, blk_mv = H.safe_move_pos(me, mp, plan.stand)
-			if blk_mv or not safe_mv then
-				state.wall_turn = nil
-				return nil
-			end
-			NPC.MoveTo(me, safe_mv, false, false, false, false, "ivp_wall", false)
-			state.last_move_at = now
-			state.last_move_pos = H.copy_vec(safe_mv)
-			wt.held = false
-		end
-		return "wait"
-	end
-	local cfx, cfy = H.hero_forward_2d(me)
-	local dot = cfx and (cfx * plan.fx + cfy * plan.fy) or -1
-	local pf, pr = H.ice_wall_proj(me, pt_cast)
-	local geo_ok = pf ~= nil and pf >= 120 and pf <= 265 and pr <= 495
-	if geo_ok and dot >= 0.965 and not NPC.IsTurning(me) then
-		if prealign then
-			if NPC.IsRunning(me) and not wt.held and H.queue_len() < 3 then
-				local player = Players.GetLocal()
-				if player then
-					Player.HoldPosition(player, me, false, false, true, "ivp_wall")
-					wt.held = true
-				end
-			end
-			return "wait"
-		end
-		state.wall_turn = nil
-		return "cast"
-	end
-	if not prealign and geo_ok and dot >= 0.93 and (now - (wt.started_at or now)) >= 1.2 then
-		state.wall_turn = nil
-		return "cast"
-	end
-	wt.held = false
-	H.turn_hero_to(me, plan.fx, plan.fy, now, "ivp_turn", 30, false)
-	return "wait"
-end
-
 function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_slot)
 	if not aim_pos then return "skip" end
 	local pt = H.ice_wall_target_point(me, target, aim_pos, tr, now, false)
@@ -11277,13 +11166,6 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	local rooted = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED)
 	local no_walk = rooted or (ui.move_style:Get() == 2)
 	local ax, ay = H.preferred_wall_axis(target, tr, now)
-	local air_plan = (not no_walk) and target and tr and H.wall_air_plan(me, target, tr, pt, now, max_walk) or nil
-	if air_plan then
-		local ar = H.align_wall_air(me, target, pt_cast, air_plan, now, prealign)
-		if ar then return ar end
-	elseif state.wall_turn and state.wall_turn.mode == "air" then
-		state.wall_turn = nil
-	end
 
 	if H.ice_wall_centered_now(me, pt_cast, ax, ay) then
 		if prealign then
@@ -11361,9 +11243,10 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 		wt.turn_started_at = nil
 		wt.side = nil
 		wt.held = false
-		if not prealign and not is_slot then
+		if not prealign then
 			if not wt.approach_started_at then wt.approach_started_at = now end
-			if (now - wt.approach_started_at) >= 1.25 and d > app_start + 30 then
+			local app_lim = is_slot and (ui.continue_dynamic:Get() and 1.65 or nil) or 1.25
+			if app_lim and (now - wt.approach_started_at) >= app_lim and d > app_start + 45 then
 				state.wall_turn = nil
 				return "skip"
 			end
@@ -14043,13 +13926,14 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 		return true
 	end
 	local slack = H.is_blink_ready(me) and 1160 or 60
-	if not is_cursor and target and tr and ui.move_style:Get() ~= 2 and (sid == "chaos_meteor" or sid == "emp" or sid == "deafening_blast" or sid == "cold_snap" or (sid == "ice_wall" and H.has_quas_scepter(me))) then
+	if not is_cursor and target and tr and ui.move_style:Get() ~= 2 and (sid == "chaos_meteor" or sid == "emp" or sid == "deafening_blast" or sid == "cold_snap" or sid == "ice_wall") then
 		local now_t = GameRules.GetGameTime()
 		local cyc_r = math.max(0, (tr.cyclone_end or 0) - now_t)
 		local torn_inc = H.is_tornado_incoming(target, tr, now_t)
 		if cyc_r > 0.25 or torn_inc then
 			local walk_t = math.max(cyc_r, torn_inc and 1.35 or 0)
-			local air_slack = H.clamp(walk_t * (NPC.GetMoveSpeed(me) or 300) * 0.72, 60, 520)
+			local max_as = (sid == "ice_wall" and not H.has_quas_scepter(me)) and 260 or 520
+			local air_slack = H.clamp(walk_t * (NPC.GetMoveSpeed(me) or 300) * 0.72, 60, max_as)
 			slack = math.max(slack, air_slack)
 		end
 	end
@@ -14061,9 +13945,16 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 		if not is_cursor and target and tr and tr.slow_immune then
 			return false
 		end
-		local has_ranged = H.dyn_spell_can_use(me, "tornado") or H.dyn_spell_can_use(me, "cold_snap") or H.dyn_spell_can_use(me, "emp") or H.dyn_spell_can_use(me, "chaos_meteor") or H.dyn_spell_can_use(me, "deafening_blast")
-		eff_r = has_ranged and 430 or 540
-		if slack == 60 then slack = 25 end
+		local any_ranged_ready = false
+		for _, rsid in ipairs({ "tornado", "cold_snap", "emp", "chaos_meteor", "deafening_blast" }) do
+			if H.dyn_spell_can_use(me, rsid) and H.can_cast_action(me, rsid, true) then
+				any_ranged_ready = true
+				break
+			end
+		end
+		local ctrl_or_air = target and tr and (math.max((tr.cyclone_end or 0) - GameRules.GetGameTime(), (tr.disable_end or 0) - GameRules.GetGameTime(), (tr.cc_end or 0) - GameRules.GetGameTime()) > 0.25)
+		eff_r = (inv or ctrl_or_air or not any_ranged_ready) and 560 or 520
+		if slack == 60 then slack = 40 end
 	end
 	if dist <= eff_r + slack then
 		return true
@@ -14801,7 +14692,7 @@ function H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_
 		is_tanky = is_tanky,
 		save_mana_for_meteor = my_mana < 420 and meteor_ready and meteor_just and dmg_meteor >= dmg_emp * 1.35,
 		save_mana_for_ss = my_mana < 360 and ss_lethal_ready,
-		wall_max_d = H.has_quas_scepter(me) and 700 or ((not has_ranged_dyn) and 580 or (near_count >= 2 and 460 or 540)),
+		wall_max_d = H.has_quas_scepter(me) and 700 or ((not has_ranged_dyn) and 620 or (near_count >= 2 and 540 or 600)),
 		target_silenced = visible and NPC.IsSilenced(target) == true or false,
 		target_muted = visible and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_MUTED) == true or false,
 	}
@@ -15257,12 +15148,12 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		local hex_shard_burst = hex_ctrl_now and ctrl_rem >= 1.20 and H.has_emp_shard(me)
 		local crafted_order
 		if hex_shard_burst then
-			crafted_order = (H.has_quas_scepter(me) or dist <= 540)
+			crafted_order = (H.has_quas_scepter(me) or dist <= 580)
 				and { "emp", "ice_wall", "cold_snap", "chaos_meteor", "deafening_blast", "tornado", "forge_spirit", "alacrity" }
 				or { "emp", "cold_snap", "chaos_meteor", "deafening_blast", "tornado", "ice_wall", "forge_spirit", "alacrity" }
-		elseif hex_ctrl_now and (H.has_quas_scepter(me) or dist <= 540) then
+		elseif hex_ctrl_now and (H.has_quas_scepter(me) or dist <= 580) then
 			crafted_order = { "ice_wall", "cold_snap", "chaos_meteor", "deafening_blast", "tornado", "emp", "forge_spirit", "alacrity" }
-		elseif H.has_quas_scepter(me) or dist <= 520 then
+		elseif H.has_quas_scepter(me) or dist <= 580 then
 			crafted_order = { "cold_snap", "ice_wall", "chaos_meteor", "deafening_blast", "tornado", "emp", "forge_spirit", "alacrity" }
 		else
 			crafted_order = { "cold_snap", "chaos_meteor", "deafening_blast", "tornado", "emp", "ice_wall", "forge_spirit", "alacrity" }
@@ -15276,7 +15167,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			and H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now)
 			and not H.is_invoked(me, K.SPELLS.emp.ability)
 		local need_hex_wall = hex_shard_burst and inv_cd <= 0.35 and not need_hex_emp and not urgent_ctrl_mh
-			and (H.has_quas_scepter(me) or dist <= 540) and not (tr and tr.ice_walled)
+			and (H.has_quas_scepter(me) or dist <= 580) and not (tr and tr.ice_walled)
 			and H.can_dyn_spell(me, "ice_wall", target, tr, false, dist)
 			and not H.is_invoked(me, K.SPELLS.ice_wall.ability)
 		local hex_burst_pending = hex_shard_burst and (
@@ -15284,7 +15175,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			or H.can_dyn_spell(me, "chaos_meteor", target, tr, false, dist)
 			or (ss_free_ok and H.can_dyn_spell(me, "sun_strike", target, tr, false, dist))
 			or (cata_free_ok and H.can_dyn_spell(me, "cataclysm", target, tr, false, dist))
-			or ((H.has_quas_scepter(me) or dist <= 540) and not tr.ice_walled and H.can_dyn_spell(me, "ice_wall", target, tr, false, dist))
+			or ((H.has_quas_scepter(me) or dist <= 580) and not tr.ice_walled and H.can_dyn_spell(me, "ice_wall", target, tr, false, dist))
 		)
 		local blast_finish_now = target and not is_cursor and ctx and (ctx.target_eff_hp <= math.max(340, (ctx.dmg_blast or 220) * 1.15)) and H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist)
 		if not need_hex_emp and not need_hex_wall then
@@ -15437,7 +15328,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 						return csid, false
 					elseif csid == "chaos_meteor" and not overkill_low and air_rem <= 2.15 and air_rem >= 0.10 then
 						return csid, false
-					elseif csid == "ice_wall" and (has_q_scep_air or (dist <= 580 and air_rem <= 1.55)) and air_rem <= (has_q_scep_air and 3.10 or 1.55) and not (tr and tr.ice_walled) then
+					elseif csid == "ice_wall" and (has_q_scep_air or (dist <= 640 and air_rem <= 2.30)) and air_rem <= (has_q_scep_air and 3.10 or 2.30) and not (tr and tr.ice_walled) then
 						return csid, false
 					elseif csid == "deafening_blast" and not meteor_air_avail and air_rem <= 1.15 then
 						return csid, false
@@ -15466,7 +15357,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				return "ice_wall", false
 			end
 		end
-		local cyc_seq = { "cataclysm", "sun_strike", "chaos_meteor", "deafening_blast", "ice_wall", "cold_snap", "forge_spirit", "alacrity" }
+		local cyc_seq = meteor_rolling
+			and { "cataclysm", "sun_strike", "chaos_meteor", "deafening_blast", "ice_wall", "cold_snap", "forge_spirit", "alacrity" }
+			or { "cataclysm", "sun_strike", "chaos_meteor", "ice_wall", "deafening_blast", "cold_snap", "forge_spirit", "alacrity" }
 		local ss_cyc_ok = (air_rem >= 1.38 or (air_rem >= 1.15 and tr and tr.ice_walled))
 		for _, sid in ipairs(cyc_seq) do
 			if (not f_holds_burst or H.is_invoked(me, K.SPELLS[sid].ability))
@@ -15479,7 +15372,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 					return sid, false
 				elseif sid == "chaos_meteor" and not overkill_low and air_rem <= 2.15 and air_rem >= 0.10 then
 					return sid, false
-				elseif sid == "ice_wall" and (has_q_scep_air or (dist <= 580 and (not meteor_air_avail or air_rem <= 1.15))) and air_rem <= (has_q_scep_air and 3.10 or 1.55) and not (tr and tr.ice_walled) then
+				elseif sid == "ice_wall" and (has_q_scep_air or (dist <= 640 and (not meteor_air_avail or air_rem <= 1.35))) and air_rem <= (has_q_scep_air and 3.10 or 2.20) and not (tr and tr.ice_walled) then
 					return sid, false
 				elseif sid == "deafening_blast" and not (meteor_air_avail and air_rem <= 2.15) and air_rem <= 1.15 then
 					return sid, false
@@ -15529,12 +15422,12 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		end
 		local ctrl_seq
 		if hex_shard_ctrl then
-			ctrl_seq = (H.has_quas_scepter(me) or dist <= 540)
+			ctrl_seq = (H.has_quas_scepter(me) or dist <= 580)
 				and { "emp", "ice_wall", "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "forge_spirit", "alacrity" }
 				or { "emp", "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "ice_wall", "forge_spirit", "alacrity" }
-		elseif hex_ctrl and (H.has_quas_scepter(me) or dist <= 540) then
+		elseif hex_ctrl and (H.has_quas_scepter(me) or dist <= 580) then
 			ctrl_seq = { "ice_wall", "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "emp", "forge_spirit", "alacrity" }
-		elseif H.has_quas_scepter(me) or dist <= 520 then
+		elseif H.has_quas_scepter(me) or dist <= 580 then
 			ctrl_seq = { "cataclysm", "sun_strike", "ice_wall", "chaos_meteor", "cold_snap", "deafening_blast", "emp", "forge_spirit", "alacrity" }
 		else
 			ctrl_seq = { "cataclysm", "sun_strike", "chaos_meteor", "cold_snap", "deafening_blast", "emp", "ice_wall", "forge_spirit", "alacrity" }
@@ -15659,7 +15552,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	elseif (lv.W or 0) == 0 and target and not is_cursor and dist > 380 then
 		free_seq = { "cold_snap", "forge_spirit", "sun_strike", "ice_wall" }
 	elseif lv.E >= lv.W and lv.E >= 3 then
-		if target and not is_cursor and dist > 360 then
+		if target and not is_cursor and dist > 480 then
 			if slow_invoke then
 				free_seq = { "tornado", "cold_snap", "chaos_meteor", "deafening_blast", "ice_wall", "emp", "forge_spirit", "alacrity", "cataclysm", "sun_strike" }
 			else

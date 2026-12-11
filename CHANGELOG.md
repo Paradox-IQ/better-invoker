@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.27
+
+### Русский
+- Исправлена блокировка боевой Ice Wall без Аганима в Динамике (H.can_dyn_spell): убран жесткий потолок дальности 455 юнитов, расширен допуск до 600 юнитов (560 при неинвокнутой стенке, до 820 под Ветрами/Еулом) и обновлен ctx.wall_max_d, чтобы Стенка снова кастовалась в обычном радиусе атаки даже при других готовых спеллах
+- Убрана поломка Стенки под Ветра и Еул (удален зацикливающийся забег wall_air_plan вплотную на 200 юнитов): Инвокер больше не мечется под врагом в ожидании приземления и сразу выставляет диагональную Ice Wall по касательной перед падением цели
+- Исправлен приоритет боевой Стенки в Динамике и защита от зависания слот-комбо: уже скрафченная Ice Wall не игнорируется до 580-640 юнитов в воздухе и контроле, в свободном Exort-комбо приоритет держится до 480 юнитов, а длинная погоня за убегающим врагом в слот-комбо с Продолжать Динамиком вовремя сбрасывается через 1.65с
+
+### English
+- Fixed non-Scepter Ice Wall being blocked in Dynamic (H.can_dyn_spell): removed the crippling 455u range ceiling when ranged spells are ready, raised reach to 600u (560u uninvoked, up to 820u during Tornado/Eul lift), and updated ctx.wall_max_d to match full attack range
+- Fixed Tornado / Eul Ice Wall stall by removing the unstable wall_air_plan sidestep: Invoker no longer runs 200u underneath the target waiting for landing and instead casts the fast tangential Ice Wall immediately before landing
+- Improved Dynamic Ice Wall priority and slot-to-Dynamic timeout: keeps invoked Ice Wall enabled up to 580u on controlled targets and 640u under Tornado/Eul, keeps close Exort Ice Wall priority up to 480u, and times out chasing an escaping target on a custom slot after 1.65s when Continue With Dynamic is enabled
+
 ## v3.2.26
 
 ### Русский
