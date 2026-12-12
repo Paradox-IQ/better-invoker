@@ -426,6 +426,8 @@ local localization = qLocalization.new({
 		ivp_wex_walk_tip = "Continuous move duration before switching to triple Wex.",
 		ivp_exort_attack = "Exort on Attack",
 		ivp_exort_attack_tip = "Switch to triple Exort immediately when attacking.",
+		ivp_exort_lasthit = "Exort on Last Hit Helper",
+		ivp_exort_lasthit_tip = "Hold triple Exort while Umbrella [v2] Last Hit Helper key is active so it calculates full Exort damage and stops flickering orbs. Works regardless of Orb Work Mode and manual pause; if Exort is not learned, leaves orbs untouched.",
 		ivp_orb_mode = "Orb Work Mode",
 		ivp_orb_mode_tip = "Choose when Auto Orbs may change active spheres.",
 		ivp_orb_outside = "Outside Combo",
@@ -1206,6 +1208,8 @@ local localization = qLocalization.new({
 		ivp_wex_walk_tip = "Сколько идти без остановки перед включением трех Wex.",
 		ivp_exort_attack = "Exort при атаке",
 		ivp_exort_attack_tip = "Мгновенно ставить три Exort в момент атаки.",
+		ivp_exort_lasthit = "Exort при Last Hit Helper",
+		ivp_exort_lasthit_tip = "Держать три Exort пока активна клавиша Umbrella [v2] Last Hit Helper, чтобы ластхит сразу считал полный урон и сферы не мигали. Работает независимо от типа работы сфер и паузы после ручных нажатий; если Exort не изучен, сферы не трогает.",
 		ivp_orb_mode = "Тип работы",
 		ivp_orb_mode_tip = "Когда разрешено менять сферы автоматически.",
 		ivp_orb_outside = "Вне комбо",
@@ -1878,22 +1882,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.28",
+	VERSION = "v3.2.29",
 	CHANGELOG = {
 		ru = {
-			"Глубокая оптимизация FPS в тимфайтах и при игре с ботами: перебор комбо и активного автофарма привязан к серверному тику (30 Гц вместо 144-240 Гц на каждом кадре с мгновенным откликом при нажатии), добавлен кэш списка героев и активных сфер/слотов D/F на тик, убрано сканирование всех NPC в get_danger_zones при отсутствии Void/Enigma/Mars/Disruptor/Rubick, оптимизирован clamp_traversable (1 запрос деревьев на отрезок вместо 24) и убраны тяжелые A*-обходы из уведомлений летального СС, пропуск лишнего скана иллюзий в update_enemies и лишних Blur/PushClip/Menu.Style вызовов в HUD",
-			"Исправлен Meteor Hammer / Starforge после Tornado и контроля (включая ранний Quas 3-5): восстановлены рабочие допуски air_slack под радиус 400 юнитов (0.95с без эскейпа, 0.62с при мобильности/диспеле, 0.35с при BKB), добавлена поддержка предкаста Хаммера в полете Tornado для слот-комбо и расширено окно mh_pre до 0.55с (на Q5 Хаммер теперь идеально попадает в приземление, а не стоит АФК), возвращены рабочие допуски на наземные станы/руты и +70 юнитов дальности края",
-			"Исправлен приоритет боевой Ice Wall без Аганима в Динамике на средней дистанции (390-580 юнитов): Инвокер больше не бежит 300 юнитов пешком ставить Стенку вместо мгновенного каста Chaos Meteor и Deafening Blast, сохраняя высокий приоритет Стенки вблизи (<= 390) и в окнах после дальних спеллов",
-			"Исправлены перелеты и случайные выстрелы Авто Sun Strike по бегущим целям: убрана принудительная подстановка полного tr.ms поверх реальной скорости движения, усилен фильтр ровного курса и отмена выстрела если цель начала поворачиваться или зигзажить за время Invoke/камеры, сужен боковой обход препятствий и расширен список временных ускорений",
+			"Добавлена интеграция Авто-сфер с Umbrella [v2] Last Hit Helper (настройка Exort при Last Hit Helper, включена по умолчанию): пока активна клавиша ластхита, скрипт сразу ставит и держит три Exort (~50мс), чтобы Last Hit Helper заранее считал полный урон и сферы не мигали туда-сюда",
+			"Приоритет Exort при удержании клавиши Last Hit Helper работает независимо от типа работы сфер и паузы после ручных нажатий (в режиме Toggle пауза после ручного нажатия Q/W/E сохраняется, чтобы не мешать ручному Invoke), при неизученном Exort сферы не трогаются, после отпускания сразу возвращается обычная логика Авто-сфер",
 		},
 		en = {
-			"Major FPS optimization in teamfights and bot matches: synced active combo and auto-farm ticking to 30 Hz server ticks (with 0ms keypress trigger instead of running 5-8x per tick at 144-240 FPS), added per-tick hero/orb/D-F slot caches, skipped full NPC scans in get_danger_zones when Void/Enigma/Mars/Disruptor/Rubick are absent, reduced clamp_traversable tree queries from 24 to 1 per segment and removed A* detours from lethal SS toasts, skipped heavy illusion scans in update_enemies, and reduced HUD Menu.Style/Blur/PushClip overhead",
-			"Fixed Meteor Hammer / Starforge after Tornado and disables (especially Quas 3-5): restored practical air_slack thresholds for the 400u impact radius (0.95s normal, 0.62s mobility/dispel, 0.35s BKB), enabled Tornado-flight pre-channeling in slot combos with a 0.55s mh_pre window so Q5 Tornado chains cleanly instead of standing idle, and restored ground stun/root tolerances plus +70u edge reach",
-			"Fixed mid-range Dynamic Ice Wall priority without Scepter (390-580u): Invoker now fires ranged spells (Chaos Meteor, Deafening Blast) immediately instead of walking 300u forward for Ice Wall first, while keeping close-range (<= 390u) and follow-up Ice Wall responsive",
-			"Fixed Auto Sun Strike overshooting and wild leads on moving targets: stopped forcing full tr.ms over lower measured velocity, tightened steady-course filtering and pre-fire turn/zigzag cancellation during Invoke/camera delay, narrowed obstacle detour angles, and expanded expiring speed-buff tracking",
+			"Added Auto Orbs integration with Umbrella [v2] Last Hit Helper (Exort on Last Hit Helper switch, enabled by default): while the Last Hit Helper key is active, the script bursts and holds triple Exort (~50ms) so Last Hit Helper calculates full Exort damage upfront without flickering orbs",
+			"In Hold mode Exort priority bypasses Orb Work Mode and manual pause (in Toggle mode manual Q/W/E presses still pause briefly so manual Invoke is never interrupted); if Exort is not learned orbs are left untouched, and releasing the key immediately restores normal Auto Orbs logic",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.29",
+			ru = {
+				"Добавлена интеграция Авто-сфер с Umbrella [v2] Last Hit Helper (настройка Exort при Last Hit Helper, включена по умолчанию): пока активна клавиша ластхита, скрипт сразу ставит и держит три Exort (~50мс), чтобы Last Hit Helper заранее считал полный урон и сферы не мигали туда-сюда",
+				"Приоритет Exort при удержании клавиши Last Hit Helper работает независимо от типа работы сфер и паузы после ручных нажатий (в режиме Toggle пауза после ручного нажатия Q/W/E сохраняется, чтобы не мешать ручному Invoke), при неизученном Exort сферы не трогаются, после отпускания сразу возвращается обычная логика Авто-сфер",
+			},
+			en = {
+				"Added Auto Orbs integration with Umbrella [v2] Last Hit Helper (Exort on Last Hit Helper switch, enabled by default): while the Last Hit Helper key is active, the script bursts and holds triple Exort (~50ms) so Last Hit Helper calculates full Exort damage upfront without flickering orbs",
+				"In Hold mode Exort priority bypasses Orb Work Mode and manual pause (in Toggle mode manual Q/W/E presses still pause briefly so manual Invoke is never interrupted); if Exort is not learned orbs are left untouched, and releasing the key immediately restores normal Auto Orbs logic",
+			},
+		},
 		{
 			ver = "v3.2.28",
 			ru = {
@@ -4550,6 +4561,8 @@ do
 	ui.wex_walk:ToolTip("ivp_wex_walk_tip")
 	ui.exort_attack = g_orbs_cfg:Switch("ivp_exort_attack", true, "\u{f0e7}")
 	ui.exort_attack:ToolTip("ivp_exort_attack_tip")
+	ui.exort_lasthit = g_orbs_cfg:Switch("ivp_exort_lasthit", true, "\u{f05b}")
+	ui.exort_lasthit:ToolTip("ivp_exort_lasthit_tip")
 
 	ui.orb_mode = g_orbs:Combo("ivp_orb_mode", { "ivp_orb_outside", "ivp_orb_always", "ivp_orb_combo" }, 1)
 	ui.orb_mode:Icon("\u{f1de}")
@@ -5239,6 +5252,10 @@ local state = {
 	manual_pause_until = 0,
 	manual_cast_yield_until = 0,
 	orb_manual_pause_until = 0,
+	last_manual_orb_at = -99,
+	lh_umb_ref = nil,
+	lh_umb_at = -99,
+	lh_umb_was_active = false,
 	precast_pause_until = 0,
 	ghost_cast_at = 0,
 	moving_since = nil,
@@ -5428,6 +5445,7 @@ local function refresh_disabled()
 	ui.quas_hp:Disabled(not orbs_on)
 	ui.wex_walk:Disabled(not orbs_on)
 	ui.exort_attack:Disabled(not orbs_on)
+	ui.exort_lasthit:Disabled(not orbs_on)
 	ui.orb_mode:Disabled(not orbs_on)
 	ui.orb_allowed:Disabled(not orbs_on)
 	ui.cd_panel:Disabled(not on)
@@ -5801,6 +5819,7 @@ do
 		{ k = "qh", w = "quas_hp", t = "i", min = 10, max = 95, def = 70 },
 		{ k = "ww", w = "wex_walk", t = "f", min = 0.0, max = 2.0, def = 0.35, prec = 2 },
 		{ k = "ea", w = "exort_attack", t = "b", def = true },
+		{ k = "el", w = "exort_lasthit", t = "b", def = true },
 		{ k = "om", w = "orb_mode", t = "i", min = 0, max = 2, def = 1 },
 		{ k = "oa", w = "orb_allowed", t = "m", items = { "Quas", "Wex", "Exort" }, def = 7 },
 		{ k = "cp", w = "cd_panel", t = "b", def = true },
@@ -6052,6 +6071,7 @@ K.BUILTIN_FULL_PROFILES = {
 			orb_mode = 2,
 			default_orb = 0,
 			orb_user_delay = 3.0,
+			exort_lasthit = true,
 			target_style = 0,
 			target_radius = 1000,
 			target_unsafe = false,
@@ -6103,6 +6123,7 @@ K.BUILTIN_FULL_PROFILES = {
 			quas_hp = 75,
 			wex_walk = 0.25,
 			exort_attack = true,
+			exort_lasthit = true,
 			ss_enable = true,
 			ss_min_mana = 15,
 			ss_with_scepter = true,
@@ -18000,16 +18021,89 @@ function H.tick_combo(me, target, is_cursor, now)
 	return true
 end
 
+function H.get_umbrella_lasthit_widgets(now)
+	local ttl = Menu.Opened() and 0.65 or 6.0
+	if state.lh_umb_ref ~= nil and state.lh_umb_at and state.lh_umb_at >= 0 and (now - state.lh_umb_at) < ttl and now >= state.lh_umb_at then
+		return state.lh_umb_ref
+	end
+	state.lh_umb_at = now
+	if not Menu or type(Menu.Find) ~= "function" then
+		state.lh_umb_ref = {}
+		return state.lh_umb_ref
+	end
+	local function has_bound_key(w)
+		if not w or type(w.Buttons) ~= "function" then return false end
+		local b1, b2 = w:Buttons()
+		return (b1 and b1 > 0) or (b2 and b2 > 0)
+	end
+	local en_w = Menu.Find("Creeps", "Main", "[v2]Last Hit Helper", "Main", "Global Settings", "Enable")
+	local key_w = Menu.Find("Creeps", "Main", "[v2]Last Hit Helper", "Main", "Global Settings", "Key")
+	local mode_w = key_w and Menu.Find("Creeps", "Main", "[v2]Last Hit Helper", "Main", "Global Settings", "Key", "Key", "Bind Type") or nil
+	if not has_bound_key(key_w) then
+		local en2 = Menu.Find("Creeps", "Main", "Last Hit Helper", "Main", "Global Settings", "Enable")
+		local key2 = Menu.Find("Creeps", "Main", "Last Hit Helper", "Main", "Global Settings", "Key")
+		if has_bound_key(key2) then
+			en_w = en2
+			key_w = key2
+			mode_w = nil
+		else
+			key_w = nil
+		end
+	end
+	if key_w then
+		state.lh_umb_ref = { key_w = key_w, en_w = en_w, mode_w = mode_w }
+	else
+		state.lh_umb_ref = {}
+	end
+	return state.lh_umb_ref
+end
+
+function H.is_umbrella_lasthit_active(now)
+	if Input.IsInputCaptured() then return false, false end
+	local ref = H.get_umbrella_lasthit_widgets(now)
+	if not ref or not ref.key_w then return false, false end
+	if ref.en_w and type(ref.en_w.Get) == "function" and ref.en_w:Get() == false then
+		return false, false
+	end
+	local is_toggle = false
+	if ref.mode_w and type(ref.mode_w.Get) == "function" then
+		local mv = ref.mode_w:Get()
+		is_toggle = (mv == 1 or mv == "Toggle")
+	end
+	if is_toggle then
+		return (type(ref.key_w.IsToggled) == "function" and ref.key_w:IsToggled() == true), true
+	end
+	return (type(ref.key_w.IsDown) == "function" and ref.key_w:IsDown() == true), false
+end
+
 function H.tick_auto_orbs(me, in_combo, now)
 	if not ui.auto_orbs:Get() or state.farm_run then return end
 	if state.invoke_q or state.pending_cast or state.wall_turn or state.quick_wall or H.is_ss_priority_active(now) then return end
 	if H.is_hero_channelling(me) then return end
 	if H.is_ext_cast_yielding(now) or not H.humanizer_ready() then return end
-	if now < (state.orb_manual_pause_until or 0) or H.queue_len() >= 2 then return end
-	local om = ui.orb_mode:Get()
-	if om == 0 and in_combo then return end
-	if in_combo and (now - (state.last_combo_cast_at or 0)) < 0.80 then return end
-	if om == 2 and not in_combo then return end
+	if H.queue_len() >= 2 then return end
+
+	local lh_active, lh_is_toggle = false, false
+	if not in_combo and ui.exort_lasthit:Get() then
+		lh_active, lh_is_toggle = H.is_umbrella_lasthit_active(now)
+	end
+	local lh_bypass = lh_active and (not lh_is_toggle or (now - (state.last_manual_orb_at or -99)) >= math.max(0.65, ui.orb_user_delay:Get()))
+	if lh_bypass then
+		state.lh_umb_was_active = true
+	elseif state.lh_umb_was_active then
+		state.lh_umb_was_active = false
+		if state.orb_burst and state.orb_burst.orb == "E" and not NPC.IsAttacking(me) then
+			state.orb_burst = nil
+		end
+	end
+
+	if not lh_bypass then
+		if now < (state.orb_manual_pause_until or 0) then return end
+		local om = ui.orb_mode:Get()
+		if om == 0 and in_combo then return end
+		if in_combo and (now - (state.last_combo_cast_at or 0)) < 0.80 then return end
+		if om == 2 and not in_combo then return end
+	end
 
 	local lv = state.orb_lv or H.orb_levels(me)
 	local allowed_q = ui.orb_allowed:Get("Quas") and lv.Q > 0
@@ -18019,7 +18113,13 @@ function H.tick_auto_orbs(me, in_combo, now)
 
 	local burst_e = state.orb_burst and state.orb_burst.orb == "E" and now <= state.orb_burst.until_at
 	local desired = nil
-	if (burst_e or NPC.IsAttacking(me) or (now - state.last_atk_launch_at < 0.25)) and ui.exort_attack:Get() and allowed_e then
+	if lh_bypass then
+		if allowed_e then
+			desired = "E"
+		else
+			return
+		end
+	elseif (burst_e or NPC.IsAttacking(me) or (now - state.last_atk_launch_at < 0.25)) and ui.exort_attack:Get() and allowed_e then
 		desired = "E"
 	elseif hp_pct < ui.quas_hp:Get() and allowed_q then
 		desired = "Q"
@@ -18041,7 +18141,7 @@ function H.tick_auto_orbs(me, in_combo, now)
 	if state.last_orb_kind == desired then
 		if now - state.last_orb_press_at < 0.025 then return end
 	else
-		local is_e_burst = (desired == "E") and (burst_e or NPC.IsAttacking(me))
+		local is_e_burst = (desired == "E") and (burst_e or NPC.IsAttacking(me) or lh_bypass)
 		if not is_e_burst and (now - state.last_orb_kind_at < 0.14) then
 			return
 		end
@@ -18056,6 +18156,9 @@ function H.tick_auto_orbs(me, in_combo, now)
 			state.orb_burst = nil
 		end
 		return
+	end
+	if lh_bypass and not burst_e then
+		state.orb_burst = { orb = "E", until_at = now + 0.30 }
 	end
 	local orb_ab = NPC.GetAbility(me, K.ORBS[desired])
 	if orb_ab and Ability.GetLevel(orb_ab) > 0 then
@@ -27176,6 +27279,7 @@ function script.OnPrepareUnitOrders(data)
 			if ab_name == K.ORBS.Q or ab_name == K.ORBS.W or ab_name == K.ORBS.E then
 				H.invalidate_orbs_cache()
 				state.last_cast_at = now
+				state.last_manual_orb_at = now
 				state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_u)
 				state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(3.5, ui.manual_pause:Get() * 2.0))
 				state.orb_burst = nil
@@ -27596,6 +27700,10 @@ function H.reset_match_state()
 	state.binds_hero_sig = nil
 	state.tornado_missed = nil
 	state.orb_manual_pause_until = 0
+	state.last_manual_orb_at = -99
+	state.lh_umb_ref = nil
+	state.lh_umb_at = -99
+	state.lh_umb_was_active = false
 	state.precast_req_until = 0
 	state.ss_cam_last_at = -99
 	state.ss_cam_session = nil

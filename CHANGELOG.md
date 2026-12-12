@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.29
+
+### Русский
+- Добавлена интеграция Авто-сфер с Umbrella [v2] Last Hit Helper (настройка Exort при Last Hit Helper, включена по умолчанию): пока активна клавиша ластхита, скрипт сразу ставит и держит три Exort (~50мс), чтобы Last Hit Helper заранее считал полный урон и сферы не мигали туда-сюда
+- Приоритет Exort при удержании клавиши Last Hit Helper работает независимо от типа работы сфер и паузы после ручных нажатий (в режиме Toggle пауза после ручного нажатия Q/W/E сохраняется, чтобы не мешать ручному Invoke), при неизученном Exort сферы не трогаются, после отпускания сразу возвращается обычная логика Авто-сфер
+
+### English
+- Added Auto Orbs integration with Umbrella [v2] Last Hit Helper (Exort on Last Hit Helper switch, enabled by default): while the Last Hit Helper key is active, the script bursts and holds triple Exort (~50ms) so Last Hit Helper calculates full Exort damage upfront without flickering orbs
+- In Hold mode Exort priority bypasses Orb Work Mode and manual pause (in Toggle mode manual Q/W/E presses still pause briefly so manual Invoke is never interrupted); if Exort is not learned orbs are left untouched, and releasing the key immediately restores normal Auto Orbs logic
+
 ## v3.2.28
 
 ### Русский
