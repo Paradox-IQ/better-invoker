@@ -1882,18 +1882,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.30",
+	VERSION = "v3.2.31",
 	CHANGELOG = {
 		ru = {
-			"Добавлен перенос активного спелла из слота F в слот D по клику на Панели спеллов (Клик для создания) и по биндам Предварительного каста (в режиме подготовки без быстрого каста): если спелл уже находится в слоте F, клик или бинд меняет его местами со слотом D без траты кд Invoke (если уже в D, ничего лишнего не жмется)",
-			"Ручной клик по Панели спеллов и бинды подготовки спелла теперь временно ставят на паузу Авто-предкаст (чтобы он сразу не перебивал выбранный вручную спелл) и сбрасывают активный автофарм; расширена зона клика в расширенном формате Панели спеллов (включая подпись D/F/рецепт)",
+			"Исправлена кривая постановка и промахи Ice Wall в стиле передвижения К курсору (а также кружение на месте): ужесточена проверка центрирования стены (pf 155-245 и pr <= 240 вместо 92-275 и 500) и убран преждевременный каст в сторону курсора до реального разворота героя; добавлена поддержка ровной горизонтальной/перпендикулярной стенки на ближней дистанции (до 245 юнитов)",
+			"Исправлено слишком раннее падение Meteor Hammer / Starforge в еще летящего в Tornado врага: в H.record_tornado_flight учтены время поворота, cast point, задержка сети, живая дистанция до цели и скорость убегания; предкаст mh_pre в полете Tornado теперь срабатывает только при коротком подъеме (Quas 1-6) с защитным запасом -0.08с, а на Quas 7-8 берется точный серверный таймер подъема",
+			"Исправлено зависание героя на месте при касте спеллов на границе дальности (когда точка предикта чуть дальше cast_range, а stop_ref брался от большего eff_reach): теперь герой гарантированно дошагивает в реальный cast_range и сразу кастует",
+			"Добавлена защита от мгновенного сбития собственного Ghost Walk в комбо (после Авто-инвиза в конце комбо или ручного Ghost Walk скрипт 1.35с и до отпускания клавиши не бьет и не кастует, при этом повторное нажатие комбо из инвиза по-прежнему позволяет инициировать); Blood Grenade больше не перебивает оупенер и полет Tornado",
 		},
 		en = {
-			"Added free F-to-D slot swap when clicking an active slot-F spell on the Spell Bar (Click to Invoke) or pressing Quick Prepare Spell binds (Prepare mode without Quick Cast): re-invokes slot-F spell into slot D without triggering Invoke cooldown (no-op if already in slot D)",
-			"Manual Spell Bar clicks and Quick Prepare Spell binds now pause Auto-Precast briefly so chosen spells are not immediately overwritten, cancel active Ice Wall auto-farm, and expand the Spell Bar click hitbox to include the D/F/recipe sub-label",
+			"Fixed crooked/missed Ice Wall with Move to Cursor and in-place spinning: tightened centered fast-cast check (pf 155-245, pr <= 240 instead of 92-275 and 500) and prevented casting in the cursor walk direction before actually turning to the wall angle; restored clean perpendicular/horizontal Ice Wall at close range (up to 245u)",
+			"Fixed Meteor Hammer / Starforge impacting too early before Tornado lands: H.record_tornado_flight now accounts for turn time, cast point, network latency, live target distance, and flee velocity; Tornado-flight mh_pre now triggers only for short lifts (Quas 1-6) with a -0.08s safety bias while Quas 7-8 uses exact server cyclone_end",
+			"Fixed hero stalling in place at max cast range when predicted aim_pos exceeded cast_range while stop_ref used larger eff_reach: hero now always walks cleanly into cast_range and fires immediately",
+			"Fixed combo immediately breaking freshly cast Ghost Walk (guards combo_ghost_fired and recent 1.35s ghost_cast_at while keeping fresh Combo presses out of invis working); Blood Grenade no longer interrupts Tornado opener or flight",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.31",
+			ru = {
+				"Исправлена кривая постановка и промахи Ice Wall в стиле передвижения К курсору (а также кружение на месте): ужесточена проверка центрирования стены (pf 155-245 и pr <= 240 вместо 92-275 и 500) и убран преждевременный каст в сторону курсора до реального разворота героя; добавлена поддержка ровной горизонтальной/перпендикулярной стенки на ближней дистанции (до 245 юнитов)",
+				"Исправлено слишком раннее падение Meteor Hammer / Starforge в еще летящего в Tornado врага: в H.record_tornado_flight учтены время поворота, cast point, задержка сети, живая дистанция до цели и скорость убегания; предкаст mh_pre в полете Tornado теперь срабатывает только при коротком подъеме (Quas 1-6) с защитным запасом -0.08с, а на Quas 7-8 берется точный серверный таймер подъема",
+				"Исправлено зависание героя на месте при касте спеллов на границе дальности (когда точка предикта чуть дальше cast_range, а stop_ref брался от большего eff_reach): теперь герой гарантированно дошагивает в реальный cast_range и сразу кастует",
+				"Добавлена защита от мгновенного сбития собственного Ghost Walk в комбо (после Авто-инвиза в конце комбо или ручного Ghost Walk скрипт 1.35с и до отпускания клавиши не бьет и не кастует, при этом повторное нажатие комбо из инвиза по-прежнему позволяет инициировать); Blood Grenade больше не перебивает оупенер и полет Tornado",
+			},
+			en = {
+				"Fixed crooked/missed Ice Wall with Move to Cursor and in-place spinning: tightened centered fast-cast check (pf 155-245, pr <= 240 instead of 92-275 and 500) and prevented casting in the cursor walk direction before actually turning to the wall angle; restored clean perpendicular/horizontal Ice Wall at close range (up to 245u)",
+				"Fixed Meteor Hammer / Starforge impacting too early before Tornado lands: H.record_tornado_flight now accounts for turn time, cast point, network latency, live target distance, and flee velocity; Tornado-flight mh_pre now triggers only for short lifts (Quas 1-6) with a -0.08s safety bias while Quas 7-8 uses exact server cyclone_end",
+				"Fixed hero stalling in place at max cast range when predicted aim_pos exceeded cast_range while stop_ref used larger eff_reach: hero now always walks cleanly into cast_range and fires immediately",
+				"Fixed combo immediately breaking freshly cast Ghost Walk (guards combo_ghost_fired and recent 1.35s ghost_cast_at while keeping fresh Combo presses out of invis working); Blood Grenade no longer interrupts Tornado opener or flight",
+			},
+		},
 		{
 			ver = "v3.2.30",
 			ru = {
@@ -11158,11 +11177,11 @@ function H.ice_wall_centered_now(me, pt, ax, ay)
 		local mp = Entity.GetAbsOrigin(me)
 		local d = mp and H.dist2d(mp, pt) or 0
 		local wall_align = math.abs((-cfy) * ax + cfx * ay)
-		if d >= 175 and pr < 85 and wall_align < 0.50 then
+		if d >= 245 and pr < 85 and wall_align < 0.50 then
 			return false
 		end
 	end
-	return pf >= 92 and pf <= 275 and pr <= 500
+	return pf >= 155 and pf <= 245 and pr <= 240
 end
 
 function H.preferred_wall_axis(target, tr, now)
@@ -11267,6 +11286,9 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now)
 	end
 	local max_d = 540
 	if d > max_d then return nil, nil, 0 end
+	if locked_side == 0 and d <= 255 then
+		return ux, uy, 0
+	end
 	local c = H.clamp(200 / d, -0.98, 0.98)
 	local s = math.sqrt(math.max(0, 1 - c * c))
 	local rx, ry = -uy, ux
@@ -11280,12 +11302,18 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now)
 		{ x = f1x, y = f1y, side = 1 },
 		{ x = f2x, y = f2y, side = 2 },
 	}
+	if d <= 245 then
+		cands[#cands + 1] = { x = ux, y = uy, side = 0 }
+	end
 	if runway_fx then
 		cands[#cands + 1] = { x = runway_fx, y = runway_fy, side = 3 }
 	end
 	local best_c, best_sc = cands[1], -math.huge
 	for _, cd in ipairs(cands) do
 		local sc = H.score_ice_wall_dir(me, mp, target, aim_pos, cd.x, cd.y, now, lead)
+		if cd.side == 0 and d >= 140 and d <= 245 then
+			sc = sc + 2.6
+		end
 		if ax then
 			sc = sc + math.abs((-cd.y) * ax + cd.x * ay) * (aw * 1.4)
 			local fwd_ext = (mp.x + 200 * cd.x - aim_pos.x) * ax + (mp.y + 200 * cd.y - aim_pos.y) * ay
@@ -11482,8 +11510,8 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 		wt.turn_started_at = now
 	end
 	local fx, fy, chosen_side = H.compute_ice_wall_dir(me, target, pt, wt.side, now)
-	if chosen_side and chosen_side ~= 0 then
-		if not wt.side or (wt.side == 3 and chosen_side ~= 3) then
+	if chosen_side ~= nil then
+		if wt.side == nil or (wt.side == 3 and chosen_side ~= 3) or (wt.side == 0 and d > 255) then
 			wt.side = chosen_side
 		end
 	end
@@ -11509,14 +11537,15 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	local pf_now, pr_now = H.ice_wall_proj(me, pt_cast)
 	if not prealign then
 		local turn_elapsed = wt.turn_started_at and (now - wt.turn_started_at) or 0
-		local pf_min = (d > 380) and 140 or (d < 155 and 92 or 115)
-		if pf_now and pf_now >= pf_min and pf_now <= 275 and pr_now <= 505 then
-			if (not NPC.IsTurning(me)) or (dot >= 0.97 and pf_now >= pf_min and pf_now <= 270) then
+		local pf_min = (d > 380) and 155 or (d < 155 and 110 or 145)
+		local pf_max = (d > 380) and 245 or 255
+		if pf_now and pf_now >= pf_min and pf_now <= pf_max and pr_now <= 440 then
+			if dot >= 0.965 or (turn_elapsed >= 0.14 and not NPC.IsTurning(me) and dot >= 0.90) then
 				state.wall_turn = nil
 				return "cast"
 			end
 		end
-		if turn_elapsed >= 0.18 and (not NPC.IsTurning(me) or dot >= 0.96) and H.ice_wall_hits_point(me, pt_cast, false) then
+		if turn_elapsed >= 0.22 and (not NPC.IsTurning(me) or dot >= 0.95) and H.ice_wall_hits_point(me, pt_cast, false) then
 			state.wall_turn = nil
 			return "cast"
 		end
@@ -12819,6 +12848,7 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 	local off = ui.timing_offset:Get() / 1000
 	local margin = H.cyclone_cmd_margin()
 	local lift_end = 0
+	local from_torn_flight = false
 	local tf_hit, tf_lift, tf_pos = H.tornado_flight_eta(me, target, tr, now)
 	local eul_f_end = (state.eul_flight and state.eul_flight.target == target and now < (state.eul_flight.expire_at or 0)) and state.eul_flight.lift_end or 0
 	if tr and tr.cyclone_end > now then
@@ -12845,9 +12875,10 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 		local torn_on_track = t_now_pos and tf_pos and perp_ok and H.dist2d(t_now_pos, tf_pos) <= 135
 		local ss_pre = ((id == "sun_strike" or id == "cataclysm") and lift_dur < 1.65 and flight_rem > 0.015 and flight_rem <= 0.08 and torn_on_track)
 		local emp_pre = (id == "emp") and (flight_rem > 0.015 and flight_rem <= 0.45) and torn_on_track
-		local mh_pre = ((id == "meteor_hammer" or id == "starforge") and lift_dur < (H.hammer_total_delay(me, id) + 0.12) and flight_rem > 0.015 and flight_rem <= 0.55 and torn_on_track)
+		local mh_pre = ((id == "meteor_hammer" or id == "starforge") and lift_dur < (H.hammer_total_delay(me, id) - 0.05) and flight_rem > 0.015 and flight_rem <= 0.45 and torn_on_track)
 		if ss_pre or emp_pre or mh_pre then
 			lift_end = tf_hit + lift_dur
+			from_torn_flight = true
 		elseif flight_rem > 0.02 then
 			return math.max(0.05, flight_rem)
 		else
@@ -12916,7 +12947,7 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 			end
 		end
 		local mh_esc = tr and (tr.ready_escape or tr.ready_bkb_immune or tr.ready_dispel)
-		local mh_lead = H.hammer_total_delay(me, id) + (mh_esc and 0.005 or -0.02) + one_way + mh_turn + off
+		local mh_lead = H.hammer_total_delay(me, id) + (mh_esc and 0.005 or -0.02) + one_way + mh_turn + off - (from_torn_flight and 0.08 or 0)
 		if rem > mh_lead + 0.015 then
 			return rem - mh_lead
 		end
@@ -14347,7 +14378,10 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 							elseif id == "blood_grenade" then
 								local bg_deb = (not (tr and tr.dormant)) and Entity.IsNPC(target) and NPC.HasModifier(target, "modifier_item_blood_grenade_debuff")
 								local bg_recent = state.grenade_target_cd and (state.grenade_target_cd[target] or 0) > now
-								if (defer_for_tornado and not force_pre_torn) or air_rem > 0.25 or bg_deb or bg_recent then
+								local bg_wait_torn = is_dynamic and not (tr and (tr.cold_snapped or tr.ice_walled or (tr.disable_end or 0) > now + 0.30))
+									and H.can_dyn_spell(me, "tornado", target, tr, false, dist)
+									and H.should_cast_tornado(me, target, dist, tr, now)
+								if (defer_for_tornado and not force_pre_torn) or tf_hit_i ~= nil or air_rem > 0.25 or bg_deb or bg_recent or bg_wait_torn then
 									item_ok = false
 								end
 							elseif id == "shiva" then
@@ -17044,6 +17078,12 @@ function H.tick_combo(me, target, is_cursor, now)
 		state.status_detail = ""
 		return true
 	end
+	local recent_ghost = (state.ghost_cast_at or 0) > 0 and now >= state.ghost_cast_at and (now - state.ghost_cast_at) < 1.35
+	if state.combo_ghost_fired or (recent_ghost and H.is_invis_or_fading(me, now)) then
+		state.status_key = "ivp_st_done"
+		state.status_detail = ""
+		return true
+	end
 	if not is_cursor then
 		if target then
 			if state.combo_last_target ~= nil and state.combo_last_target ~= target then
@@ -17163,7 +17203,7 @@ function H.tick_combo(me, target, is_cursor, now)
 				end
 			elseif pc.id == "tornado" and pc_target then
 				local tp = pc.pos or H.target_pos(pc_target, state.enemies[pc_target]) or mp
-				H.record_tornado_flight(me, pc_target, tp, now, false)
+				H.record_tornado_flight(me, pc_target, tp, now, false, true)
 			elseif pc.id == "emp" and pc.pos then
 				local emp_drag = H.emp_drag_speed(me)
 				state.active_emp = {
@@ -17803,7 +17843,6 @@ function H.tick_combo(me, target, is_cursor, now)
 			if now - state.last_move_at >= 0.24 and H.queue_len() < 3 then
 				local atk_r_m = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 				local keep_m = (ui.keep_distance:Get() > 0) and math.min(atk_r_m - 25, math.max(atk_r_m * (ui.keep_distance:Get() / 100), atk_r_m - 45)) or math.min(atk_r_m - 35, 560)
-				local eff_reach_a = H.action_effective_reach(me, action_id, ent, def)
 				local move_anchor = aim_pos
 				if not is_cursor and eff_target and (action_id == "emp" or action_id == "chaos_meteor" or action_id == "deafening_blast" or action_id == "meteor_hammer" or action_id == "starforge" or action_id == "gleipnir" or action_id == "ice_wall") then
 					local tp_a = H.target_pos(eff_target, tr)
@@ -17812,8 +17851,12 @@ function H.tick_combo(me, target, is_cursor, now)
 					end
 				end
 				local dist_anchor = H.dist2d(mp, move_anchor)
-				local stop_ref = (eff_reach_a > 0 and eff_reach_a < 50000) and eff_reach_a or cast_range
+				local stop_ref = cast_range
 				local stop_d = math.max(60, math.min(stop_ref - 35, math.max(keep_m, stop_ref - 55)))
+				if dist_anchor <= stop_d + 20 then
+					move_anchor = aim_pos
+					dist_anchor = dist_to_aim
+				end
 				local move_dst = move_anchor
 				if dist_anchor > stop_d + 20 then
 					local blocked_ring_r = false
@@ -18255,23 +18298,34 @@ function H.try_combo_end_ghost(me, reason, now)
 	return false
 end
 
-function H.record_tornado_flight(me, target, aim_pos, now, from_auto)
+function H.record_tornado_flight(me, target, aim_pos, now, from_auto, already_fired)
 	state.own_tornado_cast_at = now
 	local mp = me and Entity.GetAbsOrigin(me) or nil
 	if not mp then return end
-	local tp = aim_pos or (target and H.target_pos(target, state.enemies[target])) or nil
+	local tr_t = target and state.enemies[target] or nil
+	local live_tp = (target and H.target_pos(target, tr_t)) or nil
+	local tp = aim_pos or live_tp
 	if not tp then return end
 	local dx, dy, d = H.norm2d(tp.x - mp.x, tp.y - mp.y)
 	local max_d = H.spell_cast_range(me, nil, K.SPELLS.tornado, "tornado") + 100
-	local turn_t = H.clamp(NPC.GetTimeToFacePosition(me, tp) or 0, 0, 0.22)
-	local start_t = now + 0.05 + turn_t
+	local lat_t = H.clamp((NetChannel.GetAvgLatency() or 0) * 0.5, 0.005, 0.06)
+	local turn_t = already_fired and 0 or H.clamp(NPC.GetTimeToFacePosition(me, tp) or 0, 0, 0.22)
+	local start_t = already_fired and now or (now + 0.05 + turn_t + lat_t)
 	if target then
-		local flight_t = math.max(0, d - 180) / 1000
+		local ref_tp = live_tp or tp
+		local rx, ry, d_tgt = H.norm2d(ref_tp.x - mp.x, ref_tp.y - mp.y)
+		local v_away = 0
+		if tr_t and not tr_t.dormant and not tr_t.invuln and (tr_t.cyclone_end or 0) <= now and d_tgt > 1 then
+			v_away = H.clamp((tr_t.vx or 0) * rx + (tr_t.vy or 0) * ry, -250, 450)
+		end
+		local rel_spd = math.max(550, 1000 - v_away)
+		local flight_t = math.max(0, d_tgt - 150) / rel_spd
+		local hit_at = start_t + flight_t
 		state.tornado_flight = {
 			target = target,
-			hit_at = now + flight_t,
+			hit_at = hit_at,
 			hit_pos = H.copy_vec(tp),
-			expire_at = now + flight_t + (from_auto and 0.35 or 0.28),
+			expire_at = hit_at + (from_auto and 0.35 or 0.28),
 			from_auto = from_auto == true,
 			cast_pos = d > 1 and H.copy_vec(mp) or nil,
 			dir_x = d > 1 and dx or nil,
