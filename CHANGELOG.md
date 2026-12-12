@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.30
+
+### Русский
+- Добавлен перенос активного спелла из слота F в слот D по клику на Панели спеллов (Клик для создания) и по биндам Предварительного каста (в режиме подготовки без быстрого каста): если спелл уже находится в слоте F, клик или бинд меняет его местами со слотом D без траты кд Invoke (если уже в D, ничего лишнего не жмется)
+- Ручной клик по Панели спеллов и бинды подготовки спелла теперь временно ставят на паузу Авто-предкаст (чтобы он сразу не перебивал выбранный вручную спелл) и сбрасывают активный автофарм; расширена зона клика в расширенном формате Панели спеллов (включая подпись D/F/рецепт)
+
+### English
+- Added free F-to-D slot swap when clicking an active slot-F spell on the Spell Bar (Click to Invoke) or pressing Quick Prepare Spell binds (Prepare mode without Quick Cast): re-invokes slot-F spell into slot D without triggering Invoke cooldown (no-op if already in slot D)
+- Manual Spell Bar clicks and Quick Prepare Spell binds now pause Auto-Precast briefly so chosen spells are not immediately overwritten, cancel active Ice Wall auto-farm, and expand the Spell Bar click hitbox to include the D/F/recipe sub-label
+
 ## v3.2.29
 
 ### Русский

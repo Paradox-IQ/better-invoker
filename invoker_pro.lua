@@ -449,7 +449,7 @@ local localization = qLocalization.new({
 		ivp_style_rounded = "Rounded",
 		ivp_style_titan = "Titan",
 		ivp_cd_click_invoke = "Click to Invoke",
-		ivp_cd_click_invoke_tip = "Left click any spell icon to invoke it immediately.",
+		ivp_cd_click_invoke_tip = "Left click any spell icon to invoke it into slot D (if already in slot F, swaps F to D without Invoke cooldown).",
 		ivp_cd_orient = "Spell Bar Layout",
 		ivp_cd_orient_h = "Horizontal",
 		ivp_cd_orient_v = "Vertical",
@@ -1231,7 +1231,7 @@ local localization = qLocalization.new({
 		ivp_style_rounded = "Закругленный",
 		ivp_style_titan = "Титан",
 		ivp_cd_click_invoke = "Клик для создания",
-		ivp_cd_click_invoke_tip = "Левый клик по иконке сразу инвокает спелл.",
+		ivp_cd_click_invoke_tip = "Левый клик по иконке сразу инвокает спелл в слот D (если спелл уже в слоте F, меняет F и D местами без кд Invoke).",
 		ivp_cd_orient = "Ориентация",
 		ivp_cd_orient_h = "Горизонтально",
 		ivp_cd_orient_v = "Вертикально",
@@ -1882,18 +1882,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.29",
+	VERSION = "v3.2.30",
 	CHANGELOG = {
 		ru = {
-			"Добавлена интеграция Авто-сфер с Umbrella [v2] Last Hit Helper (настройка Exort при Last Hit Helper, включена по умолчанию): пока активна клавиша ластхита, скрипт сразу ставит и держит три Exort (~50мс), чтобы Last Hit Helper заранее считал полный урон и сферы не мигали туда-сюда",
-			"Приоритет Exort при удержании клавиши Last Hit Helper работает независимо от типа работы сфер и паузы после ручных нажатий (в режиме Toggle пауза после ручного нажатия Q/W/E сохраняется, чтобы не мешать ручному Invoke), при неизученном Exort сферы не трогаются, после отпускания сразу возвращается обычная логика Авто-сфер",
+			"Добавлен перенос активного спелла из слота F в слот D по клику на Панели спеллов (Клик для создания) и по биндам Предварительного каста (в режиме подготовки без быстрого каста): если спелл уже находится в слоте F, клик или бинд меняет его местами со слотом D без траты кд Invoke (если уже в D, ничего лишнего не жмется)",
+			"Ручной клик по Панели спеллов и бинды подготовки спелла теперь временно ставят на паузу Авто-предкаст (чтобы он сразу не перебивал выбранный вручную спелл) и сбрасывают активный автофарм; расширена зона клика в расширенном формате Панели спеллов (включая подпись D/F/рецепт)",
 		},
 		en = {
-			"Added Auto Orbs integration with Umbrella [v2] Last Hit Helper (Exort on Last Hit Helper switch, enabled by default): while the Last Hit Helper key is active, the script bursts and holds triple Exort (~50ms) so Last Hit Helper calculates full Exort damage upfront without flickering orbs",
-			"In Hold mode Exort priority bypasses Orb Work Mode and manual pause (in Toggle mode manual Q/W/E presses still pause briefly so manual Invoke is never interrupted); if Exort is not learned orbs are left untouched, and releasing the key immediately restores normal Auto Orbs logic",
+			"Added free F-to-D slot swap when clicking an active slot-F spell on the Spell Bar (Click to Invoke) or pressing Quick Prepare Spell binds (Prepare mode without Quick Cast): re-invokes slot-F spell into slot D without triggering Invoke cooldown (no-op if already in slot D)",
+			"Manual Spell Bar clicks and Quick Prepare Spell binds now pause Auto-Precast briefly so chosen spells are not immediately overwritten, cancel active Ice Wall auto-farm, and expand the Spell Bar click hitbox to include the D/F/recipe sub-label",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.30",
+			ru = {
+				"Добавлен перенос активного спелла из слота F в слот D по клику на Панели спеллов (Клик для создания) и по биндам Предварительного каста (в режиме подготовки без быстрого каста): если спелл уже находится в слоте F, клик или бинд меняет его местами со слотом D без траты кд Invoke (если уже в D, ничего лишнего не жмется)",
+				"Ручной клик по Панели спеллов и бинды подготовки спелла теперь временно ставят на паузу Авто-предкаст (чтобы он сразу не перебивал выбранный вручную спелл) и сбрасывают активный автофарм; расширена зона клика в расширенном формате Панели спеллов (включая подпись D/F/рецепт)",
+			},
+			en = {
+				"Added free F-to-D slot swap when clicking an active slot-F spell on the Spell Bar (Click to Invoke) or pressing Quick Prepare Spell binds (Prepare mode without Quick Cast): re-invokes slot-F spell into slot D without triggering Invoke cooldown (no-op if already in slot D)",
+				"Manual Spell Bar clicks and Quick Prepare Spell binds now pause Auto-Precast briefly so chosen spells are not immediately overwritten, cancel active Ice Wall auto-farm, and expand the Spell Bar click hitbox to include the D/F/recipe sub-label",
+			},
+		},
 		{
 			ver = "v3.2.29",
 			ru = {
@@ -20137,7 +20148,11 @@ function H.tick_binds(me, now)
 			local quick = (mode == 1) or (mode == 0 and ui.spell_bind_quick:Get())
 			local cpos = Input.GetWorldCursorPos()
 			local inv_id = (id == "cataclysm") and "sun_strike" or id
-			local want_d_bind = (not quick) and ui.precast_d:Get()
+			local want_d_bind = not quick
+			if not quick then
+				state.precast_req_until = 0
+				state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(4.0, ui.manual_pause:Get() * 2.5))
+			end
 			H.queue_invoke(me, inv_id, want_d_bind, function()
 				if not quick then return end
 				local ok, ent, def = H.can_cast_action(me, id, false)
@@ -20811,7 +20826,7 @@ function H.draw_spell_bar(me, scr, now)
 			H.panel_center(R.font_panel, sub_fsz, sub, ix, iy + sz + math.floor(1 * sc), sz, extra_h, sc_col)
 		end
 		if ui.cd_click_invoke:Get() and learned then
-			H.register_hit(ix, iy, sz, sz, "invoke_spell", id)
+			H.register_hit(ix, iy, sz, cell_h, "invoke_spell", id)
 		end
 	end
 end
@@ -27017,7 +27032,12 @@ function script.OnKeyEvent(data)
 							R.swallow = true
 							return false
 						elseif hb.kind == "invoke_spell" and is_lmb then
-							H.queue_invoke(me, hb.payload, false)
+							local now_c = GameRules.GetGameTime()
+							state.farm_toggle_on = false
+							state.farm_run = nil
+							state.precast_req_until = 0
+							state.precast_pause_until = math.max(state.precast_pause_until or 0, now_c + math.max(4.0, ui.manual_pause:Get() * 2.5))
+							H.queue_invoke(me, hb.payload, true)
 							R.swallow = true
 							return false
 						elseif hb.kind == "ss_portrait" then
