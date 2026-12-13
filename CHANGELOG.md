@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.38
+
+### Русский
+- Добавлена настройка очереди клика на панели перезарядок (Очередь клика при КД Invoke): если нажать на иконку спелла во время перезарядки Invoke или сразу после клика по первому спеллу, второй спелл встанет в очередь с подсветкой на панели и автоматически сварится сразу по готовности Invoke (повторный клик отменяет)
+- Добавлена память кемпов до следующей минуты для автофарма стенкой: скрипт запоминает зачищенные и увиденные пустыми кемпы до спавна на :00 (и сбрасывает метку, если там снова появляются крипы), поэтому герой больше не бегает проверять пустые кемпы в тумане и не ставит стенку в пустоту
+- Обновлена визуализация двойных кемпов: зачищенные кемпы приглушаются на земле, а для полностью пустой пары показывается обратный отсчет до следующего спавна крипов
+
+### English
+- Added Spell Bar click queue toggle (Queue Click on Invoke CD): clicking a spell icon while Invoke is on cooldown or right after another spell click queues it with an icon highlight and automatically invokes it the moment Invoke is ready (click again to cancel)
+- Added per-minute camp memory for Ice Wall Auto-Farm: remembers cleared and seen-empty neutral camps until the next :00 spawn minute (resetting immediately if creeps appear), preventing the hero from walking into empty camps in fog or casting Ice Wall on empty ground
+- Updated Double-Camp Visualizer: cleared camps are dimmed on the ground and fully cleared pairs display a countdown until the next minute creep respawn
+
 ## v3.2.37
 
 ### Русский

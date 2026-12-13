@@ -450,6 +450,8 @@ local localization = qLocalization.new({
 		ivp_style_titan = "Titan",
 		ivp_cd_click_invoke = "Click to Invoke",
 		ivp_cd_click_invoke_tip = "Left click any spell icon to invoke it into slot D (if already in slot F, swaps F to D without Invoke cooldown).",
+		ivp_cd_click_queue = "Queue Click on Invoke CD",
+		ivp_cd_click_queue_tip = "If Invoke is on cooldown when clicking a spell icon on the Spell Bar, queues it and automatically invokes it once Invoke is ready. Click the same icon again to cancel.",
 		ivp_cd_orient = "Spell Bar Layout",
 		ivp_cd_orient_h = "Horizontal",
 		ivp_cd_orient_v = "Vertical",
@@ -1234,6 +1236,8 @@ local localization = qLocalization.new({
 		ivp_style_titan = "Титан",
 		ivp_cd_click_invoke = "Клик для создания",
 		ivp_cd_click_invoke_tip = "Левый клик по иконке сразу инвокает спелл в слот D (если спелл уже в слоте F, меняет F и D местами без кд Invoke).",
+		ivp_cd_click_queue = "Очередь клика при КД Invoke",
+		ivp_cd_click_queue_tip = "Если нажать на иконку спелла на панели во время КД Invoke, спелл встанет в очередь и автоматически сварится сразу по готовности Invoke. Повторный клик по той же иконке отменяет очередь.",
 		ivp_cd_orient = "Ориентация",
 		ivp_cd_orient_h = "Горизонтально",
 		ivp_cd_orient_v = "Вертикально",
@@ -1886,20 +1890,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.37",
+	VERSION = "v3.2.38",
 	CHANGELOG = {
 		ru = {
-			"Исправлена работа Sun Strike и Cataclysm против BKB и иммунитета к эффектам: чистый урон полностью пробивает BKB, поэтому Катаклизм, СС в комбо и Авто Sun Strike больше не пропускают цели из-за активного или готового BKB, Minotaur Horn, Rage, Blade Fury или Repel",
-			"Логика для Meteor Hammer сохранена корректной: магический урон и оглушение по-прежнему учитывают готовый BKB и иммунитет к эффектам после Tornado, чтобы не тратить молоток впустую без гарантированного тайминга",
-			"Убрана лишняя блокировка Авто Sun Strike по бегущим героям с блинками и дэшами: скрипт теперь стреляет по любой ровно бегущей цели вне зависимости от наличия способностей перемещения",
+			"Добавлена настройка очереди клика на панели перезарядок (Очередь клика при КД Invoke): если нажать на иконку спелла во время перезарядки Invoke или сразу после клика по первому спеллу, второй спелл встанет в очередь с подсветкой на панели и автоматически сварится сразу по готовности Invoke (повторный клик отменяет)",
+			"Добавлена память кемпов до следующей минуты для автофарма стенкой: скрипт запоминает зачищенные и увиденные пустыми кемпы до спавна на :00 (и сбрасывает метку, если там снова появляются крипы), поэтому герой больше не бегает проверять пустые кемпы в тумане и не ставит стенку в пустоту",
+			"Обновлена визуализация двойных кемпов: зачищенные кемпы приглушаются на земле, а для полностью пустой пары показывается обратный отсчет до следующего спавна крипов",
 		},
 		en = {
-			"Fixed Sun Strike and Cataclysm against BKB and Debuff Immunity: pure damage pierces BKB, so Cataclysm, combo Sun Strike, and Auto Sun Strike no longer skip targets because of active or ready BKB, Minotaur Horn, Rage, Blade Fury, or Repel",
-			"Kept Meteor Hammer dodge logic intact: magical damage and stun still respect ready BKB and Debuff Immunity after Tornado so Hammer is not wasted without a zero-gap landing timing",
-			"Removed the unnecessary Auto Sun Strike block on moving targets with blink or dash abilities: moving shots now trigger on any steadily running enemy",
+			"Added Spell Bar click queue toggle (Queue Click on Invoke CD): clicking a spell icon while Invoke is on cooldown or right after another spell click queues it with an icon highlight and automatically invokes it the moment Invoke is ready (click again to cancel)",
+			"Added per-minute camp memory for Ice Wall Auto-Farm: remembers cleared and seen-empty neutral camps until the next :00 spawn minute (resetting immediately if creeps appear), preventing the hero from walking into empty camps in fog or casting Ice Wall on empty ground",
+			"Updated Double-Camp Visualizer: cleared camps are dimmed on the ground and fully cleared pairs display a countdown until the next minute creep respawn",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.38",
+			ru = {
+				"Добавлена настройка очереди клика на панели перезарядок (Очередь клика при КД Invoke): если нажать на иконку спелла во время перезарядки Invoke или сразу после клика по первому спеллу, второй спелл встанет в очередь с подсветкой на панели и автоматически сварится сразу по готовности Invoke (повторный клик отменяет)",
+				"Добавлена память кемпов до следующей минуты для автофарма стенкой: скрипт запоминает зачищенные и увиденные пустыми кемпы до спавна на :00 (и сбрасывает метку, если там снова появляются крипы), поэтому герой больше не бегает проверять пустые кемпы в тумане и не ставит стенку в пустоту",
+				"Обновлена визуализация двойных кемпов: зачищенные кемпы приглушаются на земле, а для полностью пустой пары показывается обратный отсчет до следующего спавна крипов",
+			},
+			en = {
+				"Added Spell Bar click queue toggle (Queue Click on Invoke CD): clicking a spell icon while Invoke is on cooldown or right after another spell click queues it with an icon highlight and automatically invokes it the moment Invoke is ready (click again to cancel)",
+				"Added per-minute camp memory for Ice Wall Auto-Farm: remembers cleared and seen-empty neutral camps until the next :00 spawn minute (resetting immediately if creeps appear), preventing the hero from walking into empty camps in fog or casting Ice Wall on empty ground",
+				"Updated Double-Camp Visualizer: cleared camps are dimmed on the ground and fully cleared pairs display a countdown until the next minute creep respawn",
+			},
+		},
 		{
 			ver = "v3.2.37",
 			ru = {
@@ -4801,6 +4818,8 @@ do
 	ui.icon_style:ToolTip("ivp_icon_style_tip")
 	ui.cd_click_invoke = g_cd:Switch("ivp_cd_click_invoke", true, "\u{f245}")
 	ui.cd_click_invoke:ToolTip("ivp_cd_click_invoke_tip")
+	ui.cd_click_queue = g_cd:Switch("ivp_cd_click_queue", true, "\u{f0cb}")
+	ui.cd_click_queue:ToolTip("ivp_cd_click_queue_tip")
 	ui.cd_orient = g_cd:Combo("ivp_cd_orient", { "ivp_cd_orient_h", "ivp_cd_orient_v", "ivp_cd_orient_g" }, 0)
 	ui.cd_orient:Icon("\u{f03a}")
 	ui.cd_format = g_cd:Combo("ivp_cd_format", { "ivp_cd_fmt_compact", "ivp_cd_fmt_extended" }, 0)
@@ -5385,6 +5404,7 @@ local state = {
 	d_name = nil,
 	f_name = nil,
 	invoke_q = nil,
+	cd_click_q = nil,
 	wave = nil,
 	pending_cast = nil,
 	pending_linken = nil,
@@ -5447,6 +5467,10 @@ local state = {
 	last_unit_order_at = 0,
 	last_util_at = 0,
 	farm_spots = nil,
+	farm_camps = nil,
+	farm_camp_mem = {},
+	farm_camp_vis_empty = {},
+	farm_mem_scan_at = 0,
 	farm_build_at = 0,
 	farm_camp_count = 0,
 	farm_creeps_cache = {},
@@ -5643,6 +5667,7 @@ local function refresh_disabled()
 	ui.cd_style:Disabled(not on or not ui.cd_panel:Get())
 	ui.icon_style:Disabled(not on)
 	ui.cd_click_invoke:Disabled(not on or not ui.cd_panel:Get())
+	ui.cd_click_queue:Disabled(not on or not ui.cd_panel:Get() or not ui.cd_click_invoke:Get())
 	ui.cd_orient:Disabled(not on or not ui.cd_panel:Get())
 	ui.cd_format:Disabled(not on or not ui.cd_panel:Get())
 	ui.cd_filter:Disabled(not on or not ui.cd_panel:Get())
@@ -5880,6 +5905,7 @@ ui.unit_utility:SetCallback(refresh_disabled)
 ui.blink_mode:SetCallback(refresh_disabled)
 ui.auto_orbs:SetCallback(refresh_disabled)
 ui.cd_panel:SetCallback(refresh_disabled)
+ui.cd_click_invoke:SetCallback(refresh_disabled)
 ui.combo_bar:SetCallback(refresh_disabled)
 ui.combo_bar_preview:SetCallback(refresh_disabled)
 ui.ss_enable:SetCallback(refresh_disabled)
@@ -6016,6 +6042,7 @@ do
 		{ k = "ct", w = "cd_style", t = "i", min = 0, max = 2, def = 2 },
 		{ k = "ics", w = "icon_style", t = "i", min = 0, max = 1, def = 0 },
 		{ k = "ci", w = "cd_click_invoke", t = "b", def = true },
+		{ k = "cq", w = "cd_click_queue", t = "b", def = true },
 		{ k = "co", w = "cd_orient", t = "i", min = 0, max = 2, def = 0 },
 		{ k = "cr", w = "cd_format", t = "i", min = 0, max = 1, def = 0 },
 		{ k = "cf2", w = "cd_filter", t = "i", min = 0, max = 1, def = 0 },
@@ -9775,6 +9802,39 @@ function H.tick_invoke(me, now)
 		return abort_q("timeout")
 	end
 	return true
+end
+
+function H.tick_cd_click_queue(me, in_combo, now)
+	local cq = state.cd_click_q
+	if not cq then return end
+	if not ui.cd_click_invoke:Get() or not ui.cd_click_queue:Get() or in_combo or state.farm_run ~= nil or not Entity.IsAlive(me) or H.is_invis_or_fading(me, now) then
+		state.cd_click_q = nil
+		return
+	end
+	if now >= (cq.expire_at or 0) or now < (cq.created_at or now) - 0.1 then
+		state.cd_click_q = nil
+		return
+	end
+	local def = K.SPELLS[cq.spell_id]
+	local lv = state.orb_lv or H.orb_levels(me)
+	if not def or not H.recipe_learned(def.recipe, lv) then
+		state.cd_click_q = nil
+		return
+	end
+	local inv_ok, inv_slot = H.is_invoked(me, def.ability)
+	if inv_ok and inv_slot == 3 then
+		state.cd_click_q = nil
+		return
+	end
+	if state.invoke_q ~= nil or H.is_ss_priority_active(now) then return end
+	if NPC.IsStunned(me) or NPC.IsSilenced(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED) then return end
+	if H.is_hero_channelling(me) and not H.is_teleporting(me) then return end
+	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
+	if not inv_ab or (Ability.GetCooldown(inv_ab) or 99) > 0.05 then return end
+	local sid = cq.spell_id
+	state.cd_click_q = nil
+	state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(4.0, ui.manual_pause:Get() * 2.5))
+	H.queue_invoke(me, sid, true)
 end
 
 function H.has_unit_blink_escape_target(target, ab_name)
@@ -20057,6 +20117,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	elseif key_down and not in_combo then
 		state.farm_run = nil
 		state.farm_toggle_on = false
+		state.cd_click_q = nil
 		state.pending_cast = nil
 		if state.invoke_q and not state.invoke_q.is_auto_ss and not state.invoke_q.is_precast and not state.invoke_q.invoked_sent then
 			state.invoke_q = nil
@@ -20067,7 +20128,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		state.precast_req_until = 0
 		return
 	end
-	if state.farm_run or state.invoke_q or state.pending_cast then return end
+	if state.farm_run or state.invoke_q or state.pending_cast or state.cd_click_q then return end
 	local is_tp = H.is_teleporting(me)
 	if (H.is_hero_channelling(me) and not is_tp) or NPC.IsStunned(me) then return end
 	local manual_pre = key_down or now < (state.precast_req_until or 0)
@@ -20395,6 +20456,7 @@ function H.tick_binds(me, now)
 	if ui.bind_self_ghost:IsPressed() then
 		state.farm_toggle_on = false
 		state.farm_run = nil
+		state.cd_click_q = nil
 		H.try_ghost_purge(me, now)
 		local ok = H.can_cast_action(me, "ghost_walk", true)
 		if ok then
@@ -20415,6 +20477,7 @@ function H.tick_binds(me, now)
 	if ui.bind_self_alacrity:IsPressed() then
 		state.farm_toggle_on = false
 		state.farm_run = nil
+		state.cd_click_q = nil
 		local ok = H.can_cast_action(me, "alacrity", true)
 		if ok then
 			H.queue_invoke(me, "alacrity", false, function()
@@ -20427,6 +20490,7 @@ function H.tick_binds(me, now)
 		if ui.spell_binds[id]:IsPressed() then
 			state.farm_toggle_on = false
 			state.farm_run = nil
+			state.cd_click_q = nil
 			if id == "cataclysm" and not H.has_scepter(me) then
 				return
 			end
@@ -20945,7 +21009,7 @@ function H.draw_ability_indicator(me)
 	if not ui.hud_ability_ind:Get() then return end
 	if ui.hide_under_menu:Get() and Menu.Opened() then return end
 	if ui.hud_ind_only_combo:Get() then
-		local in_use = ui.combo_key:IsDown() or ui.cursor_key:IsDown() or ui.precast_key:IsDown() or state.invoke_q ~= nil
+		local in_use = ui.combo_key:IsDown() or ui.cursor_key:IsDown() or ui.precast_key:IsDown() or state.invoke_q ~= nil or state.cd_click_q ~= nil
 		if not in_use then return end
 	end
 	local d_name = state.d_name
@@ -20956,7 +21020,7 @@ function H.draw_ability_indicator(me)
 	local map = R.ab_to_spell
 	local d_id = (map and d_name) and map[d_name] or nil
 	local f_id = (map and f_name) and map[f_name] or nil
-	local q_id = (ui.hud_ind_show_queue:Get() and state.invoke_q) and state.invoke_q.spell_id or nil
+	local q_id = ui.hud_ind_show_queue:Get() and ((state.invoke_q and state.invoke_q.spell_id) or (state.cd_click_q and state.cd_click_q.spell_id)) or nil
 	if not d_id and not f_id and not q_id then return end
 	local mp = Entity.GetAbsOrigin(me)
 	if R.me_hbo_ent ~= me then
@@ -21108,6 +21172,7 @@ function H.draw_spell_bar(me, scr, now)
 		local inv_slot = (d_nm == def.ability and 3) or (f_nm == def.ability and 4) or nil
 		local inv = learned and (inv_slot ~= nil)
 		local queuing = state.invoke_q and state.invoke_q.spell_id == id
+		local click_queued = state.cd_click_q and state.cd_click_q.spell_id == id
 		local cd = visible_cds[i] or 0
 		local ih = H.img(H.spell_icon(id))
 		local hov = Input.IsCursorInRect(ix, iy, sz, sz)
@@ -21116,6 +21181,8 @@ function H.draw_spell_bar(me, scr, now)
 		end
 		if queuing then
 			Render.Rect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), theme.primary, round_icon, Enum.DrawFlags.RoundCornersAll, 1.5)
+		elseif click_queued then
+			Render.Rect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), Color(255, 204, 72, 240), round_icon, Enum.DrawFlags.RoundCornersAll, 1.8)
 		elseif inv then
 			Render.Rect(Vec2(ix, iy), Vec2(ix + sz, iy + sz), theme.indication_active, round_icon, Enum.DrawFlags.RoundCornersAll, 1.5)
 		elseif hov then
@@ -21143,6 +21210,10 @@ function H.draw_spell_bar(me, scr, now)
 			end
 			local txt = cd >= 10 and string.format("%d", math.ceil(cd)) or string.format("%.1f", cd)
 			H.panel_center(R.font_panel, cd_fsz, txt, ix, has_bar and (iy - 1) or iy, sz, sz, theme.active_widgets_text)
+		end
+		if click_queued then
+			local dot_r = math.max(2.5, 3.0 * sc)
+			Render.FilledCircle(Vec2(ix + sz - dot_r - 2, iy + dot_r + 2), dot_r, Color(255, 204, 72, 245), 0, 1.0, 12)
 		end
 		if ext then
 			local sub = inv and (inv_slot == 3 and "D" or "F") or (K.RECIPE_STR[id] or "")
@@ -21935,6 +22006,11 @@ function H.seg_dist2d(ax, ay, bx, by, cx, cy, dx, dy)
 	)
 end
 
+function H.farm_camp_key(pos)
+	if not pos then return nil end
+	return string.format("%d:%d", math.floor(pos.x / 128 + 0.5), math.floor(pos.y / 128 + 0.5))
+end
+
 function H.build_farm_spots(now)
 	state.farm_build_at = now
 	local camps = {}
@@ -21949,8 +22025,10 @@ function H.build_farm_spots(now)
 			end
 		end
 		local cz = H.ground_z(cx, cy, fz)
+		local cpos = Vector(cx, cy, cz)
 		camps[#camps + 1] = {
-			pos = Vector(cx, cy, cz),
+			pos = cpos,
+			key = H.farm_camp_key(cpos),
 			box = box,
 			ctype = type(ctype) == "number" and ctype or 1,
 		}
@@ -21994,6 +22072,7 @@ function H.build_farm_spots(now)
 	local raw_cnt = (Camps and Camps.GetAll) and #(Camps.GetAll() or {}) or 0
 	state.farm_camp_count = math.max(#camps, jc_cnt, raw_cnt)
 	state.farm_camp_sig = select(1, H.farm_camp_signature())
+	state.farm_camps = camps
 	if #camps < 2 then
 		state.farm_spots = {}
 		return
@@ -22529,6 +22608,8 @@ function H.build_farm_spots(now)
 			fy = fy,
 			camp_a = c.camp_a,
 			camp_b = c.camp_b,
+			camp_a_key = H.farm_camp_key(c.camp_a),
+			camp_b_key = H.farm_camp_key(c.camp_b),
 			camp_a_box = c.camp_a_box,
 			camp_b_box = c.camp_b_box,
 			pair_dist = c.d,
@@ -22666,6 +22747,123 @@ function H.ensure_farm_spots(now)
 	state.farm_camp_sig = sig
 end
 
+function H.farm_spawn_minute(now)
+	local t = GameRules and GameRules.GetDOTATime and GameRules.GetDOTATime(false, false)
+	if t == nil then
+		t = math.max(0, (now or GameRules.GetGameTime()) - ((GameRules and GameRules.GetGameStartTime and GameRules.GetGameStartTime()) or 0))
+	end
+	if not t or t < 0 then return -1, 0 end
+	return math.floor(t / 60), t
+end
+
+function H.farm_is_camp_cleared(camp_key, now)
+	if not camp_key or not state.farm_camp_mem then return false end
+	local cleared_min = state.farm_camp_mem[camp_key]
+	if cleared_min == nil then return false end
+	local cur_min = H.farm_spawn_minute(now)
+	if cur_min < 0 or cur_min ~= cleared_min then
+		state.farm_camp_mem[camp_key] = nil
+		return false
+	end
+	return true
+end
+
+function H.farm_mark_camp_cleared(camp_key, now)
+	if not camp_key then return end
+	local cur_min, dota_t = H.farm_spawn_minute(now)
+	if cur_min < 0 or (dota_t % 60) < 2.5 then return end
+	if not state.farm_camp_mem then state.farm_camp_mem = {} end
+	if not state.farm_camp_vis_empty then state.farm_camp_vis_empty = {} end
+	state.farm_camp_mem[camp_key] = cur_min
+	state.farm_camp_vis_empty[camp_key] = nil
+end
+
+function H.farm_mark_camp_alive(camp_key)
+	if not camp_key then return end
+	if state.farm_camp_mem then state.farm_camp_mem[camp_key] = nil end
+	if state.farm_camp_vis_empty then state.farm_camp_vis_empty[camp_key] = nil end
+end
+
+function H.farm_update_camp_memory(me, now)
+	if state.farm_mem_scan_at and now >= state.farm_mem_scan_at and (now - state.farm_mem_scan_at) < 0.40 then
+		return
+	end
+	state.farm_mem_scan_at = now
+	local camps = state.farm_camps
+	if not camps or #camps == 0 then return end
+	local cur_min, dota_t = H.farm_spawn_minute(now)
+	if cur_min < 0 then
+		state.farm_camp_mem = {}
+		state.farm_camp_vis_empty = {}
+		return
+	end
+	for k, m in pairs(state.farm_camp_mem) do
+		if m ~= cur_min then
+			state.farm_camp_mem[k] = nil
+		end
+	end
+	if (dota_t % 60) < 2.5 then
+		state.farm_camp_vis_empty = {}
+	end
+	local alive_pts = {}
+	local alive_camp_keys = {}
+	local jc_get = JungleCampsManager and JungleCampsManager.get_camp_by_creep
+	local seen = {}
+	local function record_creep(u)
+		if not u or seen[u] then return end
+		seen[u] = true
+		if Entity.IsAlive(u) and NPC.IsNeutral(u) and not NPC.IsWaitingToSpawn(u) and (not Entity.IsDormant(u) or NPC.IsVisible(u)) then
+			local p = Entity.GetAbsOrigin(u)
+			if p then
+				alive_pts[#alive_pts + 1] = p
+			end
+			if jc_get then
+				local jc = jc_get(JungleCampsManager, u)
+				if jc and jc.position_ then
+					local ck = H.farm_camp_key(jc.position_)
+					if ck then alive_camp_keys[ck] = true end
+				end
+			end
+		end
+	end
+	for _, u in ipairs(NPCs.GetAll() or {}) do
+		record_creep(u)
+	end
+	if JungleCreepsManager and type(JungleCreepsManager.list) == "table" then
+		for _, rec in ipairs(JungleCreepsManager.list) do
+			if rec and rec.ref and not rec.marked_dead and rec.visible_ then
+				record_creep(rec.ref)
+			end
+		end
+	end
+	for _, camp in ipairs(camps) do
+		if camp.key then
+			local has_creep = alive_camp_keys[camp.key] == true
+			if not has_creep then
+				for _, p in ipairs(alive_pts) do
+					if H.dist2d(p, camp.pos) <= 720 or (camp.box and H.farm_point_in_box(p, camp.box, 240)) then
+						has_creep = true
+						break
+					end
+				end
+			end
+			if has_creep then
+				H.farm_mark_camp_alive(camp.key)
+			elseif not H.farm_is_camp_cleared(camp.key, now) then
+				local center_vis, box_vis = H.farm_camp_visibility(camp.pos, camp.box)
+				if center_vis == true and box_vis == true and (dota_t % 60) >= 2.5 then
+					state.farm_camp_vis_empty[camp.key] = state.farm_camp_vis_empty[camp.key] or now
+					if (now - state.farm_camp_vis_empty[camp.key]) >= 0.35 then
+						H.farm_mark_camp_cleared(camp.key, now)
+					end
+				else
+					state.farm_camp_vis_empty[camp.key] = nil
+				end
+			end
+		end
+	end
+end
+
 function H.farm_spot_has_alive_creeps(me, spot, now)
 	local cache = state.farm_creeps_cache
 	if cache[spot.id] and (now - cache[spot.id].at < 0.25) then
@@ -22714,6 +22912,8 @@ function H.draw_ice_wall_farm(me, scr, now)
 	local hfx, hfy = H.hero_forward_2d(me)
 	local quas_scep = H.has_quas_scepter(me)
 	local active_fr = state.farm_run
+	local _, dt_f = H.farm_spawn_minute(now)
+	local rem_respawn_s = math.max(1, math.ceil(60 - (dt_f % 60)))
 
 	local function proj_ok(pt)
 		local sp, vis = Render.WorldToScreen(pt)
@@ -22728,18 +22928,24 @@ function H.draw_ice_wall_farm(me, scr, now)
 		local is_active = active_fr and active_fr.spot and active_fr.spot.id == spot.id
 		local d = H.dist2d(mp, spot.stand)
 		if (d <= show_r and (not only_alive or H.farm_spot_has_alive_creeps(me, spot, now))) or is_active then
+			local a_clr = H.farm_is_camp_cleared(spot.camp_a_key, now)
+			local b_clr = H.farm_is_camp_cleared(spot.camp_b_key, now)
+			local both_clr = a_clr and b_clr and (not is_active) and (not H.farm_spot_has_alive_creeps(me, spot, now))
 			local wc_sp = spot.wall_center and Render.WorldToScreen(spot.wall_center) or nil
 			local st_sp = spot.stand_draw and Render.WorldToScreen(spot.stand_draw) or nil
 			local wc_near = wc_sp ~= nil and wc_sp.x >= -750 and wc_sp.x <= scr.x + 750 and wc_sp.y >= -750 and wc_sp.y <= scr.y + 750
 			local st_near = st_sp ~= nil and st_sp.x >= -750 and st_sp.x <= scr.x + 750 and st_sp.y >= -750 and st_sp.y <= scr.y + 750
 			if wc_near or st_near then
 			local fade = is_active and 1.0 or (H.clamp((show_r - d) / math.max(150, show_r * 0.35), 0.08, 1.0) * alpha_mul)
+			if both_clr then fade = fade * 0.28 end
 			local on_stand = d <= 24
 			local aligned = on_stand and hfx ~= nil and ((hfx * spot.fx + hfy * spot.fy) >= 0.992)
 
 			local fr, fg, fb = br, bg, bb
 			if is_active then
 				fr, fg, fb = 111, 214, 111
+			elseif both_clr then
+				fr, fg, fb = 140, 150, 162
 			elseif aligned then
 				fr, fg, fb = 95, 235, 130
 			end
@@ -22775,19 +22981,25 @@ function H.draw_ice_wall_farm(me, scr, now)
 				if sn[4] and sf[4] then Render.Line(sn[4], sf[4], wall_line, lw) end
 				local ca_sp, ca_v = proj_ok(spot.camp_a_draw)
 				local cb_sp, cb_v = proj_ok(spot.camp_b_draw)
+				local ca_col = (a_clr and not is_active) and Color(135, 145, 158, math.floor(line_a * 0.45)) or wall_line
+				local cb_col = (b_clr and not is_active) and Color(135, 145, 158, math.floor(line_a * 0.45)) or wall_line
 				if ca_sp and ca_v then
-					Render.Circle(ca_sp, 7, wall_line, 1.5, 0, 1.0, false, 16)
-					Render.FilledCircle(ca_sp, 2.5, wall_line, 0, 1.0, 12)
+					Render.Circle(ca_sp, 7, ca_col, 1.5, 0, 1.0, false, 16)
+					Render.FilledCircle(ca_sp, 2.5, ca_col, 0, 1.0, 12)
 				end
 				if cb_sp and cb_v then
-					Render.Circle(cb_sp, 7, wall_line, 1.5, 0, 1.0, false, 16)
-					Render.FilledCircle(cb_sp, 2.5, wall_line, 0, 1.0, 12)
+					Render.Circle(cb_sp, 7, cb_col, 1.5, 0, 1.0, false, 16)
+					Render.FilledCircle(cb_sp, 2.5, cb_col, 0, 1.0, 12)
 				end
 
 				if not quas_scep or is_active then
 					local sc = proj_ok(spot.stand_draw)
 					local sr, sg, sb = br, bg, bb
-					if on_stand or is_active then sr, sg, sb = 95, 235, 130 end
+					if on_stand or is_active then
+						sr, sg, sb = 95, 235, 130
+					elseif both_clr then
+						sr, sg, sb = 140, 150, 162
+					end
 					local stand_fill = Color(sr, sg, sb, math.floor(H.clamp((on_stand and 75 or 38) * fade, 0, 255)))
 					local stand_line = Color(sr, sg, sb, line_a)
 					local s_ring = {}
@@ -22808,6 +23020,8 @@ function H.draw_ice_wall_farm(me, scr, now)
 					local tr, tg, tb = br, bg, bb
 					if aligned then
 						tr, tg, tb = 95, 235, 130
+					elseif both_clr then
+						tr, tg, tb = 140, 150, 162
 					elseif on_stand then
 						tr, tg, tb = 255, 208, 82
 					end
@@ -22830,8 +23044,8 @@ function H.draw_ice_wall_farm(me, scr, now)
 						end
 					end
 
-					if sc and fade > 0.30 then
-						local lbl = aligned and L("ivp_farm_ready") or (on_stand and L("ivp_farm_turn") or L("ivp_farm_stand"))
+					if sc and (fade > 0.30 or (both_clr and fade > 0.12)) then
+						local lbl = both_clr and string.format("%ds", rem_respawn_s) or (aligned and L("ivp_farm_ready") or (on_stand and L("ivp_farm_turn") or L("ivp_farm_stand")))
 						if is_active then
 							local ph = active_fr.phase
 							if ph == "aggro" then
@@ -23627,10 +23841,14 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 			local d = H.dist2d(mp, spot.stand)
 			if d <= max_pick then
 				local has_cr = H.farm_spot_has_alive_creeps(me, spot, now)
-				local sc = d - (has_cr and 350 or 0)
-				if sc < best_d then
-					best_d = sc
-					best_spot = spot
+				local a_clr = H.farm_is_camp_cleared(spot.camp_a_key, now)
+				local b_clr = H.farm_is_camp_cleared(spot.camp_b_key, now)
+				if not (a_clr and b_clr and not has_cr) then
+					local sc = d - (has_cr and 350 or 0) + ((a_clr or b_clr) and 120 or 0)
+					if sc < best_d then
+						best_d = sc
+						best_spot = spot
+					end
 				end
 			end
 		end
@@ -23640,6 +23858,14 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 		end
 
 		local info = H.farm_spot_creeps(me, best_spot)
+		if #info.a > 0 then H.farm_mark_camp_alive(best_spot.camp_a_key) end
+		if #info.b > 0 then H.farm_mark_camp_alive(best_spot.camp_b_key) end
+		local a_cleared = (#info.a == 0) and H.farm_is_camp_cleared(best_spot.camp_a_key, now)
+		local b_cleared = (#info.b == 0) and H.farm_is_camp_cleared(best_spot.camp_b_key, now)
+		if a_cleared and b_cleared and #info.all == 0 then
+			if key_mode == 1 then state.farm_toggle_on = false end
+			return
+		end
 		local hammer_ready = false
 		if ui.iw_farm_hammer:Get() then
 			for _, hid in ipairs({ "starforge", "meteor_hammer" }) do
@@ -23650,14 +23876,14 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 			end
 		end
 		local can_wall_aggro = (not best_spot.bounty_side) and (not best_spot.is_dire_tri) and (not best_spot.is_dire_mid_rock)
-		local skip_a_wall = (can_wall_aggro and #info.a > 0 and H.farm_wall_hits_creeps(best_spot, info.a))
-			or (best_spot.wall_aggros_a_deep == true and #info.a == 0)
-		local skip_b_for_wall = (can_wall_aggro and #info.b > 0 and H.farm_wall_hits_creeps(best_spot, info.b))
-			or (best_spot.wall_aggros_b_deep == true and #info.b == 0)
+		local skip_a_wall = (not a_cleared) and ((can_wall_aggro and #info.a > 0 and H.farm_wall_hits_creeps(best_spot, info.a))
+			or (best_spot.wall_aggros_a_deep == true and #info.a == 0))
+		local skip_b_for_wall = (not b_cleared) and ((can_wall_aggro and #info.b > 0 and H.farm_wall_hits_creeps(best_spot, info.b))
+			or (best_spot.wall_aggros_b_deep == true and #info.b == 0))
 		local aggro_queue = {}
 		if ui.iw_farm_auto_aggro:Get() then
-			local pull_a = (not skip_a_wall) and (not H.farm_camp_already_pulled(me, info.a, best_spot.camp_a, best_spot.camp_a_box, best_spot))
-			local pull_b = (not skip_b_for_wall) and (not H.farm_camp_already_pulled(me, info.b, best_spot.camp_b, best_spot.camp_b_box, best_spot))
+			local pull_a = (not a_cleared) and (not skip_a_wall) and (not H.farm_camp_already_pulled(me, info.a, best_spot.camp_a, best_spot.camp_a_box, best_spot))
+			local pull_b = (not b_cleared) and (not skip_b_for_wall) and (not H.farm_camp_already_pulled(me, info.b, best_spot.camp_b, best_spot.camp_b_box, best_spot))
 			if pull_a and pull_b then
 				local ta = H.farm_interrupt_threat(me, info.a, best_spot.stand)
 				local tb = H.farm_interrupt_threat(me, info.b, best_spot.stand)
@@ -23717,7 +23943,9 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 			aggro_launch_base = state.last_atk_launch_at or 0,
 			aggro_target = nil,
 			aggro_empty_since = nil,
-			empty_sides = { a = false, b = false },
+			empty_sides = { a = a_cleared, b = b_cleared },
+			saw_creeps_side = { a = (#info.a > 0), b = (#info.b > 0) },
+			finish_all_empty_since = nil,
 			aggro_vantage = nil,
 			vantage_reached = false,
 			pull_pos = nil,
@@ -23759,6 +23987,7 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 			held = false,
 		}
 		state.farm_run = fr
+		state.cd_click_q = nil
 	end
 
 	local spot = fr.spot
@@ -23810,6 +24039,9 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 			local d_camp = H.dist2d(mp, item.pos)
 			local center_vis, box_vis, hidden_pt = nil, false, nil
 			if #cur_creeps > 0 then
+				if not fr.saw_creeps_side then fr.saw_creeps_side = {} end
+				fr.saw_creeps_side[item.side] = true
+				H.farm_mark_camp_alive(item.side == "a" and spot.camp_a_key or spot.camp_b_key)
 				fr.aggro_empty_since = nil
 				fr.camp_vis_since = nil
 				fr.box_vis_since = nil
@@ -23860,6 +24092,7 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 				if confirmed_empty and not launched and not pulled and item and item.side then
 					if not fr.empty_sides then fr.empty_sides = {} end
 					fr.empty_sides[item.side] = true
+					H.farm_mark_camp_cleared(item.side == "a" and spot.camp_a_key or spot.camp_b_key, now)
 				end
 				fr.aggro_idx = fr.aggro_idx + 1
 				fr.aggro_cmd_at = nil
@@ -23873,6 +24106,11 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 				fr.vis_hold_sent = false
 				fr.aggro_started_at = now
 				if fr.aggro_idx > #fr.aggro_queue then
+					if fr.empty_sides and fr.empty_sides.a and fr.empty_sides.b and #info.all == 0 then
+						state.farm_run = nil
+						if key_mode == 1 then state.farm_toggle_on = false end
+						return
+					end
 					fr.phase = "move_stand"
 					fr.move_stand_started_at = now
 					fr.last_order_at = 0
@@ -24161,6 +24399,11 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 		end
 
 		if H.has_quas_scepter(me) then
+			if not fr.wall_first_sent_at and fr.empty_sides and fr.empty_sides.a and fr.empty_sides.b and #(H.farm_spot_creeps(me, spot).all) == 0 then
+				state.farm_run = nil
+				if key_mode == 1 then state.farm_toggle_on = false end
+				return
+			end
 			local ok, ent = H.can_cast_action(me, "ice_wall", allow_inv)
 			if ok and ent then
 				if H.is_invoked(me, K.SPELLS.ice_wall.ability) then
@@ -24264,6 +24507,11 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 			return
 		end
 		if not fr.wall_cast_sent_at or (now - fr.wall_cast_sent_at) >= 0.28 then
+			if not fr.wall_first_sent_at and fr.empty_sides and fr.empty_sides.a and fr.empty_sides.b and #(H.farm_spot_creeps(me, spot).all) == 0 then
+				state.farm_run = nil
+				if key_mode == 1 then state.farm_toggle_on = false end
+				return
+			end
 			Ability.CastNoTarget(ent, false, false, true, "ivp_farm")
 			state.last_cast_at = now
 			fr.wall_cast_sent_at = now
@@ -24421,6 +24669,36 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 
 	if fr.phase == "finish" or fr.phase == "done" then
 		fr.finish_entered_at = fr.finish_entered_at or now
+		local info = H.farm_spot_creeps(me, spot)
+		if #info.a > 0 then
+			if not fr.saw_creeps_side then fr.saw_creeps_side = {} end
+			fr.saw_creeps_side.a = true
+			H.farm_mark_camp_alive(spot.camp_a_key)
+		end
+		if #info.b > 0 then
+			if not fr.saw_creeps_side then fr.saw_creeps_side = {} end
+			fr.saw_creeps_side.b = true
+			H.farm_mark_camp_alive(spot.camp_b_key)
+		end
+		if #info.all == 0 then
+			fr.finish_all_empty_since = fr.finish_all_empty_since or now
+			if (now - fr.finish_entered_at) >= 1.25 and (now - fr.finish_all_empty_since) >= 0.45 then
+				local both_done_clear = (fr.saw_creeps_side and (fr.wall_cast_sent_at ~= nil or fr.hammer_done == true)) and (now - fr.finish_entered_at) >= 1.80 and (now - fr.finish_all_empty_since) >= 0.65
+				for _, sc_info in ipairs({
+					{ key = spot.camp_a_key, pos = spot.camp_a, box = spot.camp_a_box, side = "a" },
+					{ key = spot.camp_b_key, pos = spot.camp_b, box = spot.camp_b_box, side = "b" },
+				}) do
+					if sc_info.key then
+						local cv, bv = H.farm_camp_visibility(sc_info.pos, sc_info.box)
+						if (cv == true and bv == true) or (both_done_clear and fr.saw_creeps_side[sc_info.side]) then
+							H.farm_mark_camp_cleared(sc_info.key, now)
+						end
+					end
+				end
+			end
+		else
+			fr.finish_all_empty_since = nil
+		end
 		if not ui.iw_farm_finish_atk:Get() then
 			if key_mode == 1 and (now - fr.finish_entered_at) >= 0.30 then
 				state.farm_toggle_on = false
@@ -24429,7 +24707,6 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 			return
 		end
 		if H.queue_len() >= 2 then return end
-		local info = H.farm_spot_creeps(me, spot)
 		local best_u, best_sc = nil, -1e9
 		for _, u in ipairs(info.all) do
 			local up = Entity.GetAbsOrigin(u)
@@ -26963,6 +27240,7 @@ function script.OnUpdate()
 		if state.invoke_q and not state.invoke_q.is_auto_ss then
 			state.invoke_q = nil
 		end
+		state.cd_click_q = nil
 		state.quick_wall = nil
 		state.farm_run = nil
 		state.farm_toggle_on = false
@@ -27017,13 +27295,17 @@ function script.OnUpdate()
 	H.tick_ss_camera(me, now)
 	H.tick_pending_manual_ss(me, now)
 	H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
+	if state.cd_click_q then
+		H.tick_cd_click_queue(me, in_combo, now)
+	end
 	H.tick_precast(me, in_combo, now, new_sim_tick)
 	if new_sim_tick then
 		H.tick_automation(me, in_combo, now)
 		H.tick_ss_lethal_notif(me, now)
 		H.tick_auto_ss(me, in_combo, now)
-		if ui.iw_farm_enable:Get() then
+		if ui.iw_farm_enable:Get() or (ui.iw_farm_key:Get() ~= Enum.ButtonCode.KEY_NONE) then
 			H.ensure_farm_spots(now)
+			H.farm_update_camp_memory(me, now)
 		end
 		H.tick_auto_orbs(me, in_combo, now)
 		H.tick_forged_utility(me, in_combo, now)
@@ -27360,11 +27642,36 @@ function script.OnKeyEvent(data)
 							return false
 						elseif hb.kind == "invoke_spell" and is_lmb then
 							local now_c = GameRules.GetGameTime()
+							local sid_c = hb.payload
+							local def_c = K.SPELLS[sid_c]
+							local lv_c = state.orb_lv or H.orb_levels(me)
 							state.farm_toggle_on = false
 							state.farm_run = nil
 							state.precast_req_until = 0
 							state.precast_pause_until = math.max(state.precast_pause_until or 0, now_c + math.max(4.0, ui.manual_pause:Get() * 2.5))
-							H.queue_invoke(me, hb.payload, true)
+							if def_c and H.recipe_learned(def_c.recipe, lv_c) then
+								local inv_ok, inv_slot = H.is_invoked(me, def_c.ability)
+								if ui.cd_click_queue:Get() and state.cd_click_q and state.cd_click_q.spell_id == sid_c then
+									state.cd_click_q = nil
+								elseif inv_ok and inv_slot == 3 then
+									state.cd_click_q = nil
+								else
+									local inv_ab_c = NPC.GetAbility(me, "invoker_invoke")
+									local inv_cd_c = inv_ab_c and (Ability.GetCooldown(inv_ab_c) or 0) or 99
+									local busy_other = state.invoke_q ~= nil and state.invoke_q.spell_id ~= sid_c and not state.invoke_q.is_auto_ss and (state.invoke_q.invoked_sent or not state.invoke_q.is_precast)
+									if ui.cd_click_queue:Get() and (inv_cd_c > 0.05 or busy_other) then
+										local wait_est = busy_other and math.max(inv_cd_c, 8.0) or inv_cd_c
+										state.cd_click_q = {
+											spell_id = sid_c,
+											created_at = now_c,
+											expire_at = now_c + math.min(12.0, math.max(3.5, wait_est + 3.0)),
+										}
+									else
+										state.cd_click_q = nil
+										H.queue_invoke(me, sid_c, true)
+									end
+								end
+							end
 							R.swallow = true
 							return false
 						elseif hb.kind == "ss_portrait" then
@@ -27639,6 +27946,7 @@ function script.OnPrepareUnitOrders(data)
 				state.moving_since = nil
 			elseif ab_name == "invoker_invoke" then
 				state.slots_cache_key = nil
+				state.cd_click_q = nil
 				state.last_cast_at = now
 				state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_u)
 				state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(6.0, ui.manual_pause:Get() * 3.5))
@@ -27662,6 +27970,7 @@ function script.OnPrepareUnitOrders(data)
 				state.wall_turn = nil
 				if is_invis_ab then
 					state.ghost_cast_at = now
+					state.cd_click_q = nil
 					if state.invoke_q and not state.invoke_q.is_auto_ss then
 						state.invoke_q = nil
 					end
@@ -28114,6 +28423,7 @@ function H.reset_match_state()
 	state.cata_refreshed_until = 0
 	state.farm_run = nil
 	state.farm_toggle_on = false
+	state.cd_click_q = nil
 	state.cached_bears = {}
 	state.my_summons = { forges = {}, illus = {}, at = 0 }
 	state.forge_targets = {}
@@ -28122,6 +28432,10 @@ function H.reset_match_state()
 	state.forge_manual = {}
 	state.locked_target = nil
 	state.farm_spots = nil
+	state.farm_camps = nil
+	state.farm_camp_mem = {}
+	state.farm_camp_vis_empty = {}
+	state.farm_mem_scan_at = 0
 	state.farm_build_at = 0
 	state.farm_camp_count = 0
 	state.farm_camp_sig = nil
