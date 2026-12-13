@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.37
+
+### Русский
+- Исправлена работа Sun Strike и Cataclysm против BKB и иммунитета к эффектам: чистый урон полностью пробивает BKB, поэтому Катаклизм, СС в комбо и Авто Sun Strike больше не пропускают цели из-за активного или готового BKB, Minotaur Horn, Rage, Blade Fury или Repel
+- Логика для Meteor Hammer сохранена корректной: магический урон и оглушение по-прежнему учитывают готовый BKB и иммунитет к эффектам после Tornado, чтобы не тратить молоток впустую без гарантированного тайминга
+- Убрана лишняя блокировка Авто Sun Strike по бегущим героям с блинками и дэшами: скрипт теперь стреляет по любой ровно бегущей цели вне зависимости от наличия способностей перемещения
+
+### English
+- Fixed Sun Strike and Cataclysm against BKB and Debuff Immunity: pure damage pierces BKB, so Cataclysm, combo Sun Strike, and Auto Sun Strike no longer skip targets because of active or ready BKB, Minotaur Horn, Rage, Blade Fury, or Repel
+- Kept Meteor Hammer dodge logic intact: magical damage and stun still respect ready BKB and Debuff Immunity after Tornado so Hammer is not wasted without a zero-gap landing timing
+- Removed the unnecessary Auto Sun Strike block on moving targets with blink or dash abilities: moving shots now trigger on any steadily running enemy
+
 ## v3.2.36
 
 ### Русский

@@ -1886,24 +1886,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.36",
+	VERSION = "v3.2.37",
 	CHANGELOG = {
 		ru = {
-			"Улучшена логика Meteor Hammer и Sun Strike после Tornado: против врагов с готовым эскейпом или защитным предметом (Doppelganger, Force Staff, Eul, BKB, Manta, Blink и др.) скрипт больше не тратит их впустую, пока уровень Quas не позволяет приземлить удар точно в тайминг без окна на побег",
-			"Исправлено подвисание Инвокера на месте после каста дальнего Tornado: теперь герой сразу сближается с целью во время полета и подъема ветров, чтобы вовремя дать продолжение комбо",
-			"Переработан Deafening Blast в Динамическом комбо: скрипт больше не отталкивает убегающую цель с достаточным запасом ХП без Meteor и без летала, а при влете врагов и получении урона вблизи отдает Бласту высокий защитный приоритет, чтобы оттолкнуть и обезоружить нападающего",
-			"Исправлен быстрый каст Deafening Blast и Tornado по бинду: теперь волна всегда летит точно в текущую сторону курсора без промахов из-за движения героя во время Invoke и без лишней подбежки при далеком клике",
-			"Улучшено срабатывание Авто Sun Strike: скрипт теперь видит нейтральные эскейп-предметы врагов, корректно бьет по бегущим целям без блинка/дэша, надежнее ловит короткие станы по целям без эскейпа и не тратит СС в окно приземления из ветров против эскейп-героев",
+			"Исправлена работа Sun Strike и Cataclysm против BKB и иммунитета к эффектам: чистый урон полностью пробивает BKB, поэтому Катаклизм, СС в комбо и Авто Sun Strike больше не пропускают цели из-за активного или готового BKB, Minotaur Horn, Rage, Blade Fury или Repel",
+			"Логика для Meteor Hammer сохранена корректной: магический урон и оглушение по-прежнему учитывают готовый BKB и иммунитет к эффектам после Tornado, чтобы не тратить молоток впустую без гарантированного тайминга",
+			"Убрана лишняя блокировка Авто Sun Strike по бегущим героям с блинками и дэшами: скрипт теперь стреляет по любой ровно бегущей цели вне зависимости от наличия способностей перемещения",
 		},
 		en = {
-			"Improved Meteor Hammer and Sun Strike logic after Tornado: against enemies with a ready escape ability or defensive item (Doppelganger, Force Staff, Eul, BKB, Manta, Blink, etc.), they are no longer wasted until Quas level allows a zero-gap landing hit",
-			"Fixed Invoker standing still after casting long-range Tornado: hero now smoothly closes distance during Tornado flight and lift to follow up cleanly",
-			"Reworked Deafening Blast in Dynamic combo: stops knocking fleeing non-lethal targets farther away without Meteor or peel need, and gives Blast high defensive priority when enemies jump and attack Invoker at close range",
-			"Fixed Quick-Cast Deafening Blast and Tornado spell binds: waves now always fire immediately in the live cursor direction without shooting sideways or backwards from hero movement during Invoke",
-			"Improved Auto Sun Strike reliability: detects enemy neutral dodge items, no longer blocks moving shots on heroes without real blink/dash skills, catches safe short stuns on immobile targets, and avoids landing-gap shots after cyclones against escape heroes",
+			"Fixed Sun Strike and Cataclysm against BKB and Debuff Immunity: pure damage pierces BKB, so Cataclysm, combo Sun Strike, and Auto Sun Strike no longer skip targets because of active or ready BKB, Minotaur Horn, Rage, Blade Fury, or Repel",
+			"Kept Meteor Hammer dodge logic intact: magical damage and stun still respect ready BKB and Debuff Immunity after Tornado so Hammer is not wasted without a zero-gap landing timing",
+			"Removed the unnecessary Auto Sun Strike block on moving targets with blink or dash abilities: moving shots now trigger on any steadily running enemy",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.37",
+			ru = {
+				"Исправлена работа Sun Strike и Cataclysm против BKB и иммунитета к эффектам: чистый урон полностью пробивает BKB, поэтому Катаклизм, СС в комбо и Авто Sun Strike больше не пропускают цели из-за активного или готового BKB, Minotaur Horn, Rage, Blade Fury или Repel",
+				"Логика для Meteor Hammer сохранена корректной: магический урон и оглушение по-прежнему учитывают готовый BKB и иммунитет к эффектам после Tornado, чтобы не тратить молоток впустую без гарантированного тайминга",
+				"Убрана лишняя блокировка Авто Sun Strike по бегущим героям с блинками и дэшами: скрипт теперь стреляет по любой ровно бегущей цели вне зависимости от наличия способностей перемещения",
+			},
+			en = {
+				"Fixed Sun Strike and Cataclysm against BKB and Debuff Immunity: pure damage pierces BKB, so Cataclysm, combo Sun Strike, and Auto Sun Strike no longer skip targets because of active or ready BKB, Minotaur Horn, Rage, Blade Fury, or Repel",
+				"Kept Meteor Hammer dodge logic intact: magical damage and stun still respect ready BKB and Debuff Immunity after Tornado so Hammer is not wasted without a zero-gap landing timing",
+				"Removed the unnecessary Auto Sun Strike block on moving targets with blink or dash abilities: moving shots now trigger on any steadily running enemy",
+			},
+		},
 		{
 			ver = "v3.2.36",
 			ru = {
@@ -2892,6 +2901,7 @@ local K = {
 			target = "point",
 			range = 99999,
 			delay = 1.7,
+			pierce = true,
 			icon = "panorama/images/spellicons/invoker_sun_strike_png.vtex_c",
 		},
 		cataclysm = {
@@ -2900,6 +2910,7 @@ local K = {
 			target = "cataclysm",
 			range = 99999,
 			delay = 1.7,
+			pierce = true,
 			icon = "panorama/images/spellicons/invoker/magus_apex/invoker_sun_strike_png.vtex_c",
 		},
 		forge_spirit = {
@@ -3245,7 +3256,7 @@ local K = {
 		item_outworld_staff = true,
 		item_book_of_shadows = true,
 	},
-	AOE_DODGE_ITEMS = {
+	MH_DODGE_ITEMS = {
 		item_black_king_bar = true,
 		item_manta = true,
 		item_cyclone = true,
@@ -3262,11 +3273,26 @@ local K = {
 		item_outworld_staff = true,
 		item_book_of_shadows = true,
 	},
+	SS_DODGE_ITEMS = {
+		item_manta = true,
+		item_cyclone = true,
+		item_wind_waker = true,
+		item_force_staff = true,
+		item_hurricane_pike = true,
+		item_blink = true,
+		item_arcane_blink = true,
+		item_swift_blink = true,
+		item_overwhelming_blink = true,
+		item_flicker = true,
+		item_force_boots = true,
+		item_outworld_staff = true,
+		item_book_of_shadows = true,
+	},
 	AOE_DODGE_EXTRA_ABILITIES = {
 		naga_siren_mirror_image = true,
 		chaos_knight_phantasm = true,
 	},
-	NON_AOE_DODGE_ABILITIES = {
+	NON_MH_DODGE_ABILITIES = {
 		mirana_invis = true,
 		clinkz_wind_walk = true,
 		bounty_hunter_wind_walk = true,
@@ -3285,28 +3311,28 @@ local K = {
 		terrorblade_sunder = true,
 		winter_wyvern_cold_embrace = true,
 	},
-	MOVING_DASH_ABILITIES = {
-		antimage_blink = true,
-		queenofpain_blink = true,
-		faceless_void_time_walk = true,
-		storm_spirit_ball_lightning = true,
-		ember_spirit_activate_fire_remnant = true,
-		morphling_waveform = true,
-		void_spirit_astral_step = true,
-		weaver_shukuchi = true,
-		slark_pounce = true,
-		mirana_leap = true,
-		pangolier_swashbuckle = true,
-		magnataur_skewer = true,
-		sandking_burrowstrike = true,
-		shredder_timber_chain = true,
-		earth_spirit_rolling_boulder = true,
-		primal_beast_onslaught = true,
-		snapfire_firesnap_cookie = true,
-		phoenix_icarus_dive = true,
-		kez_grappling_claw = true,
-		puck_illusory_orb = true,
-		puck_ethereal_jaunt = true,
+	NON_SS_DODGE_ABILITIES = {
+		mirana_invis = true,
+		clinkz_wind_walk = true,
+		bounty_hunter_wind_walk = true,
+		templar_assassin_meld = true,
+		nyx_assassin_vendetta = true,
+		windrunner_windrun = true,
+		hoodwink_scurry = true,
+		necrolyte_ghost_shroud = true,
+		slark_shadow_dance = true,
+		slark_depth_shroud = true,
+		slark_dark_pact = true,
+		dark_willow_shadow_realm = true,
+		tinker_warp_grenade = true,
+		hoodwink_decoy = true,
+		ursa_enrage = true,
+		terrorblade_sunder = true,
+		winter_wyvern_cold_embrace = true,
+		life_stealer_rage = true,
+		juggernaut_blade_fury = true,
+		omniknight_repel = true,
+		naga_siren_song_of_the_siren = true,
 	},
 	DISPEL_ABILITIES = {
 		life_stealer_rage = true,
@@ -9797,8 +9823,8 @@ function H.scan_enemy_buttons(target)
 		ready_reflect = false,
 		ready_escape = false,
 		ready_active_ab_escape = false,
-		ready_aoe_dodge = false,
-		ready_moving_dash = false,
+		ready_mh_dodge = false,
+		ready_ss_dodge = false,
 	}
 	if not target or not Entity.IsNPC(target) or not Entity.IsAlive(target) or Entity.IsDormant(target) then
 		return res
@@ -9824,8 +9850,11 @@ function H.scan_enemy_buttons(target)
 						if not is_pass then
 							res.ready_active_ab_escape = true
 						end
-						if not K.NON_AOE_DODGE_ABILITIES[nm] then
-							res.ready_aoe_dodge = true
+						if not K.NON_MH_DODGE_ABILITIES[nm] then
+							res.ready_mh_dodge = true
+						end
+						if not K.NON_SS_DODGE_ABILITIES[nm] then
+							res.ready_ss_dodge = true
 						end
 					elseif K.ESCAPE_ABILITIES[nm] then
 						local needs_unit = (nm == "phantom_assassin_phantom_strike" or nm == "riki_blink_strike" or nm == "marci_companion_run")
@@ -9835,15 +9864,16 @@ function H.scan_enemy_buttons(target)
 							if not is_pass then
 								res.ready_active_ab_escape = true
 							end
-							if not K.NON_AOE_DODGE_ABILITIES[nm] then
-								res.ready_aoe_dodge = true
+							if not K.NON_MH_DODGE_ABILITIES[nm] then
+								res.ready_mh_dodge = true
 							end
-							if K.MOVING_DASH_ABILITIES[nm] then
-								res.ready_moving_dash = true
+							if not K.NON_SS_DODGE_ABILITIES[nm] then
+								res.ready_ss_dodge = true
 							end
 						end
 					elseif K.AOE_DODGE_EXTRA_ABILITIES[nm] then
-						res.ready_aoe_dodge = true
+						res.ready_mh_dodge = true
+						res.ready_ss_dodge = true
 					end
 					if K.DISPEL_ABILITIES[nm] then
 						res.ready_dispel = true
@@ -9875,8 +9905,11 @@ function H.scan_enemy_buttons(target)
 						res.ready_mobility = true
 						res.ready_item_mobility = true
 					end
-					if K.AOE_DODGE_ITEMS[nm] then
-						res.ready_aoe_dodge = true
+					if K.MH_DODGE_ITEMS[nm] then
+						res.ready_mh_dodge = true
+					end
+					if K.SS_DODGE_ITEMS[nm] then
+						res.ready_ss_dodge = true
 					end
 					if K.DISPEL_ITEMS[nm] then
 						res.ready_dispel = true
@@ -10897,8 +10930,8 @@ function H.update_enemies(me, now)
 				tr.ready_item_dispel = btn.ready_item_dispel
 				tr.ready_reflect = btn.ready_reflect
 				tr.ready_active_ab_escape = btn.ready_active_ab_escape
-				tr.ready_aoe_dodge = btn.ready_aoe_dodge
-				tr.ready_moving_dash = btn.ready_moving_dash
+				tr.ready_mh_dodge = btn.ready_mh_dodge
+				tr.ready_ss_dodge = btn.ready_ss_dodge
 			end
 			if tr.cyclone_end > now and state.tornado_flight and state.tornado_flight.target == h then
 				state.tornado_flight = nil
@@ -13023,10 +13056,11 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 			perp_ok = (perp_c <= 85) and (proj_c >= -60) and (proj_c <= (tf_live.max_d or 2000) + 60)
 		end
 		local torn_on_track = t_now_pos and tf_pos and perp_ok and H.dist2d(t_now_pos, tf_pos) <= 135
-		local aoe_dodge_w = tr ~= nil and tr.ready_aoe_dodge == true
-		local ss_pre = (not aoe_dodge_w) and ((id == "sun_strike" or id == "cataclysm") and lift_dur < 1.65 and flight_rem > 0.015 and flight_rem <= 0.08 and torn_on_track)
+		local ss_dodge_w = tr ~= nil and tr.ready_ss_dodge == true
+		local mh_dodge_w = tr ~= nil and tr.ready_mh_dodge == true
+		local ss_pre = (not ss_dodge_w) and ((id == "sun_strike" or id == "cataclysm") and lift_dur < 1.65 and flight_rem > 0.015 and flight_rem <= 0.08 and torn_on_track)
 		local emp_pre = (id == "emp") and (flight_rem > 0.015 and flight_rem <= 0.45) and torn_on_track
-		local mh_pre = (not aoe_dodge_w) and ((id == "meteor_hammer" or id == "starforge") and lift_dur < (H.hammer_total_delay(me, id) - 0.05) and flight_rem > 0.015 and flight_rem <= 0.45 and torn_on_track)
+		local mh_pre = (not mh_dodge_w) and ((id == "meteor_hammer" or id == "starforge") and lift_dur < (H.hammer_total_delay(me, id) - 0.05) and flight_rem > 0.015 and flight_rem <= 0.45 and torn_on_track)
 		if ss_pre or emp_pre or mh_pre then
 			lift_end = tf_hit + lift_dur
 			from_torn_flight = true
@@ -14395,10 +14429,10 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 	local item_esc = tr ~= nil and not t_mut and (tr.ready_item_mobility or tr.ready_item_bkb or tr.ready_item_dispel)
 	local ab_esc = tr ~= nil and not t_sil and (tr.ready_ab_mobility or tr.ready_ab_bkb or tr.ready_ab_dispel)
 	local tgt_esc = item_esc or ab_esc
-	local aoe_dodge = tr ~= nil and tr.ready_aoe_dodge == true
+	local mh_dodge = tr ~= nil and tr.ready_mh_dodge == true
 	local one_way_mh = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
 	local mh_turn = 0
-	if aoe_dodge and (confirmed_air or flight_rem) then
+	if mh_dodge and (confirmed_air or flight_rem) then
 		local cfx_m, cfy_m = H.hero_forward_2d(me)
 		local tp_mh = H.target_pos(target, tr)
 		local mp_mh = Entity.GetAbsOrigin(me)
@@ -15387,7 +15421,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	elseif target ~= nil then
 		cata_free_ok = (not sw_phase) and (not curse_hold) and want_cata and not (ctx and ctx.is_squishy)
 			and (not H.should_skip_delayed_after_tornado_fail(target, tr, now, nil))
-			and (not ui.smart_dyn_ss:Get() or hard_ss_rem >= 1.50 or ((tr.channel_tp or tr.channel_spell) and not tr.ready_escape))
+			and (not ui.smart_dyn_ss:Get() or hard_ss_rem >= 1.50 or ((tr.channel_tp or tr.channel_spell) and not tr.ready_ss_dodge))
 	end
 	local cata_blocks_ss = cata_free_ok and H.can_dyn_spell(me, "cataclysm", target, tr, is_cursor, dist)
 	local ab_dyn = state.active_blast
@@ -15401,7 +15435,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	elseif target ~= nil then
 		ss_free_ok = (not sw_phase) and (not curse_hold) and (not cata_blocks_ss) and (not overkill_low)
 			and (not H.should_skip_ss_after_tornado_miss(target, tr, now))
-			and (not ui.smart_dyn_ss:Get() or hard_ss_rem >= 1.55 or (hard_ss_rem >= 1.38 and (tr.ms or 320) <= 290 and not tr.ready_escape and not tr.ready_mobility) or in_blast_kb or target_held_or_still)
+			and (not ui.smart_dyn_ss:Get() or hard_ss_rem >= 1.55 or (hard_ss_rem >= 1.38 and (tr.ms or 320) <= 290 and not tr.ready_ss_dodge) or in_blast_kb or target_held_or_still)
 	end
 
 	if dyn_info then
@@ -15465,7 +15499,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			end
 		end
 	end
-	local hammer_torn_dodge = has_ready_hammer and tr ~= nil and tr.ready_aoe_dodge == true
+	local hammer_torn_dodge = has_ready_hammer and tr ~= nil and tr.ready_mh_dodge == true
 		and H.tornado_lift_duration(me, target) < (H.hammer_total_delay(me, has_ready_hammer_id) - 0.04)
 	if not is_cursor and target and not state.combo_did_cast and air_rem <= 0.05 and not invuln and not oog and has_ready_hammer
 		and not hammer_torn_dodge
@@ -15647,12 +15681,6 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		end
 		local ss_air_overkill = ctx and ctx.is_squishy and ctx.target_eff_hp <= 400 and dist <= atk_r + 120
 		local cata_air_want = want_cata and not (ctx and ctx.is_squishy) and H.can_dyn_spell(me, "cataclysm", target, tr, false, dist)
-		if cata_air_want and tr and tr.ready_bkb_immune and near_count < 2 and ctx
-			and not ctx.has_catch_hex
-			and not (not ctx.ready_item_bkb and ctx.has_catch_silence)
-		then
-			cata_air_want = false
-		end
 		local has_q_scep_air = H.has_quas_scepter(me)
 		if air_rem <= 0.42 and tr and (tr.ready_bkb_immune or tr.ready_mobility or tr.ready_dispel) then
 			local catch_urgent = H.pick_air_landing_item(me, target, dist, tr, now)
@@ -15705,7 +15733,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		local ss_d_air = H.ss_impact_delay(me)
 		local ow_air = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
 		local ss_need_dodge = ss_d_air + 0.05 + ow_air + (ss_is_invoked and 0 or 0.14) - 0.03
-		local ss_dodge_blocked = (tr ~= nil and tr.ready_aoe_dodge == true)
+		local ss_dodge_blocked = (tr ~= nil and tr.ready_ss_dodge == true)
 			and ((air_rem < ss_need_dodge) or ((not confirmed_air_d) and (tf_lift_i or 0) < ss_d_air + 0.03))
 		local ss_air_ok = (not ss_dodge_blocked) and (air_rem >= 1.38 or (air_rem >= 1.15 and tr and tr.ice_walled))
 		if ui.cast_crafted:Get() then
@@ -15834,7 +15862,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				elseif curse_rem > 2.85 and sid == "emp" then
 				elseif sid == "cataclysm" and want_cata and not (ctx and ctx.is_squishy) and not elusive_root and ((not ui.smart_dyn_ss:Get() and ctrl_rem >= 1.40) or hard_ss_rem >= 1.50) then
 					return sid, false
-				elseif sid == "sun_strike" and not cata_blocks_ss and not overkill_low and ((not elusive_root) or in_blast_kb or target_held_or_still) and ((not ui.smart_dyn_ss:Get() and ctrl_rem >= 1.15) or hard_ss_rem >= 1.55 or (hard_ss_rem >= 1.38 and not (ctx and ctx.is_elusive) and (tr.ms or 320) <= 290) or in_blast_kb or target_held_or_still) then
+				elseif sid == "sun_strike" and not cata_blocks_ss and not overkill_low and ((not elusive_root) or in_blast_kb or target_held_or_still) and ((not ui.smart_dyn_ss:Get() and ctrl_rem >= 1.15) or hard_ss_rem >= 1.55 or (hard_ss_rem >= 1.38 and not (tr and tr.ready_ss_dodge) and (tr.ms or 320) <= 290) or in_blast_kb or target_held_or_still) then
 					return sid, false
 				elseif sid == "ice_wall" and (H.has_quas_scepter(me) or dist <= ((ctx and ctx.wall_max_d or 540) + 40)) and not (tr and tr.ice_walled) then
 					return sid, false
@@ -24750,9 +24778,8 @@ function H.short_stun_ss_safe(enemy, tr, short_end, t_lead, now)
 	local lead = t_lead or 1.75
 	local free_t = math.max(0, lead - rem)
 	if free_t <= 0.22 then return true end
-	if tr.bkb_end and tr.bkb_end > short_end then return false end
 	if free_t > 0.65 then return false end
-	if tr.ready_aoe_dodge then return false end
+	if tr.ready_ss_dodge then return false end
 	local ms = NPC.GetMoveSpeed(enemy) or 320
 	return (free_t * ms) <= 155
 end
@@ -25549,7 +25576,7 @@ function H.tick_auto_ss(me, in_combo, now)
 			if pos and not curse_block then
 				if ui.ss_landing:Get() and ui.ss_land_cyclone:Get() and (tr.ss_landing_end or 0) > now and (not manual_blocked or (tr.ss_cyclone_end or 0) > now) then
 					local rem = (tr.ss_landing_end or 0) - now
-					local cyc_floor = tr.ready_aoe_dodge and (s_lead - 0.03) or (s_lead - 0.16)
+					local cyc_floor = tr.ready_ss_dodge and (s_lead - 0.03) or (s_lead - 0.16)
 					if rem <= s_lead + 0.02 and rem >= cyc_floor then
 						local land_lethal = ui.ss_land_lethal:Get()
 						local int_cand = now < (tr.auto_int_tornado_until or 0) and ui.ss_controlled:Get() and ui.ss_channel:Get() and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, raw_dmg)
@@ -25583,7 +25610,7 @@ function H.tick_auto_ss(me, in_combo, now)
 						end
 					elseif (tr.forced_move_end or 0) <= now then
 						local short_end = math.max(tr.ss_aa_stun_end or 0, tr.ss_nyx_stun_end or 0)
-						local has_inst_esc = tr.ready_aoe_dodge == true
+						local has_inst_esc = tr.ready_ss_dodge == true
 						local need_lock = has_inst_esc and (s_lead + 0.02) or math.max(1.62, s_lead - 0.14)
 						if (not has_inst_esc) and ((tr.ss_disable_end or 0) - now) >= 1.15 then
 							short_end = math.max(short_end, tr.ss_disable_end)
@@ -25616,7 +25643,7 @@ function H.tick_auto_ss(me, in_combo, now)
 					local dodge_ok = not ui.ss_dodge_pause:Get() or now >= (tr.ss_paused_until or 0)
 					if dodge_ok and now >= (tr.zigzag_until or 0) and not NPC.IsTurning(h) then
 						local steady_ok = (not ui.ss_steady_check:Get()) or H.enemy_motion_steady(tr, now, h)
-						if steady_ok and (not tr.ready_moving_dash) and tr.straight_since and (now - tr.straight_since) >= ui.ss_walk_time:Get() then
+						if steady_ok and tr.straight_since and (now - tr.straight_since) >= ui.ss_walk_time:Get() then
 							local aim = H.sun_strike_aim(me, h, tr, now)
 							if aim then
 								local struct_hit = H.segment_hits_structure(pos, aim, now, 28)
