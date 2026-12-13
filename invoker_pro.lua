@@ -573,7 +573,7 @@ local localization = qLocalization.new({
 		ivp_no_target_move = "Move to Cursor",
 		ivp_no_target_idle = "Stay Still",
 		ivp_hitrun = "Hit and Run",
-		ivp_hitrun_tip = "Cancel backswing and step between attacks in combo.",
+		ivp_hitrun_tip = "Cancel backswing and step between attacks in combo. Tip: if attacks keep cancelling in combo, disable Right-Click killsteal inside Umbrella's General -> Kill Stealer.",
 		ivp_attack_in_combo = "Attack in Combo",
 		ivp_move_style = "Combo Movement",
 		ivp_move_enemy = "To Enemy",
@@ -688,7 +688,7 @@ local localization = qLocalization.new({
 		ivp_group_steal = "Boss Steal",
 		ivp_group_cata = "Auto Cataclysm",
 		ivp_ss_enable = "Enable Auto Sun Strike",
-		ivp_ss_enable_tip = "Automatically invokes and casts Sun Strike on guaranteed and high-confidence targets.",
+		ivp_ss_enable_tip = "Automatically invokes and casts Sun Strike on guaranteed and high-confidence targets. Tip: disable Invoker / Sun Strike in Umbrella's General -> Kill Stealer so it does not conflict with Auto-SS.",
 		ivp_ss_min_mana = "Min Mana %",
 		ivp_ss_with_scepter = "Allow Single SS With Scepter",
 		ivp_ss_self_invoke = "Auto Invoke Sun Strike",
@@ -727,7 +727,9 @@ local localization = qLocalization.new({
 		ivp_shield_smart = "Smart Shield & Reflect Check",
 		ivp_shield_smart_tip = "Tracks Lotus Orb, Anti-Mage Counterspell, Mirror Shield, and exact BKB duration vs spell travel time.",
 		ivp_umbrella_synergy = "Umbrella Synergy (Dodger / KS)",
-		ivp_umbrella_synergy_tip = "Yields cleanly to Umbrella Dodger, Killstealer, and Humanizer without triggering long manual pauses.",
+		ivp_umbrella_synergy_tip = "Yields cleanly to Umbrella Dodger, Kill Stealer, and Humanizer without triggering long manual pauses. Note: disable Invoker / Sun Strike and Right-Click killsteal in General -> Kill Stealer to avoid cancelled attacks or delayed Auto-SS.",
+		ivp_ks_warn = "Tip: Kill Stealer is ON (hover)",
+		ivp_ks_warn_tip = "Built-in Umbrella Kill Stealer is enabled. Disable Invoker / Sun Strike and Right-Click killsteal inside General -> Kill Stealer so it does not cancel combo attacks or interfere with Auto Sun Strike.",
 		ivp_anti_init = "Anti-Initiation",
 		ivp_anti_init_tip = "Instantly disables enemies who blink/jump onto you or charge in as Spirit Breaker.",
 		ivp_gear_anti_init = "Anti-Initiation Settings",
@@ -1355,7 +1357,7 @@ local localization = qLocalization.new({
 		ivp_no_target_move = "Переместиться к курсору",
 		ivp_no_target_idle = "Не двигаться",
 		ivp_hitrun = "Включено",
-		ivp_hitrun_tip = "Смещаться между тычками при удержании комбо по цели.",
+		ivp_hitrun_tip = "Смещаться между тычками при удержании комбо по цели. Совет: если герой сам отменяет тычки в комбо, отключите подсчет стила с руки в General -> Kill Stealer.",
 		ivp_attack_in_combo = "Атака в комбо",
 		ivp_move_style = "Стиль движения",
 		ivp_move_enemy = "К цели",
@@ -1470,7 +1472,7 @@ local localization = qLocalization.new({
 		ivp_group_steal = "Стил боссов",
 		ivp_group_cata = "Авто Cataclysm",
 		ivp_ss_enable = "Включить авто Sun Strike",
-		ivp_ss_enable_tip = "Автоматически инвокает и кастует Sun Strike по надежным целям.",
+		ivp_ss_enable_tip = "Автоматически инвокает и кастует Sun Strike по надежным целям. Совет: отключите Sun Strike во встроенном General -> Kill Stealer, чтобы он не конфликтовал с Авто-SS.",
 		ivp_ss_min_mana = "Минимум маны %",
 		ivp_ss_with_scepter = "Обычный SS при Скипетре",
 		ivp_ss_self_invoke = "Авто-инвок Sun Strike",
@@ -1509,7 +1511,9 @@ local localization = qLocalization.new({
 		ivp_shield_smart = "Умный учет щитов и отражений",
 		ivp_shield_smart_tip = "Учитывает Lotus Orb, Counterspell Антимага, Mirror Shield и точный остаток БКБ с временем прилета спелла.",
 		ivp_umbrella_synergy = "Синергия с Umbrella (Dodger / KS)",
-		ivp_umbrella_synergy_tip = "Аккуратно уступает приказам Dodger, Killstealer и Humanizer, отличая внешние скрипты от ручных кликов.",
+		ivp_umbrella_synergy_tip = "Аккуратно уступает приказам Dodger, Kill Stealer и Humanizer, отличая внешние скрипты от ручных кликов. Совет: отключите в General -> Kill Stealer скиллы Инвокера (Sun Strike) и подсчет стила с руки, чтобы не отменялись тычки и не тормозил Авто-SS.",
+		ivp_ks_warn = "Совет: включен Kill Stealer (наведи)",
+		ivp_ks_warn_tip = "Включен встроенный Kill Stealer Umbrella. Отключите в General -> Kill Stealer скиллы Инвокера (Sun Strike) и подсчет стила с руки, иначе он сам отменяет тычки в комбо и мешает Авто-SS.",
 		ivp_anti_init = "Анти-инициация",
 		ivp_anti_init_tip = "Мгновенно контрит врагов, которые блинканулись/прыгнули в тебя или летят разбегом Баратрума.",
 		ivp_gear_anti_init = "Настройки анти-инициации",
@@ -1882,18 +1886,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.32",
+	VERSION = "v3.2.33",
 	CHANGELOG = {
 		ru = {
-			"Исправлен пропуск Ice Wall в слот-комбо на ранних уровнях (например Cold Snap + Ice Wall + Sun Strike до 6 уровня): увеличен лимит подхода к цели в слот-комбо с 1.65с до 2.65с для низкой скорости бега и добавлена защита can_skip_long_inv от пропуска Ice Wall перед Sun Strike, Cataclysm и Chaos Meteor при кд Invoke <= 2.2с",
-			"Исправлена мертвая зона разворота Ice Wall на дистанции 540-605 юнитов (H.align_ice_wall теперь сразу возвращается к сближению при отходе цели дальше 535 юнитов вместо подвисания на 0.5-0.85с) и убрана микрозадержка 0.22с при касте Стенки в упор на дистанции 94-109 юнитов",
+			"Добавлена ненавязчивая подсказка в меню (появляется только при включенном встроенном Kill Stealer) и обновлены подсказки настроек о том, что в General -> Kill Stealer нужно отключить скиллы Инвокера и подсчет стила с руки",
+			"Улучшена совместимость с внешними модулями Umbrella: чужие касты способностей Инвокера больше не запускают длинную ручную паузу Авто-SS и не сбивают кэш сфер и слотов",
 		},
 		en = {
-			"Fixed Ice Wall being skipped in early-game custom slot combos (e.g. Cold Snap + Ice Wall + Sun Strike before level 6): raised custom-slot approach timeout from 1.65s to 2.65s for low move speed and prevented can_skip_long_inv from skipping Ice Wall straight into Sun Strike, Cataclysm, or Chaos Meteor when Invoke cooldown is <= 2.2s",
-			"Fixed Ice Wall turn deadzone at 540-605u (H.align_ice_wall now immediately resumes approaching whenever the target steps beyond 535u instead of stalling 0.5-0.85s) and removed the 0.22s delay when casting point-blank Ice Wall at 94-109u",
+			"Added a subtle menu hint (shown only while built-in Kill Stealer is enabled) and updated setting tooltips recommending to disable Invoker spells and right-click killsteal inside General -> Kill Stealer",
+			"Improved compatibility with external Umbrella modules: external Invoker spell casts no longer trigger a long manual Auto-SS pause and properly keep orb and slot caches in sync",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.33",
+			ru = {
+				"Добавлена ненавязчивая подсказка в меню (появляется только при включенном встроенном Kill Stealer) и обновлены подсказки настроек о том, что в General -> Kill Stealer нужно отключить скиллы Инвокера и подсчет стила с руки",
+				"Улучшена совместимость с внешними модулями Umbrella: чужие касты способностей Инвокера больше не запускают длинную ручную паузу Авто-SS и не сбивают кэш сфер и слотов",
+			},
+			en = {
+				"Added a subtle menu hint (shown only while built-in Kill Stealer is enabled) and updated setting tooltips recommending to disable Invoker spells and right-click killsteal inside General -> Kill Stealer",
+				"Improved compatibility with external Umbrella modules: external Invoker spell casts no longer trigger a long manual Auto-SS pause and properly keep orb and slot caches in sync",
+			},
+		},
 		{
 			ver = "v3.2.32",
 			ru = {
@@ -4482,6 +4497,9 @@ do
 
 	ui.umbrella_synergy = g_hero:Switch("ivp_umbrella_synergy", true, "\u{f0e8}")
 	ui.umbrella_synergy:ToolTip("ivp_umbrella_synergy_tip")
+	ui.ks_warn = g_hero:Label("ivp_ks_warn", "\u{f05a}")
+	ui.ks_warn:ToolTip("ivp_ks_warn_tip")
+	ui.ks_warn:Visible(false)
 
 	ui.items_enable = g_items:Switch("ivp_items_enable", true, "\u{f1de}")
 	ui.items_enable:ToolTip("ivp_items_enable_tip")
@@ -5340,6 +5358,8 @@ local state = {
 	danger_zones = nil,
 	danger_zones_at = -99,
 	last_user_input_at = -99,
+	ks_warn_at = -99,
+	ks_warn_vis = false,
 	ext_cast_yield_until = 0,
 	ext_move_yield_until = 0,
 	last_auto_tick = -1,
@@ -27332,10 +27352,16 @@ function script.OnPrepareUnitOrders(data)
 			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_STOP
 			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_HOLD_POSITION)
 		local ab_name_pre = (is_cast_ord and data.ability) and Ability.GetName(data.ability) or ""
-		local is_invoker_ab = (ab_name_pre:sub(1, 8) == "invoker_")
-		local is_manual_in = is_invoker_ab or (not ui.umbrella_synergy:Get()) or ((now - (state.last_user_input_at or -99)) <= 0.32)
+		local is_manual_in = (not ui.umbrella_synergy:Get()) or ((now - (state.last_user_input_at or -99)) <= 0.32)
 		if not is_manual_in then
 			if is_cast_ord then
+				if ab_name_pre == K.ORBS.Q or ab_name_pre == K.ORBS.W or ab_name_pre == K.ORBS.E then
+					H.invalidate_orbs_cache()
+				elseif ab_name_pre == "invoker_invoke" then
+					state.slots_cache_key = nil
+				elseif ab_name_pre == "invoker_ghost_walk" then
+					state.ghost_cast_at = now
+				end
 				state.pending_cast = nil
 				if state.invoke_q and not state.invoke_q.is_auto_ss then
 					state.invoke_q = nil
@@ -28389,6 +28415,32 @@ function H.upd_dedup_on_load()
 	end
 end
 
+function H.sync_ks_warn(clk, force)
+	if not ui.ks_warn then
+		return
+	end
+	local menu_open = Menu and type(Menu.Opened) == "function" and Menu.Opened() == true
+	if not force and not menu_open then
+		return
+	end
+	local now_c = clk or (os and type(os.clock) == "function" and os.clock()) or 0
+	if not force and (now_c - (state.ks_warn_at or -99)) < 0.75 then
+		return
+	end
+	state.ks_warn_at = now_c
+	local ks_on = false
+	if Menu and type(Menu.Find) == "function" then
+		local sw = Menu.Find("General", "Main", "Kill Stealer", "Main", "Main Settings", "Enable")
+		if sw ~= nil and type(sw.Get) == "function" and sw:Get() == true then
+			ks_on = true
+		end
+	end
+	if state.ks_warn_vis ~= ks_on then
+		state.ks_warn_vis = ks_on
+		ui.ks_warn:Visible(ks_on)
+	end
+end
+
 function H.upd_tick()
 	local u = state.upd
 	local clk = os.clock()
@@ -28396,6 +28448,7 @@ function H.upd_tick()
 		return
 	end
 	u.last_tick = clk
+	H.sync_ks_warn(clk, false)
 	local lang = localization.GetLanguage()
 	local cur_mode_ui = ui.upd_mode and ui.upd_mode:Get() or 0
 	if u.last_lang ~= lang or u.last_mode ~= cur_mode_ui then
@@ -28840,6 +28893,7 @@ function script.OnScriptsLoaded()
 	H.load_full_presets()
 	H.upd_dedup_on_load()
 	H.upd_refresh_ui()
+	H.sync_ks_warn(nil, true)
 end
 
 return script

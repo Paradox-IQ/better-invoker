@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.33
+
+### Русский
+- Добавлена ненавязчивая подсказка в меню (появляется только при включенном встроенном Kill Stealer) и обновлены подсказки настроек о том, что в General -> Kill Stealer нужно отключить скиллы Инвокера и подсчет стила с руки
+- Улучшена совместимость с внешними модулями Umbrella: чужие касты способностей Инвокера больше не запускают длинную ручную паузу Авто-SS и не сбивают кэш сфер и слотов
+
+### English
+- Added a subtle menu hint (shown only while built-in Kill Stealer is enabled) and updated setting tooltips recommending to disable Invoker spells and right-click killsteal inside General -> Kill Stealer
+- Improved compatibility with external Umbrella modules: external Invoker spell casts no longer trigger a long manual Auto-SS pause and properly keep orb and slot caches in sync
+
 ## v3.2.32
 
 ### Русский

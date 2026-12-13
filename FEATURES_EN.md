@@ -4,6 +4,8 @@
 
 Menu location: **`Heroes -> Hero List -> Invoker Pro`** *(disable the default Invoker script first)*.
 
+> **Compatibility:** if Umbrella's built-in **`General -> Kill Stealer`** is enabled, disable Invoker spells (at least `Sun Strike`) and right-click killsteal calculation inside it so KS does not cancel combo attacks or conflict with Auto Sun Strike.
+
 ---
 
 ## Why Better Invoker Exists & How It Beats the Default Script
