@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.2.34** (`1313098` bytes, SHA-256 `77E77B148456`)
+Latest Version: **v3.2.35** (`1313030` bytes, SHA-256 `A86C22B0BD21`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,10 +31,10 @@ Latest Version: **v3.2.34** (`1313098` bytes, SHA-256 `77E77B148456`)
 
 ---
 
-## What's New in v3.2.34 / Что нового в v3.2.34
+## What's New in v3.2.35 / Что нового в v3.2.35
 
 ### Русский
-- Добавлена поддержка общего стека карточек автообновления для линейки Better скриптов: при одновременном появлении нескольких карточек обновлений (например, Better Invoker и Better Tinker) они аккуратно выстраиваются столбиком без наложения, а клавиша ESC закрывает их по одной
+- Убрана акцентная полоска сверху у карточки автообновления, теперь оформление карточки единое с остальными скриптами линейки Better
 
 ### English
-- Added shared auto-updater card stack support across Better scripts: when multiple update cards open at once (such as Better Invoker and Better Tinker), they now stack cleanly without overlapping and ESC closes them one by one
+- Removed the top accent line on the auto-updater card for a cleaner, unified look across Better scripts

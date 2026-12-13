@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.35
+
+### Русский
+- Убрана акцентная полоска сверху у карточки автообновления, теперь оформление карточки единое с остальными скриптами линейки Better
+
+### English
+- Removed the top accent line on the auto-updater card for a cleaner, unified look across Better scripts
+
 ## v3.2.34
 
 ### Русский

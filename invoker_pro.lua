@@ -1886,16 +1886,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.34",
+	VERSION = "v3.2.35",
 	CHANGELOG = {
 		ru = {
-			"Добавлена поддержка общего стека карточек автообновления для линейки Better скриптов: при одновременном появлении нескольких карточек обновлений (например, Better Invoker и Better Tinker) они аккуратно выстраиваются столбиком без наложения, а клавиша ESC закрывает их по одной",
+			"Убрана акцентная полоска сверху у карточки автообновления, теперь оформление карточки единое с остальными скриптами линейки Better",
 		},
 		en = {
-			"Added shared auto-updater card stack support across Better scripts: when multiple update cards open at once (such as Better Invoker and Better Tinker), they now stack cleanly without overlapping and ESC closes them one by one",
+			"Removed the top accent line on the auto-updater card for a cleaner, unified look across Better scripts",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.35",
+			ru = {
+				"Убрана акцентная полоска сверху у карточки автообновления, теперь оформление карточки единое с остальными скриптами линейки Better",
+			},
+			en = {
+				"Removed the top accent line on the auto-updater card for a cleaner, unified look across Better scripts",
+			},
+		},
 		{
 			ver = "v3.2.34",
 			ru = {
@@ -28657,7 +28666,6 @@ function H.upd_draw_card()
 	u.btns = {}
 
 	H.panel_frame(px, py, w, h, theme, theme.main_background, 10, e * 0.96, false)
-	Render.FilledRect(Vec2(px + 12, py), Vec2(px + w - 12, py + 2), H.panel_alpha(ac, 0.88 * e), 1, Enum.DrawFlags.RoundCornersAll)
 
 	local ih = H.img("panorama/images/spellicons/invoker_invoke_png.vtex_c")
 	local ix = px + pad
