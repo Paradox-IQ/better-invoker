@@ -1,9 +1,5 @@
-[v3.2.38]
+[v3.2.39]
 ru:
-- Добавлена настройка очереди клика на панели перезарядок (Очередь клика при КД Invoke): если нажать на иконку спелла во время перезарядки Invoke или сразу после клика по первому спеллу, второй спелл встанет в очередь с подсветкой на панели и автоматически сварится сразу по готовности Invoke (повторный клик отменяет)
-- Добавлена память кемпов до следующей минуты для автофарма стенкой: скрипт запоминает зачищенные и увиденные пустыми кемпы до спавна на :00 (и сбрасывает метку, если там снова появляются крипы), поэтому герой больше не бегает проверять пустые кемпы в тумане и не ставит стенку в пустоту
-- Обновлена визуализация двойных кемпов: зачищенные кемпы приглушаются на земле, а для полностью пустой пары показывается обратный отсчет до следующего спавна крипов
+- Исправлено наложение карточек автообновления между разными скриптами линейки Better (например, Better Invoker и Better Tinker): общий стек карточек переведен на общее хранилище db, поэтому карточки корректно выстраиваются столбиком без перекрытия и по одной закрываются клавишей ESC
 en:
-- Added Spell Bar click queue toggle (Queue Click on Invoke CD): clicking a spell icon while Invoke is on cooldown or right after another spell click queues it with an icon highlight and automatically invokes it the moment Invoke is ready (click again to cancel)
-- Added per-minute camp memory for Ice Wall Auto-Farm: remembers cleared and seen-empty neutral camps until the next :00 spawn minute (resetting immediately if creeps appear), preventing the hero from walking into empty camps in fog or casting Ice Wall on empty ground
-- Updated Double-Camp Visualizer: cleared camps are dimmed on the ground and fully cleared pairs display a countdown until the next minute creep respawn
+- Fixed overlapping auto-updater cards across Better scripts (such as Better Invoker and Better Tinker): migrated the shared card stack to the cross-script db store so multiple update cards stack cleanly without overlapping and close one by one with ESC

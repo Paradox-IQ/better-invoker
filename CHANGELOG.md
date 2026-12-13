@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.39
+
+### Русский
+- Исправлено наложение карточек автообновления между разными скриптами линейки Better (например, Better Invoker и Better Tinker): общий стек карточек переведен на общее хранилище db, поэтому карточки корректно выстраиваются столбиком без перекрытия и по одной закрываются клавишей ESC
+
+### English
+- Fixed overlapping auto-updater cards across Better scripts (such as Better Invoker and Better Tinker): migrated the shared card stack to the cross-script db store so multiple update cards stack cleanly without overlapping and close one by one with ESC
+
 ## v3.2.38
 
 ### Русский

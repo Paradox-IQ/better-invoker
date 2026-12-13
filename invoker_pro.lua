@@ -1890,20 +1890,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.38",
+	VERSION = "v3.2.39",
 	CHANGELOG = {
 		ru = {
-			"Добавлена настройка очереди клика на панели перезарядок (Очередь клика при КД Invoke): если нажать на иконку спелла во время перезарядки Invoke или сразу после клика по первому спеллу, второй спелл встанет в очередь с подсветкой на панели и автоматически сварится сразу по готовности Invoke (повторный клик отменяет)",
-			"Добавлена память кемпов до следующей минуты для автофарма стенкой: скрипт запоминает зачищенные и увиденные пустыми кемпы до спавна на :00 (и сбрасывает метку, если там снова появляются крипы), поэтому герой больше не бегает проверять пустые кемпы в тумане и не ставит стенку в пустоту",
-			"Обновлена визуализация двойных кемпов: зачищенные кемпы приглушаются на земле, а для полностью пустой пары показывается обратный отсчет до следующего спавна крипов",
+			"Исправлено наложение карточек автообновления между разными скриптами линейки Better (например, Better Invoker и Better Tinker): общий стек карточек переведен на общее хранилище db, поэтому карточки корректно выстраиваются столбиком без перекрытия и по одной закрываются клавишей ESC",
 		},
 		en = {
-			"Added Spell Bar click queue toggle (Queue Click on Invoke CD): clicking a spell icon while Invoke is on cooldown or right after another spell click queues it with an icon highlight and automatically invokes it the moment Invoke is ready (click again to cancel)",
-			"Added per-minute camp memory for Ice Wall Auto-Farm: remembers cleared and seen-empty neutral camps until the next :00 spawn minute (resetting immediately if creeps appear), preventing the hero from walking into empty camps in fog or casting Ice Wall on empty ground",
-			"Updated Double-Camp Visualizer: cleared camps are dimmed on the ground and fully cleared pairs display a countdown until the next minute creep respawn",
+			"Fixed overlapping auto-updater cards across Better scripts (such as Better Invoker and Better Tinker): migrated the shared card stack to the cross-script db store so multiple update cards stack cleanly without overlapping and close one by one with ESC",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.39",
+			ru = {
+				"Исправлено наложение карточек автообновления между разными скриптами линейки Better (например, Better Invoker и Better Tinker): общий стек карточек переведен на общее хранилище db, поэтому карточки корректно выстраиваются столбиком без перекрытия и по одной закрываются клавишей ESC",
+			},
+			en = {
+				"Fixed overlapping auto-updater cards across Better scripts (such as Better Invoker and Better Tinker): migrated the shared card stack to the cross-script db store so multiple update cards stack cleanly without overlapping and close one by one with ESC",
+			},
+		},
 		{
 			ver = "v3.2.38",
 			ru = {
@@ -29086,34 +29091,92 @@ end
 
 function H.upd_stack_clear()
 	local reg = _G and _G.__better_upd_cards
-	if type(reg) == "table" then
+	if type(reg) == "table" and reg[K.DB_KEY] ~= nil then
 		reg[K.DB_KEY] = nil
+	end
+	local u = state.upd
+	if db and (not u or u._stack_db_at ~= 0) then
+		if db["__better_uc_" .. K.DB_KEY] ~= nil then
+			db["__better_uc_" .. K.DB_KEY] = nil
+		end
+	end
+	if u then
+		u._stack_db_at = 0
+		u._stack_db_h = 0
+		u._stack_op_ep = 0
 	end
 end
 
-function H.upd_stack_pos(w, h, scr, clk, opened_at)
-	if not _G then
-		return math.max(12, math.floor(scr.x - w - 20)), 64
-	end
-	if type(_G.__better_upd_cards) ~= "table" then
-		_G.__better_upd_cards = {}
-	end
-	local reg = _G.__better_upd_cards
-	reg[K.DB_KEY] = { id = K.DB_KEY, w = w, h = h, opened_at = opened_at or clk, ts = clk }
-	local list = {}
-	for k, v in pairs(reg) do
-		if type(v) == "table" and (clk - (v.ts or 0)) <= 0.45 then
-			list[#list + 1] = v
-		else
-			reg[k] = nil
+function H.upd_stack_collect(clk)
+	local out = {}
+	local seen = {}
+	local now_ep = (os and type(os.time) == "function") and os.time() or math.floor(clk)
+	if db then
+		local ids = { "invoker_pro", "tinker_pro", "arc_pro", "chen_pro", "meepo_pro", K.DB_KEY }
+		for i = 1, #ids do
+			local id = ids[i]
+			if not seen[id] then
+				local raw = db["__better_uc_" .. id]
+				if type(raw) == "string" and raw ~= "" then
+					local hs, os_s, ts_s = raw:match("^(%d+)|([%d%.]+)|(%d+)$")
+					local h_v, op_v, ts_v = tonumber(hs), tonumber(os_s), tonumber(ts_s)
+					if h_v and op_v and ts_v and math.abs(now_ep - ts_v) <= 3 then
+						seen[id] = true
+						out[#out + 1] = { id = id, h = h_v, opened_at = op_v }
+					elseif ts_v and math.abs(now_ep - ts_v) > 8 then
+						db["__better_uc_" .. id] = nil
+					end
+				end
+			end
 		end
 	end
-	table.sort(list, function(a, b)
+	local reg = _G and _G.__better_upd_cards
+	if type(reg) == "table" then
+		for k, v in pairs(reg) do
+			if type(v) == "table" and (clk - (v.ts or 0)) <= 0.45 then
+				if not seen[v.id] then
+					seen[v.id] = true
+					out[#out + 1] = { id = v.id, h = v.h or 260, opened_at = v.opened_at or 0 }
+				end
+			else
+				reg[k] = nil
+			end
+		end
+	end
+	table.sort(out, function(a, b)
 		if a.opened_at ~= b.opened_at then
 			return (a.opened_at or 0) < (b.opened_at or 0)
 		end
 		return tostring(a.id) < tostring(b.id)
 	end)
+	return out
+end
+
+function H.upd_stack_pos(w, h, scr, clk, opened_at)
+	local now_ep = (os and type(os.time) == "function") and os.time() or math.floor(clk)
+	local op_ep = state.upd and state.upd._stack_op_ep
+	if not op_ep or op_ep <= 0 then
+		op_ep = now_ep
+		if state.upd then state.upd._stack_op_ep = op_ep end
+	end
+	if _G then
+		if type(_G.__better_upd_cards) ~= "table" then
+			_G.__better_upd_cards = {}
+		end
+		_G.__better_upd_cards[K.DB_KEY] = { id = K.DB_KEY, w = w, h = h, opened_at = op_ep, ts = clk }
+	end
+	if db and state.upd then
+		local h_i = math.floor(h)
+		if (clk - (state.upd._stack_db_at or 0)) >= 0.45 or state.upd._stack_db_h ~= h_i then
+			state.upd._stack_db_at = clk
+			state.upd._stack_db_h = h_i
+			db["__better_uc_" .. K.DB_KEY] = string.format("%d|%.2f|%d", h_i, op_ep, now_ep)
+		end
+	end
+	local list = H.upd_stack_collect(clk)
+	if #list == 0 then
+		return math.max(12, math.floor(scr.x - w - 20)), 64
+	end
 	local col = 0
 	local y_cur = 64
 	for i = 1, #list do
@@ -29137,21 +29200,9 @@ function H.upd_stack_pos(w, h, scr, clk, opened_at)
 end
 
 function H.upd_is_top_card(clk)
-	local reg = _G and _G.__better_upd_cards
-	if type(reg) ~= "table" then return true end
-	local me_rec = reg[K.DB_KEY]
-	if not me_rec then return true end
-	local top_id, top_t = me_rec.id, me_rec.opened_at or 0
-	for _, v in pairs(reg) do
-		if type(v) == "table" and (clk - (v.ts or 0)) <= 0.45 then
-			local vt = v.opened_at or 0
-			if vt > top_t or (vt == top_t and tostring(v.id) > tostring(top_id)) then
-				top_t = vt
-				top_id = v.id
-			end
-		end
-	end
-	return top_id == K.DB_KEY
+	local list = H.upd_stack_collect(clk)
+	if #list == 0 then return true end
+	return list[#list].id == K.DB_KEY
 end
 
 function H.upd_draw_card()
