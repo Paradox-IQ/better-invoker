@@ -1886,16 +1886,41 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.35",
+	VERSION = "v3.2.36",
 	CHANGELOG = {
 		ru = {
-			"Убрана акцентная полоска сверху у карточки автообновления, теперь оформление карточки единое с остальными скриптами линейки Better",
+			"Улучшена логика Meteor Hammer и Sun Strike после Tornado: против врагов с готовым эскейпом или защитным предметом (Doppelganger, Force Staff, Eul, BKB, Manta, Blink и др.) скрипт больше не тратит их впустую, пока уровень Quas не позволяет приземлить удар точно в тайминг без окна на побег",
+			"Исправлено подвисание Инвокера на месте после каста дальнего Tornado: теперь герой сразу сближается с целью во время полета и подъема ветров, чтобы вовремя дать продолжение комбо",
+			"Переработан Deafening Blast в Динамическом комбо: скрипт больше не отталкивает убегающую цель с достаточным запасом ХП без Meteor и без летала, а при влете врагов и получении урона вблизи отдает Бласту высокий защитный приоритет, чтобы оттолкнуть и обезоружить нападающего",
+			"Исправлен быстрый каст Deafening Blast и Tornado по бинду: теперь волна всегда летит точно в текущую сторону курсора без промахов из-за движения героя во время Invoke и без лишней подбежки при далеком клике",
+			"Улучшено срабатывание Авто Sun Strike: скрипт теперь видит нейтральные эскейп-предметы врагов, корректно бьет по бегущим целям без блинка/дэша, надежнее ловит короткие станы по целям без эскейпа и не тратит СС в окно приземления из ветров против эскейп-героев",
 		},
 		en = {
-			"Removed the top accent line on the auto-updater card for a cleaner, unified look across Better scripts",
+			"Improved Meteor Hammer and Sun Strike logic after Tornado: against enemies with a ready escape ability or defensive item (Doppelganger, Force Staff, Eul, BKB, Manta, Blink, etc.), they are no longer wasted until Quas level allows a zero-gap landing hit",
+			"Fixed Invoker standing still after casting long-range Tornado: hero now smoothly closes distance during Tornado flight and lift to follow up cleanly",
+			"Reworked Deafening Blast in Dynamic combo: stops knocking fleeing non-lethal targets farther away without Meteor or peel need, and gives Blast high defensive priority when enemies jump and attack Invoker at close range",
+			"Fixed Quick-Cast Deafening Blast and Tornado spell binds: waves now always fire immediately in the live cursor direction without shooting sideways or backwards from hero movement during Invoke",
+			"Improved Auto Sun Strike reliability: detects enemy neutral dodge items, no longer blocks moving shots on heroes without real blink/dash skills, catches safe short stuns on immobile targets, and avoids landing-gap shots after cyclones against escape heroes",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.36",
+			ru = {
+				"Улучшена логика Meteor Hammer и Sun Strike после Tornado: против врагов с готовым эскейпом или защитным предметом (Doppelganger, Force Staff, Eul, BKB, Manta, Blink и др.) скрипт больше не тратит их впустую, пока уровень Quas не позволяет приземлить удар точно в тайминг без окна на побег",
+				"Исправлено подвисание Инвокера на месте после каста дальнего Tornado: теперь герой сразу сближается с целью во время полета и подъема ветров, чтобы вовремя дать продолжение комбо",
+				"Переработан Deafening Blast в Динамическом комбо: скрипт больше не отталкивает убегающую цель с достаточным запасом ХП без Meteor и без летала, а при влете врагов и получении урона вблизи отдает Бласту высокий защитный приоритет, чтобы оттолкнуть и обезоружить нападающего",
+				"Исправлен быстрый каст Deafening Blast и Tornado по бинду: теперь волна всегда летит точно в текущую сторону курсора без промахов из-за движения героя во время Invoke и без лишней подбежки при далеком клике",
+				"Улучшено срабатывание Авто Sun Strike: скрипт теперь видит нейтральные эскейп-предметы врагов, корректно бьет по бегущим целям без блинка/дэша, надежнее ловит короткие станы по целям без эскейпа и не тратит СС в окно приземления из ветров против эскейп-героев",
+			},
+			en = {
+				"Improved Meteor Hammer and Sun Strike logic after Tornado: against enemies with a ready escape ability or defensive item (Doppelganger, Force Staff, Eul, BKB, Manta, Blink, etc.), they are no longer wasted until Quas level allows a zero-gap landing hit",
+				"Fixed Invoker standing still after casting long-range Tornado: hero now smoothly closes distance during Tornado flight and lift to follow up cleanly",
+				"Reworked Deafening Blast in Dynamic combo: stops knocking fleeing non-lethal targets farther away without Meteor or peel need, and gives Blast high defensive priority when enemies jump and attack Invoker at close range",
+				"Fixed Quick-Cast Deafening Blast and Tornado spell binds: waves now always fire immediately in the live cursor direction without shooting sideways or backwards from hero movement during Invoke",
+				"Improved Auto Sun Strike reliability: detects enemy neutral dodge items, no longer blocks moving shots on heroes without real blink/dash skills, catches safe short stuns on immobile targets, and avoids landing-gap shots after cyclones against escape heroes",
+			},
+		},
 		{
 			ver = "v3.2.35",
 			ru = {
@@ -3219,6 +3244,69 @@ local K = {
 		item_minotaur_horn = true,
 		item_outworld_staff = true,
 		item_book_of_shadows = true,
+	},
+	AOE_DODGE_ITEMS = {
+		item_black_king_bar = true,
+		item_manta = true,
+		item_cyclone = true,
+		item_wind_waker = true,
+		item_force_staff = true,
+		item_hurricane_pike = true,
+		item_blink = true,
+		item_arcane_blink = true,
+		item_swift_blink = true,
+		item_overwhelming_blink = true,
+		item_minotaur_horn = true,
+		item_flicker = true,
+		item_force_boots = true,
+		item_outworld_staff = true,
+		item_book_of_shadows = true,
+	},
+	AOE_DODGE_EXTRA_ABILITIES = {
+		naga_siren_mirror_image = true,
+		chaos_knight_phantasm = true,
+	},
+	NON_AOE_DODGE_ABILITIES = {
+		mirana_invis = true,
+		clinkz_wind_walk = true,
+		bounty_hunter_wind_walk = true,
+		templar_assassin_meld = true,
+		nyx_assassin_vendetta = true,
+		windrunner_windrun = true,
+		hoodwink_scurry = true,
+		necrolyte_ghost_shroud = true,
+		slark_shadow_dance = true,
+		slark_depth_shroud = true,
+		slark_dark_pact = true,
+		dark_willow_shadow_realm = true,
+		tinker_warp_grenade = true,
+		hoodwink_decoy = true,
+		ursa_enrage = true,
+		terrorblade_sunder = true,
+		winter_wyvern_cold_embrace = true,
+	},
+	MOVING_DASH_ABILITIES = {
+		antimage_blink = true,
+		queenofpain_blink = true,
+		faceless_void_time_walk = true,
+		storm_spirit_ball_lightning = true,
+		ember_spirit_activate_fire_remnant = true,
+		morphling_waveform = true,
+		void_spirit_astral_step = true,
+		weaver_shukuchi = true,
+		slark_pounce = true,
+		mirana_leap = true,
+		pangolier_swashbuckle = true,
+		magnataur_skewer = true,
+		sandking_burrowstrike = true,
+		shredder_timber_chain = true,
+		earth_spirit_rolling_boulder = true,
+		primal_beast_onslaught = true,
+		snapfire_firesnap_cookie = true,
+		phoenix_icarus_dive = true,
+		kez_grappling_claw = true,
+		puck_illusory_orb = true,
+		puck_ethereal_jaunt = true,
 	},
 	DISPEL_ABILITIES = {
 		life_stealer_rage = true,
@@ -5374,6 +5462,8 @@ local state = {
 	danger_zones = nil,
 	danger_zones_at = -99,
 	last_user_input_at = -99,
+	last_hero_hurt_at = -99,
+	last_hero_hurt_by = nil,
 	ks_warn_at = -99,
 	ks_warn_vis = false,
 	ext_cast_yield_until = 0,
@@ -9707,6 +9797,8 @@ function H.scan_enemy_buttons(target)
 		ready_reflect = false,
 		ready_escape = false,
 		ready_active_ab_escape = false,
+		ready_aoe_dodge = false,
+		ready_moving_dash = false,
 	}
 	if not target or not Entity.IsNPC(target) or not Entity.IsAlive(target) or Entity.IsDormant(target) then
 		return res
@@ -9732,6 +9824,9 @@ function H.scan_enemy_buttons(target)
 						if not is_pass then
 							res.ready_active_ab_escape = true
 						end
+						if not K.NON_AOE_DODGE_ABILITIES[nm] then
+							res.ready_aoe_dodge = true
+						end
 					elseif K.ESCAPE_ABILITIES[nm] then
 						local needs_unit = (nm == "phantom_assassin_phantom_strike" or nm == "riki_blink_strike" or nm == "marci_companion_run")
 						if (not needs_unit) or H.has_unit_blink_escape_target(target, nm) then
@@ -9740,7 +9835,15 @@ function H.scan_enemy_buttons(target)
 							if not is_pass then
 								res.ready_active_ab_escape = true
 							end
+							if not K.NON_AOE_DODGE_ABILITIES[nm] then
+								res.ready_aoe_dodge = true
+							end
+							if K.MOVING_DASH_ABILITIES[nm] then
+								res.ready_moving_dash = true
+							end
 						end
+					elseif K.AOE_DODGE_EXTRA_ABILITIES[nm] then
+						res.ready_aoe_dodge = true
 					end
 					if K.DISPEL_ABILITIES[nm] then
 						res.ready_dispel = true
@@ -9756,7 +9859,7 @@ function H.scan_enemy_buttons(target)
 			end
 		end
 	end
-	for _, slot in ipairs({ 0, 1, 2, 3, 4, 5, 16 }) do
+	for _, slot in ipairs({ 0, 1, 2, 3, 4, 5, 15, 16, 17 }) do
 		local it = NPC.GetItemByIndex(target, slot)
 		if it and Item.IsItemEnabled(it) and Ability.GetCooldown(it) <= 0.1 then
 			local nm = Ability.GetName(it)
@@ -9771,6 +9874,9 @@ function H.scan_enemy_buttons(target)
 					elseif K.ESCAPE_ITEMS[nm] then
 						res.ready_mobility = true
 						res.ready_item_mobility = true
+					end
+					if K.AOE_DODGE_ITEMS[nm] then
+						res.ready_aoe_dodge = true
 					end
 					if K.DISPEL_ITEMS[nm] then
 						res.ready_dispel = true
@@ -10791,6 +10897,8 @@ function H.update_enemies(me, now)
 				tr.ready_item_dispel = btn.ready_item_dispel
 				tr.ready_reflect = btn.ready_reflect
 				tr.ready_active_ab_escape = btn.ready_active_ab_escape
+				tr.ready_aoe_dodge = btn.ready_aoe_dodge
+				tr.ready_moving_dash = btn.ready_moving_dash
 			end
 			if tr.cyclone_end > now and state.tornado_flight and state.tornado_flight.target == h then
 				state.tornado_flight = nil
@@ -12915,9 +13023,10 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 			perp_ok = (perp_c <= 85) and (proj_c >= -60) and (proj_c <= (tf_live.max_d or 2000) + 60)
 		end
 		local torn_on_track = t_now_pos and tf_pos and perp_ok and H.dist2d(t_now_pos, tf_pos) <= 135
-		local ss_pre = ((id == "sun_strike" or id == "cataclysm") and lift_dur < 1.65 and flight_rem > 0.015 and flight_rem <= 0.08 and torn_on_track)
+		local aoe_dodge_w = tr ~= nil and tr.ready_aoe_dodge == true
+		local ss_pre = (not aoe_dodge_w) and ((id == "sun_strike" or id == "cataclysm") and lift_dur < 1.65 and flight_rem > 0.015 and flight_rem <= 0.08 and torn_on_track)
 		local emp_pre = (id == "emp") and (flight_rem > 0.015 and flight_rem <= 0.45) and torn_on_track
-		local mh_pre = ((id == "meteor_hammer" or id == "starforge") and lift_dur < (H.hammer_total_delay(me, id) - 0.05) and flight_rem > 0.015 and flight_rem <= 0.45 and torn_on_track)
+		local mh_pre = (not aoe_dodge_w) and ((id == "meteor_hammer" or id == "starforge") and lift_dur < (H.hammer_total_delay(me, id) - 0.05) and flight_rem > 0.015 and flight_rem <= 0.45 and torn_on_track)
 		if ss_pre or emp_pre or mh_pre then
 			lift_end = tf_hit + lift_dur
 			from_torn_flight = true
@@ -13925,54 +14034,64 @@ function H.blast_unsafe_for_ally_setup(me, target, tr, now)
 	return false
 end
 
+function H.is_under_attack_by(me, target, dist, tr, now)
+	if not me or not target or not tr or tr.dormant or tr.immune or not Entity.IsNPC(target) then return false end
+	local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
+	local atk_now = NPC.IsAttacking(target) == true
+	local hurt_by = (state.last_hero_hurt_by == target) and ((now - (state.last_hero_hurt_at or -99)) <= 1.20)
+	if dist <= 400 and (atk_now or hurt_by or hp_pct < 0.58) then
+		return true
+	end
+	if dist <= 560 and (atk_now or hurt_by) and hp_pct < 0.62 then
+		return true
+	end
+	if dist <= 360 and (not NPC.IsRanged(target)) and (NPC.GetAttackRange(target) or 150) <= 260 then
+		return true
+	end
+	return false
+end
+
 function H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx)
 	if not target or not tr then return false end
 	local dmg_b = (ctx and ctx.dmg_blast) or 220
 	local eff_hp = (ctx and ctx.target_eff_hp) or target_hp
-	if eff_hp <= math.max(340, dmg_b * 1.15) then return true end
+	if dmg_b > 0 and eff_hp <= dmg_b * 1.05 then return true end
+	local hp_pct_b = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
 	if not (tr.channel_tp or tr.channel_spell) then
-		local hp_pct_b = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
-		if not (dist <= 300 and hp_pct_b < 0.45) and H.blast_unsafe_for_ally_setup(me, target, tr, now) then
+		if not (dist <= 320 and hp_pct_b < 0.45) and H.blast_unsafe_for_ally_setup(me, target, tr, now) then
 			return false
 		end
 	end
-	if cyclone_rem > 0.05 and cyclone_rem <= 0.90 then return true end
+	if H.is_under_attack_by(me, target, dist, tr, now) then return true end
 	if state.active_meteor and now < state.active_meteor.end_at then return true end
+	if tr.channel_tp or tr.channel_spell then return true end
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
-	if eff_hp <= dmg_b + 160 and dist > atk_r - 40 then return true end
-	if not tr.dormant and dist <= 300 then
-		local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
-		if NPC.IsAttacking(target) or hp_pct < 0.65 then
+	if dmg_b > 0 and eff_hp <= dmg_b + 90 and dist > atk_r + 80 then return true end
+	local tp = H.target_pos(target, tr)
+	local cluster_2 = tp ~= nil and dist <= 850 and H.count_enemies_near_pos(me, tp, 320) >= 2
+	if cyclone_rem > 0.05 and cyclone_rem <= 1.15 then
+		if tr.ice_walled or dist <= 420 or cluster_2 then
 			return true
 		end
+		return false
 	end
-	if not tr.dormant and dist <= 360 and Entity.IsNPC(target) and not NPC.IsRanged(target) and (NPC.GetAttackRange(target) or 150) <= 260 then
-		return true
-	end
-	if tr.channel_tp or tr.channel_spell then return true end
 	if H.has_quas_scepter(me) and (tr.ice_walled or H.scepter_wall_state(me, target, tr, now) ~= nil) and not tr.rooted and dist > 280 then
 		return false
 	end
 	local meteor_ok = H.dyn_spell_can_use(me, "chaos_meteor") and H.can_cast_action(me, "chaos_meteor", true)
-	if tr.ice_walled or tr.cold_snapped or ctrl_rem > 0.25 then
-		if not meteor_ok then
+	if not meteor_ok then
+		local non_cs_rem_b = math.max(0, (tr.non_cs_cc_end or 0) - now)
+		if tr.ice_walled or non_cs_rem_b > 0.25 then
 			return true
 		end
-	end
-	if not meteor_ok then
 		if not tr.dormant and Entity.IsNPC(target) and NPC.IsAttacking(target) and dist <= 780 then
 			return true
 		end
-		local tp = H.target_pos(target, tr)
-		if tp and dist <= 850 and H.count_enemies_near_pos(me, tp, 320) >= 2 then
+		if cluster_2 then
 			return true
 		end
-		if not H.dyn_has_setup_ready(me, target, tr, dist, now) then
-			if H.target_is_fighting_or_still(me, target, tr, now) then return true end
-			local my_ms = NPC.GetMoveSpeed(me) or 300
-			if dist <= 520 or dist >= atk_r - 60 or (tr.ms or 300) > my_ms then
-				return true
-			end
+		if tr.cold_snapped and (dist <= 460 or (dist <= 560 and H.target_is_fighting_or_still(me, target, tr, now))) then
+			return true
 		end
 	end
 	return false
@@ -14268,13 +14387,31 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 	local ent_mh, def_mh = H.get_action_entity(me, id)
 	local _, edge_r = H.hammer_edge_reach(me, ent_mh, def_mh or K.ITEMS[id], id)
 	local walk_t = math.max(0, dist - edge_r) / math.max(200, NPC.GetMoveSpeed(me) or 300)
-	local flight_rem = (state.tornado_flight and state.tornado_flight.target == target and state.tornado_flight.hit_at > now) and (state.tornado_flight.hit_at - now) or nil
+	local tf_hit_mh, tf_lift_mh = H.tornado_flight_eta(me, target, tr, now)
+	local flight_rem = tf_hit_mh and math.max(0, tf_hit_mh - now) or nil
 	local t_vis = tr ~= nil and not tr.dormant and target ~= nil and Entity.IsNPC(target)
 	local t_sil = t_vis and (NPC.IsSilenced(target) == true) or false
 	local t_mut = t_vis and (NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_MUTED) == true) or false
 	local item_esc = tr ~= nil and not t_mut and (tr.ready_item_mobility or tr.ready_item_bkb or tr.ready_item_dispel)
 	local ab_esc = tr ~= nil and not t_sil and (tr.ready_ab_mobility or tr.ready_ab_bkb or tr.ready_ab_dispel)
 	local tgt_esc = item_esc or ab_esc
+	local aoe_dodge = tr ~= nil and tr.ready_aoe_dodge == true
+	local one_way_mh = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
+	local mh_turn = 0
+	if aoe_dodge and (confirmed_air or flight_rem) then
+		local cfx_m, cfy_m = H.hero_forward_2d(me)
+		local tp_mh = H.target_pos(target, tr)
+		local mp_mh = Entity.GetAbsOrigin(me)
+		if cfx_m and tp_mh and mp_mh then
+			local tx_m, ty_m, tl_m = H.norm2d(tp_mh.x - mp_mh.x, tp_mh.y - mp_mh.y)
+			if tl_m > 1 then
+				local ang_m = math.acos(H.clamp(cfx_m * tx_m + cfy_m * ty_m, -1, 1))
+				if ang_m > 0.18 then
+					mh_turn = H.clamp(ang_m / 10.5, 0, 0.14)
+				end
+			end
+		end
+	end
 	local non_cs_rem = tr and math.max(0, (tr.non_cs_cc_end or 0) - now) or 0
 	local no_kb_mh = (tr ~= nil) and (tr.immune or tr.slow_immune or (t_vis and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_CANNOT_BE_MOTION_CONTROLLED) == true))
 	local ab_mh = state.active_blast
@@ -14283,13 +14420,18 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 	local kb_rem = (not no_kb_mh and tr ~= nil) and math.max(live_kb_mh, (ab_mh ~= nil and (not ab_mh_stale) and (not ab_mh.target or ab_mh.target == target)) and ((ab_mh.end_at or 0) - now) or 0) or 0
 	local est_kb = kb_rem > 0.05 and H.blast_dist_between(math.max(kb_rem, H.blast_knockback_dur(me) * H.status_resist_factor(target)), 0, kb_rem) or 0
 	if confirmed_air then
+		if aoe_dodge then
+			return (air_rem - walk_t) >= (mh_d + one_way_mh + mh_turn - 0.04) and air_rem <= mh_d + 1.25
+		end
 		if not ui.mhammer_control_only:Get() then return true end
-		local air_slack = (tr and tr.ready_bkb_immune and not t_mut and not t_sil) and 0.35 or (tgt_esc and 0.62 or 0.95)
-		return (air_rem - walk_t) >= (mh_d - air_slack) and air_rem <= mh_d + 1.25
+		return (air_rem - walk_t) >= (mh_d - 0.95) and air_rem <= mh_d + 1.25
 	elseif flight_rem then
+		if aoe_dodge then
+			local lift_est = tf_lift_mh or H.tornado_lift_duration(me, target)
+			return lift_est >= (mh_d - 0.04) and (air_rem - walk_t) >= (mh_d + one_way_mh + mh_turn - 0.04) and air_rem <= mh_d + 1.50
+		end
 		if not ui.mhammer_control_only:Get() then return true end
-		local air_slack = (tr and tr.ready_bkb_immune and not t_mut and not t_sil) and 0.35 or (tgt_esc and 0.62 or 0.95)
-		return (air_rem - walk_t) >= (mh_d - air_slack) and air_rem <= mh_d + 1.50
+		return (air_rem - walk_t) >= (mh_d - 0.95) and air_rem <= mh_d + 1.50
 	else
 		if invuln or oog then return false end
 		if not ui.mhammer_control_only:Get() then
@@ -15293,7 +15435,21 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 
 	local me_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
 	local me_bkb_dyn = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
-	local has_ready_hammer = false
+	local under_attack_close = (not is_cursor) and target ~= nil and tr ~= nil and (not tr.dormant) and (not tr.immune)
+		and (not invuln) and (not oog) and air_rem <= 0.05 and hard_rem < 0.35
+		and H.is_under_attack_by(me, target, dist, tr, now)
+	local urgent_peel_blast = under_attack_close and (
+		me_hp_pct < 0.65
+		or (dist <= 340 and (NPC.IsAttacking(target) or (state.last_hero_hurt_by == target and (now - (state.last_hero_hurt_at or -99)) <= 1.20)))
+	)
+	if urgent_peel_blast and curse_rem <= 0.25
+		and (me_hp_pct < 0.45 or not H.blast_unsafe_for_ally_setup(me, target, tr, now))
+		and H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist)
+		and (H.is_invoked(me, K.SPELLS.deafening_blast.ability) or inv_cd <= 0.05)
+	then
+		return "deafening_blast", false
+	end
+	local has_ready_hammer, has_ready_hammer_id = false, nil
 	if not is_cursor and target and ui.items_enable:Get() and (me_bkb_dyn or (me_hp_pct >= 0.25 and H.count_free_threats_near(me, target, 540) <= 2)) then
 		for _, hid in ipairs({ "starforge", "meteor_hammer" }) do
 			if H.is_hud_item_enabled(hid, "off") then
@@ -15302,13 +15458,17 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 					local _, edge_h = H.hammer_edge_reach(me, ent_h, def_h, hid)
 					if dist <= edge_h + 260 then
 						has_ready_hammer = true
+						has_ready_hammer_id = hid
 						break
 					end
 				end
 			end
 		end
 	end
+	local hammer_torn_dodge = has_ready_hammer and tr ~= nil and tr.ready_aoe_dodge == true
+		and H.tornado_lift_duration(me, target) < (H.hammer_total_delay(me, has_ready_hammer_id) - 0.04)
 	if not is_cursor and target and not state.combo_did_cast and air_rem <= 0.05 and not invuln and not oog and has_ready_hammer
+		and not hammer_torn_dodge
 		and not (tr and tr.ready_bkb_immune)
 		and H.can_dyn_spell(me, "tornado", target, tr, false, dist)
 		and H.should_cast_tornado(me, target, dist, tr, now)
@@ -15384,7 +15544,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		local hex_ctrl_now = eff_is_hex and ctrl_rem >= 1.00
 		local hex_shard_burst = hex_ctrl_now and ctrl_rem >= 1.20 and H.has_emp_shard(me)
 		local crafted_order
-		if hex_shard_burst then
+		if under_attack_close then
+			crafted_order = { "deafening_blast", "tornado", "ice_wall", "cold_snap", "chaos_meteor", "emp", "forge_spirit", "alacrity" }
+		elseif hex_shard_burst then
 			crafted_order = (H.has_quas_scepter(me) or dist <= 390)
 				and { "emp", "ice_wall", "cold_snap", "chaos_meteor", "deafening_blast", "tornado", "forge_spirit", "alacrity" }
 				or { "emp", "cold_snap", "chaos_meteor", "deafening_blast", "ice_wall", "tornado", "forge_spirit", "alacrity" }
@@ -15456,18 +15618,8 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 						local mh_d_air = H.hammer_total_delay(me, hid)
 						local mh_walk_air = math.max(0, dist - edge_h) / math.max(200, NPC.GetMoveSpeed(me) or 300)
 						local mh_ok_air = false
-						if dist <= edge_h + walk_reach then
-							if confirmed_air_d then
-								mh_ok_air = H.hammer_ready_for_target(me, hid, target, tr, dist, r_h, now, air_rem, hard_rem, ctrl_rem)
-							elseif tf_hit_i ~= nil and (me_bkb_dyn or (me_hp_pct >= 0.25 and H.count_free_threats_near(me, target, 540) <= (me_hp_pct >= 0.35 and 2 or 1))) then
-								if not ui.mhammer_control_only:Get() then
-									mh_ok_air = true
-								else
-									local air_slack_d = (tr and tr.ready_bkb_immune and not (ctx and (ctx.target_muted or ctx.target_silenced))) and 0.35
-										or ((tr and (tr.ready_escape or tr.ready_bkb_immune or tr.ready_dispel)) and 0.62 or 0.95)
-									mh_ok_air = (air_rem - mh_walk_air) >= (mh_d_air - air_slack_d) and air_rem <= mh_d_air + 1.50
-								end
-							end
+						if dist <= edge_h + walk_reach and (confirmed_air_d or tf_hit_i ~= nil) then
+							mh_ok_air = H.hammer_ready_for_target(me, hid, target, tr, dist, r_h, now, air_rem, hard_rem, ctrl_rem)
 						end
 						if mh_ok_air then
 							ready_hammer = hid
@@ -15550,8 +15702,13 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			and H.emp_has_value(me, target, tr, lv, now)
 			and (emp_is_invoked or (inv_cd <= 0.05 and ((not ss_in_f) or air_rem >= 1.72 + est_inv_cd)))
 		local landing_item_soon = (air_rem <= 0.55) and (H.pick_air_landing_item(me, target, dist, tr, now) ~= nil)
+		local ss_d_air = H.ss_impact_delay(me)
+		local ow_air = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
+		local ss_need_dodge = ss_d_air + 0.05 + ow_air + (ss_is_invoked and 0 or 0.14) - 0.03
+		local ss_dodge_blocked = (tr ~= nil and tr.ready_aoe_dodge == true)
+			and ((air_rem < ss_need_dodge) or ((not confirmed_air_d) and (tf_lift_i or 0) < ss_d_air + 0.03))
+		local ss_air_ok = (not ss_dodge_blocked) and (air_rem >= 1.38 or (air_rem >= 1.15 and tr and tr.ice_walled))
 		if ui.cast_crafted:Get() then
-			local ss_air_ok = (air_rem >= 1.38 or (air_rem >= 1.15 and tr and tr.ice_walled))
 			for _, csid in ipairs({ "emp", "cataclysm", "sun_strike", "chaos_meteor", "ice_wall", "deafening_blast", "cold_snap" }) do
 				if H.is_invoked(me, K.SPELLS[csid].ability)
 					and H.can_dyn_spell(me, csid, target, tr, false, dist)
@@ -15567,7 +15724,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 						return csid, false
 					elseif csid == "ice_wall" and (has_q_scep_air or (dist <= 640 and (not meteor_air_avail or dist <= 400) and air_rem <= 2.30)) and air_rem <= (has_q_scep_air and 3.10 or 2.30) and not (tr and tr.ice_walled) then
 						return csid, false
-					elseif csid == "deafening_blast" and not meteor_air_avail and air_rem <= 1.15 then
+					elseif csid == "deafening_blast" and not meteor_air_avail and air_rem <= 1.15 and H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx) then
 						return csid, false
 					elseif csid == "cold_snap" and not landing_item_soon and (not meteor_air_avail or air_rem <= 0.48) and air_rem <= 0.95 and not (tr and (tr.cold_snapped or tr.lotus or tr.immune)) then
 						return csid, false
@@ -15587,8 +15744,8 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			and H.can_dyn_spell(me, "ice_wall", target, tr, false, dist)
 			and not H.dyn_mana_skip_filler(me, "ice_wall", ctx, lv)
 		then
-			local ss_imm = (cata_air_want and air_rem <= 2.00 and air_rem >= 1.38)
-				or (not cata_air_want and not overkill_low and not ss_air_overkill and air_rem <= 2.00 and air_rem >= 1.38 and H.can_dyn_spell(me, "sun_strike", target, tr, false, dist))
+			local ss_imm = (cata_air_want and air_rem <= 2.00 and ss_air_ok)
+				or (not cata_air_want and not overkill_low and not ss_air_overkill and air_rem <= 2.00 and ss_air_ok and H.can_dyn_spell(me, "sun_strike", target, tr, false, dist))
 			local met_imm = (not overkill_low) and air_rem <= 1.60 and air_rem >= 0.10 and H.can_dyn_spell(me, "chaos_meteor", target, tr, false, dist)
 			if not ss_imm and not met_imm then
 				return "ice_wall", false
@@ -15597,7 +15754,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		local cyc_seq = meteor_rolling
 			and { "cataclysm", "sun_strike", "chaos_meteor", "deafening_blast", "ice_wall", "cold_snap", "forge_spirit", "alacrity" }
 			or { "cataclysm", "sun_strike", "chaos_meteor", "ice_wall", "deafening_blast", "cold_snap", "forge_spirit", "alacrity" }
-		local ss_cyc_ok = (air_rem >= 1.38 or (air_rem >= 1.15 and tr and tr.ice_walled))
+		local ss_cyc_ok = ss_air_ok
 		for _, sid in ipairs(cyc_seq) do
 			if (not f_holds_burst or H.is_invoked(me, K.SPELLS[sid].ability))
 				and H.can_dyn_spell(me, sid, target, tr, false, dist)
@@ -15611,7 +15768,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 					return sid, false
 				elseif sid == "ice_wall" and (has_q_scep_air or (dist <= 640 and (not meteor_air_avail or (dist <= 400 and air_rem <= 1.35)))) and air_rem <= (has_q_scep_air and 3.10 or 2.20) and not (tr and tr.ice_walled) then
 					return sid, false
-				elseif sid == "deafening_blast" and not (meteor_air_avail and air_rem <= 2.15) and air_rem <= 1.15 then
+				elseif sid == "deafening_blast" and not (meteor_air_avail and air_rem <= 2.15) and air_rem <= 1.15 and H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx) then
 					return sid, false
 				elseif sid == "cold_snap" and not landing_item_soon and (not meteor_air_avail or air_rem <= 0.48) and air_rem <= 0.95 and not (tr and (tr.cold_snapped or tr.lotus or tr.immune)) then
 					return sid, false
@@ -15622,10 +15779,10 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		end
 		local aoe_pending = (ready_hammer ~= nil)
 			or (not emp_skip and lv.W >= 2 and air_rem > 0.45 and H.can_dyn_spell(me, "emp", target, tr, false, dist) and H.emp_has_value(me, target, tr, lv, now))
-			or (cata_air_want and air_rem >= 1.38)
-			or (not cata_air_want and not overkill_low and not ss_air_overkill and air_rem >= 1.38 and H.can_dyn_spell(me, "sun_strike", target, tr, false, dist))
+			or (cata_air_want and ss_air_ok)
+			or (not cata_air_want and not overkill_low and not ss_air_overkill and ss_air_ok and H.can_dyn_spell(me, "sun_strike", target, tr, false, dist))
 			or (not overkill_low and air_rem >= 0.10 and H.can_dyn_spell(me, "chaos_meteor", target, tr, false, dist))
-			or (air_rem > 0.60 and H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist))
+			or (air_rem > 0.60 and H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist) and H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, target_hp, now, ctx))
 		if air_rem <= 0.55 or not aoe_pending then
 			local catch_id = H.pick_air_landing_item(me, target, dist, tr, now)
 			if catch_id then return catch_id, false end
@@ -15740,9 +15897,9 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		else
 			free_seq = { "ice_wall", "cold_snap", "cataclysm", "sun_strike", "chaos_meteor", "deafening_blast", "emp", "tornado", "forge_spirit", "alacrity" }
 		end
-	elseif ctx and ctx.is_melee_threat and dist <= 480 and hard_rem < 0.35 then
-		if me_hp_pct < 0.50 and dist <= 280 then
-			free_seq = { "tornado", "deafening_blast", "ice_wall", "cold_snap", "chaos_meteor", "emp", "alacrity", "forge_spirit", "cataclysm", "sun_strike" }
+	elseif (under_attack_close or (ctx and ctx.is_melee_threat and dist <= 480)) and hard_rem < 0.35 then
+		if under_attack_close or (me_hp_pct < 0.55 and dist <= 340) then
+			free_seq = { "deafening_blast", "tornado", "ice_wall", "cold_snap", "chaos_meteor", "emp", "alacrity", "forge_spirit", "cataclysm", "sun_strike" }
 		else
 			free_seq = { "cold_snap", "ice_wall", "deafening_blast", "tornado", "chaos_meteor", "emp", "cataclysm", "sun_strike", "forge_spirit", "alacrity" }
 		end
@@ -17078,23 +17235,30 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 		return
 	end
 	local eff_r = spell_id and H.action_effective_reach(me, spell_id) or 99999
-	if eff_r >= 50000 or d <= eff_r - 20 then
-		H.hold_no_stray_attack(me, now)
-		return
-	end
 	if ms == 2 or (tr and tr.dormant and not ui.fog_chase:Get()) then
 		H.hold_no_stray_attack(me, now)
 		return
 	end
+	local keep_on = ui.keep_distance:Get() > 0
+	local combat_r = keep_on and math.min(atk_r - 25, math.max(eff_keep, atk_r - 45)) or math.min(atk_r - 35, 560)
+	local want_r = (eff_r > 0 and eff_r < 50000) and math.min(combat_r, eff_r - 45) or combat_r
+	if d <= want_r + 20 then
+		H.hold_no_stray_attack(me, now)
+		return
+	end
 	if now - state.last_move_at >= 0.18 and H.queue_len() < 2 then
-		local stop_r = math.max(120, eff_r - 45)
+		local stop_r = math.max(120, want_r)
 		local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
 		local dst = tp
 		if math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01 then
 			dst = H.clamp_traversable(mp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
 			if stop_r >= 250 and H.dist2d(dst, tp) < stop_r * 0.72 then
-				H.hold_no_stray_attack(me, now)
-				return
+				if d > stop_r + 120 then
+					dst = tp
+				else
+					H.hold_no_stray_attack(me, now)
+					return
+				end
 			end
 		end
 		local safe_dst, blk_dst = H.safe_move_pos(me, mp, dst)
@@ -17736,27 +17900,15 @@ function H.tick_combo(me, target, is_cursor, now)
 								n_r = math.min(n_r, mh_cr)
 							end
 						end
-						local close_r
-						if (not ui.hitrun:Get() and not keep_on) or (d_tp > atk_r + 25 and not want_wall_close) then
-							close_r = math.huge
-							if want_wall_close then
-								close_r = math.min(close_r, 480)
-							end
-							if n_r > 0 and n_r < 50000 then
-								close_r = math.min(close_r, n_r - 45)
-							end
+						local combat_r
+						if want_wall_close then
+							combat_r = keep_on and math.max(430, math.min(520, eff_keep)) or 465
+						elseif keep_on then
+							combat_r = math.min(atk_r - 25, math.max(eff_keep, atk_r - 45))
 						else
-							if want_wall_close then
-								close_r = keep_on and math.max(430, math.min(520, eff_keep)) or 465
-							elseif keep_on then
-								close_r = math.min(atk_r - 25, math.max(eff_keep, atk_r - 45))
-							else
-								close_r = math.min(atk_r - 35, 560)
-							end
-							if n_r > 0 and n_r < 50000 then
-								close_r = math.min(close_r, n_r - 45)
-							end
+							combat_r = math.min(atk_r - 35, 560)
 						end
+						local close_r = (n_r > 0 and n_r < 50000) and math.min(combat_r, n_r - 45) or combat_r
 						if tp_w and close_r < 50000 and d_tp > close_r then
 							if now - state.last_move_at >= 0.16 and H.queue_len() < 2 then
 								local dst_w = tp_w
@@ -17766,7 +17918,11 @@ function H.tick_combo(me, target, is_cursor, now)
 									if math.abs(nx_w) >= 0.01 or math.abs(ny_w) >= 0.01 then
 										dst_w = H.clamp_traversable(mp, Vector(tp_w.x + nx_w * close_r, tp_w.y + ny_w * close_r, tp_w.z))
 										if close_r >= 250 and H.dist2d(dst_w, tp_w) < close_r * 0.72 then
-											blocked_ring_w = true
+											if d_tp > close_r + 120 then
+												dst_w = tp_w
+											else
+												blocked_ring_w = true
+											end
 										end
 									end
 								end
@@ -20250,6 +20406,11 @@ function H.tick_binds(me, now)
 			local mode = mode_ctl and mode_ctl:Get() or 0
 			local quick = (mode == 1) or (mode == 0 and ui.spell_bind_quick:Get())
 			local cpos = Input.GetWorldCursorPos()
+			local mp0 = Entity.GetAbsOrigin(me)
+			local p_dx, p_dy, p_dl = 0, 0, 0
+			if cpos and mp0 then
+				p_dx, p_dy, p_dl = H.norm2d(cpos.x - mp0.x, cpos.y - mp0.y)
+			end
 			local inv_id = (id == "cataclysm") and "sun_strike" or id
 			local want_d_bind = not quick
 			if not quick then
@@ -20260,6 +20421,7 @@ function H.tick_binds(me, now)
 				if not quick then return end
 				local ok, ent, def = H.can_cast_action(me, id, false)
 				if not ok or not ent then return end
+				local live_cp = Input.GetWorldCursorPos() or cpos
 				local tgt = nil
 				if def.target == "enemy" then
 					tgt = Input.GetNearestHeroToCursor(Entity.GetTeamNum(me), Enum.TeamType.TEAM_ENEMY)
@@ -20269,30 +20431,61 @@ function H.tick_binds(me, now)
 				end
 				if id == "ice_wall" and H.has_quas_scepter(me) then
 					local near_enemy = nil
-					if cpos then
+					if live_cp then
 						local cand = Input.GetNearestHeroToCursor(Entity.GetTeamNum(me), Enum.TeamType.TEAM_ENEMY)
 						if cand and H.is_target_eligible(cand, me) then
 							local cp_e = Entity.GetAbsOrigin(cand)
-							if cp_e and H.dist2d(cpos, cp_e) <= 400 then
+							if cp_e and H.dist2d(live_cp, cp_e) <= 400 then
 								near_enemy = cand
 							end
 						end
 					end
 					local iw_locked = nil
 					if not near_enemy then
-						iw_locked = cpos or Entity.GetAbsOrigin(me)
+						iw_locked = live_cp or Entity.GetAbsOrigin(me)
 					end
 					local iw_pos, iw_vec = H.aim_for_action(me, "ice_wall", near_enemy, iw_locked, GameRules.GetGameTime())
-					H.cast_order(me, "ice_wall", near_enemy, iw_pos or cpos or Entity.GetAbsOrigin(me), iw_vec)
+					H.cast_order(me, "ice_wall", near_enemy, iw_pos or live_cp or Entity.GetAbsOrigin(me), iw_vec)
 					return
 				end
-				if id == "ice_wall" and not H.has_quas_scepter(me) and ui.sb_wall_angled:Get() and cpos then
-					if not H.ice_wall_hits_now(me, cpos, false) then
-						state.quick_wall = { pos = H.copy_vec(cpos), expire_at = GameRules.GetGameTime() + 0.70 }
+				if id == "ice_wall" and not H.has_quas_scepter(me) and ui.sb_wall_angled:Get() and live_cp then
+					if not H.ice_wall_hits_now(me, live_cp, false) then
+						state.quick_wall = { pos = H.copy_vec(live_cp), expire_at = GameRules.GetGameTime() + 0.70 }
 						return
 					end
 				end
-				H.cast_order(me, id, tgt, cpos or Entity.GetAbsOrigin(me), nil)
+				if id == "deafening_blast" or id == "tornado" then
+					local cur_mp = Entity.GetAbsOrigin(me)
+					local aim_p = live_cp or cur_mp
+					if cur_mp and aim_p then
+						local dx_b, dy_b, dl_b = H.norm2d(aim_p.x - cur_mp.x, aim_p.y - cur_mp.y)
+						if dl_b < 25 then
+							if p_dl >= 25 then
+								dx_b, dy_b = p_dx, p_dy
+							else
+								local f_x, f_y = H.hero_forward_2d(me)
+								if f_x and f_y then
+									dx_b, dy_b = f_x, f_y
+								else
+									dx_b, dy_b = 1, 0
+								end
+							end
+						end
+						local cr_b = H.spell_cast_range(me, ent, def, id)
+						if id == "tornado" then
+							cr_b = math.min((cr_b and cr_b > 0) and cr_b or 2000, 1900 + (NPC.GetCastRangeBonus(me) or 0))
+						else
+							cr_b = math.max(1000, cr_b or 1000)
+						end
+						local proj_d = H.clamp(dl_b >= 25 and dl_b or 600, 300, math.max(400, cr_b - 25))
+						local tx_b = cur_mp.x + dx_b * proj_d
+						local ty_b = cur_mp.y + dy_b * proj_d
+						aim_p = Vector(tx_b, ty_b, H.ground_z(tx_b, ty_b, aim_p.z))
+					end
+					H.cast_order(me, id, tgt, aim_p, nil)
+					return
+				end
+				H.cast_order(me, id, tgt, live_cp or Entity.GetAbsOrigin(me), nil)
 			end)
 			return
 		end
@@ -24559,7 +24752,7 @@ function H.short_stun_ss_safe(enemy, tr, short_end, t_lead, now)
 	if free_t <= 0.22 then return true end
 	if tr.bkb_end and tr.bkb_end > short_end then return false end
 	if free_t > 0.65 then return false end
-	if H.enemy_has_ready_escape(enemy) then return false end
+	if tr.ready_aoe_dodge then return false end
 	local ms = NPC.GetMoveSpeed(enemy) or 320
 	return (free_t * ms) <= 155
 end
@@ -25356,7 +25549,8 @@ function H.tick_auto_ss(me, in_combo, now)
 			if pos and not curse_block then
 				if ui.ss_landing:Get() and ui.ss_land_cyclone:Get() and (tr.ss_landing_end or 0) > now and (not manual_blocked or (tr.ss_cyclone_end or 0) > now) then
 					local rem = (tr.ss_landing_end or 0) - now
-					if rem <= s_lead + 0.02 and rem >= s_lead - 0.16 then
+					local cyc_floor = tr.ready_aoe_dodge and (s_lead - 0.03) or (s_lead - 0.16)
+					if rem <= s_lead + 0.02 and rem >= cyc_floor then
 						local land_lethal = ui.ss_land_lethal:Get()
 						local int_cand = now < (tr.auto_int_tornado_until or 0) and ui.ss_controlled:Get() and ui.ss_channel:Get() and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, raw_dmg)
 						if (not land_lethal) or raw_dmg >= eff or int_cand then
@@ -25389,8 +25583,11 @@ function H.tick_auto_ss(me, in_combo, now)
 						end
 					elseif (tr.forced_move_end or 0) <= now then
 						local short_end = math.max(tr.ss_aa_stun_end or 0, tr.ss_nyx_stun_end or 0)
-						local has_inst_esc = tr.ready_escape or tr.ready_mobility or tr.ready_bkb_immune
+						local has_inst_esc = tr.ready_aoe_dodge == true
 						local need_lock = has_inst_esc and (s_lead + 0.02) or math.max(1.62, s_lead - 0.14)
+						if (not has_inst_esc) and ((tr.ss_disable_end or 0) - now) >= 1.15 then
+							short_end = math.max(short_end, tr.ss_disable_end)
+						end
 						local cand_hard = ui.ss_hard_always:Get() and ((tr.ss_hard_lock_end or 0) - now) >= need_lock
 						local ch_rem_ok = ((tr.channel_end or 0) <= 0) or (((tr.channel_end or 0) - now) >= (has_inst_esc and s_lead or (s_lead - 0.12)))
 						local cand_chan = ui.ss_channel:Get() and tr.ss_channel_spell and ch_rem_ok and not tr.channel_tp and not int_pending
@@ -25419,7 +25616,7 @@ function H.tick_auto_ss(me, in_combo, now)
 					local dodge_ok = not ui.ss_dodge_pause:Get() or now >= (tr.ss_paused_until or 0)
 					if dodge_ok and now >= (tr.zigzag_until or 0) and not NPC.IsTurning(h) then
 						local steady_ok = (not ui.ss_steady_check:Get()) or H.enemy_motion_steady(tr, now, h)
-						if steady_ok and (not tr.ready_ab_mobility) and tr.straight_since and (now - tr.straight_since) >= ui.ss_walk_time:Get() then
+						if steady_ok and (not tr.ready_moving_dash) and tr.straight_since and (now - tr.straight_since) >= ui.ss_walk_time:Get() then
 							local aim = H.sun_strike_aim(me, h, tr, now)
 							if aim then
 								local struct_hit = H.segment_hits_structure(pos, aim, now, 28)
@@ -27600,6 +27797,12 @@ function script.OnEntityHurt(data)
 	if not ui.enable:Get() or not data then return end
 	local me = Heroes.GetLocal()
 	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
+	if data.target == me and data.source and data.source ~= me and Entity.IsNPC(data.source) and Entity.IsHero(data.source) and (data.damage or 0) >= 20 then
+		if not Entity.IsSameTeam(data.source, me) then
+			state.last_hero_hurt_at = GameRules.GetGameTime()
+			state.last_hero_hurt_by = data.source
+		end
+	end
 	if data.source == me and data.target and (data.damage or 0) >= 80 then
 		local ab_name = (data.ability and Ability.GetName) and Ability.GetName(data.ability) or nil
 		if ab_name ~= nil and ab_name ~= "" and ab_name ~= "invoker_sun_strike" then
@@ -27786,6 +27989,8 @@ function H.reset_match_state()
 	R.ss_assist_cd = 99
 	state.is_invoker_active = false
 	state.fountain_cache = nil
+	state.last_hero_hurt_at = -99
+	state.last_hero_hurt_by = nil
 	state.farm_sig_at = -1
 	state.has_enemy_ld = false
 	state.last_sim_tick = nil

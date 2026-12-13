@@ -1,5 +1,13 @@
-[v3.2.35]
+[v3.2.36]
 ru:
-- Убрана акцентная полоска сверху у карточки автообновления, теперь оформление карточки единое с остальными скриптами линейки Better
+- Улучшена логика Meteor Hammer и Sun Strike после Tornado: против врагов с готовым эскейпом или защитным предметом (Doppelganger, Force Staff, Eul, BKB, Manta, Blink и др.) скрипт больше не тратит их впустую, пока уровень Quas не позволяет приземлить удар точно в тайминг без окна на побег
+- Исправлено подвисание Инвокера на месте после каста дальнего Tornado: теперь герой сразу сближается с целью во время полета и подъема ветров, чтобы вовремя дать продолжение комбо
+- Переработан Deafening Blast в Динамическом комбо: скрипт больше не отталкивает убегающую цель с достаточным запасом ХП без Meteor и без летала, а при влете врагов и получении урона вблизи отдает Бласту высокий защитный приоритет, чтобы оттолкнуть и обезоружить нападающего
+- Исправлен быстрый каст Deafening Blast и Tornado по бинду: теперь волна всегда летит точно в текущую сторону курсора без промахов из-за движения героя во время Invoke и без лишней подбежки при далеком клике
+- Улучшено срабатывание Авто Sun Strike: скрипт теперь видит нейтральные эскейп-предметы врагов, корректно бьет по бегущим целям без блинка/дэша, надежнее ловит короткие станы по целям без эскейпа и не тратит СС в окно приземления из ветров против эскейп-героев
 en:
-- Removed the top accent line on the auto-updater card for a cleaner, unified look across Better scripts
+- Improved Meteor Hammer and Sun Strike logic after Tornado: against enemies with a ready escape ability or defensive item (Doppelganger, Force Staff, Eul, BKB, Manta, Blink, etc.), they are no longer wasted until Quas level allows a zero-gap landing hit
+- Fixed Invoker standing still after casting long-range Tornado: hero now smoothly closes distance during Tornado flight and lift to follow up cleanly
+- Reworked Deafening Blast in Dynamic combo: stops knocking fleeing non-lethal targets farther away without Meteor or peel need, and gives Blast high defensive priority when enemies jump and attack Invoker at close range
+- Fixed Quick-Cast Deafening Blast and Tornado spell binds: waves now always fire immediately in the live cursor direction without shooting sideways or backwards from hero movement during Invoke
+- Improved Auto Sun Strike reliability: detects enemy neutral dodge items, no longer blocks moving shots on heroes without real blink/dash skills, catches safe short stuns on immobile targets, and avoids landing-gap shots after cyclones against escape heroes
