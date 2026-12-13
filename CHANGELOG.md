@@ -2,6 +2,20 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.3.1
+
+### Русский
+- Исправлены ложные выстрелы Авто Sun Strike в мид и в пустые точки в начале игры: скрипт теперь жестко отсекает союзные ТП (включая свой ТП и ТП на союзные вышки), отменяет выстрел при фейке или отмене ТП во время инвока и камеры, сузил радиус сопоставления туманного старта ТП и игнорирует нулевую координату центра карты
+- Защищен слот D от неожиданной подмены перед ручным кастом: автоматический предварительный каст больше не перезаписывает готовых к применению Форжей, Alacrity или Ghost Walk в слоте D, пока вы сами их не нажмете или не запустите комбо
+- Исправлено случайное снятие невидимости: авто-прекаст больше не сбивает Ghost Walk и любой инвиз, а авто-сферы не сбивают руну невидимости, Glimmer, Shadow Blade и Moonlight Shadow (переключение сфер внутри Ghost Walk сохранено)
+- Поправлены проверки Авто-СС и Катаклизма: выстрел по бегущей цели отменяется, если враг остановился во время инвока или перевода камеры, анти-оверкилл больше не путает союзных мили-крипов на линии с ударами по герою, а настройка фильтра скиллов для Катаклизма теперь корректно учитывает потоковые способности
+
+### English
+- Fixed false Auto Sun Strike shots into mid and empty ground early game: strictly rejects allied TPs (including self TP and TPs to allied towers), aborts shots if a TP is cancelled during invoke or camera move, tightened fog TP-start matching radius, and rejects uninitialized zero-origin map center coordinates
+- Protected slot D from surprise swaps before manual casts: automatic precast no longer overwrites ready Forge Spirit, Alacrity, or Ghost Walk sitting in slot D until you cast them or start a combo
+- Fixed accidental invisibility breaks: automatic precast no longer breaks Ghost Walk or any invisibility, and Auto-Orbs no longer breaks Invisibility Rune, Glimmer Cape, Shadow Blade, or Moonlight Shadow (orb switching inside Ghost Walk remains intact)
+- Fixed Auto-SS and Cataclysm edge checks: moving shots abort cleanly if the target stops running during invoke or camera movement, anti-overkill no longer counts out-of-range allied melee creeps hitting lane creeps, and Cataclysm skill-filter toggle now applies to enemy channeled spells too
+
 ## v3.3.0
 
 ### Русский

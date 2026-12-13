@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.3.0** (`1347605` bytes, SHA-256 `2DF290FEA018`)
+Latest Version: **v3.3.1** (`1357844` bytes, SHA-256 `8DFE2EE6EBA8`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,10 +31,16 @@ Latest Version: **v3.3.0** (`1347605` bytes, SHA-256 `2DF290FEA018`)
 
 ---
 
-## What's New in v3.3.0 / Что нового в v3.3.0
+## What's New in v3.3.1 / Что нового в v3.3.1
 
 ### Русский
-- Исправлен расчет деления урона Sun Strike по иллюзиям, крипам и призванным юнитам (PL, Naga, CK, TB, Manta и др.): скрипт теперь учитывает иллюзии, бегущие вместе с героем к точке предикта, корректно считает саму цель во время Tornado, Eul, Astral и ТП, учитывает одновременное приземление иллюзий из общего Tornado и использует точный радиус попадания с учетом хитбокса юнитов
+- Исправлены ложные выстрелы Авто Sun Strike в мид и в пустые точки в начале игры: скрипт теперь жестко отсекает союзные ТП (включая свой ТП и ТП на союзные вышки), отменяет выстрел при фейке или отмене ТП во время инвока и камеры, сузил радиус сопоставления туманного старта ТП и игнорирует нулевую координату центра карты
+- Защищен слот D от неожиданной подмены перед ручным кастом: автоматический предварительный каст больше не перезаписывает готовых к применению Форжей, Alacrity или Ghost Walk в слоте D, пока вы сами их не нажмете или не запустите комбо
+- Исправлено случайное снятие невидимости: авто-прекаст больше не сбивает Ghost Walk и любой инвиз, а авто-сферы не сбивают руну невидимости, Glimmer, Shadow Blade и Moonlight Shadow (переключение сфер внутри Ghost Walk сохранено)
+- Поправлены проверки Авто-СС и Катаклизма: выстрел по бегущей цели отменяется, если враг остановился во время инвока или перевода камеры, анти-оверкилл больше не путает союзных мили-крипов на линии с ударами по герою, а настройка фильтра скиллов для Катаклизма теперь корректно учитывает потоковые способности
 
 ### English
-- Fixed Sun Strike damage split calculation against illusions, creeps, and summons (PL, Naga, CK, TB, Manta, etc.): now predicts moving illusions running in formation with the hero toward the aim point, always counts the main target during Tornado/Eul/Astral/TP, accounts for illusions lifted in the same Tornado, and uses exact AoE + hull radius collision checks
+- Fixed false Auto Sun Strike shots into mid and empty ground early game: strictly rejects allied TPs (including self TP and TPs to allied towers), aborts shots if a TP is cancelled during invoke or camera move, tightened fog TP-start matching radius, and rejects uninitialized zero-origin map center coordinates
+- Protected slot D from surprise swaps before manual casts: automatic precast no longer overwrites ready Forge Spirit, Alacrity, or Ghost Walk sitting in slot D until you cast them or start a combo
+- Fixed accidental invisibility breaks: automatic precast no longer breaks Ghost Walk or any invisibility, and Auto-Orbs no longer breaks Invisibility Rune, Glimmer Cape, Shadow Blade, or Moonlight Shadow (orb switching inside Ghost Walk remains intact)
+- Fixed Auto-SS and Cataclysm edge checks: moving shots abort cleanly if the target stops running during invoke or camera movement, anti-overkill no longer counts out-of-range allied melee creeps hitting lane creeps, and Cataclysm skill-filter toggle now applies to enemy channeled spells too

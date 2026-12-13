@@ -1890,16 +1890,37 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.3.0",
+	VERSION = "v3.3.1",
 	CHANGELOG = {
 		ru = {
-			"Исправлен расчет деления урона Sun Strike по иллюзиям, крипам и призванным юнитам (PL, Naga, CK, TB, Manta и др.): скрипт теперь учитывает иллюзии, бегущие вместе с героем к точке предикта, корректно считает саму цель во время Tornado, Eul, Astral и ТП, учитывает одновременное приземление иллюзий из общего Tornado и использует точный радиус попадания с учетом хитбокса юнитов",
+			"Исправлены ложные выстрелы Авто Sun Strike в мид и в пустые точки в начале игры: скрипт теперь жестко отсекает союзные ТП (включая свой ТП и ТП на союзные вышки), отменяет выстрел при фейке или отмене ТП во время инвока и камеры, сузил радиус сопоставления туманного старта ТП и игнорирует нулевую координату центра карты",
+			"Защищен слот D от неожиданной подмены перед ручным кастом: автоматический предварительный каст больше не перезаписывает готовых к применению Форжей, Alacrity или Ghost Walk в слоте D, пока вы сами их не нажмете или не запустите комбо",
+			"Исправлено случайное снятие невидимости: авто-прекаст больше не сбивает Ghost Walk и любой инвиз, а авто-сферы не сбивают руну невидимости, Glimmer, Shadow Blade и Moonlight Shadow (переключение сфер внутри Ghost Walk сохранено)",
+			"Поправлены проверки Авто-СС и Катаклизма: выстрел по бегущей цели отменяется, если враг остановился во время инвока или перевода камеры, анти-оверкилл больше не путает союзных мили-крипов на линии с ударами по герою, а настройка фильтра скиллов для Катаклизма теперь корректно учитывает потоковые способности",
 		},
 		en = {
-			"Fixed Sun Strike damage split calculation against illusions, creeps, and summons (PL, Naga, CK, TB, Manta, etc.): now predicts moving illusions running in formation with the hero toward the aim point, always counts the main target during Tornado/Eul/Astral/TP, accounts for illusions lifted in the same Tornado, and uses exact AoE + hull radius collision checks",
+			"Fixed false Auto Sun Strike shots into mid and empty ground early game: strictly rejects allied TPs (including self TP and TPs to allied towers), aborts shots if a TP is cancelled during invoke or camera move, tightened fog TP-start matching radius, and rejects uninitialized zero-origin map center coordinates",
+			"Protected slot D from surprise swaps before manual casts: automatic precast no longer overwrites ready Forge Spirit, Alacrity, or Ghost Walk sitting in slot D until you cast them or start a combo",
+			"Fixed accidental invisibility breaks: automatic precast no longer breaks Ghost Walk or any invisibility, and Auto-Orbs no longer breaks Invisibility Rune, Glimmer Cape, Shadow Blade, or Moonlight Shadow (orb switching inside Ghost Walk remains intact)",
+			"Fixed Auto-SS and Cataclysm edge checks: moving shots abort cleanly if the target stops running during invoke or camera movement, anti-overkill no longer counts out-of-range allied melee creeps hitting lane creeps, and Cataclysm skill-filter toggle now applies to enemy channeled spells too",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.3.1",
+			ru = {
+				"Исправлены ложные выстрелы Авто Sun Strike в мид и в пустые точки в начале игры: скрипт теперь жестко отсекает союзные ТП (включая свой ТП и ТП на союзные вышки), отменяет выстрел при фейке или отмене ТП во время инвока и камеры, сузил радиус сопоставления туманного старта ТП и игнорирует нулевую координату центра карты",
+				"Защищен слот D от неожиданной подмены перед ручным кастом: автоматический предварительный каст больше не перезаписывает готовых к применению Форжей, Alacrity или Ghost Walk в слоте D, пока вы сами их не нажмете или не запустите комбо",
+				"Исправлено случайное снятие невидимости: авто-прекаст больше не сбивает Ghost Walk и любой инвиз, а авто-сферы не сбивают руну невидимости, Glimmer, Shadow Blade и Moonlight Shadow (переключение сфер внутри Ghost Walk сохранено)",
+				"Поправлены проверки Авто-СС и Катаклизма: выстрел по бегущей цели отменяется, если враг остановился во время инвока или перевода камеры, анти-оверкилл больше не путает союзных мили-крипов на линии с ударами по герою, а настройка фильтра скиллов для Катаклизма теперь корректно учитывает потоковые способности",
+			},
+			en = {
+				"Fixed false Auto Sun Strike shots into mid and empty ground early game: strictly rejects allied TPs (including self TP and TPs to allied towers), aborts shots if a TP is cancelled during invoke or camera move, tightened fog TP-start matching radius, and rejects uninitialized zero-origin map center coordinates",
+				"Protected slot D from surprise swaps before manual casts: automatic precast no longer overwrites ready Forge Spirit, Alacrity, or Ghost Walk sitting in slot D until you cast them or start a combo",
+				"Fixed accidental invisibility breaks: automatic precast no longer breaks Ghost Walk or any invisibility, and Auto-Orbs no longer breaks Invisibility Rune, Glimmer Cape, Shadow Blade, or Moonlight Shadow (orb switching inside Ghost Walk remains intact)",
+				"Fixed Auto-SS and Cataclysm edge checks: moving shots abort cleanly if the target stops running during invoke or camera movement, anti-overkill no longer counts out-of-range allied melee creeps hitting lane creeps, and Cataclysm skill-filter toggle now applies to enemy channeled spells too",
+			},
+		},
 		{
 			ver = "v3.3.0",
 			ru = {
@@ -9109,6 +9130,10 @@ function H.snap_tp_clear_space(pos)
 	return base
 end
 
+function H.is_zero_pos(p)
+	return (not p) or (math.abs(p.x) <= 1 and math.abs(p.y) <= 1 and math.abs(p.z or 0) <= 1)
+end
+
 function H.set_tp_pos(tp_s, pos, do_snap)
 	if not tp_s or tp_s.pos or not pos then return end
 	if math.abs(pos.x) <= 1 and math.abs(pos.y) <= 1 then return end
@@ -10235,9 +10260,9 @@ function H.update_enemies(me, now)
 	end
 	local seen = {}
 	for _, h in ipairs(units) do
-		if H.is_target_eligible(h, me) then
+		local pos = H.is_target_eligible(h, me) and Entity.GetAbsOrigin(h) or nil
+		if pos and not H.is_zero_pos(pos) then
 			seen[h] = true
-			local pos = Entity.GetAbsOrigin(h)
 			local tr = state.enemies[h]
 			if not tr then
 				local init_jump = (not NPC.IsIllusion(h)) and H.enemy_used_blink_recently(h)
@@ -18441,6 +18466,7 @@ function H.tick_auto_orbs(me, in_combo, now)
 	if not ui.auto_orbs:Get() or state.farm_run then return end
 	if state.invoke_q or state.pending_cast or state.wall_turn or state.quick_wall or H.is_ss_priority_active(now) then return end
 	if H.is_hero_channelling(me) then return end
+	if H.is_invis_or_fading(me, now) and not NPC.HasModifier(me, "modifier_invoker_ghost_walk_self") then return end
 	if H.is_ext_cast_yielding(now) or not H.humanizer_ready() then return end
 	if H.queue_len() >= 2 then return end
 
@@ -18774,7 +18800,7 @@ function H.eval_cata_targets(me, now, c_lead, cata_mode, tornado_only)
 							end
 						elseif short_end > now and H.ss_mode_allows(cata_mode, eff, cata_dmg) and H.short_stun_ss_safe(h, tr, short_end, c_lead, now) then
 							entries[#entries + 1] = { kind = "short_stun", h = h, tr = tr, short_end = short_end }
-						elseif tr.ss_channel_spell and not tr.channel_tp and (((tr.channel_end or 0) <= 0) or (((tr.channel_end or 0) - now) >= c_lead - 0.12)) then
+						elseif (use_flt and tr.ss_channel_spell or tr.channel_spell) and not tr.channel_tp and (((tr.channel_end or 0) <= 0) or (((tr.channel_end or 0) - now) >= c_lead - 0.12)) then
 							if H.ss_mode_allows(cata_mode, eff, cata_dmg) or cata_mode == 2 or ui.ss_hard_always:Get() then
 								entries[#entries + 1] = { kind = "disabled", d_end = ((tr.channel_end or 0) > 0) and tr.channel_end or (now + c_lead + 0.5) }
 							end
@@ -20160,7 +20186,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	if not manual_pre and now < (state.precast_manual_lock_until or 0) then return end
 	if H.queue_len() >= 2 then return end
 	if not manual_pre and not is_tp and (now < state.manual_pause_until or now < (state.orb_manual_pause_until or 0) or now < (state.precast_pause_until or 0)) then return end
-	if not manual_pre and (state.ghost_cast_at or 0) > 0 and now >= state.ghost_cast_at and (now - state.ghost_cast_at) < 0.35 then
+	if not manual_pre and H.is_invis_or_fading(me, now) then
 		return
 	end
 	local auto_tgt = nil
@@ -20184,6 +20210,12 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		if not aname then return 99 end
 		local ab = NPC.GetAbility(me, aname)
 		return ab and Ability.GetCooldown(ab) or 99
+	end
+	if not manual_pre then
+		local cur_d_pre = H.slot_names(me)
+		if (cur_d_pre == "invoker_forge_spirit" or cur_d_pre == "invoker_alacrity" or cur_d_pre == "invoker_ghost_walk") and ab_cd(cur_d_pre) <= 0.35 then
+			return
+		end
 	end
 
 	local lv = state.orb_lv or H.orb_levels(me)
@@ -24988,9 +25020,118 @@ function H.pos_has_vision(pos)
 	return FogOfWar.IsPointVisible(Vector(pos.x, pos.y, z)) == true
 end
 
-function H.resolve_tp_hero(me, tp_s, base_dmg, now)
+function H.is_allied_tp_pos(me, pos, is_end)
+	if not me or H.is_zero_pos(pos) then return true end
 	local my_f = H.find_fountain_pos(me, false)
-	if my_f and tp_s.pos and H.dist2d(my_f, tp_s.pos) <= 1500 then
+	if my_f and H.dist2d(my_f, pos) <= 1650 then
+		return true
+	end
+	local my_team = Entity.GetTeamNum(me)
+	local any_ally_tp = false
+	for _, ally in ipairs(H.get_heroes()) do
+		if ally and Entity.IsNPC(ally) and Entity.GetTeamNum(ally) == my_team and Entity.IsAlive(ally) and not NPC.IsIllusion(ally) then
+			if not is_end then
+				local ap = Entity.GetAbsOrigin(ally)
+				if ap and H.dist2d(ap, pos) <= 185 then
+					return true
+				end
+			end
+			if NPC.HasModifier(ally, "modifier_teleporting") then
+				any_ally_tp = true
+			end
+		end
+	end
+	if not is_end then
+		return false
+	end
+	local any_vis_en_tp = false
+	for eh, etr in pairs(state.enemies) do
+		if etr and etr.channel_tp and not etr.dormant and Entity.IsAlive(eh) then
+			any_vis_en_tp = true
+			break
+		end
+	end
+	local has_ally_tw = false
+	for _, tw in ipairs(((Towers and Towers.InRadius) and Towers.InRadius(pos, 680, my_team, Enum.TeamType.TEAM_FRIEND)) or {}) do
+		if tw and Entity.IsAlive(tw) then
+			has_ally_tw = true
+			break
+		end
+	end
+	if has_ally_tw then
+		local has_en_creep = false
+		for _, u in ipairs(NPCs.InRadius(pos, 260, my_team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
+			if u and Entity.IsAlive(u) and not Entity.IsDormant(u) and NPC.IsCreep(u) and not NPC.IsNeutral(u) then
+				has_en_creep = true
+				break
+			end
+		end
+		if (not has_en_creep) or (any_ally_tp and not any_vis_en_tp) then
+			return true
+		end
+	end
+	if any_ally_tp and not any_vis_en_tp then
+		local has_en_tw = false
+		for _, tw in ipairs(((Towers and Towers.InRadius) and Towers.InRadius(pos, 750, my_team, Enum.TeamType.TEAM_ENEMY)) or {}) do
+			if tw and Entity.IsAlive(tw) then
+				has_en_tw = true
+				break
+			end
+		end
+		if not has_en_tw then
+			for _, u in ipairs(NPCs.InRadius(pos, 240, my_team, Enum.TeamType.TEAM_FRIEND, true, true) or {}) do
+				if u and Entity.IsAlive(u) and (Entity.IsHero(u) or NPC.IsCreep(u) or NPC.IsStructure(u)) then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
+function H.tp_near_enemy_anchor(me, pos)
+	if not me or H.is_zero_pos(pos) then return false end
+	local en_f = H.find_fountain_pos(me, true)
+	if en_f and H.dist2d(en_f, pos) <= 1650 then
+		return true
+	end
+	local my_team = Entity.GetTeamNum(me)
+	for _, tw in ipairs(((Towers and Towers.InRadius) and Towers.InRadius(pos, 750, my_team, Enum.TeamType.TEAM_ENEMY)) or {}) do
+		if tw and Entity.IsAlive(tw) then
+			return true
+		end
+	end
+	for _, u in ipairs(NPCs.InRadius(pos, 750, my_team, Enum.TeamType.TEAM_ENEMY, true, true) or {}) do
+		if u and Entity.IsAlive(u) and not Entity.IsDormant(u) then
+			if NPC.IsStructure(u) then
+				return true
+			end
+			local up = Entity.GetAbsOrigin(u)
+			if up and H.dist2d(up, pos) <= 260 and (Entity.IsHero(u) or (NPC.IsCreep(u) and not NPC.IsNeutral(u))) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function H.tp_pos_still_active(pos, now)
+	if not pos then return false end
+	for _, tp_s in pairs(state.tp_spots) do
+		if tp_s and tp_s.pos and (tp_s.end_at or 0) > now - 0.10 and H.dist2d(tp_s.pos, pos) <= 160 then
+			return true
+		end
+	end
+	for _, tp_st in pairs(state.tp_starts) do
+		if tp_st and tp_st.pos and (tp_st.end_at or 0) > now - 0.10 and H.dist2d(tp_st.pos, pos) <= 160 then
+			return true
+		end
+	end
+	return false
+end
+
+function H.resolve_tp_hero(me, tp_s, base_dmg, now)
+	if tp_s.pos and H.is_allied_tp_pos(me, tp_s.pos, true) then
 		return nil, true
 	end
 	local en_f = H.find_fountain_pos(me, true)
@@ -25259,9 +25400,19 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 	for _, u in ipairs(allies_u or {}) do
 		if u ~= me and not Entity.IsHero(u) and Entity.IsAlive(u) and NPC.IsAttacking(u) then
 			local up = Entity.GetAbsOrigin(u)
-			if up and (NPC.IsTower(u) or H.dist2d(up, tp) <= 420) then
-				local udmg = (NPC.GetTrueDamage(u) or 25) * arm_mult
-				unit_dmg = unit_dmg + udmg * math.max(1, math.floor(hit_win * 0.85))
+			local is_tw = NPC.IsTower(u)
+			local u_rng = is_tw and 750 or ((NPC.GetAttackRange(u) or 150) + 75)
+			if up and H.dist2d(up, tp) <= u_rng then
+				local face_ok = is_tw
+				if not face_ok then
+					local ufx, ufy = H.hero_forward_2d(u)
+					local dx_u, dy_u = H.norm2d(tp.x - up.x, tp.y - up.y)
+					face_ok = (not ufx) or ((ufx * dx_u + ufy * dy_u) >= 0.60)
+				end
+				if face_ok then
+					local udmg = (NPC.GetTrueDamage(u) or 25) * arm_mult
+					unit_dmg = unit_dmg + udmg * math.max(1, math.floor(hit_win * 0.85))
+				end
 			end
 		end
 	end
@@ -25336,20 +25487,40 @@ function H.ss_move_camera(pos)
 	return true
 end
 
-function H.ss_target_still_valid(target, kind)
-	if not target or kind == "manual" or kind == "boss" or kind == "cata" then
+function H.ss_target_still_valid(target, kind, pos)
+	if kind == "manual" or kind == "boss" or kind == "cata" then
+		return true
+	end
+	local now_v = GameRules.GetGameTime()
+	if kind == "tp" then
+		if pos and not H.tp_pos_still_active(pos, now_v) then
+			return false
+		end
+		if not target then
+			return true
+		end
+		if not Entity.IsNPC(target) then
+			return false
+		end
+		local tr = state.enemies[target]
+		if (tr and tr.dormant) or Entity.IsDormant(target) then
+			return true
+		end
+		if Entity.IsAlive(target) ~= true then
+			return false
+		end
+		if tr and (not tr.channel_tp) and (now_v - (tr.last_tp_at or -99)) > 0.25 then
+			return false
+		end
+		return true
+	end
+	if not target then
 		return true
 	end
 	if not Entity.IsNPC(target) then
 		return false
 	end
 	local tr = state.enemies[target]
-	if kind == "tp" then
-		if (tr and tr.dormant) or Entity.IsDormant(target) then
-			return true
-		end
-		return Entity.IsAlive(target) == true
-	end
 	if kind == "landing" then
 		if (tr and tr.dormant) or Entity.IsDormant(target) then
 			return false
@@ -25369,7 +25540,7 @@ function H.ss_target_still_valid(target, kind)
 		return false
 	end
 	if kind == "moving" then
-		if NPC.IsTurning(target) or (tr and GameRules.GetGameTime() < (tr.zigzag_until or 0)) then
+		if (not NPC.IsRunning(target)) or NPC.IsTurning(target) or (tr and now_v < (tr.zigzag_until or 0)) then
 			return false
 		end
 	end
@@ -25396,7 +25567,7 @@ function H.tick_ss_camera(me, now)
 			or NPC.IsStunned(me)
 			or NPC.IsSilenced(me)
 			or (H.is_invis_or_fading(me, now) and not ui.ss_in_invis:Get())
-			or not H.ss_target_still_valid(pend.target, pend.kind)
+			or not H.ss_target_still_valid(pend.target, pend.kind, pend.pos)
 		then
 			abort_cam_session()
 			return
@@ -25515,6 +25686,9 @@ function H.tick_pending_manual_ss(me, now)
 end
 
 function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, bypass_cam)
+	if not is_cata and H.is_zero_pos(pos) then
+		return false
+	end
 	local ss_ent = NPC.GetAbility(me, "invoker_sun_strike")
 	if not ss_ent or Ability.GetCooldown(ss_ent) > 0.05 then
 		return false
@@ -25550,7 +25724,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 				return false
 			end
 			if kind ~= "manual" then
-				if (t_now - now) > 0.90 or not H.ss_target_still_valid(target, kind) then
+				if (t_now - now) > 0.90 or not H.ss_target_still_valid(target, kind, pos) then
 					return false
 				end
 			end
@@ -25632,7 +25806,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			if (t_now - now) > 0.85 then
 				return false
 			end
-			if not H.ss_target_still_valid(target, kind) then
+			if not H.ss_target_still_valid(target, kind, pos) then
 				return false
 			end
 		end
@@ -25648,7 +25822,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 				aim = H.target_pos(target, tr) or aim
 			end
 		end
-		if not aim then return false end
+		if H.is_zero_pos(aim) then return false end
 		local in_cam_now = H.ss_in_camera(aim)
 		if kind ~= "manual" and ui.ss_cam_only:Get() and not in_cam_now then
 			return false
@@ -25802,6 +25976,9 @@ function H.tick_auto_ss(me, in_combo, now)
 		if ui.ss_tp_start:Get() then
 			for idx_st, tp_st in pairs(state.tp_starts) do
 				if not tp_st.fired and tp_st.pos then
+					if H.is_allied_tp_pos(me, tp_st.pos, false) then
+						state.tp_starts[idx_st] = nil
+					else
 					local near_f = (my_f and H.dist2d(my_f, tp_st.pos) <= 1650) or (en_f and H.dist2d(en_f, tp_st.pos) <= 1650)
 					local el_st = now - (tp_st.created_at or now)
 					if not near_f and el_st >= 0.10 and el_st <= 0.95 then
@@ -25817,9 +25994,9 @@ function H.tick_auto_ss(me, in_combo, now)
 							for h, mem in pairs(state.enemy_hp_mem) do
 								if Entity.IsNPC(h) and Entity.IsAlive(h) and Entity.IsDormant(h) and not mem.in_fountain and mem.pos then
 									local age = now - (mem.at or 0)
-									if age <= 18.0 then
+									if age <= 7.0 then
 										local d = H.dist2d(tp_st.pos, mem.pos)
-										if d <= math.max(700, age * 460 + 300) then
+										if d <= math.min(2200, math.max(520, age * 360 + 180)) then
 											if d < best_d then
 												second_d = best_d
 												best_d = d
@@ -25856,6 +26033,7 @@ function H.tick_auto_ss(me, in_combo, now)
 								end
 							end
 						end
+					end
 					end
 				end
 			end
@@ -25897,7 +26075,7 @@ function H.tick_auto_ss(me, in_combo, now)
 							end
 						else
 							if not tp_hero then
-								allow_tp = true
+								allow_tp = (not H.is_allied_tp_pos(me, tp_s.pos, true)) and H.tp_near_enemy_anchor(me, tp_s.pos)
 							elseif Entity.IsNPC(tp_hero) and Entity.IsAlive(tp_hero) and not NPC.IsIllusion(tp_hero) and not H.ss_target_blocked(tp_hero) and not H.has_reincarnation_ready(tp_hero) then
 								local htr = state.enemies[tp_hero]
 								if not (htr and htr.unkillable) then
@@ -28259,8 +28437,8 @@ function script.OnParticleCreate(data)
 	if not fn or fn == "" then return end
 	local lfn = tostring(fn):lower()
 	local is_esc = H.is_escape_particle(lfn, true)
-	local is_tp_end = lfn:find("teleport_end") ~= nil
-	local is_tp_start = (not is_tp_end) and (lfn:find("teleport_start") ~= nil)
+	local is_tp_end = (lfn:find("teleport_end") ~= nil) and (lfn:find("courier") == nil)
+	local is_tp_start = (not is_tp_end) and (lfn:find("teleport_start") ~= nil) and (lfn:find("courier") == nil)
 	if not is_esc and not is_tp_end and not is_tp_start then return end
 	local me = Heroes.GetLocal()
 	if not me then return end
