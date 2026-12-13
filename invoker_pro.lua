@@ -1890,16 +1890,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.39",
+	VERSION = "v3.3.0",
 	CHANGELOG = {
 		ru = {
-			"Исправлено наложение карточек автообновления между разными скриптами линейки Better (например, Better Invoker и Better Tinker): общий стек карточек переведен на общее хранилище db, поэтому карточки корректно выстраиваются столбиком без перекрытия и по одной закрываются клавишей ESC",
+			"Исправлен расчет деления урона Sun Strike по иллюзиям, крипам и призванным юнитам (PL, Naga, CK, TB, Manta и др.): скрипт теперь учитывает иллюзии, бегущие вместе с героем к точке предикта, корректно считает саму цель во время Tornado, Eul, Astral и ТП, учитывает одновременное приземление иллюзий из общего Tornado и использует точный радиус попадания с учетом хитбокса юнитов",
 		},
 		en = {
-			"Fixed overlapping auto-updater cards across Better scripts (such as Better Invoker and Better Tinker): migrated the shared card stack to the cross-script db store so multiple update cards stack cleanly without overlapping and close one by one with ESC",
+			"Fixed Sun Strike damage split calculation against illusions, creeps, and summons (PL, Naga, CK, TB, Manta, etc.): now predicts moving illusions running in formation with the hero toward the aim point, always counts the main target during Tornado/Eul/Astral/TP, accounts for illusions lifted in the same Tornado, and uses exact AoE + hull radius collision checks",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.3.0",
+			ru = {
+				"Исправлен расчет деления урона Sun Strike по иллюзиям, крипам и призванным юнитам (PL, Naga, CK, TB, Manta и др.): скрипт теперь учитывает иллюзии, бегущие вместе с героем к точке предикта, корректно считает саму цель во время Tornado, Eul, Astral и ТП, учитывает одновременное приземление иллюзий из общего Tornado и использует точный радиус попадания с учетом хитбокса юнитов",
+			},
+			en = {
+				"Fixed Sun Strike damage split calculation against illusions, creeps, and summons (PL, Naga, CK, TB, Manta, etc.): now predicts moving illusions running in formation with the hero toward the aim point, always counts the main target during Tornado/Eul/Astral/TP, accounts for illusions lifted in the same Tornado, and uses exact AoE + hull radius collision checks",
+			},
+		},
 		{
 			ver = "v3.2.39",
 			ru = {
@@ -24767,17 +24776,94 @@ end
 function H.ss_split_count(me, pos, target)
 	if not pos then return 1 end
 	local my_team = Entity.GetTeamNum(me)
+	local seen = {}
 	local cnt = 0
-	for _, u in ipairs(NPCs.InRadius(pos, 240, my_team, Enum.TeamType.TEAM_ENEMY, false, true) or {}) do
-		if u and Entity.IsAlive(u) and not Entity.IsDormant(u)
-			and not NPC.IsWaitingToSpawn(u) and not NPC.IsStructure(u)
-			and (Entity.IsHero(u) or NPC.IsCreep(u))
-			and not NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
-		then
-			local up = Entity.GetAbsOrigin(u)
-			if up and H.dist2d(pos, up) <= 185 then
+	local has_target = (target ~= nil and Entity.IsNPC(target))
+	local target_in_torn = false
+	local tpos = nil
+	local target_un = nil
+	local t_ms = 320
+	local move_dx, move_dy, move_dist = 0, 0, 0
+	local is_moving_pred = false
+	local ss_delay = H.ss_impact_delay(me)
+	local pred_t = ss_delay
+	if has_target then
+		seen[target] = true
+		cnt = 1
+		target_in_torn = NPC.HasModifier(target, "modifier_invoker_tornado") == true
+		target_un = NPC.GetUnitName(target)
+		if Entity.IsAlive(target) and not Entity.IsDormant(target) then
+			tpos = Entity.GetAbsOrigin(target)
+			if tpos then
+				move_dx, move_dy, move_dist = H.norm2d(pos.x - tpos.x, pos.y - tpos.y)
+				if move_dist >= 60 then
+					is_moving_pred = true
+					t_ms = math.max(150, NPC.GetMoveSpeed(target) or 320)
+					pred_t = H.clamp(move_dist / t_ms, 0.35, ss_delay + 0.25)
+				end
+			end
+		end
+	end
+	local function check_unit(u)
+		if not u or seen[u] then return end
+		seen[u] = true
+		if not Entity.IsAlive(u) or Entity.IsDormant(u) then return end
+		if NPC.IsWaitingToSpawn(u) or NPC.IsStructure(u) or NPC.IsCourier(u) or NPC.IsWard(u) then return end
+		if not (Entity.IsHero(u) or NPC.IsHero(u) or NPC.IsIllusion(u) or NPC.IsCreep(u) or NPC.IsConsideredHero(u)) then return end
+		if NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) then return end
+		local invuln_u = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) == true
+		if invuln_u and not (target_in_torn and NPC.HasModifier(u, "modifier_invoker_tornado") == true) then return end
+		local up = Entity.GetAbsOrigin(u)
+		if not up then return end
+		local hit_r = 175 + ((NPC.GetHullRadius and NPC.GetHullRadius(u)) or 24)
+		local running = NPC.IsRunning(u) == true
+		if not is_moving_pred then
+			if H.dist2d(pos, up) <= hit_r then
+				cnt = cnt + 1
+			elseif running and not invuln_u then
+				local ufx, ufy = H.hero_forward_2d(u)
+				if ufx then
+					local ums = math.max(0, NPC.GetMoveSpeed(u) or 300)
+					local dpx = up.x + ufx * ums * pred_t - pos.x
+					local dpy = up.y + ufy * ums * pred_t - pos.y
+					if (dpx * dpx + dpy * dpy) <= (hit_r * hit_r) then
+						cnt = cnt + 1
+					end
+				end
+			end
+			return
+		end
+		if not running or invuln_u then
+			if H.dist2d(pos, up) <= hit_r then
 				cnt = cnt + 1
 			end
+			return
+		end
+		local ufx, ufy = H.hero_forward_2d(u)
+		if ufx then
+			local ums = math.max(0, NPC.GetMoveSpeed(u) or t_ms)
+			local ex = up.x + ufx * ums * pred_t
+			local ey = up.y + ufy * ums * pred_t
+			local dpx = ex - pos.x
+			local dpy = ey - pos.y
+			if (dpx * dpx + dpy * dpy) <= ((hit_r + 18) * (hit_r + 18)) then
+				cnt = cnt + 1
+				return
+			end
+			if target_un and NPC.IsIllusion(u) and NPC.GetUnitName(u) == target_un then
+				if tpos and H.dist2d(tpos, up) <= 230 and (ufx * move_dx + ufy * move_dy) >= 0.65 and math.abs(ums - t_ms) <= 80 then
+					cnt = cnt + 1
+					return
+				end
+			end
+		end
+	end
+	for _, u in ipairs(NPCs.InRadius(pos, 260, my_team, Enum.TeamType.TEAM_ENEMY, false, true) or {}) do
+		check_unit(u)
+	end
+	if is_moving_pred and tpos then
+		for _, u in ipairs(NPCs.InRadius(tpos, 420, my_team, Enum.TeamType.TEAM_ENEMY, false, true) or {}) do
+			check_unit(u)
 		end
 	end
 	return math.max(1, cnt)

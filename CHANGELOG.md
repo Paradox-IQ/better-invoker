@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.3.0
+
+### Русский
+- Исправлен расчет деления урона Sun Strike по иллюзиям, крипам и призванным юнитам (PL, Naga, CK, TB, Manta и др.): скрипт теперь учитывает иллюзии, бегущие вместе с героем к точке предикта, корректно считает саму цель во время Tornado, Eul, Astral и ТП, учитывает одновременное приземление иллюзий из общего Tornado и использует точный радиус попадания с учетом хитбокса юнитов
+
+### English
+- Fixed Sun Strike damage split calculation against illusions, creeps, and summons (PL, Naga, CK, TB, Manta, etc.): now predicts moving illusions running in formation with the hero toward the aim point, always counts the main target during Tornado/Eul/Astral/TP, accounts for illusions lifted in the same Tornado, and uses exact AoE + hull radius collision checks
+
 ## v3.2.39
 
 ### Русский
