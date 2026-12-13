@@ -1886,18 +1886,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.2.33",
+	VERSION = "v3.2.34",
 	CHANGELOG = {
 		ru = {
-			"Добавлена ненавязчивая подсказка в меню (появляется только при включенном встроенном Kill Stealer) и обновлены подсказки настроек о том, что в General -> Kill Stealer нужно отключить скиллы Инвокера и подсчет стила с руки",
-			"Улучшена совместимость с внешними модулями Umbrella: чужие касты способностей Инвокера больше не запускают длинную ручную паузу Авто-SS и не сбивают кэш сфер и слотов",
+			"Добавлена поддержка общего стека карточек автообновления для линейки Better скриптов: при одновременном появлении нескольких карточек обновлений (например, Better Invoker и Better Tinker) они аккуратно выстраиваются столбиком без наложения, а клавиша ESC закрывает их по одной",
 		},
 		en = {
-			"Added a subtle menu hint (shown only while built-in Kill Stealer is enabled) and updated setting tooltips recommending to disable Invoker spells and right-click killsteal inside General -> Kill Stealer",
-			"Improved compatibility with external Umbrella modules: external Invoker spell casts no longer trigger a long manual Auto-SS pause and properly keep orb and slot caches in sync",
+			"Added shared auto-updater card stack support across Better scripts: when multiple update cards open at once (such as Better Invoker and Better Tinker), they now stack cleanly without overlapping and ESC closes them one by one",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.34",
+			ru = {
+				"Добавлена поддержка общего стека карточек автообновления для линейки Better скриптов: при одновременном появлении нескольких карточек обновлений (например, Better Invoker и Better Tinker) они аккуратно выстраиваются столбиком без наложения, а клавиша ESC закрывает их по одной",
+			},
+			en = {
+				"Added shared auto-updater card stack support across Better scripts: when multiple update cards open at once (such as Better Invoker and Better Tinker), they now stack cleanly without overlapping and ESC closes them one by one",
+			},
+		},
 		{
 			ver = "v3.2.33",
 			ru = {
@@ -28522,9 +28529,80 @@ function H.upd_draw_btn(id, bx, by, bw, bh, label, accent_fill, e, ac)
 	H.panel_center(R.font_panel, 13, label, bx, by, bw, bh, txt)
 end
 
+function H.upd_stack_clear()
+	local reg = _G and _G.__better_upd_cards
+	if type(reg) == "table" then
+		reg[K.DB_KEY] = nil
+	end
+end
+
+function H.upd_stack_pos(w, h, scr, clk, opened_at)
+	if not _G then
+		return math.max(12, math.floor(scr.x - w - 20)), 64
+	end
+	if type(_G.__better_upd_cards) ~= "table" then
+		_G.__better_upd_cards = {}
+	end
+	local reg = _G.__better_upd_cards
+	reg[K.DB_KEY] = { id = K.DB_KEY, w = w, h = h, opened_at = opened_at or clk, ts = clk }
+	local list = {}
+	for k, v in pairs(reg) do
+		if type(v) == "table" and (clk - (v.ts or 0)) <= 0.45 then
+			list[#list + 1] = v
+		else
+			reg[k] = nil
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.opened_at ~= b.opened_at then
+			return (a.opened_at or 0) < (b.opened_at or 0)
+		end
+		return tostring(a.id) < tostring(b.id)
+	end)
+	local col = 0
+	local y_cur = 64
+	for i = 1, #list do
+		local it = list[i]
+		if it.id == K.DB_KEY then
+			if y_cur > 64 and (y_cur + h) > (scr.y - 24) then
+				col = col + 1
+				y_cur = 64
+			end
+			break
+		end
+		local ih = it.h or 260
+		if y_cur > 64 and (y_cur + ih) > (scr.y - 24) then
+			col = col + 1
+			y_cur = 64
+		end
+		y_cur = y_cur + ih + 12
+	end
+	local px = math.max(12, math.floor(scr.x - w - 20 - col * (w + 14)))
+	return px, y_cur
+end
+
+function H.upd_is_top_card(clk)
+	local reg = _G and _G.__better_upd_cards
+	if type(reg) ~= "table" then return true end
+	local me_rec = reg[K.DB_KEY]
+	if not me_rec then return true end
+	local top_id, top_t = me_rec.id, me_rec.opened_at or 0
+	for _, v in pairs(reg) do
+		if type(v) == "table" and (clk - (v.ts or 0)) <= 0.45 then
+			local vt = v.opened_at or 0
+			if vt > top_t or (vt == top_t and tostring(v.id) > tostring(top_id)) then
+				top_t = vt
+				top_id = v.id
+			end
+		end
+	end
+	return top_id == K.DB_KEY
+end
+
 function H.upd_draw_card()
 	local u = state.upd
 	if not u.card_open then
+		H.upd_stack_clear()
 		if u.card_rect ~= nil then
 			u.card_rect = nil
 			u.btns = {}
@@ -28536,6 +28614,7 @@ function H.upd_draw_card()
 	local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
 	if in_game and u.card_mode == "done" then
 		u.card_open = false
+		H.upd_stack_clear()
 		u.card_rect = nil
 		u.btns = {}
 		u.sb_rect = nil
@@ -28571,8 +28650,9 @@ function H.upd_draw_card()
 	local footer_h = 30
 	local h = pad + header_h + 10 + view_h + extra_h + 10 + footer_h + pad
 
-	local px = math.max(12, math.floor(scr.x - w - 20))
-	local py = math.floor(64 + (1 - e) * 8)
+	local px_s, py_s = H.upd_stack_pos(w, h, scr, clk, u.card_opened_at or clk)
+	local px = px_s
+	local py = math.floor(py_s + (1 - e) * 8)
 	u.card_rect = { x = px, y = py, w = w, h = h }
 	u.btns = {}
 
@@ -28756,7 +28836,11 @@ function H.upd_on_key(data)
 		return true
 	end
 	if data.key == Enum.ButtonCode.KEY_ESCAPE and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN then
+		if not H.upd_is_top_card(os.clock()) then
+			return true
+		end
 		u.card_open = false
+		H.upd_stack_clear()
 		u.sb_drag = nil
 		return false
 	end
@@ -28774,7 +28858,7 @@ function H.upd_on_key(data)
 		end
 		return false
 	end
-	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN and (u.max_scroll or 0) > 0 and (inside or not Heroes.GetLocal()) then
+	if data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN and (u.max_scroll or 0) > 0 and (inside or (not Heroes.GetLocal() and H.upd_is_top_card(os.clock()))) then
 		if data.key == Enum.ButtonCode.KEY_UP or data.key == Enum.ButtonCode.KEY_DOWN
 			or data.key == Enum.ButtonCode.KEY_PAGEUP or data.key == Enum.ButtonCode.KEY_PAGEDOWN
 		then
@@ -28823,11 +28907,13 @@ function H.upd_on_key(data)
 				if mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h then
 					if b.id == "close" or b.id == "later" or b.id == "ok" then
 						u.card_open = false
+						H.upd_stack_clear()
 					elseif b.id == "skip" then
 						if u.latest then
 							H.upd_kv_set("upd_skip_ver", u.latest)
 						end
 						u.card_open = false
+						H.upd_stack_clear()
 					elseif b.id == "update" then
 						if u.latest then
 							H.upd_install(u.latest, true)
@@ -28856,6 +28942,7 @@ if ui.upd_changelog then
 		local u = state.upd
 		if u.card_open then
 			u.card_open = false
+			H.upd_stack_clear()
 			return
 		end
 		local mode = u.pending_reload and "ready" or ((u.st == "avail") and "avail" or "whatsnew")

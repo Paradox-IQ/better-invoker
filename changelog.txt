@@ -1,7 +1,5 @@
-[v3.2.33]
+[v3.2.34]
 ru:
-- Добавлена ненавязчивая подсказка в меню (появляется только при включенном встроенном Kill Stealer) и обновлены подсказки настроек о том, что в General -> Kill Stealer нужно отключить скиллы Инвокера и подсчет стила с руки
-- Улучшена совместимость с внешними модулями Umbrella: чужие касты способностей Инвокера больше не запускают длинную ручную паузу Авто-SS и не сбивают кэш сфер и слотов
+- Добавлена поддержка общего стека карточек автообновления для линейки Better скриптов: при одновременном появлении нескольких карточек обновлений (например, Better Invoker и Better Tinker) они аккуратно выстраиваются столбиком без наложения, а клавиша ESC закрывает их по одной
 en:
-- Added a subtle menu hint (shown only while built-in Kill Stealer is enabled) and updated setting tooltips recommending to disable Invoker spells and right-click killsteal inside General -> Kill Stealer
-- Improved compatibility with external Umbrella modules: external Invoker spell casts no longer trigger a long manual Auto-SS pause and properly keep orb and slot caches in sync
+- Added shared auto-updater card stack support across Better scripts: when multiple update cards open at once (such as Better Invoker and Better Tinker), they now stack cleanly without overlapping and ESC closes them one by one

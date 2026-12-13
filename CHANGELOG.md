@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.2.34
+
+### Русский
+- Добавлена поддержка общего стека карточек автообновления для линейки Better скриптов: при одновременном появлении нескольких карточек обновлений (например, Better Invoker и Better Tinker) они аккуратно выстраиваются столбиком без наложения, а клавиша ESC закрывает их по одной
+
+### English
+- Added shared auto-updater card stack support across Better scripts: when multiple update cards open at once (such as Better Invoker and Better Tinker), they now stack cleanly without overlapping and ESC closes them one by one
+
 ## v3.2.33
 
 ### Русский
