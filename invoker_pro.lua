@@ -621,6 +621,7 @@ local localization = qLocalization.new({
 		ivp_hud_smart_items_on = "Smart Items: On",
 		ivp_hud_smart_items_off = "Items: Slot Only",
 		ivp_hud_clear = "Clear",
+		ivp_hud_add_hammer = "+ Hammer",
 		ivp_hud_palette = "Spells and Items (LMB to Add)",
 		ivp_hud_queue = "Combo Queue (LMB Hold & Drag / RMB Remove)",
 		ivp_hud_empty = "Empty slot, click icons below to build combo",
@@ -766,6 +767,8 @@ local localization = qLocalization.new({
 		ivp_cata_self_invoke = "Auto Invoke Cataclysm",
 		ivp_cata_tornado = "Sync With Tornado",
 		ivp_cata_refresher = "Use Refresher After Cataclysm",
+		ivp_cata_guard = "Conservative Auto Cataclysm",
+		ivp_cata_guard_tip = "Require a disabled target, a second enemy within 650 and low risk to Invoker. Skip if a regular strike should suffice. Wait for impact before refreshing.",
 		ivp_group_ss_filter = "Skill Filter (SS / Cataclysm)",
 		ivp_ss_ally_skills = "Ally Setups",
 		ivp_ss_ally_skills_tip = "Choose which ally control, astral, or ultimate skills can trigger Auto Sun Strike (and Cataclysm). Unchecking a skill only disables that trigger without ignoring the enemy completely.",
@@ -1407,6 +1410,7 @@ local localization = qLocalization.new({
 		ivp_hud_smart_items_on = "Умные предметы: Вкл",
 		ivp_hud_smart_items_off = "Предметы: Только слот",
 		ivp_hud_clear = "Очистить",
+		ivp_hud_add_hammer = "+ Хаммер",
 		ivp_hud_palette = "Способности и предметы (ЛКМ добавить)",
 		ivp_hud_queue = "Очередь комбо (ЛКМ зажать и тащить / ПКМ убрать)",
 		ivp_hud_empty = "Слот пустой, нажмите на иконки ниже для сборки",
@@ -1552,6 +1556,8 @@ local localization = qLocalization.new({
 		ivp_cata_self_invoke = "Авто-инвок Cataclysm",
 		ivp_cata_tornado = "Синхронизация с Tornado",
 		ivp_cata_refresher = "Refresher после Cataclysm",
+		ivp_cata_guard = "Осторожный авто-Катаклизм",
+		ivp_cata_guard_tip = "Нужны цель под контролем, второй враг в радиусе 650 и низкая угроза Инвокеру. Пропускать, если хватит обычного СС. Ждать попадания перед Рефрешером.",
 		ivp_group_ss_filter = "Фильтр скиллов (СС / Катаклизм)",
 		ivp_ss_ally_skills = "Союзные сетапы",
 		ivp_ss_ally_skills_tip = "Выберите, под какие способности и предметы союзников срабатывает Авто Sun Strike (и Cataclysm). Снятие галочки отключает только этот триггер, не добавляя врага в полный игнор.",
@@ -5093,6 +5099,8 @@ do
 	ui.cata_self_invoke = g_cata:Switch("ivp_cata_self_invoke", true, "\u{f021}")
 	ui.cata_tornado = g_cata:Switch("ivp_cata_tornado", true, K.SPELLS.tornado.icon)
 	ui.cata_tornado:ToolTip("ivp_cata_tornado_tip")
+	ui.cata_guard = g_cata:Switch("ivp_cata_guard", false, K.SPELLS.sun_strike.icon)
+	ui.cata_guard:ToolTip("ivp_cata_guard_tip")
 	ui.cata_refresher = g_cata:Switch("ivp_cata_refresher", false, K.ITEMS.refresher.icon)
 	ui.cata_refresher:ToolTip("ivp_cata_refresher_tip")
 	ui.cata_time_offset = g_cata:Slider("ivp_cata_time_offset", -0.35, 0.15, 0.00, "%.2f s")
@@ -5801,6 +5809,7 @@ local function refresh_disabled()
 	ui.cata_min_heroes:Disabled(not cata_on)
 	ui.cata_self_invoke:Disabled(not cata_on)
 	ui.cata_tornado:Disabled(not cata_on)
+	ui.cata_guard:Disabled(not cata_on)
 	ui.cata_refresher:Disabled(not cata_on)
 	ui.cata_time_offset:Disabled(not cata_on)
 	local ss_flt_on = ss_on or cata_on
@@ -6148,6 +6157,7 @@ do
 		{ k = "cmh", w = "cata_min_heroes", t = "i", min = 1, max = 5, def = 2 },
 		{ k = "csi", w = "cata_self_invoke", t = "b", def = true },
 		{ k = "ctn", w = "cata_tornado", t = "b", def = true },
+		{ k = "ccg", w = "cata_guard", t = "b", def = false },
 		{ k = "crf", w = "cata_refresher", t = "b", def = false },
 		{ k = "cto", w = "cata_time_offset", t = "f", min = -0.35, max = 0.15, def = 0.0, prec = 2 },
 		{ k = "csf", w = "cata_use_skill_filter", t = "b", def = true },
@@ -10533,6 +10543,7 @@ function H.update_enemies(me, now)
 						tr.channel_end = dt
 					end
 					if K.BKB_MODS[mn] and dt > tr.bkb_end then
+						if dt > now then tr.immune = true end
 						tr.bkb_end = dt
 					end
 					if mn == "modifier_ice_blast" then
@@ -10921,6 +10932,10 @@ function H.update_enemies(me, now)
 				tr.straight_since = nil
 				tr.straight_dir_x, tr.straight_dir_y = nil, nil
 				tr.idle_since = nil
+			end
+			-- A target that just regained control hasn't been voluntarily idle for the stun duration.
+			if tr.stunned or tr.rooted or tr.invuln or tr.out_of_game or (tr.disable_end or 0) > now then
+				tr.ss_last_lock_at = now
 			end
 			if not is_illu and not tr.linken then
 				local ls = NPC.GetItem(h, "item_sphere")
@@ -14344,6 +14359,8 @@ function H.should_respawn_forge(me, target, now)
 end
 
 function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
+	if (sid == "sun_strike" or sid == "cataclysm") and state.ss_retry
+		and state.ss_retry.h == target and GameRules.GetGameTime() < state.ss_retry.until_at then return false end
 	if not H.dyn_spell_can_use(me, sid) then return false end
 	if sid == "ice_wall" and GameRules.GetGameTime() < (state.wall_skip_until or 0) then return false end
 	local ok, ent, def = H.can_cast_action(me, sid, true)
@@ -17399,6 +17416,514 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 	end
 end
 
+-- The builder stores the sequence in the existing slot format. Editing the
+-- sequence or switching to strict timing restores normal builder behavior.
+H.hammer_combo_order = {
+	"tornado",
+	"meteor_hammer",
+	"sun_strike",
+	"chaos_meteor",
+	"forge_spirit",
+	"emp",
+	"deafening_blast",
+	"cold_snap",
+	"ice_wall",
+	"alacrity",
+	"refresher",
+}
+
+function H.fill_hammer_slot(sl)
+	if not sl or #(sl.actions or {}) > 0 then return false end
+	sl.actions = H.sanitize_slot_actions(H.hammer_combo_order)
+	sl.timed, sl.smart_items = true, false
+	state.slots_customized = true
+	return true
+end
+
+function H.is_hammer_combo(sl)
+	if not sl or not sl.timed or sl.smart_items or not sl.actions or #sl.actions ~= #H.hammer_combo_order then
+		return false
+	end
+	for i, id in ipairs(H.hammer_combo_order) do
+		if sl.actions[i] ~= id then return false end
+	end
+	return true
+end
+
+function H.target_debuff_immune(u, tr)
+	if not u or not Entity.IsNPC(u) then return false end
+	if Entity.IsDormant(u) then return false end
+	if tr and tr.immune then return true end
+	local m = Enum.ModifierState
+	if NPC.HasState(u, m.MODIFIER_STATE_MAGIC_IMMUNE) or NPC.HasState(u, m.MODIFIER_STATE_DEBUFF_IMMUNE) then
+		return true
+	end
+	for name in pairs(K.BKB_MODS) do
+		if NPC.HasModifier(u, name) then return true end
+	end
+	return false
+end
+
+function H.is_real_visible_hero(h)
+	return h
+		and Entity.IsNPC(h)
+		and Entity.IsHero(h)
+		and Entity.IsAlive(h)
+		and not Entity.IsDormant(h)
+		and not NPC.IsIllusion(h)
+		and not NPC.IsMeepoClone(h)
+		and not NPC.IsWaitingToSpawn(h)
+		and not NPC.HasModifier(h, "modifier_arc_warden_tempest_double")
+end
+
+-- Some client builds expose hero worth, others expose it through the owner.
+function H.hero_net_worth(h)
+	local function read(api, key, x)
+		if not api or not api[key] or x == nil then return end
+		local ok, n = pcall(api[key], x)
+		if ok then return n end
+	end
+	local function value(api, x)
+		local n = read(api, "GetNetWorth", x) or read(api, "GetNetworth", x)
+		if type(n) == "number" and n > 0 and n < 1e8 then return n end
+	end
+	local direct = value(Hero, h) or value(NPC, h)
+	if direct then return direct, 2 end
+	local pid = read(Hero, "GetPlayerID", h)
+	local owner = read(Players, "GetByPlayerID", pid) or read(Players, "GetByID", pid) or read(Entity, "GetPlayerOwner", h)
+	local worth = value(Player, owner) or value(PlayerResource, pid) or value(Players, pid)
+	if worth then return worth, 2 end
+	-- Only compare two estimates when both inventory prices and gold are available.
+	local total = read(Player, "GetTotalGold", owner)
+	if type(total) ~= "number" or total < 0 then return end
+	local items = 0
+	for slot = 0, 14 do
+		local item = NPC.GetItemByIndex(h, slot)
+		if item then
+			local cost = read(Item, "GetCost", item) or read(Item, "GetPrice", item)
+			if type(cost) ~= "number" or cost < 0 then return end
+			total, items = total + cost, items + 1
+		end
+	end
+	if items > 0 then return total, 1 end
+end
+
+function H.pick_hammer_alacrity(me)
+	local ent, def = H.get_action_entity(me, "alacrity")
+	local reach = ent and H.spell_cast_range(me, ent, def, "alacrity") or 700
+	if not reach or reach < 100 then reach = 700 end
+	local mp = Entity.GetAbsOrigin(me)
+	local best, score, kind = me, H.hero_net_worth(me)
+	if not score then return me end
+	for _, h in ipairs(H.get_heroes()) do
+		if
+			h ~= me
+			and H.is_real_visible_hero(h)
+			and Entity.IsSameTeam(h, me)
+			and not NPC.HasModifier(h, "modifier_invoker_alacrity")
+			and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME)
+			and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
+			and H.dist2d(mp, Entity.GetAbsOrigin(h)) <= reach - 20
+		then
+			local n, mode = H.hero_net_worth(h)
+			if n and mode == kind and n > score then
+				best, score = h, n
+			end
+		end
+	end
+	return best
+end
+
+function H.track_cata_health(me, now)
+	local hp = Entity.GetHealth(me)
+	local s = state.cata_health
+	if not s or s.me ~= me or now < s.at or now - s.at > 1 then
+		s = { me = me, hurt = -100 }
+	elseif hp < s.hp - 2 then
+		s.hurt = now
+	end
+	s.at, s.hp = now, hp
+	state.cata_health = s
+end
+
+function H.combo_lock_end(tr)
+	return math.max(
+		tr.hard_disable_end or 0,
+		tr.hard_lock_end or 0,
+		tr.cyclone_end or 0,
+		tr.rooted and (tr.disable_end or 0) or 0
+	)
+end
+
+function H.cata_safe(me, now)
+	local mp = Entity.GetAbsOrigin(me)
+	local s = state.cata_health
+	if
+		not mp
+		or Entity.GetHealth(me) < 0.55 * math.max(1, Entity.GetMaxHealth(me))
+		or (s and s.me == me and now - s.hurt < 1.25)
+		or H.point_in_danger_zone(me, mp)
+	then
+		return false
+	end
+	for h, tr in pairs(state.enemies) do
+		if H.is_real_visible_hero(h) and not tr.dormant and not Entity.IsSameTeam(h, me) then
+			local d = H.dist2d(mp, Entity.GetAbsOrigin(h))
+			local locked = math.max(tr.hard_disable_end or 0, tr.cyclone_end or 0) > now + 0.65
+			local range = (NPC.GetAttackRange(h) or 150) + (NPC.GetAttackRangeBonus(h) or 0)
+			if
+				not locked
+				and (
+					d <= math.max(550, range + 100) or (d <= 1150 and NPC.GetAttackTarget and NPC.GetAttackTarget(h) == me)
+				)
+			then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- Estimate one normal strike and ready follow-up hits. Never assume a
+-- full duration Meteor burn, multiple bounces or a second wave.
+function H.estimate_non_cata_damage(me, h, aim, now, combo)
+	local raw = H.ss_raw_damage(me, h)
+	local dmg = raw / math.max(1, H.ss_split_count(me, aim, h))
+	local mr = NPC.GetMagicalArmorValue and NPC.GetMagicalArmorValue(h) or 0.25
+	local magic = H.clamp(1 - mr, 0, 1.5)
+	local range = H.dist2d(Entity.GetAbsOrigin(me), aim)
+	local mana = NPC.GetMana(me)
+	local ss = NPC.GetAbility(me, "invoker_sun_strike")
+	mana = mana - (ss and Ability.GetManaCost(ss) or 175)
+	local function special(ab, key)
+		if not ab then return 0 end
+		local ok, x = pcall(Ability.GetLevelSpecialValueFor, ab, key)
+		return ok and type(x) == "number" and x > 0 and x or 0
+	end
+	local function hit(id, key)
+		local ab = NPC.GetAbility(me, K.SPELLS[id].ability)
+		if not ab or Ability.GetCooldown(ab) > 0.05 or not H.recipe_learned(K.SPELLS[id].recipe, state.orb_lv) then
+			return 0
+		end
+		local cost = Ability.GetManaCost(ab) or 0
+		if cost > mana then return 0 end
+		mana = mana - cost
+		return special(ab, key)
+	end
+	local hammer = state.active_hammer
+	if hammer and hammer.target == h and hammer.impact_at > now and hammer.pos and H.dist2d(hammer.pos, aim) < 300 then
+		local it = H.get_action_entity(me, "meteor_hammer", true)
+		dmg = dmg + magic * special(it, "impact_damage_units")
+	end
+	if combo and range <= 1000 then
+		local meteor = hit("chaos_meteor", "main_damage")
+		local emp = math.min(NPC.GetMana(h) or 0, hit("emp", "mana_burned"))
+		local blast = hit("deafening_blast", "damage")
+		local ratio = H.clamp(special(NPC.GetAbility(me, "invoker_emp"), "damage_per_mana_pct") / 100, 0, 1)
+		dmg = dmg + magic * (meteor + emp * ratio + blast)
+	end
+	return dmg
+end
+
+function H.should_upgrade_ss(me, h, tr, now, combo)
+	if
+		not H.has_scepter(me)
+		or not H.is_real_visible_hero(h)
+		or not tr
+		or tr.dormant
+		or tr.unkillable
+		or Entity.IsSameTeam(me, h)
+		or H.target_debuff_immune(h, tr)
+		or H.ss_target_blocked(h)
+	then
+		return false
+	end
+	local impact = now + H.ss_impact_delay(me) + H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.10)
+	local landing = math.max(tr.cyclone_end or 0, tr.landing_end or 0)
+	if (tr.invuln or tr.out_of_game) and landing <= now then return false end
+	local locked = math.max(tr.hard_disable_end or 0, tr.cyclone_end or 0)
+	if locked <= now or locked < impact - 0.25 or landing > impact or not H.cata_safe(me, now) then return false end
+	local center = Entity.GetAbsOrigin(h)
+	local near = false
+	for u, r in pairs(state.enemies) do
+		if
+			u ~= h
+			and H.is_real_visible_hero(u)
+			and not Entity.IsSameTeam(u, me)
+			and not r.dormant
+			and not r.unkillable
+			and not r.out_of_game
+			and not r.invuln
+			and not H.target_debuff_immune(u, r)
+			and H.dist2d(center, Entity.GetAbsOrigin(u)) <= 650
+		then
+			near = true
+			break
+		end
+	end
+	if not near or H.can_finish_with_attacks_now(me, h, tr, 2, now) then return false end
+	local normal = H.estimate_non_cata_damage(me, h, center, now, combo)
+	return normal > 0 and H.ss_eff_hp(h, impact - now) > normal and not H.ss_allies_overkilling(me, h, normal)
+end
+
+function H.find_cata_primary(me, now)
+	for h, tr in pairs(state.enemies) do
+		if H.should_upgrade_ss(me, h, tr, now, false) then return h end
+	end
+end
+
+-- Fit velocity to all timestamps in a sample window.
+-- Compare a short window against a longer one before projecting the strike.
+function H.ss_velocity_fit(samples, last, window)
+	local n, st, sx, sy, stt, stx, sty = 0, 0, 0, 0, 0, 0, 0
+	for i = #samples, 1, -1 do
+		local p = samples[i]
+		local t = p.t - last.t
+		if t < -window then break end
+		n = n + 1
+		st, sx, sy = st + t, sx + p.x, sy + p.y
+		stt, stx, sty = stt + t * t, stx + t * p.x, sty + t * p.y
+	end
+	local det = n * stt - st * st
+	if n < 3 or det < 0.001 then return end
+	return (n * stx - st * sx) / det, (n * sty - st * sy) / det
+end
+
+function H.ss_motion_aim(me, h, tr, now, lead)
+	if not ui.ss_steady_check:Get() then return H.sun_strike_aim(me, h, tr, now, false) end
+	if
+		not H.enemy_motion_steady(tr, now, h)
+		or now < (tr.zigzag_until or 0)
+		or (tr.forced_move_end or 0) > now
+		or now - (tr.jump_event_at or -100) < 0.55
+	then
+		return
+	end
+	local samples = tr.samples
+	local last = samples[#samples]
+	local ax, ay = H.ss_velocity_fit(samples, last, 0.49)
+	local bx, by = H.ss_velocity_fit(samples, last, 0.21)
+	if not ax or not bx then return end
+	local err = math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) * lead
+	if err > 90 then return end
+	local dx, dy, speed = H.norm2d(0.55 * ax + 0.45 * bx, 0.55 * ay + 0.45 * by)
+	local ms = NPC.GetMoveSpeed(h) or tr.ms or speed
+	if speed < 130 or ms < 80 or math.abs(speed - ms) > math.max(42, ms * 0.14) then return end
+	-- A new slow or curve can be lost in both fits. Compare the projected
+	-- displacement to the most recent movement and current facing.
+	local rx, ry = H.sample_velocity_between(samples, last.t - 0.12, last.t)
+	if not rx or ((rx - dx * speed) ^ 2 + (ry - dy * speed) ^ 2) * lead ^ 2 > 100 ^ 2 then return end
+	local fx, fy = H.hero_forward_2d(h)
+	if fx and fy and math.abs(dx * fy - dy * fx) * speed * lead > 125 then return end
+	local tp = Entity.GetAbsOrigin(h)
+	local age = math.max(0, now - last.t)
+	local ex, ey = tp.x - last.x - dx * speed * age, tp.y - last.y - dy * speed * age
+	if ex * ex + ey * ey > 42 * 42 then return end
+	local distance = math.min(speed, ms) * lead
+	local fast = (tr.ms_boost_end or 0) - now
+	if fast > 0 and fast < lead and tr.base_ms_est and tr.base_ms_est > 150 and tr.base_ms_est < speed - 30 then
+		distance = math.min(speed, ms) * fast + tr.base_ms_est * (lead - fast)
+	end
+	local aim = Vector(tp.x + dx * distance, tp.y + dy * distance, tp.z)
+	local checked = H.clamp_traversable(tp, aim, h, false)
+	if not checked or H.dist2d(checked, aim) > 52 or H.is_zero_pos(checked) then return end
+	if
+		H.segment_hits_structure(tp, checked, now, 28)
+		or H.pos_hits_structure(checked.x, checked.y, H.get_alive_structures(now), 22)
+	then
+		return
+	end
+	-- Keep the existing spell-specific prediction for pulls and wall slows.
+	if
+		tr.ice_walled
+		or tr.cold_snapped
+		or (state.active_emp and state.active_emp.shard and state.active_emp.explode_at > now)
+		or (state.active_scepter_wall and state.active_scepter_wall.end_at > now)
+	then
+		local special = H.sun_strike_aim(me, h, tr, now, false)
+		if not special or H.dist2d(special, checked) > 120 then return end
+		return special
+	end
+	return checked
+end
+
+function H.ss_cast_lead(me)
+	local ab = NPC.GetAbility(me, "invoker_sun_strike")
+	return H.ss_impact_delay(me)
+		+ H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.10)
+		+ H.clamp(ab and Ability.GetCastPoint(ab) or 0.05, 0, 0.20)
+end
+
+-- Keep diagnostics separate from the dodge counter. Missing damage events
+-- and lost vision are both inconclusive.
+function H.ss_debug_start(me, h, aim, kind, now)
+	if not ui.debug:Get() or not h or not aim or not state.enemies[h] or not Entity.IsNPC(h) then return end
+	local pending = state.ss_debug or {}
+	if #pending >= 4 then table.remove(pending, 1) end
+	pending[#pending + 1] = {
+		h = h, name = NPC.GetUnitName(h), aim = H.copy_vec(aim), kind = kind,
+		at = now + H.ss_cast_lead(me), speed = state.enemies[h].ms or 0,
+	}
+	state.ss_debug = pending
+end
+
+function H.ss_debug_damage(h, now)
+	for _, s in ipairs(state.ss_debug) do
+		if s.h == h and math.abs(now - s.at) <= 0.36 then s.hit = true end
+	end
+end
+
+function H.ss_debug_tick(now)
+	local pending = state.ss_debug
+	if not pending then return end
+	for i = #pending, 1, -1 do
+		local s = pending[i]
+		local dt = now - s.at
+		if math.abs(dt) <= 0.08 and math.abs(dt) < (s.nearest or 1) then
+			s.nearest, s.distance, s.condition = math.abs(dt), nil, "unseen"
+			local tr = state.enemies[s.h]
+			if tr and not tr.dormant and Entity.IsNPC(s.h) and not Entity.IsDormant(s.h) and Entity.IsAlive(s.h) then
+				s.distance = H.dist2d(s.aim, Entity.GetAbsOrigin(s.h))
+				s.condition = (tr.invuln or tr.out_of_game) and "invulnerable" or tr.immune and "immune"
+					or NPC.IsTurning(s.h) and "turn" or NPC.IsRunning(s.h) and "running" or "still"
+			end
+		end
+		if dt > 0.36 then
+			table.remove(pending, i)
+			H.log(string.format(
+				"SS %s %s impact=%.2f speed=%.0f aim=%.0f,%.0f distance=%s state=%s damage=%s",
+				s.kind, s.name, s.at, s.speed, s.aim.x, s.aim.y,
+				s.distance and string.format("%.0f", s.distance) or "?",
+				s.condition or "unsampled", s.hit and "confirmed" or "unknown"
+			))
+		end
+	end
+	if #pending == 0 then state.ss_debug = nil end
+end
+
+function H.ss_idle_ready(h, tr, now)
+	if not tr or not tr.idle_since or NPC.IsTurning(h) or NPC.IsRunning(h) then return false end
+	local need = ui.ss_idle_time:Get()
+	if NPC.IsAttacking(h) then need = math.max(need + 0.75, 2.0) end
+	return now - math.max(tr.idle_since, tr.ss_last_lock_at or -math.huge) >= need
+end
+
+-- Recheck the release window after camera movement or Invoke. Preserve
+-- designated return points for effects that don't track the hero.
+function H.ss_landing_aim(me, h, tr, now, aim)
+	if not Entity.IsAlive(h) then return aim end -- Aegis verified by ss_target_still_valid
+	if not tr or tr.dormant then return end
+	if tr.landing_kind == "aegis" then return aim end
+	local cyclone = math.max(tr.ss_cyclone_end or 0, tr.cyclone_end or 0)
+	local release = math.max(tr.ss_landing_end or 0, tr.landing_end or 0, cyclone)
+	local curse, exact = H.winters_curse_release_time(me, h, tr, now)
+	if exact and curse then release = math.max(release, curse) end
+	if release <= now then return end
+	local gap = now + H.ss_cast_lead(me) - release
+	local ms = math.max(300, tr.ms or 0, NPC.GetMoveSpeed(h) or 0)
+	if gap < -0.015 or (tr.ready_ss_dodge and gap > 0.10) or gap * ms > 120 then return end
+	if cyclone > now or (exact and curse) then return H.copy_vec(Entity.GetAbsOrigin(h)) end
+	return aim
+end
+
+function H.ss_cast_aim(me, h, tr, now, kind)
+	if
+		not tr
+		or tr.dormant
+		or tr.unkillable
+		or not H.is_target_eligible(h, me)
+		or H.target_debuff_immune(h, tr)
+		or H.should_skip_ss_after_tornado_miss(h, tr, now)
+	then
+		return
+	end
+	local tp = Entity.GetAbsOrigin(h)
+	local lead = H.ss_cast_lead(me)
+	local hit = now + lead
+	local air = math.max(tr.cyclone_end or 0, tr.landing_end or 0)
+	if air > hit + 0.015 or ((tr.invuln or tr.out_of_game) and air <= now) then return end
+	local hold = math.max(
+		air,
+		H.combo_lock_end(tr),
+		tr.channel_end or 0,
+		tr.ss_disable_end or 0,
+		tr.ss_aa_stun_end or 0,
+		tr.ss_nyx_stun_end or 0
+	)
+	local hammer = state.active_hammer
+	if
+		hammer
+		and hammer.target == h
+		and hammer.pos
+		and hammer.impact_at > now
+		and H.dist2d(tp, hammer.pos) <= 210
+		and (hold >= hammer.impact_at - 0.12 or not NPC.IsRunning(h))
+	then
+		hold = math.max(hold, hammer.stun_end)
+	end
+	local free = math.max(0, hit - hold)
+	local ms = math.max(120, tr.ms or 0, NPC.GetMoveSpeed(h) or 320)
+	local pushed = (tr.blast_kb_end or 0) > now
+		or (state.active_blast and state.active_blast.target == h and state.active_blast.end_at > now)
+	if hold > now and not pushed then
+		-- Facing during a stun is a poor predictor of the first free movement.
+		if free * ms > 135 or (tr.ready_ss_dodge and free > 0.10) then return end
+		return H.copy_vec(tp)
+	end
+	if kind == "ctrl" and not tr.ss_channel_spell and (tr.ss_lasso_end or 0) <= now then return end
+	if NPC.IsTurning(h) then return end
+	if pushed then
+		if (tr.blast_kb_end or 0) > hit - 0.23 then return H.sun_strike_aim(me, h, tr, now, false) end
+		return
+	end
+	if not NPC.IsRunning(h) then
+		if tr.idle_since and now - math.max(tr.idle_since, tr.ss_last_lock_at or -math.huge) >= 0.50
+			and now - (tr.jump_event_at or -100) > 0.55 then
+			return H.copy_vec(tp)
+		end
+		return
+	end
+	return H.ss_motion_aim(me, h, tr, now, lead)
+end
+
+function H.can_refresh_hammer_combo(me, h, tr, now, w)
+	if
+		w.refreshed
+		or not w.hits
+		or w.hits < 2
+		or w.victim ~= h
+		or not tr
+		or tr.dormant
+		or tr.unkillable
+		or not H.is_real_visible_hero(h)
+		or H.target_debuff_immune(h, tr)
+		or tr.invuln
+		or tr.out_of_game
+	then
+		return false
+	end
+	if H.dist2d(Entity.GetAbsOrigin(me), Entity.GetAbsOrigin(h)) > 1150 then return false end
+	local ready, ref = H.can_cast_action(me, "refresher", false, true)
+	if not ready or not ref then return false end
+	local mana = NPC.GetMana(me) - Ability.GetManaCost(ref)
+	local cost = math.huge
+	for _, id in ipairs({ "chaos_meteor", "sun_strike", "deafening_blast", "emp", "tornado" }) do
+		local a = NPC.GetAbility(me, K.SPELLS[id].ability)
+		if a and Ability.GetCooldown(a) > 0.5 then cost = math.min(cost, Ability.GetManaCost(a)) end
+	end
+	local inv = NPC.GetAbility(me, "invoker_invoke")
+	return mana >= cost + (inv and Ability.GetManaCost(inv) or 0)
+end
+
+function H.hammer_wait_for_damage(h, now)
+	local deadline = 0
+	for _, field in ipairs({ "active_ss", "active_meteor", "active_emp", "active_blast" }) do
+		local a = state[field]
+		if a and a.target == h then deadline = math.max(deadline, a.land_at or a.explode_at or a.hit_at or 0) end
+	end
+	return deadline > 0 and now < deadline + 0.14
+end
+
 function H.tick_combo(me, target, is_cursor, now)
 	if H.is_hero_channelling(me) then
 		if state.pending_cast and (state.pending_cast.id == "meteor_hammer" or state.pending_cast.id == "starforge") then
@@ -17540,6 +18065,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			elseif pc.id == "emp" and pc.pos then
 				local emp_drag = H.emp_drag_speed(me)
 				state.active_emp = {
+					target = pc_target,
 					pos = H.copy_vec(pc.pos),
 					cast_at = now,
 					explode_at = now + 2.95,
@@ -17552,6 +18078,7 @@ function H.tick_combo(me, target, is_cursor, now)
 					mx, my = H.norm2d(pc.pos.x - mp.x, pc.pos.y - mp.y)
 				end
 				state.active_meteor = {
+					target = pc_target,
 					pos = pc.pos and H.copy_vec(pc.pos) or mp,
 					dir_x = mx,
 					dir_y = my,
@@ -17578,6 +18105,7 @@ function H.tick_combo(me, target, is_cursor, now)
 					}
 				end
 			elseif pc.id == "sun_strike" or pc.id == "cataclysm" then
+				if pc.id == "sun_strike" then H.ss_debug_start(me, pc_target, pc.pos, "combo", pc.started_at or now) end
 				state.active_ss = {
 					target = pc_target,
 					pos = pc.pos and H.copy_vec(pc.pos) or mp,
@@ -17597,6 +18125,12 @@ function H.tick_combo(me, target, is_cursor, now)
 					end_at = now + 4.40,
 				}
 			elseif pc.id == "refresher" and state.wave and state.wave.slot > 0 then
+				if state.wave.hammer_combo then
+					state.wave.refreshed = true
+					state.wave.hits = 0
+					state.wave.prev_action = nil
+					state.wave.started_at = now
+				end
 				local sl = state.slots[state.wave.slot]
 				local acts = sl and sl.actions or {}
 				if state.wave.idx >= #acts then
@@ -17628,6 +18162,12 @@ function H.tick_combo(me, target, is_cursor, now)
 			end
 		end
 		if fired then
+			local w = state.wave
+			if w and w.hammer_combo and pc.target == w.victim and
+				(finished_id == "chaos_meteor" or finished_id == "emp" or finished_id == "deafening_blast"
+				or finished_id == "sun_strike" or finished_id == "cataclysm" or finished_id == "tornado") then
+				w.hits = (w.hits or 0) + 1
+			end
 			state.last_cast_at = now
 			state.last_combo_cast_at = now
 			state.combo_did_cast = true
@@ -17672,6 +18212,11 @@ function H.tick_combo(me, target, is_cursor, now)
 		return false
 	end
 
+	if not is_cursor and target and (not Entity.IsNPC(target) or not Entity.IsAlive(target)
+		or H.target_debuff_immune(target, state.enemies[target])) then
+		state.status_key, state.status_detail = "ivp_st_no_target", ""
+		return true
+	end
 	if not is_cursor then
 		local self_used = H.try_self_items(me, now) or H.try_neutral_saves(me, true, now)
 		if self_used and H.queue_len() >= 3 then
@@ -17688,6 +18233,8 @@ function H.tick_combo(me, target, is_cursor, now)
 			idx = 1,
 			started_at = now,
 			prev_action = nil,
+			hammer_combo = not is_cursor and H.is_hammer_combo(sl),
+			victim = target,
 			dynamic = (slot_id == 0) or (not sl) or (#(sl.actions or {}) == 0),
 			timed = (not sl) or (sl.timed ~= false),
 		}
@@ -17697,7 +18244,7 @@ function H.tick_combo(me, target, is_cursor, now)
 	local smart_injected = false
 	if not state.wave.dynamic then
 		local sl = state.slots[state.wave.slot]
-		if sl and not is_cursor then
+		if not state.wave.hammer_combo and sl and not is_cursor then
 			local smart_id = H.pick_smart_slot_item(me, target, sl, state.wave.idx, now)
 			if smart_id then
 				action_id = smart_id
@@ -17708,7 +18255,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			local acts = sl and sl.actions or {}
 			local lv = state.orb_lv or H.orb_levels(me)
 			local function can_skip_long_inv(cand, inv_ab)
-				if not ui.continue_dynamic:Get() then return false end
+				if state.wave.hammer_combo or not ui.continue_dynamic:Get() then return false end
 				if not inv_ab or Ability.GetCooldown(inv_ab) <= 0.85 then return false end
 				local tr_s = (not is_cursor and target) and state.enemies[target] or nil
 				local air_wait = (tr_s ~= nil and (tr_s.invuln or tr_s.out_of_game or (tr_s.cyclone_end or 0) > now or (tr_s.landing_end or 0) > now))
@@ -17762,6 +18309,24 @@ function H.tick_combo(me, target, is_cursor, now)
 			while state.wave.idx <= #acts do
 				local raw_cand = acts[state.wave.idx]
 				local cand, def = H.resolve_slot_spell(me, raw_cand)
+				if state.wave.hammer_combo and cand == "refresher" then
+					local tr_r = target and state.enemies[target]
+					if not H.can_refresh_hammer_combo(me, target, tr_r, now, state.wave) then
+						cand = nil
+					elseif H.hammer_wait_for_damage(target, now) then
+						H.try_ranged_hold_or_attack(me, target, "refresher", now)
+						return true
+					end
+				end
+				if state.wave.hammer_combo and (cand == "meteor_hammer" or cand == "starforge") then
+					local tr_h = target and state.enemies[target]
+					local hit, lift = H.tornado_flight_eta(me, target, tr_h, now)
+					local lock = tr_h and H.combo_lock_end(tr_h) or 0
+					if hit and lift then lock = math.max(lock, hit + lift) end
+					if not tr_h or tr_h.dormant or lock - now < H.hammer_total_delay(me, cand)-0.50 then
+						cand = nil
+					end
+				end
 				if not cand or not def then
 					state.wave.idx = state.wave.idx + 1
 				elseif is_cursor and (def.target == "self" or (def.target == "enemy" and cand ~= "cold_snap")) then
@@ -17848,7 +18413,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			end
 		end
 		if not action_id then
-			if ui.continue_dynamic:Get() then
+			if not state.wave.hammer_combo and ui.continue_dynamic:Get() then
 				state.wave.dynamic = true
 			else
 				state.status_key = "ivp_st_done"
@@ -17943,7 +18508,10 @@ function H.tick_combo(me, target, is_cursor, now)
 		end
 		if wait_sec > 0.025 then
 			if not is_cursor and eff_target and tr_w and H.queue_len() < 3 then
-				local f_id, f_need_inv = H.pick_wait_window_filler(me, eff_target, tr_w, action_id, wait_sec, dist_to_aim, state.wave.dynamic, now)
+				local f_id, f_need_inv
+				if not state.wave.hammer_combo then
+					f_id, f_need_inv = H.pick_wait_window_filler(me, eff_target, tr_w, action_id, wait_sec, dist_to_aim, state.wave.dynamic, now)
+				end
 				if f_id then
 					if f_need_inv then
 						if H.queue_invoke(me, f_id, false) then
@@ -18254,6 +18822,24 @@ function H.tick_combo(me, target, is_cursor, now)
 		end
 	end
 
+	if not is_cursor and eff_target and (action_id == "sun_strike" or (state.wave.hammer_combo and action_id == "cataclysm")) then
+		local w = state.wave
+		local cata = w.hammer_combo and H.should_upgrade_ss(me, eff_target, tr, now, true)
+		local point = not cata and H.ss_cast_aim(me, eff_target, tr, now) or nil
+		if not cata and not point then
+			w.ss_check = w.ss_check or now
+			if now - w.ss_check < 0.18 then return true end
+			w.ss_check = nil
+			state.ss_retry = { h = eff_target, until_at = now + 0.65 }
+			if not smart_injected and not w.dynamic then w.idx = w.idx + 1 end
+			return true
+		end
+		w.ss_check = nil
+		action_id = cata and "cataclysm" or "sun_strike"
+		def = K.SPELLS[action_id]
+		aim_pos = point or Entity.GetAbsOrigin(eff_target)
+		dist_to_aim = H.dist2d(mp, aim_pos)
+	end
 	if action_id == "sun_strike" and target and tr and not tr.dormant and Entity.IsNPC(target)
 		and not tr.invuln and (tr.cyclone_end or 0) <= now and (tr.disable_end or 0) <= now
 		and (not state.active_blast or now >= state.active_blast.end_at)
@@ -18290,7 +18876,9 @@ function H.tick_combo(me, target, is_cursor, now)
 
 	local cd_before = Ability.GetCooldown(ent)
 	local order_tgt = eff_target
-	if action_id == "alacrity" and ui.auto_alacrity:Get() and ui.alacrity_ally:Get() and ui.alacrity_in_combo:Get() then
+	if action_id == "alacrity" and state.wave.hammer_combo then
+		order_tgt = H.pick_hammer_alacrity(me)
+	elseif action_id == "alacrity" and ui.auto_alacrity:Get() and ui.alacrity_ally:Get() and ui.alacrity_in_combo:Get() then
 		local ally_alac = H.pick_alacrity_ally(me, target, now, true)
 		if ally_alac then
 			order_tgt = ally_alac
@@ -18303,6 +18891,11 @@ function H.tick_combo(me, target, is_cursor, now)
 			state.no_tornado_until = math.max(state.no_tornado_until or 0, now + 0.45)
 		end
 		H.try_attack_or_move(me, target, now)
+		return true
+	end
+	if not is_cursor and eff_target and (not Entity.IsAlive(eff_target) or H.target_debuff_immune(eff_target, tr)) then return true end
+	if action_id == "refresher" and state.wave.hammer_combo and not H.can_refresh_hammer_combo(me, eff_target, tr, now, state.wave) then
+		state.wave.idx = state.wave.idx + 1
 		return true
 	end
 	local cast_ok, cast_sent_pos = H.cast_order(me, action_id, order_tgt, aim_pos, aim_vec, use_pair)
@@ -21859,7 +22452,11 @@ function H.draw_builder_content(scr, opacity)
 
 	local cl_w = math.floor(66 * sc)
 	local cl_x = px + w - pad - cl_w
-	H.builder_option("clear_slot", L("ivp_hud_clear"), true, cl_x, y, cl_w, mh, sc, theme, state.builder_slot, theme.indication_inactive)
+	if #(sl.actions or {}) == 0 then
+		H.builder_option("add_hammer", L("ivp_hud_add_hammer"), true, cl_x, y, cl_w, mh, sc, theme, state.builder_slot)
+	else
+		H.builder_option("clear_slot", L("ivp_hud_clear"), true, cl_x, y, cl_w, mh, sc, theme, state.builder_slot, theme.indication_inactive)
+	end
 
 	y = y + mh + math.floor(8 * sc)
 	local pfs = math.floor(12 * sc)
@@ -25229,6 +25826,7 @@ function H.ss_mana_ok(me, min_pct)
 end
 
 function H.ss_target_blocked(h)
+	if state.enemies[h] and state.enemies[h].immune and not state.enemies[h].dormant then return true end
 	local nm = NPC.GetUnitName(h)
 	return state.ss_blocked[h] == true or (nm ~= nil and state.ss_blocked[nm] == true)
 end
@@ -25536,11 +26134,12 @@ function H.ss_target_still_valid(target, kind, pos)
 	if tr and (tr.dormant or tr.invuln or tr.out_of_game) then
 		return false
 	end
-	if kind == "idle" and NPC.IsRunning(target) then
+	if kind == "idle" and not H.ss_idle_ready(target, tr, now_v) then
 		return false
 	end
 	if kind == "moving" then
-		if (not NPC.IsRunning(target)) or NPC.IsTurning(target) or (tr and now_v < (tr.zigzag_until or 0)) then
+		if not tr or not tr.straight_since or now_v - tr.straight_since < ui.ss_walk_time:Get() then return false end
+		if not NPC.IsRunning(target) or NPC.IsTurning(target) or now_v < (tr.zigzag_until or 0) then
 			return false
 		end
 	end
@@ -25576,7 +26175,13 @@ function H.tick_ss_camera(me, now)
 		if pend.target and state.enemies[pend.target] and (pend.kind == "moving" or pend.kind == "lasso") then
 			local tr_p = state.enemies[pend.target]
 			if not tr_p.dormant then
-				local live_aim = H.sun_strike_aim(me, pend.target, tr_p, now)
+				local live_aim
+				if pend.kind == "moving" then
+					live_aim = H.ss_cast_aim(me, pend.target, tr_p, now)
+					if not live_aim then abort_cam_session() return end
+				else
+					live_aim = H.sun_strike_aim(me, pend.target, tr_p, now)
+				end
 				if live_aim then
 					fire_pos = live_aim
 					if H.dist2d(fire_pos, pend.pos) > 360 and not H.ss_in_camera(fire_pos) and (pend.recenters or 0) < 2 then
@@ -25686,6 +26291,8 @@ function H.tick_pending_manual_ss(me, now)
 end
 
 function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, bypass_cam)
+	if kind ~= "manual" and target and Entity.IsNPC(target) and H.target_debuff_immune(target, state.enemies[target]) then return false end
+	if is_cata and kind ~= "manual" and ui.cata_guard:Get() and not H.find_cata_primary(me, now) then return false end
 	if not is_cata and H.is_zero_pos(pos) then
 		return false
 	end
@@ -25732,7 +26339,12 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			if target and state.enemies[target] and (kind == "moving" or kind == "lasso") then
 				local tr_f = state.enemies[target]
 				if not tr_f.dormant then
-					fresh_pos = H.sun_strike_aim(me, target, tr_f, t_now) or pos
+					if kind == "moving" then
+						fresh_pos = H.ss_cast_aim(me, target, tr_f, t_now)
+						if not fresh_pos then return false end
+					else
+						fresh_pos = H.sun_strike_aim(me, target, tr_f, t_now) or pos
+					end
 				end
 			elseif target and state.enemies[target] and kind == "idle" then
 				local tr_f = state.enemies[target]
@@ -25790,7 +26402,13 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			return false
 		end
 		local t_now = GameRules.GetGameTime()
+		if kind ~= "manual" and target and Entity.IsNPC(target) and H.target_debuff_immune(target, state.enemies[target]) then return false end
 		if is_cata then
+			local primary
+			if kind ~= "manual" and ui.cata_guard:Get() then
+				primary = H.find_cata_primary(me, t_now)
+				if not primary then return false end
+			end
 			local was_refreshed = (state.cata_refreshed_until or 0) > t_now
 			state.cata_refreshed_until = 0
 			Ability.CastTarget(ent, me, false, false, true, "ivp_ss")
@@ -25798,7 +26416,12 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			state.ss_last_cast_at = t_now
 			state.last_cast_at = t_now
 			if ui.cata_refresher:Get() and not was_refreshed then
-				state.pending_cata_refresh = { at = t_now + 0.18, expire_at = t_now + 1.35 }
+				if primary then
+					local impact = t_now + H.ss_impact_delay(me)
+					state.pending_cata_refresh = { target = primary, at = impact + 0.15, expire_at = impact + 1.50 }
+				else
+					state.pending_cata_refresh = { at = t_now + 0.18, expire_at = t_now + 1.35 }
+				end
 			end
 			return true
 		end
@@ -25811,15 +26434,20 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			end
 		end
 		local aim = pos
-		if target and state.enemies[target] and (kind == "moving" or kind == "manual" or kind == "lasso") then
+		if target and state.enemies[target] and (kind == "manual" or kind == "lasso") then
 			local tr = state.enemies[target]
 			if not tr.dormant then
 				aim = H.sun_strike_aim(me, target, tr, t_now) or aim
 			end
-		elseif target and state.enemies[target] and kind == "idle" then
-			local tr = state.enemies[target]
-			if not tr.dormant then
-				aim = H.target_pos(target, tr) or aim
+		elseif target and kind == "landing" then
+			aim = H.ss_landing_aim(me, target, state.enemies[target], t_now, aim)
+			if not aim then return false end
+		elseif target and (kind == "moving" or kind == "ctrl" or kind == "idle") then
+			aim = H.ss_cast_aim(me, target, state.enemies[target], t_now, kind)
+			if not aim then return false end
+			if kind == "moving" or kind == "idle" then
+				local damage = H.ss_raw_damage(me, target) / math.max(1, H.ss_split_count(me, aim, target))
+				if damage < H.ss_eff_hp(target, H.ss_impact_delay(me)) or H.ss_allies_overkilling(me, target, damage) then return false end
 			end
 		end
 		if H.is_zero_pos(aim) then return false end
@@ -25831,6 +26459,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		local cd_ss_before = Ability.GetCooldown(ent)
 		Ability.CastPosition(ent, aim, false, false, false, "ivp_ss", use_minimap)
 		H.mark_auto_order_tick()
+		if kind ~= "manual" then H.ss_debug_start(me, target, aim, kind, t_now) end
 		if target then
 			H.watch_cast_guard("sun_strike", ent, K.SPELLS.sun_strike, target, aim, false, t_now)
 		end
@@ -25906,7 +26535,7 @@ function H.tick_auto_ss(me, in_combo, now)
 					local r_lead = ss_d_r + 0.14 + one_way_r + (need_inv_r and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
 					local live_cata = H.eval_cata_targets(me, now, r_lead, ui.cata_mode:Get(), false)
 					state.pending_cata_refresh = nil
-					if live_cata >= min_h_r then
+					if live_cata >= min_h_r and (not pr.target or H.should_upgrade_ss(me, pr.target, state.enemies[pr.target], now, false)) then
 						Ability.CastNoTarget(ref_ent, false, false, false, "ivp_ss")
 						H.mark_auto_order_tick()
 						state.cata_refreshed_until = now + 1.25
@@ -25951,7 +26580,7 @@ function H.tick_auto_ss(me, in_combo, now)
 		local one_way_c = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
 		local c_lead = ss_delay + 0.05 + one_way_c + (need_inv_c and 0.14 or 0.0) - (ui.cata_time_offset:Get() or 0)
 		local cata_now, cata_future = H.eval_cata_targets(me, now, c_lead, cata_mode, manual_blocked and not cata_ref_active)
-		if can_inv_c and cata_future >= min_h and cata_future > cata_now then
+		if can_inv_c and cata_future >= min_h and cata_future > cata_now and (not ui.cata_guard:Get() or H.find_cata_primary(me, now)) then
 			return
 		end
 		if cata_now >= min_h then
@@ -26095,7 +26724,8 @@ function H.tick_auto_ss(me, in_combo, now)
 
 	local need_inv_s = not H.is_invoked(me, "invoker_sun_strike")
 	local one_way_s = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
-	local s_lead = ss_delay + 0.05 + one_way_s + (need_inv_s and 0.14 or 0.0) - (ui.ss_time_offset:Get() or 0)
+	local unadjusted = H.ss_cast_lead(me) + (need_inv_s and 0.14 or 0.0)
+	local s_lead = unadjusted - (ui.ss_time_offset:Get() or 0)
 	for h, tr in pairs(state.enemies) do
 		if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable and not H.ss_target_blocked(h) and not H.has_reincarnation_ready(h) and not (ui.umbrella_synergy:Get() and now < (tr.ext_cast_until or 0)) then
 			local pos = H.target_pos(h, tr)
@@ -26122,7 +26752,9 @@ function H.tick_auto_ss(me, in_combo, now)
 			if pos and not curse_block then
 				if ui.ss_landing:Get() and ui.ss_land_cyclone:Get() and (tr.ss_landing_end or 0) > now and (not manual_blocked or (tr.ss_cyclone_end or 0) > now) then
 					local rem = (tr.ss_landing_end or 0) - now
-					local cyc_floor = tr.ready_ss_dodge and (s_lead - 0.03) or (s_lead - 0.16)
+					-- An early offset must not close the window before the final
+					-- cast check can safely accept a hit after invulnerability.
+					local cyc_floor = math.min(s_lead, unadjusted) - (tr.ready_ss_dodge and 0.03 or 0.16)
 					if rem <= s_lead + 0.02 and rem >= cyc_floor then
 						local land_lethal = ui.ss_land_lethal:Get()
 						local int_cand = now < (tr.auto_int_tornado_until or 0) and ui.ss_controlled:Get() and ui.ss_channel:Get() and H.ss_mode_allows(ui.ss_ctrl_mode:Get(), eff, raw_dmg)
@@ -26190,7 +26822,7 @@ function H.tick_auto_ss(me, in_combo, now)
 					if dodge_ok and now >= (tr.zigzag_until or 0) and not NPC.IsTurning(h) then
 						local steady_ok = (not ui.ss_steady_check:Get()) or H.enemy_motion_steady(tr, now, h)
 						if steady_ok and tr.straight_since and (now - tr.straight_since) >= ui.ss_walk_time:Get() then
-							local aim = H.sun_strike_aim(me, h, tr, now)
+							local aim = H.ss_cast_aim(me, h, tr, now)
 							if aim then
 								local struct_hit = H.segment_hits_structure(pos, aim, now, 28)
 									or H.pos_hits_structure(aim.x, aim.y, H.get_alive_structures(now), 22)
@@ -26205,8 +26837,7 @@ function H.tick_auto_ss(me, in_combo, now)
 								end
 							end
 						else
-							local need_idle = NPC.IsAttacking(h) and math.max(ui.ss_idle_time:Get() + 0.75, 2.0) or ui.ss_idle_time:Get()
-							if tr.idle_since and (now - tr.idle_since) >= need_idle then
+							if H.ss_idle_ready(h, tr, now) then
 								local split = H.ss_split_count(me, pos, h)
 								local dmg = raw_dmg / split
 								if dmg >= eff and not H.ss_allies_overkilling(me, h, dmg) then
@@ -27468,7 +28099,9 @@ function script.OnUpdate()
 		state.d_name, state.f_name = H.slot_names(me)
 		state.slots_cache_key = srv_tick or now
 		state.slots_cache_me = me
+		H.track_cata_health(me, now)
 		H.update_enemies(me, now)
+		H.ss_debug_tick(now)
 		H.sync_alacrity_targets(me, now)
 	elseif state.invoke_q ~= nil then
 		state.d_name, state.f_name = H.slot_names(me)
@@ -27869,6 +28502,12 @@ function script.OnKeyEvent(data)
 									H.save_store()
 								end
 								R.last_ui_toggle_at = clk
+							end
+							R.swallow = true
+							return false
+						elseif hb.kind == "add_hammer" and is_lmb then
+							if H.fill_hammer_slot(state.slots[hb.payload]) then
+								H.save_store()
 							end
 							R.swallow = true
 							return false
@@ -28408,6 +29047,10 @@ function script.OnEntityHurt(data)
 			state.last_hero_hurt_by = data.source
 		end
 	end
+	if state.ss_debug and data.source == me and data.target and (data.damage or 0) > 0
+		and data.ability and Ability.GetName and Ability.GetName(data.ability) == "invoker_sun_strike" then
+		H.ss_debug_damage(data.target, GameRules.GetGameTime())
+	end
 	if data.source == me and data.target and (data.damage or 0) >= 80 then
 		local ab_name = (data.ability and Ability.GetName) and Ability.GetName(data.ability) or nil
 		if ab_name ~= nil and ab_name ~= "" and ab_name ~= "invoker_sun_strike" then
@@ -28542,6 +29185,8 @@ function script.OnParticleDestroy(data)
 end
 
 function H.reset_match_state()
+	state.ss_debug = nil
+	state.cata_health, state.ss_retry = nil, nil
 	H.reset_combo_run()
 	state.was_in_combo = false
 	state.d_name = nil
