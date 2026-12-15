@@ -1890,22 +1890,41 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.3.1",
+	VERSION = "v3.3.2",
 	CHANGELOG = {
 		ru = {
-			"Исправлены ложные выстрелы Авто Sun Strike в мид и в пустые точки в начале игры: скрипт теперь жестко отсекает союзные ТП (включая свой ТП и ТП на союзные вышки), отменяет выстрел при фейке или отмене ТП во время инвока и камеры, сузил радиус сопоставления туманного старта ТП и игнорирует нулевую координату центра карты",
-			"Защищен слот D от неожиданной подмены перед ручным кастом: автоматический предварительный каст больше не перезаписывает готовых к применению Форжей, Alacrity или Ghost Walk в слоте D, пока вы сами их не нажмете или не запустите комбо",
-			"Исправлено случайное снятие невидимости: авто-прекаст больше не сбивает Ghost Walk и любой инвиз, а авто-сферы не сбивают руну невидимости, Glimmer, Shadow Blade и Moonlight Shadow (переключение сфер внутри Ghost Walk сохранено)",
-			"Поправлены проверки Авто-СС и Катаклизма: выстрел по бегущей цели отменяется, если враг остановился во время инвока или перевода камеры, анти-оверкилл больше не путает союзных мили-крипов на линии с ударами по герою, а настройка фильтра скиллов для Катаклизма теперь корректно учитывает потоковые способности",
+			"Расширено избегание опасных зон и добавлен активный выход из них в стиле передвижения К цели: помимо Chronosphere, Black Hole и Mars Arena скрипт теперь учитывает Static Storm и Kinetic Field Дизраптора, Smoke Screen Рики, Pit of Malice и Firestorm Андерлорда, Blood Rite Бладсикера, Mystic Flare Скаймага, Nethertoxin Вайпера, Acid Spray Алхимика, Midnight Pulse Энигмы, Time Zone Войда и The Calling Муэрты; герой сам выбегает из опасной зоны (если не заперт в уже закрытой арене или Kinetic Field) и успевает выйти из Kinetic Field до его срабатывания",
+			"Исправлено застревание в деревьях и остановки во время комбо: при подходе к цели скрипт больше не обрезает маршрут на передней грани дерева и не замирает на месте, а дает нативному поиску пути Dota 2 плавно обходить деревья; слайдер Сохранять дистанцию теперь корректно соблюдается при преследовании и орб-волке",
+			"Исправлены касты комбо в Juggernaut Blade Fury, Lifestealer Rage и BKB: защита от иммунитета к эффектам теперь работает и в пользовательских слотах, и на спеллах по области (Tornado, Meteor, Blast, EMP, Ice Wall, Meteor Hammer и др.), рассчитывает точное время прилета каждого спелла (включая Meteor) и распознает любые источники иммунитета к эффектам (Sun Strike, Cataclysm, Abyssal и Nullifier по-прежнему работают сквозь BKB)",
+			"Устранен фриз на 2-3 секунды при загрузке реального матча (вызывавший автоматическую перезагрузку Umbrella по F7 на части ПК): построение точек двойного фарма стенкой переведено на покадровый асинхронный расчет с кэшированием деревьев и земли",
+			"Исправлена скрытая ошибка проверки эскейпов для Meteor Hammer после Tornado (восстановлена защита от траты молотка в готовый Force Staff, Eul, BKB или эскейп-скилл при коротком подъеме)",
 		},
 		en = {
-			"Fixed false Auto Sun Strike shots into mid and empty ground early game: strictly rejects allied TPs (including self TP and TPs to allied towers), aborts shots if a TP is cancelled during invoke or camera move, tightened fog TP-start matching radius, and rejects uninitialized zero-origin map center coordinates",
-			"Protected slot D from surprise swaps before manual casts: automatic precast no longer overwrites ready Forge Spirit, Alacrity, or Ghost Walk sitting in slot D until you cast them or start a combo",
-			"Fixed accidental invisibility breaks: automatic precast no longer breaks Ghost Walk or any invisibility, and Auto-Orbs no longer breaks Invisibility Rune, Glimmer Cape, Shadow Blade, or Moonlight Shadow (orb switching inside Ghost Walk remains intact)",
-			"Fixed Auto-SS and Cataclysm edge checks: moving shots abort cleanly if the target stops running during invoke or camera movement, anti-overkill no longer counts out-of-range allied melee creeps hitting lane creeps, and Cataclysm skill-filter toggle now applies to enemy channeled spells too",
+			"Expanded dangerous AoE avoidance and added active step-out escape in Follow Target movement style: beyond Chronosphere, Black Hole, and Mars Arena, the script now handles Disruptor Static Storm and Kinetic Field, Riki Smoke Screen, Underlord Pit of Malice and Firestorm, Bloodseeker Blood Rite, Skywrath Mystic Flare, Viper Nethertoxin, Alchemist Acid Spray, Enigma Midnight Pulse, Void Time Zone, and Muerta The Calling; Invoker actively walks out of escapable zones (and out of forming Kinetic Field before it closes) without running into closed trap walls",
+			"Fixed getting stuck on trees and standing still during combo chase: movement no longer clamps move orders to the front edge of trees or freezes with HoldPosition, allowing Dota 2 native pathfinding to route cleanly around trees; Keep Distance slider is now accurately honored during chase and hit-and-run",
+			"Fixed combo casting spells into Juggernaut Blade Fury, Lifestealer Rage, and BKB: debuff-immunity checks now apply to custom combo slots and ground/AoE spells (Tornado, Meteor, Blast, EMP, Ice Wall, Meteor Hammer, etc.), use exact impact times (fixing Meteor travel delay), and detect all debuff-immunity sources (while Sun Strike, Cataclysm, Abyssal, and Nullifier continue piercing BKB)",
+			"Eliminated the 2-3 second freeze on real match load (which could trigger Umbrella F7 auto-reload on slower CPUs): Ice Wall double-camp spot calculation is now frame-sliced with per-pair tree and terrain caching",
+			"Fixed a bug in Meteor Hammer dodge timing checks after Tornado (restoring protection against wasting Hammer into ready Force Staff, Eul, BKB, or escape abilities on short lifts)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.3.2",
+			ru = {
+				"Расширено избегание опасных зон и добавлен активный выход из них в стиле передвижения К цели: помимо Chronosphere, Black Hole и Mars Arena скрипт теперь учитывает Static Storm и Kinetic Field Дизраптора, Smoke Screen Рики, Pit of Malice и Firestorm Андерлорда, Blood Rite Бладсикера, Mystic Flare Скаймага, Nethertoxin Вайпера, Acid Spray Алхимика, Midnight Pulse Энигмы, Time Zone Войда и The Calling Муэрты; герой сам выбегает из опасной зоны (если не заперт в уже закрытой арене или Kinetic Field) и успевает выйти из Kinetic Field до его срабатывания",
+				"Исправлено застревание в деревьях и остановки во время комбо: при подходе к цели скрипт больше не обрезает маршрут на передней грани дерева и не замирает на месте, а дает нативному поиску пути Dota 2 плавно обходить деревья; слайдер Сохранять дистанцию теперь корректно соблюдается при преследовании и орб-волке",
+				"Исправлены касты комбо в Juggernaut Blade Fury, Lifestealer Rage и BKB: защита от иммунитета к эффектам теперь работает и в пользовательских слотах, и на спеллах по области (Tornado, Meteor, Blast, EMP, Ice Wall, Meteor Hammer и др.), рассчитывает точное время прилета каждого спелла (включая Meteor) и распознает любые источники иммунитета к эффектам (Sun Strike, Cataclysm, Abyssal и Nullifier по-прежнему работают сквозь BKB)",
+				"Устранен фриз на 2-3 секунды при загрузке реального матча (вызывавший автоматическую перезагрузку Umbrella по F7 на части ПК): построение точек двойного фарма стенкой переведено на покадровый асинхронный расчет с кэшированием деревьев и земли",
+				"Исправлена скрытая ошибка проверки эскейпов для Meteor Hammer после Tornado (восстановлена защита от траты молотка в готовый Force Staff, Eul, BKB или эскейп-скилл при коротком подъеме)",
+			},
+			en = {
+				"Expanded dangerous AoE avoidance and added active step-out escape in Follow Target movement style: beyond Chronosphere, Black Hole, and Mars Arena, the script now handles Disruptor Static Storm and Kinetic Field, Riki Smoke Screen, Underlord Pit of Malice and Firestorm, Bloodseeker Blood Rite, Skywrath Mystic Flare, Viper Nethertoxin, Alchemist Acid Spray, Enigma Midnight Pulse, Void Time Zone, and Muerta The Calling; Invoker actively walks out of escapable zones (and out of forming Kinetic Field before it closes) without running into closed trap walls",
+				"Fixed getting stuck on trees and standing still during combo chase: movement no longer clamps move orders to the front edge of trees or freezes with HoldPosition, allowing Dota 2 native pathfinding to route cleanly around trees; Keep Distance slider is now accurately honored during chase and hit-and-run",
+				"Fixed combo casting spells into Juggernaut Blade Fury, Lifestealer Rage, and BKB: debuff-immunity checks now apply to custom combo slots and ground/AoE spells (Tornado, Meteor, Blast, EMP, Ice Wall, Meteor Hammer, etc.), use exact impact times (fixing Meteor travel delay), and detect all debuff-immunity sources (while Sun Strike, Cataclysm, Abyssal, and Nullifier continue piercing BKB)",
+				"Eliminated the 2-3 second freeze on real match load (which could trigger Umbrella F7 auto-reload on slower CPUs): Ice Wall double-camp spot calculation is now frame-sliced with per-pair tree and terrain caching",
+				"Fixed a bug in Meteor Hammer dodge timing checks after Tornado (restoring protection against wasting Hammer into ready Force Staff, Eul, BKB, or escape abilities on short lifts)",
+			},
+		},
 		{
 			ver = "v3.3.1",
 			ru = {
@@ -3994,6 +4013,25 @@ local K = {
 		modifier_life_stealer_rage = true,
 		modifier_juggernaut_blade_fury = true,
 		modifier_omniknight_repel = true,
+		modifier_item_minotaur_horn = true,
+		modifier_legion_commander_press_the_attack_immunity = true,
+		modifier_pangolier_gyroshell = true,
+		modifier_huskar_life_break_charge = true,
+		modifier_grimstroke_scepter_buff = true,
+	},
+	DANGER_ZONE_HEROES = {
+		npc_dota_hero_faceless_void = true,
+		npc_dota_hero_enigma = true,
+		npc_dota_hero_mars = true,
+		npc_dota_hero_disruptor = true,
+		npc_dota_hero_riki = true,
+		npc_dota_hero_abyssal_underlord = true,
+		npc_dota_hero_bloodseeker = true,
+		npc_dota_hero_skywrath_mage = true,
+		npc_dota_hero_viper = true,
+		npc_dota_hero_alchemist = true,
+		npc_dota_hero_muerta = true,
+		npc_dota_hero_rubick = true,
 	},
 	DUST_MODS = {
 		modifier_item_dustofappearance = true,
@@ -8997,6 +9035,99 @@ function H.clamp_traversable(from_pos, to_pos, target_hero, allow_detour)
 	return last_ok
 end
 
+function H.pos_is_walkable(x, y, ref_z, structs, pad, tree_r)
+	if not x or not y then return nil end
+	local pz = H.ground_z(x, y, ref_z or 128)
+	if ref_z and math.abs(pz - ref_z) > 128 then
+		return nil
+	end
+	local pt = Vector(x, y, pz)
+	if GridNav and GridNav.IsTraversable and not GridNav.IsTraversable(pt) then
+		return nil
+	end
+	if structs and H.pos_hits_structure(x, y, structs, pad or 26) then
+		return nil
+	end
+	local tr = tree_r or 34
+	if Trees and Trees.InRadius then
+		local trs = Trees.InRadius(pt, tr, true)
+		if type(trs) == "table" and #trs > 0 then
+			return nil
+		end
+	end
+	if TempTrees and TempTrees.InRadius then
+		local ttrs = TempTrees.InRadius(pt, tr)
+		if type(ttrs) == "table" and #ttrs > 0 then
+			return nil
+		end
+	end
+	return pt
+end
+
+function H.nearest_walkable_pos(desired_pos, fallback_pos, ref_z)
+	if not desired_pos then return fallback_pos end
+	local structs = H.get_alive_structures(GameRules.GetGameTime())
+	local rz = ref_z or desired_pos.z or 128
+	local direct = H.pos_is_walkable(desired_pos.x, desired_pos.y, rz, structs, 26, 34)
+	if direct then
+		return direct
+	end
+	local bx, by = 1, 0
+	if fallback_pos then
+		local nx, ny, nl = H.norm2d(fallback_pos.x - desired_pos.x, fallback_pos.y - desired_pos.y)
+		if nl > 1 then
+			bx, by = nx, ny
+		end
+	end
+	local angs = { 0, 0.78539816, -0.78539816, 1.57079633, -1.57079633, 2.35619449, -2.35619449, 3.14159265 }
+	for _, rad in ipairs({ 65, 130, 195 }) do
+		for _, a in ipairs(angs) do
+			local ca, sa = math.cos(a), math.sin(a)
+			local rx = bx * ca - by * sa
+			local ry = bx * sa + by * ca
+			local ok_pt = H.pos_is_walkable(desired_pos.x + rx * rad, desired_pos.y + ry * rad, rz, structs, 26, 34)
+			if ok_pt then
+				return ok_pt
+			end
+		end
+	end
+	return fallback_pos or desired_pos
+end
+
+function H.ring_move_pos(mp, anchor, stop_r)
+	if not anchor then return mp end
+	local rz = anchor.z or (mp and mp.z) or 128
+	if not mp or not stop_r or stop_r <= 60 then
+		return H.nearest_walkable_pos(anchor, anchor, rz)
+	end
+	local nx, ny, d = H.norm2d(mp.x - anchor.x, mp.y - anchor.y)
+	if d < 1 then
+		return H.nearest_walkable_pos(anchor, anchor, rz)
+	end
+	local structs = H.get_alive_structures(GameRules.GetGameTime())
+	local angs = { 0, 0.38, -0.38, 0.76, -0.76, 1.15, -1.15 }
+	for _, a in ipairs(angs) do
+		local ca, sa = math.cos(a), math.sin(a)
+		local rx = nx * ca - ny * sa
+		local ry = nx * sa + ny * ca
+		local ok_pt = H.pos_is_walkable(anchor.x + rx * stop_r, anchor.y + ry * stop_r, rz, structs, 26, 34)
+		if ok_pt then
+			return ok_pt
+		end
+	end
+	local outer_r = stop_r + 75
+	for _, a in ipairs({ 0, 0.55, -0.55 }) do
+		local ca, sa = math.cos(a), math.sin(a)
+		local rx = nx * ca - ny * sa
+		local ry = nx * sa + ny * ca
+		local ok_pt = H.pos_is_walkable(anchor.x + rx * outer_r, anchor.y + ry * outer_r, rz, structs, 26, 34)
+		if ok_pt then
+			return ok_pt
+		end
+	end
+	return H.nearest_walkable_pos(anchor, anchor, rz)
+end
+
 function H.emp_drag_speed(me)
 	if not me or not NPC.HasShard(me) then return 0 end
 	local ab = NPC.GetAbility(me, "invoker_emp")
@@ -10151,15 +10282,25 @@ function H.spell_time_to_land(me, id, ent, def, target, tr)
 		end
 	end
 	local base_d = H.action_delay(me, id, dist)
+	if id == "meteor_hammer" or id == "starforge" then
+		return H.hammer_total_delay(me, id) + turn_t
+	end
 	local speed = def and def.speed or 0
-	if speed > 0 and dist > 0 and id ~= "tornado" and id ~= "deafening_blast" then
+	if speed > 0 and dist > 0 and id ~= "tornado" and id ~= "deafening_blast" and id ~= "chaos_meteor" then
 		return cp + turn_t + dist / speed
 	end
 	return math.max(cp, base_d) + turn_t
 end
 
-function H.shield_blocks_action(me, id, ent, def, target, tr, now)
+function H.shield_blocks_action(me, id, ent, def, target, tr, now, allow_wait_buf)
 	if not target or not tr or not def then return false end
+	if def.target == "self"
+		or id == "forge_spirit" or id == "ghost_walk" or id == "refresher" or id == "blink"
+		or id == "bkb" or id == "bloodstone" or id == "blade_mail" or id == "manta" or id == "pipe" or id == "crimson"
+		or id == "demonicon" or id == "riftshadow_prism" or id == "kobold_cup"
+	then
+		return false
+	end
 	if def.target == "enemy" then
 		if ui.shield_smart:Get() then
 			local cp = (ent and Ability.GetCastPoint(ent)) or 0.05
@@ -10174,7 +10315,7 @@ function H.shield_blocks_action(me, id, ent, def, target, tr, now)
 	if not def.pierce and tr.immune then
 		if ui.shield_smart:Get() and (tr.bkb_end or 0) > now then
 			local ttl = H.spell_time_to_land(me, id, ent, def, target, tr)
-			if (tr.bkb_end - now) <= ttl - 0.08 then
+			if (tr.bkb_end - now) <= ttl - 0.05 + (allow_wait_buf or 0) then
 				return false
 			end
 		end
@@ -10198,7 +10339,7 @@ function H.update_enemies(me, now)
 		if hun == "npc_dota_hero_faceless_void" then
 			has_danger_hero = true
 			has_void = true
-		elseif hun == "npc_dota_hero_enigma" or hun == "npc_dota_hero_mars" or hun == "npc_dota_hero_disruptor" or hun == "npc_dota_hero_rubick" then
+		elseif hun and K.DANGER_ZONE_HEROES[hun] then
 			has_danger_hero = true
 		end
 		if h ~= me and Entity.GetTeamNum(h) ~= my_team then
@@ -10497,13 +10638,15 @@ function H.update_enemies(me, now)
 				local m_froz = ((es >> Enum.ModifierState.MODIFIER_STATE_FROZEN) & 1) > 0
 				local m_oog = ((es >> Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) & 1) > 0
 				local m_taunt = ((es >> Enum.ModifierState.MODIFIER_STATE_TAUNTED) & 1) > 0
+				local m_imm = ((es >> Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE) & 1) > 0
+					or ((es >> Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE) & 1) > 0
 				if mn == "modifier_bex_madness_debuff" then
 					has_bex_madness = true
 					m_taunt = false
 				elseif m_taunt then
 					has_real_taunt = true
 				end
-				local has_cc_bit = m_root or m_stun or m_hex or m_inv or m_night or m_froz or m_oog or m_taunt
+				local has_cc_bit = m_root or m_stun or m_hex or m_inv or m_night or m_froz or m_oog or m_taunt or m_imm
 				local is_item_mod = mn ~= nil and mn:sub(1, 14) == "modifier_item_"
 				local skip_passive = is_item_mod and dt <= now and not has_cc_bit
 					and not K.BKB_MODS[mn]
@@ -10532,8 +10675,11 @@ function H.update_enemies(me, now)
 					if mn == "modifier_bex_shriek" and dt > now and not tr.slow_immune and dt > tr.channel_end then
 						tr.channel_end = dt
 					end
-					if K.BKB_MODS[mn] and dt > tr.bkb_end then
-						tr.bkb_end = dt
+					if m_imm or (mn and K.BKB_MODS[mn]) then
+						tr.immune = true
+						if dt > tr.bkb_end then
+							tr.bkb_end = dt
+						end
 					end
 					if mn == "modifier_ice_blast" then
 						local ib_dt = (dt > now) and dt or (now + 10.0)
@@ -11713,12 +11859,7 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 			end
 		end
 		if not no_walk and not (tr and tr.dormant and not ui.fog_chase:Get()) and now - state.last_move_at >= 0.18 and H.queue_len() < 2 then
-			local move_pt = nil
-			if d > 1 then
-				move_pt = H.clamp_traversable(pt, Vector(pt.x - ux * app_dist, pt.y - uy * app_dist, pt.z))
-			else
-				move_pt = pt
-			end
+			local move_pt = (d > 1) and H.ring_move_pos(mp, pt, app_dist) or pt
 			local safe_mv, blk_mv = H.safe_move_pos(me, mp, move_pt)
 			if blk_mv or not safe_mv then
 				if not prealign then
@@ -12268,6 +12409,7 @@ end
 
 function H.get_danger_zones(me, now)
 	if not state.has_danger_zone_hero then
+		state.danger_traps = nil
 		return {}
 	end
 	local t_now = now or GameRules.GetGameTime()
@@ -12275,52 +12417,102 @@ function H.get_danger_zones(me, now)
 		return state.danger_zones
 	end
 	local zones = {}
-	local function add_zone(cp, r)
+	local traps = {}
+	local function add_zone(cp, r, tag, escape, urgent, pierce_bkb)
 		if not cp or r <= 0 then return end
 		for _, z in ipairs(zones) do
-			if H.dist2d(z.pos, cp) <= 120 then
+			if z.tag == tag and H.dist2d(z.pos, cp) <= 120 then
 				if r > z.r then z.r = r end
+				if escape then z.escape = true end
+				if urgent then z.urgent = true end
+				if pierce_bkb then z.pierce_bkb = true end
 				return
 			end
 		end
-		zones[#zones + 1] = { pos = cp, r = r }
+		zones[#zones + 1] = {
+			pos = cp,
+			r = r,
+			tag = tag,
+			escape = escape == true,
+			urgent = urgent == true,
+			pierce_bkb = pierce_bkb == true,
+		}
+	end
+	local function add_trap(cp, r, tag)
+		if not cp or r <= 0 then return end
+		for _, t in ipairs(traps) do
+			if t.tag == tag and H.dist2d(t.pos, cp) <= 120 then
+				if r > t.r then t.r = r end
+				return
+			end
+		end
+		traps[#traps + 1] = { pos = cp, r = r, tag = tag }
+	end
+	local function mod_rad(m, caster, key, def_r)
+		local ab = Modifier.GetAbility and Modifier.GetAbility(m) or nil
+		local r = (ab and Ability.GetLevelSpecialValueFor(ab, key or "radius")) or 0
+		if r <= 0 then r = def_r end
+		if caster and Entity.IsNPC(caster) then
+			r = r + (NPC.GetModifierProperty(caster, Enum.ModifierFunction.MODIFIER_PROPERTY_AOE_BONUS_CONSTANT) or 0)
+		end
+		return r
 	end
 	for _, u in ipairs(NPCs.GetAll() or {}) do
 		if not Entity.IsHero(u) and not NPC.IsCreep(u) and not NPC.IsStructure(u) then
-			local cmod = NPC.GetModifier(u, "modifier_faceless_void_chronosphere")
-				or NPC.GetModifier(u, "modifier_faceless_void_chronosphere_thinker")
-			if cmod then
+			local mods = NPC.GetModifiers(u)
+			if type(mods) == "table" and #mods > 0 then
 				local cp = Entity.GetAbsOrigin(u)
 				if cp then
-					local ab = Modifier.GetAbility(cmod)
-					local caster = Modifier.GetCaster(cmod)
-					local r = ab and Ability.GetLevelSpecialValueFor(ab, "radius") or 0
-					if r <= 0 then r = 500 end
-					if caster then
-						r = r + (NPC.GetModifierProperty(caster, Enum.ModifierFunction.MODIFIER_PROPERTY_AOE_BONUS_CONSTANT) or 0)
+					for _, m in ipairs(mods) do
+						local mn = Modifier.GetName(m)
+						if mn == "modifier_faceless_void_chronosphere" or mn == "modifier_faceless_void_chronosphere_thinker" then
+							local caster = Modifier.GetCaster(m)
+							add_zone(cp, mod_rad(m, caster, "radius", 500) + 85, "chrono", false, false, true)
+						elseif mn then
+							local caster = Modifier.GetCaster(m)
+							if caster and not Entity.IsSameTeam(me, caster) then
+								if mn == "modifier_enigma_black_hole_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 420) + 65, "bh", false, false, true)
+								elseif mn == "modifier_mars_arena_of_blood_thinker" then
+									local raw_r = mod_rad(m, caster, "radius", 550)
+									add_zone(cp, raw_r + 30, "arena", false, false, false)
+									add_trap(cp, raw_r, "arena")
+								elseif mn == "modifier_disruptor_static_storm_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 550) + 45, "storm", true, true, false)
+								elseif mn == "modifier_disruptor_kinetic_field_thinker" then
+									local raw_r = mod_rad(m, caster, "radius", 350)
+									local ct = Modifier.GetCreationTime and Modifier.GetCreationTime(m) or 0
+									local elapsed = (ct > 0) and (t_now - ct) or 1.0
+									if elapsed >= 0.90 then
+										add_zone(cp, raw_r + 35, "kf_wall", false, false, false)
+										add_trap(cp, raw_r, "kf")
+									else
+										add_zone(cp, raw_r + 50, "kf_form", true, true, false)
+									end
+								elseif mn == "modifier_riki_smoke_screen_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 400) + 45, "smoke", true, true, false)
+								elseif mn == "modifier_abyssal_underlord_pit_of_malice_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 400) + 45, "pit", true, true, false)
+								elseif mn == "modifier_abyssal_underlord_firestorm_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 425) + 35, "fire", true, false, false)
+								elseif mn == "modifier_bloodseeker_blood_bath_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 600) + 40, "blood", true, true, false)
+								elseif mn == "modifier_skywrath_mage_mystic_flare_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 170) + 55, "flare", true, true, false)
+								elseif mn == "modifier_viper_nethertoxin_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 400) + 40, "toxin", true, true, false)
+								elseif mn == "modifier_alchemist_acid_spray_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 450) + 35, "acid", true, false, true)
+								elseif mn == "modifier_enigma_midnight_pulse_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 600) + 40, "pulse", true, false, false)
+								elseif mn == "modifier_faceless_void_time_zone_thinker" then
+									add_zone(cp, mod_rad(m, caster, "radius", 350) + 45, "tz", true, false, false)
+								elseif mn == "modifier_muerta_the_calling_aura" then
+									add_zone(cp, mod_rad(m, caster, "radius", 580) + 35, "calling", true, true, false)
+								end
+							end
+						end
 					end
-					add_zone(cp, r + 85)
-				end
-			end
-			local bmod = NPC.GetModifier(u, "modifier_enigma_black_hole_thinker")
-			if bmod then
-				local caster = Modifier.GetCaster(bmod)
-				if caster and not Entity.IsSameTeam(me, caster) then
-					add_zone(Entity.GetAbsOrigin(u), 480)
-				end
-			end
-			local amod = NPC.GetModifier(u, "modifier_mars_arena_of_blood_thinker")
-			if amod then
-				local caster = Modifier.GetCaster(amod)
-				if caster and not Entity.IsSameTeam(me, caster) then
-					add_zone(Entity.GetAbsOrigin(u), 560)
-				end
-			end
-			local smod = NPC.GetModifier(u, "modifier_disruptor_static_storm_thinker")
-			if smod then
-				local caster = Modifier.GetCaster(smod)
-				if caster and not Entity.IsSameTeam(me, caster) then
-					add_zone(Entity.GetAbsOrigin(u), 520)
 				end
 			end
 		end
@@ -12328,20 +12520,29 @@ function H.get_danger_zones(me, now)
 	if state.has_void_in_game then
 		for _, h in ipairs(H.get_heroes()) do
 			if Entity.IsAlive(h) and not NPC.IsIllusion(h) and NPC.HasModifier(h, "modifier_faceless_void_chronosphere_freeze") then
-				add_zone(Entity.GetAbsOrigin(h), 560)
+				add_zone(Entity.GetAbsOrigin(h), 560, "chrono", false, false, true)
 			end
 		end
 	end
 	state.danger_zones = zones
+	state.danger_traps = traps
 	state.danger_zones_at = t_now
 	return zones
+end
+
+function H.me_has_debuff_immune(me)
+	if not me then return false end
+	return NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
 end
 
 function H.point_in_danger_zone(me, pos)
 	if not pos then return false, nil, 0 end
 	local zones = H.get_danger_zones(me)
+	if #zones == 0 then return false, nil, 0 end
+	local me_bkb = H.me_has_debuff_immune(me)
 	for _, z in ipairs(zones) do
-		if H.dist2d(pos, z.pos) <= z.r then
+		if (not me_bkb or z.pierce_bkb) and H.dist2d(pos, z.pos) <= z.r then
 			return true, z.pos, z.r
 		end
 	end
@@ -12352,46 +12553,183 @@ function H.safe_move_pos(me, from_pos, dst_pos)
 	if not from_pos or not dst_pos then return dst_pos, false end
 	local zones = H.get_danger_zones(me)
 	if #zones == 0 then return dst_pos, false end
+	local me_bkb = H.me_has_debuff_immune(me)
 	for _, z in ipairs(zones) do
-		local d_from = H.dist2d(from_pos, z.pos)
-		if d_from > z.r - 20 then
-			local d_dst = H.dist2d(dst_pos, z.pos)
-			if d_dst <= z.r then
-				if d_from <= z.r + 50 then
-					return nil, true
-				end
-				local ox, oy, ol = H.norm2d(from_pos.x - z.pos.x, from_pos.y - z.pos.y)
-				if ol < 1 then ox, oy = 1, 0 end
-				local edge_p = H.clamp_traversable(from_pos, Vector(z.pos.x + ox * (z.r + 35), z.pos.y + oy * (z.r + 35), from_pos.z))
-				if H.dist2d(from_pos, edge_p) < 55 or H.point_in_danger_zone(me, edge_p) then
-					return nil, true
-				end
-				return edge_p, false
-			end
-			local sdx, sdy = dst_pos.x - from_pos.x, dst_pos.y - from_pos.y
-			local seg_len2 = sdx * sdx + sdy * sdy
-			if seg_len2 > 100 then
-				local t = ((z.pos.x - from_pos.x) * sdx + (z.pos.y - from_pos.y) * sdy) / seg_len2
-				if t > 0 and t < 1 then
-					local cx = from_pos.x + sdx * t
-					local cy = from_pos.y + sdy * t
-					if H.dist2d(Vector(cx, cy, z.pos.z), z.pos) < z.r then
-						local px, py, pl = H.norm2d(cx - z.pos.x, cy - z.pos.y)
-						if pl < 5 then
-							local snx, sny = H.norm2d(sdx, sdy)
-							px, py = -sny, snx
-						end
-						local det_p = H.clamp_traversable(from_pos, Vector(z.pos.x + px * (z.r + 55), z.pos.y + py * (z.r + 55), from_pos.z))
-						if H.dist2d(from_pos, det_p) >= 50 and not H.point_in_danger_zone(me, det_p) then
-							return det_p, false
-						end
+		if not me_bkb or z.pierce_bkb then
+			local d_from = H.dist2d(from_pos, z.pos)
+			if d_from > z.r - 20 then
+				local d_dst = H.dist2d(dst_pos, z.pos)
+				if d_dst <= z.r then
+					if d_from <= z.r + 50 then
 						return nil, true
+					end
+					local ox, oy, ol = H.norm2d(from_pos.x - z.pos.x, from_pos.y - z.pos.y)
+					if ol < 1 then ox, oy = 1, 0 end
+					local edge_raw = Vector(z.pos.x + ox * (z.r + 35), z.pos.y + oy * (z.r + 35), from_pos.z)
+					local edge_p = H.nearest_walkable_pos(edge_raw, nil, from_pos.z)
+					if not edge_p or H.dist2d(from_pos, edge_p) < 55 or H.point_in_danger_zone(me, edge_p) then
+						return nil, true
+					end
+					return edge_p, false
+				end
+				local sdx, sdy = dst_pos.x - from_pos.x, dst_pos.y - from_pos.y
+				local seg_len2 = sdx * sdx + sdy * sdy
+				if seg_len2 > 100 then
+					local t = ((z.pos.x - from_pos.x) * sdx + (z.pos.y - from_pos.y) * sdy) / seg_len2
+					if t > 0 and t < 1 then
+						local cx = from_pos.x + sdx * t
+						local cy = from_pos.y + sdy * t
+						if H.dist2d(Vector(cx, cy, z.pos.z), z.pos) < z.r then
+							local px, py, pl = H.norm2d(cx - z.pos.x, cy - z.pos.y)
+							if pl < 5 then
+								local snx, sny = H.norm2d(sdx, sdy)
+								px, py = -sny, snx
+							end
+							local det_raw = Vector(z.pos.x + px * (z.r + 55), z.pos.y + py * (z.r + 55), from_pos.z)
+							local det_p = H.nearest_walkable_pos(det_raw, nil, from_pos.z)
+							if det_p and H.dist2d(from_pos, det_p) >= 50 and not H.point_in_danger_zone(me, det_p) then
+								return det_p, false
+							end
+							return nil, true
+						end
 					end
 				end
 			end
 		end
 	end
 	return dst_pos, false
+end
+
+function H.danger_escape_pos(me, mp, target, urgent_only)
+	if not state.has_danger_zone_hero or not me or not mp then return nil, false end
+	if ui.move_style:Get() ~= 0 then return nil, false end
+	if H.is_hero_channelling(me)
+		or NPC.IsStunned(me)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED)
+	then
+		return nil, false
+	end
+	local zones = H.get_danger_zones(me)
+	if #zones == 0 then return nil, false end
+	local me_bkb = H.me_has_debuff_immune(me)
+	local active_z = {}
+	local any_urgent = false
+	local sum_x, sum_y = 0, 0
+	local max_need = 0
+	for _, z in ipairs(zones) do
+		if z.escape and (not me_bkb or z.pierce_bkb) and ((not urgent_only) or z.urgent) then
+			local dz = H.dist2d(mp, z.pos)
+			if dz <= z.r + 10 then
+				active_z[#active_z + 1] = z
+				if z.urgent then any_urgent = true end
+				local ox, oy, ol = H.norm2d(mp.x - z.pos.x, mp.y - z.pos.y)
+				if ol < 1 then ox, oy = 1, 0 end
+				local w = z.urgent and 1.4 or 1.0
+				sum_x = sum_x + ox * w
+				sum_y = sum_y + oy * w
+				local need = (z.r + 75) - dz
+				if need > max_need then max_need = need end
+			end
+		end
+	end
+	if #active_z == 0 then return nil, false end
+	local traps = state.danger_traps or {}
+	local enc_traps = {}
+	for _, trp in ipairs(traps) do
+		if H.dist2d(mp, trp.pos) <= trp.r + 25 then
+			enc_traps[#enc_traps + 1] = trp
+		end
+	end
+	if #enc_traps == 0 and NPC.HasModifier(me, "modifier_disruptor_kinetic_field") then
+		return nil, false
+	end
+	local bx, by, bl = H.norm2d(sum_x, sum_y)
+	if bl < 0.01 then bx, by = 1, 0 end
+	local tp = target and H.target_pos(target, state.enemies[target]) or nil
+	local structs = H.get_alive_structures(GameRules.GetGameTime())
+	local base_step = H.clamp(max_need, 160, 520)
+	local angs = { 0, 0.42, -0.42, 0.85, -0.85, 1.30, -1.30, 1.75, -1.75, 2.25, -2.25 }
+	local best_pt, best_sc = nil, math.huge
+	for _, a in ipairs(angs) do
+		local ca, sa = math.cos(a), math.sin(a)
+		local rx = bx * ca - by * sa
+		local ry = bx * sa + by * ca
+		local step_r = base_step
+		for _, az in ipairs(active_z) do
+			local vx, vy = mp.x - az.pos.x, mp.y - az.pos.y
+			local b_q = vx * rx + vy * ry
+			local c_q = vx * vx + vy * vy - (az.r + 65) * (az.r + 65)
+			local disc = b_q * b_q - c_q
+			if disc >= 0 then
+				local t_out = -b_q + math.sqrt(disc)
+				if t_out > step_r and t_out <= 620 then
+					step_r = t_out
+				end
+			end
+		end
+		local cand = H.pos_is_walkable(mp.x + rx * step_r, mp.y + ry * step_r, mp.z, structs, 26, 34)
+		if cand and not H.point_in_danger_zone(me, cand) then
+			local trap_ok = true
+			for _, trp in ipairs(enc_traps) do
+				if H.dist2d(cand, trp.pos) > trp.r - 35 then
+					trap_ok = false
+					break
+				end
+			end
+			if trap_ok then
+				local seg_blk = false
+				for _, oz in ipairs(zones) do
+					if (not me_bkb or oz.pierce_bkb) and H.dist2d(mp, oz.pos) > oz.r + 15 then
+						local sdx, sdy = cand.x - mp.x, cand.y - mp.y
+						local sl2 = sdx * sdx + sdy * sdy
+						if sl2 > 100 then
+							local t = ((oz.pos.x - mp.x) * sdx + (oz.pos.y - mp.y) * sdy) / sl2
+							if t > 0 and t < 1 then
+								local cx = mp.x + sdx * t
+								local cy = mp.y + sdy * t
+								if ((cx - oz.pos.x) * (cx - oz.pos.x) + (cy - oz.pos.y) * (cy - oz.pos.y)) < (oz.r * oz.r) then
+									seg_blk = true
+									break
+								end
+							end
+						end
+					end
+				end
+				if not seg_blk then
+					local sc = H.dist2d(mp, cand)
+					if tp then
+						local dt_c = H.dist2d(cand, tp)
+						if dt_c > 750 then
+							sc = sc + (dt_c - 750) * 0.18
+						end
+					end
+					if sc < best_sc then
+						best_sc = sc
+						best_pt = cand
+					end
+				end
+			end
+		end
+	end
+	return best_pt, any_urgent
+end
+
+function H.try_danger_escape(me, target, now, urgent_only)
+	if not state.has_danger_zone_hero or ui.move_style:Get() ~= 0 or H.is_ext_move_yielding(now) then
+		return false
+	end
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
+	local esc_pos = H.danger_escape_pos(me, mp, target, urgent_only)
+	if not esc_pos then return false end
+	if now - state.last_move_at >= 0.14 and H.queue_len() < 2 then
+		NPC.MoveTo(me, esc_pos, false, false, false, false, "ivp_esc", false)
+		state.last_move_at = now
+		state.last_move_pos = H.copy_vec(esc_pos)
+	end
+	return true
 end
 
 function H.attack_would_enter_danger(me, target)
@@ -13189,18 +13527,29 @@ function H.cyclone_wait_seconds(me, target, id, dist, now)
 		end
 		if tr and tr.immune and (tr.bkb_end or 0) > now then
 			local brem = tr.bkb_end - now
-			if id == "emp" and brem <= 3.15 then
-				return math.max(0, brem - (2.90 + lat + margin - 0.04))
-			elseif id == "chaos_meteor" and brem <= 2.00 then
-				return math.max(0, brem - (1.30 + lat + margin - 0.03))
-			elseif id == "deafening_blast" and brem <= 1.80 then
-				return math.max(0, brem - (H.blast_travel_time(dist) + lat + margin - 0.02))
-			elseif id == "ice_wall" and not H.has_quas_scepter(me) and brem <= 1.60 then
-				return math.max(0, brem - (0.38 + math.max(0, margin)))
-			elseif id == "ice_wall" and H.has_quas_scepter(me) and brem <= 2.15 then
-				return math.max(0, brem - (1.65 + lat + margin))
-			elseif id == "tornado" and brem <= 1.80 then
-				return math.max(0, brem - (H.action_delay(me, "tornado", dist) + lat + margin - 0.02))
+			if id == "emp" and brem <= 3.20 then
+				return math.max(0, brem - (2.90 + lat - 0.04))
+			elseif id == "chaos_meteor" and brem <= 1.70 then
+				return math.max(0, brem - (1.30 + lat - 0.04))
+			elseif id == "deafening_blast" then
+				local bt = H.blast_travel_time(dist)
+				if brem <= bt + 0.40 then
+					return math.max(0, brem - (bt + lat - 0.04))
+				end
+			elseif id == "ice_wall" and not H.has_quas_scepter(me) and brem <= 0.45 then
+				return math.max(0, brem - 0.06)
+			elseif id == "ice_wall" and H.has_quas_scepter(me) and brem <= 1.70 then
+				return math.max(0, brem - (1.30 + lat - 0.04))
+			elseif id == "tornado" then
+				local tt = H.action_delay(me, "tornado", dist)
+				if brem <= tt + 0.40 then
+					return math.max(0, brem - (tt + lat - 0.04))
+				end
+			elseif (id == "meteor_hammer" or id == "starforge") then
+				local mhd = H.hammer_total_delay(me, id)
+				if brem <= mhd + 0.40 then
+					return math.max(0, brem - (mhd + lat - 0.04))
+				end
 			end
 		end
 		return 0
@@ -14364,23 +14713,11 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 	if target and tr then
 		local now_t = GameRules.GetGameTime()
 		if tr.dormant and def.target == "enemy" then return false end
-		if def.target == "enemy" and H.shield_blocks_action(me, sid, ent, def, target, tr, now_t) then
+		if H.shield_blocks_action(me, sid, ent, def, target, tr, now_t, 0.22) then
 			return false
 		end
 		if def.target == "enemy" and tr.linken and not H.pick_linken_breaker(me, target) and not H.is_linken_breaker_enabled(sid) and H.is_protected_from_linken(sid) then
 			return false
-		end
-		if tr.immune then
-			local brem = (tr.bkb_end and tr.bkb_end > 0) and (tr.bkb_end - now_t) or 0
-			local allow_bkb = (sid == "alacrity" or sid == "forge_spirit" or sid == "sun_strike" or sid == "cataclysm")
-				or (brem > 0 and (
-					(sid == "emp" and brem <= 3.05)
-					or (sid == "chaos_meteor" and brem <= 1.85)
-					or (sid == "deafening_blast" and brem <= 1.40)
-					or (sid == "tornado" and brem <= 1.40)
-					or (sid == "ice_wall" and brem <= (H.has_quas_scepter(me) and 1.85 or 1.20))
-				))
-			if not allow_bkb then return false end
 		end
 		if def.target == "enemy" and tr.lotus then return false end
 		if sid == "alacrity" and NPC.HasModifier(me, "modifier_invoker_alacrity") then
@@ -14509,7 +14846,7 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 	local atos_f_ok = state.atos_flight ~= nil and state.atos_flight.target == target and (state.atos_flight.until_at or 0) > now
 	local confirmed_air = (tr ~= nil and ((tr.cyclone_end or 0) > now or ((tr.landing_end or 0) > now and (tr.invuln or tr.out_of_game)))) or eul_f_ok
 	local me_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
-	local me_bkb = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+	local me_bkb = H.me_has_debuff_immune(me)
 	local threats = H.count_free_threats_near(me, target, 540)
 	if not me_bkb and (me_hp_pct < 0.25 or threats > (me_hp_pct >= 0.35 and 2 or 1)) then
 		return false
@@ -14553,13 +14890,13 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 	local kb_rem = (not no_kb_mh and tr ~= nil) and math.max(live_kb_mh, (ab_mh ~= nil and (not ab_mh_stale) and (not ab_mh.target or ab_mh.target == target)) and ((ab_mh.end_at or 0) - now) or 0) or 0
 	local est_kb = kb_rem > 0.05 and H.blast_dist_between(math.max(kb_rem, H.blast_knockback_dur(me) * H.status_resist_factor(target)), 0, kb_rem) or 0
 	if confirmed_air then
-		if aoe_dodge then
+		if mh_dodge then
 			return (air_rem - walk_t) >= (mh_d + one_way_mh + mh_turn - 0.04) and air_rem <= mh_d + 1.25
 		end
 		if not ui.mhammer_control_only:Get() then return true end
 		return (air_rem - walk_t) >= (mh_d - 0.95) and air_rem <= mh_d + 1.25
 	elseif flight_rem then
-		if aoe_dodge then
+		if mh_dodge then
 			local lift_est = tf_lift_mh or H.tornado_lift_duration(me, target)
 			return lift_est >= (mh_d - 0.04) and (air_rem - walk_t) >= (mh_d + one_way_mh + mh_turn - 0.04) and air_rem <= mh_d + 1.50
 		end
@@ -15567,7 +15904,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	end
 
 	local me_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
-	local me_bkb_dyn = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+	local me_bkb_dyn = H.me_has_debuff_immune(me)
 	local under_attack_close = (not is_cursor) and target ~= nil and tr ~= nil and (not tr.dormant) and (not tr.immune)
 		and (not invuln) and (not oog) and air_rem <= 0.05 and hard_rem < 0.35
 		and H.is_under_attack_by(me, target, dist, tr, now)
@@ -15746,7 +16083,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			for _, hid in ipairs({ "starforge", "meteor_hammer" }) do
 				if H.is_hud_item_enabled(hid, "off") then
 					local ok_h, ent_h, def_h = H.can_cast_action(me, hid, false)
-					if ok_h and ent_h then
+					if ok_h and ent_h and not H.shield_blocks_action(me, hid, ent_h, def_h, target, tr, now) then
 						local r_h, edge_h = H.hammer_edge_reach(me, ent_h, def_h, hid)
 						local mh_d_air = H.hammer_total_delay(me, hid)
 						local mh_walk_air = math.max(0, dist - edge_h) / math.max(200, NPC.GetMoveSpeed(me) or 300)
@@ -15983,7 +16320,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			for _, hid in ipairs({ "starforge", "meteor_hammer" }) do
 				if H.is_hud_item_enabled(hid, "off") then
 					local ok_h, ent_h, def_h = H.can_cast_action(me, hid, false)
-					if ok_h and ent_h then
+					if ok_h and ent_h and not H.shield_blocks_action(me, hid, ent_h, def_h, target, tr, now) then
 						local r_h, edge_h = H.hammer_edge_reach(me, ent_h, def_h, hid)
 						if dist <= edge_h + 40 and H.hammer_ready_for_target(me, hid, target, tr, dist, r_h, now, air_rem, hard_rem, ctrl_rem) then
 							local mh_d = H.hammer_total_delay(me, hid)
@@ -15999,18 +16336,18 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 
 	if tr and tr.immune and not invuln and not oog and not is_cursor then
 		local brem = math.max(0, (tr.bkb_end or 0) - now)
-		if brem > 0 then
+		if brem > 0 and ui.shield_smart:Get() then
 			local bkb_hold_meteor = (est_inv_cd > 2.20) and (lv.E >= 1) and (not H.is_invoked(me, K.SPELLS.emp.ability))
 				and (state.f_name == K.SPELLS.chaos_meteor.ability) and not overkill_low and H.can_cast_action(me, "chaos_meteor", true)
-			if brem <= 3.05 and not bkb_hold_meteor and H.can_dyn_spell(me, "emp", target, tr, false, dist) and H.emp_has_value(me, target, tr, lv, now) then
+			if brem <= 3.12 and not bkb_hold_meteor and H.can_dyn_spell(me, "emp", target, tr, false, dist) and H.emp_has_value(me, target, tr, lv, now) then
 				return "emp", false
-			elseif brem <= 1.85 and not overkill_low and H.can_dyn_spell(me, "chaos_meteor", target, tr, false, dist) then
+			elseif brem <= 1.52 and not overkill_low and H.can_dyn_spell(me, "chaos_meteor", target, tr, false, dist) then
 				return "chaos_meteor", false
-			elseif brem <= 1.40 and H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist) then
+			elseif brem <= (H.blast_travel_time(dist) + 0.20) and H.can_dyn_spell(me, "deafening_blast", target, tr, false, dist) then
 				return "deafening_blast", false
-			elseif brem <= (H.has_quas_scepter(me) and 1.85 or 1.20) and (H.has_quas_scepter(me) or dist <= (ctx and ctx.wall_max_d or 440)) and H.can_dyn_spell(me, "ice_wall", target, tr, false, dist) then
+			elseif brem <= (H.has_quas_scepter(me) and 1.52 or 0.25) and (H.has_quas_scepter(me) or dist <= (ctx and ctx.wall_max_d or 440)) and H.can_dyn_spell(me, "ice_wall", target, tr, false, dist) then
 				return "ice_wall", false
-			elseif brem <= 1.40 and H.can_dyn_spell(me, "tornado", target, tr, false, dist) and H.should_cast_tornado(me, target, dist, tr, now) then
+			elseif brem <= (H.action_delay(me, "tornado", dist) + 0.20) and H.can_dyn_spell(me, "tornado", target, tr, false, dist) and H.should_cast_tornado(me, target, dist, tr, now) then
 				return "tornado", false
 			end
 		end
@@ -16225,6 +16562,9 @@ function H.move_step(me, target, now)
 	local ms = ui.move_style:Get()
 	local tr = state.enemies[target]
 	if tr and tr.dormant and not ui.fog_chase:Get() then return end
+	if ms == 0 and H.try_danger_escape(me, target, now, false) then
+		return
+	end
 	local tp = H.target_pos(target, tr)
 	if tp then
 		local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
@@ -16246,12 +16586,29 @@ function H.move_step(me, target, now)
 				end
 			end
 			local step_d = math.max(180, math.min(340, (eff_keep - d) + 70))
-			local away = H.clamp_traversable(mp, Vector(mp.x + nx * step_d, mp.y + ny * step_d, mp.z))
-			if H.dist2d(mp, away) < 60 then
-				local c45, s45 = 0.70710678, 0.70710678
-				local a1 = H.clamp_traversable(mp, Vector(mp.x + (nx * c45 - ny * s45) * step_d, mp.y + (nx * s45 + ny * c45) * step_d, mp.z))
-				local a2 = H.clamp_traversable(mp, Vector(mp.x + (nx * c45 + ny * s45) * step_d, mp.y + (-nx * s45 + ny * c45) * step_d, mp.z))
-				away = H.dist2d(a1, tp) >= H.dist2d(a2, tp) and a1 or a2
+			local away = H.clamp_traversable(mp, Vector(mp.x + nx * step_d, mp.y + ny * step_d, mp.z), nil, false)
+			if H.dist2d(mp, away) < 85 then
+				local best_a, best_s = away, H.dist2d(mp, away) + (H.dist2d(away, tp) - d) * 0.65
+				for _, ang in ipairs({ 0.78539816, -0.78539816, 1.57079633, -1.57079633 }) do
+					local ca, sa = math.cos(ang), math.sin(ang)
+					local rx, ry = nx * ca - ny * sa, nx * sa + ny * ca
+					local cand = H.clamp_traversable(mp, Vector(mp.x + rx * step_d, mp.y + ry * step_d, mp.z), nil, false)
+					local sc = H.dist2d(mp, cand) + (H.dist2d(cand, tp) - d) * 0.65
+					if sc > best_s then
+						best_s = sc
+						best_a = cand
+					end
+				end
+				away = best_a
+			end
+			if H.dist2d(mp, away) < 55 then
+				local p1 = H.nearest_walkable_pos(Vector(mp.x - ny * 220, mp.y + nx * 220, mp.z), nil, mp.z)
+				local p2 = H.nearest_walkable_pos(Vector(mp.x + ny * 220, mp.y - nx * 220, mp.z), nil, mp.z)
+				if p1 and p2 then
+					away = H.dist2d(p1, tp) >= H.dist2d(p2, tp) and p1 or p2
+				else
+					away = p1 or p2 or away
+				end
 			end
 			local safe_away, blk_away = H.safe_move_pos(me, mp, away)
 			if blk_away or not safe_away then
@@ -16281,23 +16638,13 @@ function H.move_step(me, target, now)
 	end
 	if not tp or ms == 2 then return end
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
-	local keep_on = ui.keep_distance:Get() > 0
-	local eff_keep = math.min(atk_r - 25, atk_r * (ui.keep_distance:Get() / 100))
-	local stop_r = keep_on and math.min(atk_r - 25, math.max(eff_keep, atk_r - 45)) or math.min(atk_r - 35, 560)
+	local keep_pct = ui.keep_distance:Get()
+	local eff_keep = math.min(atk_r - 25, atk_r * (keep_pct / 100))
+	local stop_r = (keep_pct > 0) and math.max(120, eff_keep) or 120
 	local d = H.dist2d(mp, tp)
-	local chase_r = math.max(stop_r + 15, atk_r - 20)
+	local chase_r = math.min(atk_r - 15, stop_r + 30)
 	if d > chase_r and now - state.last_move_at >= 0.16 then
-		local dst = tp
-		if stop_r > 60 then
-			local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
-			if math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01 then
-				dst = H.clamp_traversable(mp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
-				if stop_r >= 250 and H.dist2d(dst, tp) < stop_r * 0.72 then
-					H.hold_no_stray_attack(me, now)
-					return
-				end
-			end
-		end
+		local dst = H.ring_move_pos(mp, tp, stop_r)
 		local safe_dst, blk_dst = H.safe_move_pos(me, mp, dst)
 		if blk_dst or not safe_dst then
 			H.hold_no_stray_attack(me, now)
@@ -16435,6 +16782,14 @@ function H.try_attack_or_move(me, target, now)
 		H.move_step(me, target, now)
 		return
 	end
+	if ui.move_style:Get() == 0 then
+		if H.try_danger_escape(me, target, now, true) then
+			return
+		end
+		if not H.is_lethal_auto_attack(me, target) and H.try_danger_escape(me, target, now, false) then
+			return
+		end
+	end
 	if (tr and (tr.invuln or tr.out_of_game)) or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
 		local ms = ui.move_style:Get()
 		if ms == 1 then
@@ -16445,29 +16800,19 @@ function H.try_attack_or_move(me, target, now)
 		if tp then
 			local mp = Entity.GetAbsOrigin(me)
 			local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
-			local keep_r = atk_r * (ui.keep_distance:Get() / 100)
+			local keep_pct = ui.keep_distance:Get()
+			local keep_r = atk_r * (keep_pct / 100)
 			local kite_on = ui.hitrun:Get() and ui.kiting:Get()
-			local keep_on = ui.keep_distance:Get() > 0
 			local eff_keep = math.min(atk_r - 25, keep_r)
 			local d = H.dist2d(mp, tp)
 			if kite_on and d < eff_keep - 20 then
 				H.move_step(me, target, now)
 				return
-			elseif ms == 0 and (ui.hitrun:Get() or keep_on) then
-				local close_r = keep_on and math.min(atk_r - 25, math.max(eff_keep, atk_r - 45)) or math.min(atk_r - 35, 560)
-				if d > close_r then
+			elseif ms == 0 then
+				local close_r = (keep_pct > 0) and math.max(120, eff_keep) or 180
+				if d > close_r + 25 then
 					if now - state.last_move_at >= 0.16 and H.queue_len() < 2 then
-						local dst = tp
-						if close_r > 60 then
-							local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
-							if math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01 then
-								dst = H.clamp_traversable(mp, Vector(tp.x + nx * close_r, tp.y + ny * close_r, tp.z))
-								if close_r >= 250 and H.dist2d(dst, tp) < close_r * 0.72 then
-									H.hold_no_stray_attack(me, now)
-									return
-								end
-							end
-						end
+						local dst = H.ring_move_pos(mp, tp, close_r)
 						local safe_dst, blk_dst = H.safe_move_pos(me, mp, dst)
 						if blk_dst or not safe_dst then
 							H.hold_no_stray_attack(me, now)
@@ -16508,14 +16853,13 @@ function H.try_attack_or_move(me, target, now)
 				local since_cmd = now - (state.last_attack_at or 0)
 				local swing_wait = H.clamp(atk_cd * 0.42 + 0.30, 0.36, 1.15)
 				local attacking_now = NPC.IsAttacking(me) == true
+				local in_windup = atk_pending and not target_changed and ((attacking_now and since_cmd < swing_wait) or since_cmd < 0.22)
 				if kite_on and not finish_now and d < eff_keep - 120 and my_hp_pct < 0.35 and not (atk_pending and attacking_now and since_cmd < swing_wait) then
 					H.move_step(me, target, now)
 					return
 				end
-				if atk_pending and not target_changed then
-					if (attacking_now and since_cmd < swing_wait) or since_cmd < 0.22 then
-						return
-					end
+				if in_windup then
+					return
 				end
 				if ready and player and (not attacking_now or target_changed or since_cmd >= swing_wait) and since_cmd >= (finish_now and 0.11 or 0.15) then
 					if H.attack_would_enter_danger(me, target) then
@@ -16526,10 +16870,13 @@ function H.try_attack_or_move(me, target, now)
 					state.last_attack_at = now
 					state.last_atk_target = target
 					return
-				elseif not ready and not atk_pending and since_launch >= 0.03 then
+				elseif not ready and not in_windup and since_launch >= 0.03 then
 					if not (lethal_1 and d <= atk_r + 40) then
 						H.move_step(me, target, now)
 					end
+					return
+				elseif d > atk_r + 25 and not attacking_now then
+					H.move_step(me, target, now)
 					return
 				end
 			else
@@ -16545,6 +16892,9 @@ function H.try_attack_or_move(me, target, now)
 					Player.AttackTarget(player, me, target, false, false, false, "ivp_atk", false)
 					state.last_attack_at = now
 					state.last_atk_target = target
+					return
+				elseif d > atk_r + 25 and not NPC.IsAttacking(me) and not NPC.IsRunning(me) then
+					H.move_step(me, target, now)
 					return
 				end
 			end
@@ -17294,12 +17644,12 @@ function H.pick_wait_window_filler(me, target, tr, awaited_id, wait_sec, dist, i
 					local cond_ok = false
 					if fid == "emp" then
 						local emp_r = H.spell_cast_range(me, ent_f, def_f, "emp")
-						local imm_ok = (not tr.immune) or (tr.bkb_end and (tr.bkb_end - now) <= 3.05)
+						local imm_ok = (not tr.immune) or (ui.shield_smart:Get() and tr.bkb_end and (tr.bkb_end - now) <= 2.92)
 						cond_ok = wait_sec >= 0.52 and dist <= emp_r - 15 and imm_ok
 							and H.emp_has_value(me, target, tr, lv, now)
 							and (air_rem > 0.45 or H.emp_is_justified(me, target, dist, tr, lv, ctrl_rem, now))
 					elseif fid == "ice_wall" and H.has_quas_scepter(me) then
-						local imm_w = (not tr.immune) or (tr.bkb_end and (tr.bkb_end - now) <= 1.60)
+						local imm_w = (not tr.immune) or (ui.shield_smart:Get() and tr.bkb_end and (tr.bkb_end - now) <= 1.32)
 						local dz_w = tp and H.point_in_danger_zone(me, tp)
 						if not tr.ice_walled and imm_w and not dz_w and tp then
 							local vr = H.spell_cast_range(me, ent_f, def_f, "ice_wall")
@@ -17336,6 +17686,9 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 		H.move_step(me, target, now)
 		return
 	end
+	if ms == 0 and H.try_danger_escape(me, target, now, false) then
+		return
+	end
 	local mp = Entity.GetAbsOrigin(me)
 	local tr = state.enemies[target]
 	local tp = H.target_pos(target, tr)
@@ -17346,7 +17699,8 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 	local d = H.dist2d(mp, tp)
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local kite_on = ui.hitrun:Get() and ui.kiting:Get()
-	local eff_keep = math.min(atk_r - 25, atk_r * (ui.keep_distance:Get() / 100))
+	local keep_pct = ui.keep_distance:Get()
+	local eff_keep = math.min(atk_r - 25, atk_r * (keep_pct / 100))
 	local tgt_inv = (tr ~= nil and (tr.invuln or tr.out_of_game)) or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
 	local me_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
 	if d <= atk_r + 15 and not tgt_inv and not (ms ~= 2 and kite_on and d < eff_keep - 120 and me_hp_pct < 0.30) then
@@ -17366,8 +17720,7 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 		H.hold_no_stray_attack(me, now)
 		return
 	end
-	local keep_on = ui.keep_distance:Get() > 0
-	local combat_r = keep_on and math.min(atk_r - 25, math.max(eff_keep, atk_r - 45)) or math.min(atk_r - 35, 560)
+	local combat_r = (keep_pct > 0) and math.max(120, eff_keep) or math.min(atk_r - 35, 520)
 	local want_r = (eff_r > 0 and eff_r < 50000) and math.min(combat_r, eff_r - 45) or combat_r
 	if d <= want_r + 20 then
 		H.hold_no_stray_attack(me, now)
@@ -17375,19 +17728,7 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 	end
 	if now - state.last_move_at >= 0.18 and H.queue_len() < 2 then
 		local stop_r = math.max(120, want_r)
-		local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
-		local dst = tp
-		if math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01 then
-			dst = H.clamp_traversable(mp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
-			if stop_r >= 250 and H.dist2d(dst, tp) < stop_r * 0.72 then
-				if d > stop_r + 120 then
-					dst = tp
-				else
-					H.hold_no_stray_attack(me, now)
-					return
-				end
-			end
-		end
+		local dst = H.ring_move_pos(mp, tp, stop_r)
 		local safe_dst, blk_dst = H.safe_move_pos(me, mp, dst)
 		if blk_dst or not safe_dst then
 			H.hold_no_stray_attack(me, now)
@@ -17678,6 +18019,9 @@ function H.tick_combo(me, target, is_cursor, now)
 			return true
 		end
 		H.control_units(me, target, now)
+		if state.has_danger_zone_hero and ui.move_style:Get() == 0 and H.try_danger_escape(me, target, now, true) then
+			return true
+		end
 	end
 
 	local slot_id = state.active_slot
@@ -17775,10 +18119,42 @@ function H.tick_combo(me, target, is_cursor, now)
 					local inv = H.is_invoked(me, def.ability)
 					local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 					local ok_inv = inv or (inv_ab and Ability.GetCooldown(inv_ab) <= 0.05)
+					local tr_slot = (not is_cursor and target) and state.enemies[target] or nil
+					local slot_bkb_buf = (state.wave.timed and ui.shield_smart:Get()) and 0.25 or 0
 					if not H.recipe_learned(def.recipe, lv) or not ab or Ability.GetCooldown(ab) > 0.05 or NPC.GetMana(me) < Ability.GetManaCost(ab) then
 						state.wave.idx = state.wave.idx + 1
-					elseif def.target == "enemy" and target and state.enemies[target] and state.enemies[target].dormant then
+					elseif def.target == "enemy" and tr_slot and tr_slot.dormant then
 						state.wave.idx = state.wave.idx + 1
+					elseif tr_slot and H.shield_blocks_action(me, cand, ab, def, target, tr_slot, now, slot_bkb_buf) then
+						local has_unblocked_later = false
+						for j = state.wave.idx + 1, #acts do
+							local nxt_c, ndef_c = H.resolve_slot_spell(me, acts[j])
+							if nxt_c and ndef_c then
+								if K.SPELLS[nxt_c] then
+									local nab_c = NPC.GetAbility(me, ndef_c.ability)
+									if nab_c and H.recipe_learned(ndef_c.recipe, lv) and Ability.GetCooldown(nab_c) <= 0.05 and NPC.GetMana(me) >= Ability.GetManaCost(nab_c)
+										and not H.shield_blocks_action(me, nxt_c, nab_c, ndef_c, target, tr_slot, now, slot_bkb_buf)
+									then
+										has_unblocked_later = true
+										break
+									end
+								else
+									local nok_c, nent_c, nrdef_c = H.can_cast_action(me, nxt_c, true, true)
+									if nok_c and nent_c and not H.shield_blocks_action(me, nxt_c, nent_c, nrdef_c or ndef_c, target, tr_slot, now, slot_bkb_buf) then
+										has_unblocked_later = true
+										break
+									end
+								end
+							end
+						end
+						if has_unblocked_later then
+							state.wave.idx = state.wave.idx + 1
+						else
+							state.status_key = "ivp_st_wait_lift"
+							state.status_detail = H.action_display_name(cand)
+							H.try_attack_or_move(me, target, now)
+							return true
+						end
 					elseif state.wave.timed and not is_cursor and target and (cand == "sun_strike" or cand == "cataclysm" or cand == "chaos_meteor" or cand == "emp") and H.should_skip_delayed_after_tornado_fail(target, state.enemies[target], now, state.wave) then
 						state.wave.idx = state.wave.idx + 1
 					elseif state.wave.timed and not is_cursor and target and cand == "deafening_blast" and not (state.active_meteor and now < state.active_meteor.end_at) and H.should_skip_delayed_after_tornado_fail(target, state.enemies[target], now, state.wave) then
@@ -17837,8 +18213,39 @@ function H.tick_combo(me, target, is_cursor, now)
 					else
 						local tr = target and state.enemies[target] or nil
 						local rdef = resolved_def or def
-						if tr and rdef.target == "enemy" and (tr.dormant or H.shield_blocks_action(me, cand, ent, rdef, target, tr, now)) then
+						local slot_it_buf = (state.wave.timed and ui.shield_smart:Get()) and 0.25 or 0
+						if tr and rdef.target == "enemy" and tr.dormant then
 							state.wave.idx = state.wave.idx + 1
+						elseif tr and H.shield_blocks_action(me, cand, ent, rdef, target, tr, now, slot_it_buf) then
+							local has_unblocked_it = false
+							for j = state.wave.idx + 1, #acts do
+								local nxt_c, ndef_c = H.resolve_slot_spell(me, acts[j])
+								if nxt_c and ndef_c then
+									if K.SPELLS[nxt_c] then
+										local nab_c = NPC.GetAbility(me, ndef_c.ability)
+										if nab_c and H.recipe_learned(ndef_c.recipe, lv) and Ability.GetCooldown(nab_c) <= 0.05 and NPC.GetMana(me) >= Ability.GetManaCost(nab_c)
+											and not H.shield_blocks_action(me, nxt_c, nab_c, ndef_c, target, tr, now, slot_it_buf)
+										then
+											has_unblocked_it = true
+											break
+										end
+									else
+										local nok_c, nent_c, nrdef_c = H.can_cast_action(me, nxt_c, true, true)
+										if nok_c and nent_c and not H.shield_blocks_action(me, nxt_c, nent_c, nrdef_c or ndef_c, target, tr, now, slot_it_buf) then
+											has_unblocked_it = true
+											break
+										end
+									end
+								end
+							end
+							if has_unblocked_it then
+								state.wave.idx = state.wave.idx + 1
+							else
+								state.status_key = "ivp_st_wait_lift"
+								state.status_detail = H.action_display_name(cand)
+								H.try_attack_or_move(me, target, now)
+								return true
+							end
 						else
 							action_id = cand
 							break
@@ -17931,7 +18338,7 @@ function H.tick_combo(me, target, is_cursor, now)
 	end
 	local tr_w = wait_target and state.enemies[wait_target] or nil
 	local allow_wait_gate = state.wave.timed or smart_injected
-		or (tr_w and (tr_w.invuln or tr_w.out_of_game or (tr_w.cyclone_end or 0) > now or (tr_w.landing_end or 0) > now))
+		or (tr_w and (tr_w.invuln or tr_w.out_of_game or tr_w.immune or (tr_w.cyclone_end or 0) > now or (tr_w.landing_end or 0) > now))
 		or (state.eul_flight and state.eul_flight.target == wait_target and now < (state.eul_flight.expire_at or 0))
 		or (state.tornado_flight and state.tornado_flight.target == wait_target and state.tornado_flight.expire_at > now)
 		or H.is_tornado_incoming(wait_target, tr_w, now)
@@ -18038,32 +18445,14 @@ function H.tick_combo(me, target, is_cursor, now)
 						local close_r = (n_r > 0 and n_r < 50000) and math.min(combat_r, n_r - 45) or combat_r
 						if tp_w and close_r < 50000 and d_tp > close_r then
 							if now - state.last_move_at >= 0.16 and H.queue_len() < 2 then
-								local dst_w = tp_w
-								local blocked_ring_w = false
-								if close_r > 60 then
-									local nx_w, ny_w = H.norm2d(mp.x - tp_w.x, mp.y - tp_w.y)
-									if math.abs(nx_w) >= 0.01 or math.abs(ny_w) >= 0.01 then
-										dst_w = H.clamp_traversable(mp, Vector(tp_w.x + nx_w * close_r, tp_w.y + ny_w * close_r, tp_w.z))
-										if close_r >= 250 and H.dist2d(dst_w, tp_w) < close_r * 0.72 then
-											if d_tp > close_r + 120 then
-												dst_w = tp_w
-											else
-												blocked_ring_w = true
-											end
-										end
-									end
-								end
-								if blocked_ring_w then
+								local dst_w = H.ring_move_pos(mp, tp_w, close_r)
+								local safe_w, blk_w = H.safe_move_pos(me, mp, dst_w)
+								if blk_w or not safe_w then
 									H.hold_no_stray_attack(me, now)
 								else
-									local safe_w, blk_w = H.safe_move_pos(me, mp, dst_w)
-									if blk_w or not safe_w then
-										H.hold_no_stray_attack(me, now)
-									else
-										NPC.MoveTo(me, safe_w, false, false, false, false, "ivp_range", false)
-										state.last_move_at = now
-										state.last_move_pos = H.copy_vec(safe_w)
-									end
+									NPC.MoveTo(me, safe_w, false, false, false, false, "ivp_range", false)
+									state.last_move_at = now
+									state.last_move_pos = H.copy_vec(safe_w)
 								end
 							end
 						else
@@ -18089,7 +18478,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		cast_range = cast_range - 15
 	end
 
-	if eff_target and def.target == "enemy" and tr and (tr.dormant or H.shield_blocks_action(me, action_id, ent, def, eff_target, tr, now)) then
+	if not is_cursor and eff_target and tr and ((def.target == "enemy" and tr.dormant) or H.shield_blocks_action(me, action_id, ent, def, eff_target, tr, now, 0.04)) then
 		if not smart_injected and not state.wave.dynamic then state.wave.idx = state.wave.idx + 1 end
 		H.try_attack_or_move(me, target, now)
 		return true
@@ -18189,30 +18578,18 @@ function H.tick_combo(me, target, is_cursor, now)
 					move_anchor = aim_pos
 					dist_anchor = dist_to_aim
 				end
-				local move_dst = move_anchor
-				if dist_anchor > stop_d + 20 then
-					local blocked_ring_r = false
-					local nx_r, ny_r = H.norm2d(mp.x - move_anchor.x, mp.y - move_anchor.y)
-					if math.abs(nx_r) >= 0.01 or math.abs(ny_r) >= 0.01 then
-						move_dst = H.clamp_traversable(mp, Vector(move_anchor.x + nx_r * stop_d, move_anchor.y + ny_r * stop_d, move_anchor.z))
-						if stop_d >= 250 and H.dist2d(move_dst, move_anchor) < stop_d * 0.72 then
-							blocked_ring_r = true
-						end
-					end
-					if blocked_ring_r then
+				local move_dst = (dist_anchor > stop_d + 20)
+					and H.ring_move_pos(mp, move_anchor, stop_d)
+					or H.nearest_walkable_pos(move_anchor, move_anchor, move_anchor.z)
+				if not state.last_move_pos or H.dist2d(move_dst, state.last_move_pos) > 40 or now - state.last_move_at >= 0.55 then
+					local safe_r, blk_r = H.safe_move_pos(me, mp, move_dst)
+					if blk_r or not safe_r then
 						H.hold_no_stray_attack(me, now)
-					elseif not state.last_move_pos or H.dist2d(move_dst, state.last_move_pos) > 40 or now - state.last_move_at >= 0.55 then
-						local safe_r, blk_r = H.safe_move_pos(me, mp, move_dst)
-						if blk_r or not safe_r then
-							H.hold_no_stray_attack(me, now)
-						else
-							NPC.MoveTo(me, safe_r, false, false, false, false, "ivp_range", false)
-							state.last_move_at = now
-							state.last_move_pos = H.copy_vec(safe_r)
-						end
+					else
+						NPC.MoveTo(me, safe_r, false, false, false, false, "ivp_range", false)
+						state.last_move_at = now
+						state.last_move_pos = H.copy_vec(safe_r)
 					end
-				else
-					H.hold_no_stray_attack(me, now)
 				end
 			end
 		end
@@ -22057,7 +22434,7 @@ function H.farm_camp_key(pos)
 	return string.format("%d:%d", math.floor(pos.x / 128 + 0.5), math.floor(pos.y / 128 + 0.5))
 end
 
-function H.build_farm_spots(now)
+function H.farm_build_init(now)
 	state.farm_build_at = now
 	local camps = {}
 	local function add_camp(cx, cy, fz, box, ctype)
@@ -22121,20 +22498,33 @@ function H.build_farm_spots(now)
 	state.farm_camps = camps
 	if #camps < 2 then
 		state.farm_spots = {}
-		return
+		state.farm_build_job = nil
+		return false
 	end
 
-	local candidates = {}
-	local sides = { 1, -1 }
-	local d_offs = { 200, 180, 220, 160, 240 }
-	local p_offs = { 0, -40, 40, -80, 80, -120, 120, -160, 160, -210, 210 }
+	local op_list = {}
+	if NPCs and NPCs.GetAll then
+		for _, u in ipairs(NPCs.GetAll() or {}) do
+			local nm = NPC.GetUnitName and NPC.GetUnitName(u) or ""
+			local is_op = (type(nm) == "string" and (nm:find("watch_tower", 1, true) ~= nil or nm:find("outpost", 1, true) ~= nil))
+			if is_op or (NPC.IsStructure and NPC.IsStructure(u) and nm:find("tower", 1, true) == nil) then
+				local up = Entity.GetAbsOrigin(u)
+				if up then
+					local h_r = (NPC.GetHullRadius and NPC.GetHullRadius(u)) or 96
+					local p_r = (NPC.GetPaddedCollisionRadius and NPC.GetPaddedCollisionRadius(u)) or 106
+					op_list[#op_list + 1] = { pos = up, min_d = math.max(h_r + 40, p_r + 30, 138) }
+				end
+			end
+		end
+	end
+
+	local pairs_q = {}
 	for i = 1, #camps - 1 do
 		local a = camps[i]
 		for j = i + 1, #camps do
 			local b = camps[j]
 			local dx, dy = b.pos.x - a.pos.x, b.pos.y - a.pos.y
-			local d2 = dx * dx + dy * dy
-			local d = math.sqrt(d2)
+			local d = math.sqrt(dx * dx + dy * dy)
 			if d >= 240 and d <= 2250 and math.abs(a.pos.z - b.pos.z) <= 340 then
 				local rx, ry = dx / d, dy / d
 				local mx, my = (a.pos.x + b.pos.x) * 0.5, (a.pos.y + b.pos.y) * 0.5
@@ -22165,27 +22555,6 @@ function H.build_farm_spots(now)
 					local dz_pair = math.abs(a.pos.z - b.pos.z)
 					local is_dire_top_river = (mx >= -1800 and mx <= 2600 and my >= 6400)
 					local is_dire_tri = (mx >= 2000 and mx <= 4800 and my >= -1600 and my <= 800)
-					local op_pos, op_min_d = nil, 134
-					if is_dire_tri and NPCs and NPCs.GetAll then
-						local best_op_d = 900
-						for _, u in ipairs(NPCs.GetAll() or {}) do
-							local nm = NPC.GetUnitName and NPC.GetUnitName(u) or ""
-							local is_op = (type(nm) == "string" and (nm:find("watch_tower", 1, true) ~= nil or nm:find("outpost", 1, true) ~= nil))
-							if is_op or (NPC.IsStructure and NPC.IsStructure(u) and nm:find("tower", 1, true) == nil) then
-								local up = Entity.GetAbsOrigin(u)
-								if up and math.abs(up.z - min_z) <= 220 then
-									local du = math.sqrt((up.x - mx) ^ 2 + (up.y - my) ^ 2)
-									if du < best_op_d then
-										best_op_d = du
-										op_pos = up
-										local h_r = (NPC.GetHullRadius and NPC.GetHullRadius(u)) or 96
-										local p_r = (NPC.GetPaddedCollisionRadius and NPC.GetPaddedCollisionRadius(u)) or 106
-										op_min_d = math.max(h_r + 40, p_r + 30, 138)
-									end
-								end
-							end
-						end
-					end
 					local low_camp = (a.pos.z <= b.pos.z) and a.pos or b.pos
 					local high_camp = (a.pos.z <= b.pos.z) and b.pos or a.pos
 					local is_rad_bounty = (mx >= 400 and mx <= 4400 and my >= -5400 and my <= -2400)
@@ -22195,389 +22564,68 @@ function H.build_farm_spots(now)
 						and min_z <= 192 and dz_pair >= 64 and d >= 850 and d <= 2250
 						and low_camp.x > high_camp.x + 150 and low_camp.y > high_camp.y + 100
 					local bounty_side = is_rad_bounty and "rad" or (is_dir_bounty and "dir" or nil)
-					local best_pair = nil
-					if not bounty_side and not is_dire_top_river and d > 1950 then
-					elseif is_dire_top_river then
-						local wrx, wry = rx, ry
-						if wrx < 0 then wrx, wry = -wrx, -wry end
-						local fx, fy = -wry, wrx
-						if fy < 0 then fx, fy = -fx, -fy end
-						for _, ox in ipairs({ -180, -240, -120, -300, -60 }) do
-							for _, oy in ipairs({ -260, -220, -300, -180, -340 }) do
-								for _, d_off in ipairs({ 200, 190, 210 }) do
-									local wc_x, wc_y = mx + ox, my + oy
-									local sx, sy = wc_x - fx * d_off, wc_y - fy * d_off
-									local sz = H.ground_z(sx, sy, min_z)
-									local stand = Vector(sx, sy, sz)
-									if H.farm_stand_clear(stand) and math.abs(sz - min_z) <= 220 then
-										local s_open = 0
-										for k = 0, 7 do
-											local ang = k * 0.78539816
-											local px, py = sx + math.cos(ang) * 36, sy + math.sin(ang) * 36
-											if H.farm_point_traversable(Vector(px, py, H.ground_z(px, py, sz))) then
-												s_open = s_open + 1
-											end
-										end
-										if s_open >= 2 then
-											local w_cx, w_cy = sx + fx * 200, sy + fy * 200
-											local w_clear = 0
-											for _, wt_off in ipairs({ -480, -320, -160, 0, 160, 320, 480 }) do
-												local wx, wy = w_cx + wrx * wt_off, w_cy + wry * wt_off
-												local wz = H.ground_z(wx, wy, sz)
-												local wpt = Vector(wx, wy, wz)
-												if math.abs(wz - sz) <= 200 and H.farm_point_traversable(wpt) then
-													if not Trees or not Trees.InRadius or #Trees.InRadius(wpt, 36, true) == 0 then
-														w_clear = w_clear + 1
-													end
-												end
-											end
-											local sc = 12.0 + s_open * 0.55 + w_clear * 0.70
-												- math.abs(ox + 180) / 140
-												- math.abs(oy + 260) / 140
-												+ (d_off == 200 and 0.4 or 0)
-											if not best_pair or sc > best_pair.score then
-												best_pair = {
-													i = i,
-													j = j,
-													d = d,
-													score = sc,
-													stand = stand,
-													wall_cx = w_cx,
-													wall_cy = w_cy,
-													fx = fx,
-													fy = fy,
-													camp_a = a.pos,
-													camp_b = b.pos,
-													camp_a_box = a.box,
-													camp_b_box = b.box,
-													hits_both = true,
-												}
-											end
-										end
+					if bounty_side or is_dire_top_river or d <= 1950 then
+						local op_pos, op_min_d = nil, 134
+						if is_dire_tri then
+							local best_op_d = 900
+							for _, op in ipairs(op_list) do
+								if math.abs(op.pos.z - min_z) <= 220 then
+									local du = math.sqrt((op.pos.x - mx) ^ 2 + (op.pos.y - my) ^ 2)
+									if du < best_op_d then
+										best_op_d = du
+										op_pos = op.pos
+										op_min_d = op.min_d
 									end
 								end
 							end
 						end
-					elseif is_dire_tri and op_pos then
-						local wrx, wry = rx, ry
-						if wry < 0 then wrx, wry = -wrx, -wry end
-						local fx, fy = wry, -wrx
-						if (mx - op_pos.x) * fx + (my - op_pos.y) * fy < 0 then
-							fx, fy = -fx, -fy
-						end
-						for _, d_op in ipairs({ op_min_d, op_min_d + 10, op_min_d + 20, op_min_d + 32, op_min_d + 46, op_min_d + 64, op_min_d + 84 }) do
-							for _, l_op in ipairs({ 0, -24, 24, -48, 48, -72, 72, -96, 96 }) do
-								local sx = op_pos.x + fx * d_op + wrx * l_op
-								local sy = op_pos.y + fy * d_op + wry * l_op
-								local sz = H.ground_z(sx, sy, (a.pos.z + b.pos.z) * 0.5)
-								local stand = Vector(sx, sy, sz)
-								if H.dist2d(stand, op_pos) >= op_min_d - 2 and H.farm_stand_clear(stand) and math.abs(sz - a.pos.z) <= 240 then
-									local hull_ok = true
-									for _, h_off in ipairs({ { 24, 0 }, { -24, 0 }, { 0, 24 }, { 0, -24 } }) do
-										local hx, hy = sx + h_off[1], sy + h_off[2]
-										local hz = H.ground_z(hx, hy, sz)
-										if math.abs(hz - sz) > 64 or not H.farm_point_traversable(Vector(hx, hy, hz)) then
-											hull_ok = false
-											break
-										end
-									end
-									if hull_ok then
-										local w_cx, w_cy = sx + fx * 200, sy + fy * 200
-										local w_clear = 0
-										for _, wt_off in ipairs({ -480, -320, -160, 0, 160, 320, 480 }) do
-											local wx, wy = w_cx + wrx * wt_off, w_cy + wry * wt_off
-											local wz = H.ground_z(wx, wy, sz)
-											local wpt = Vector(wx, wy, wz)
-											if math.abs(wz - sz) <= 185 and H.farm_point_traversable(wpt) then
-												if not Trees or not Trees.InRadius or #Trees.InRadius(wpt, 48, true) == 0 then
-													w_clear = w_clear + 1
-												end
-											end
-										end
-										local w_pt = Vector(w_cx, w_cy, H.ground_z(w_cx, w_cy, sz))
-										local d_wa = H.dist2d(w_pt, a.pos)
-										local d_wb = H.dist2d(w_pt, b.pos)
-										local max_dw = math.max(d_wa, d_wb)
-										local sc = 24.0 - (d_op - op_min_d) * 0.22 - math.abs(l_op) * 0.04 + w_clear * 0.35
-											- math.max(0, max_dw - 560) * 0.025 - math.abs(d_wa - d_wb) * 0.015
-										if not best_pair or sc > best_pair.score then
-											best_pair = {
-												i = i,
-												j = j,
-												d = d,
-												score = sc,
-												stand = stand,
-												wall_cx = w_cx,
-												wall_cy = w_cy,
-												fx = fx,
-												fy = fy,
-												camp_a = a.pos,
-												camp_b = b.pos,
-												camp_a_box = a.box,
-												camp_b_box = b.box,
-												hits_both = true,
-												bounty_side = nil,
-												is_dire_tri = true,
-												is_dire_mid_rock = false,
-											}
-										end
-									end
-								end
-							end
-						end
-					else
-						local is_river_bank = (min_z <= 40 and dz_pair >= 64)
-						local is_rad_tri = (mx >= -5000 and mx <= -1800 and my >= -600 and my <= 1800) and dz_pair <= 120 and d <= 1500
-						local is_dire_mid_rock = (mx >= 200 and mx <= 2600 and my >= 1800 and my <= 4000)
-						local is_rad_mid_bot = (not bounty_side) and (mx >= -3600 and mx <= -400 and my >= -5600 and my <= -2400)
-						local is_rad_bot_right = (not bounty_side) and (mx >= 2400 and mx <= 5800 and my >= -6800 and my <= -3200) and dz_pair < 64
-						local is_dire_top_left = (not bounty_side) and (mx >= -5600 and mx <= -2400 and my >= 3000 and my <= 6200) and dz_pair < 64
-						local slides = bounty_side and { 0, -80, 80, -160, 160, -240, 240 } or { 0, -50, 50, -100, 100, -150, 150, -200, 200 }
-						if not bounty_side and d > 940 then
-							local se = math.min(580, math.max(180, d * 0.5 - 105))
-							slides[#slides + 1] = se
-							slides[#slides + 1] = -se
-						end
-						local use_p_offs = is_rad_bounty and { 0, -60, 60, -120, 120, -180, 180, -240, 240, -300, 300, -360, 360, -420, 420 }
-							or (bounty_side and { 0, -60, 60, -120, 120, -180, 180, -240, 240, -300, 300 }
-								or (is_dire_mid_rock and { 0, -40, 40, -80, 80, -120, 120, -160, 160, -210, 210, -255, 255, -300, 300 } or p_offs))
-						local use_d_offs = bounty_side and { 200, 180, 220 } or d_offs
-						for _, slide in ipairs(slides) do
-							local da_w = math.abs(-d * 0.5 - slide)
-							local db_w = math.abs(d * 0.5 - slide)
-							local near_w = math.min(da_w, db_w)
-							local far_w = math.max(da_w, db_w)
-							local max_nw = bounty_side and 1180 or 980
-							local max_fw = bounty_side and 1350 or 1060
-							if near_w <= max_nw and far_w <= max_fw then
-								local hits_both = far_w <= (bounty_side and 680 or 555)
-								for _, p_off in ipairs(use_p_offs) do
-									local wc_x = mx + rx * slide + (-ry) * p_off
-									local wc_y = my + ry * slide + rx * p_off
-									for _, sgn in ipairs(sides) do
-										local fx, fy = -ry * sgn, rx * sgn
-										local wrx, wry = -fy, fx
-										for _, d_off in ipairs(use_d_offs) do
-											local sx, sy = wc_x - fx * d_off, wc_y - fy * d_off
-											local sz = H.ground_z(sx, sy, (a.pos.z + b.pos.z) * 0.5)
-											local stand = Vector(sx, sy, sz)
-											if H.farm_stand_clear(stand) and (math.abs(sz - a.pos.z) <= 300 or math.abs(sz - b.pos.z) <= 300) then
-												local s_open = 0
-												local s_room = 0
-												for k = 0, 7 do
-													local ang = k * 0.78539816
-													local px, py = sx + math.cos(ang) * 36, sy + math.sin(ang) * 36
-													local pt36 = Vector(px, py, H.ground_z(px, py, sz))
-													if H.farm_point_traversable(pt36) then
-														s_open = s_open + 1
-													end
-													local rx90, ry90 = sx + math.cos(ang) * 90, sy + math.sin(ang) * 90
-													local pt90 = Vector(rx90, ry90, H.ground_z(rx90, ry90, sz))
-													if H.farm_point_traversable(pt90) and (not Trees or not Trees.InRadius or #Trees.InRadius(pt90, 32, true) == 0) then
-														s_room = s_room + 1
-													end
-												end
-												if s_open >= 1 then
-													local stand_wide_clear = (not Trees or not Trees.InRadius or #Trees.InRadius(stand, 56, true) == 0)
-													local w_clear = 0
-													local w_center_walk = 0
-													local w_cx, w_cy = sx + fx * 200, sy + fy * 200
-													for _, wt_off in ipairs({ -480, -320, -160, 0, 160, 320, 480 }) do
-														local wx, wy = w_cx + wrx * wt_off, w_cy + wry * wt_off
-														local wz = H.ground_z(wx, wy, sz)
-														local wpt = Vector(wx, wy, wz)
-														if math.abs(wz - sz) <= 185 and H.farm_point_traversable(wpt) then
-															if (wt_off == -160 or wt_off == 0 or wt_off == 160) and math.abs(wz - sz) <= 96 then
-																w_center_walk = w_center_walk + 1
-															end
-															local t_ok = not Trees or not Trees.InRadius or #Trees.InRadius(wpt, 58, true) == 0
-															if t_ok then
-																w_clear = w_clear + 1
-															end
-														end
-													end
-													local w_cz = H.ground_z(w_cx, w_cy, sz)
-													local rb_bonus = 0
-													if is_river_bank and not bounty_side then
-														if sz <= min_z + 44 then rb_bonus = rb_bonus + 2.0 end
-														if w_cz <= min_z + 52 then rb_bonus = rb_bonus + 1.6 end
-														local w_pt = Vector(w_cx, w_cy, w_cz)
-														local d_low = H.dist2d(w_pt, low_camp)
-														local d_high = H.dist2d(w_pt, high_camp)
-														if d_low < d_high and (d_high - d_low) >= 60 and (d_high - d_low) <= 340 then
-															rb_bonus = rb_bonus + 1.2
-														end
-													elseif bounty_side then
-														local w_pt = Vector(w_cx, w_cy, w_cz)
-														local d_low = H.dist2d(w_pt, low_camp)
-														local d_high = H.dist2d(w_pt, high_camp)
-														if sz <= min_z + 60 then rb_bonus = rb_bonus + 2.2 end
-														if w_cz <= min_z + 70 then rb_bonus = rb_bonus + 2.4 end
-														if d_low < d_high and (d_high - d_low) >= 60 and (d_high - d_low) <= 420 then
-															rb_bonus = rb_bonus + 2.2
-														end
-														if is_dir_bounty then
-															local y_shift = w_cy - my
-															if y_shift >= 80 and y_shift <= 290 then
-																rb_bonus = rb_bonus + 12.0 - math.abs(y_shift - 185) / 24
-															end
-															if fy < -0.25 then
-																rb_bonus = rb_bonus + 4.5
-															end
-														else
-															local y_shift = my - w_cy
-															if y_shift >= 155 and y_shift <= 355 then
-																rb_bonus = rb_bonus + 14.5 - math.abs(y_shift - 250) / 22
-															end
-															if w_cz <= min_z + 45 then
-																rb_bonus = rb_bonus + 3.5
-															end
-															if fy > 0.25 then
-																rb_bonus = rb_bonus + 5.5
-															end
-														end
-													end
-													if is_rad_tri then
-														if (fx * (-0.707) + fy * 0.707) > 0.25 then
-															rb_bonus = rb_bonus + 4.0
-														end
-														local ne_c = (a.pos.x + a.pos.y >= b.pos.x + b.pos.y) and a.pos or b.pos
-														local nedx, nedy = ne_c.x - w_cx, ne_c.y - w_cy
-														local ne_al = math.abs(nedx * wrx + nedy * wry)
-														local ne_pe = math.abs(nedx * fx + nedy * fy)
-														if ne_al <= 565 and ne_pe <= 95 then
-															rb_bonus = rb_bonus + 9.0
-															if ne_al <= 510 and ne_pe <= 60 then
-																rb_bonus = rb_bonus + 2.0
-															end
-														end
-													elseif is_dire_tri then
-														if (fx * 0.707 - fy * 0.707) > 0.25 then
-															rb_bonus = rb_bonus + 5.5
-														end
-														if math.abs(slide) <= 85 and p_off <= 0 and p_off >= -165 then
-															rb_bonus = rb_bonus + 4.5
-														end
-													elseif is_dire_mid_rock then
-														local dx_dm = w_cx - mx
-														if w_center_walk >= 3 and dx_dm >= 115 and dx_dm <= 295 and fx < -0.35 then
-															rb_bonus = rb_bonus + 13.5 - math.abs(dx_dm - 190) / 22
-														elseif w_center_walk >= 2 and dx_dm >= 95 and dx_dm <= 295 and fx < -0.25 then
-															rb_bonus = rb_bonus + 7.5 - math.abs(dx_dm - 185) / 30
-														end
-													elseif is_rad_mid_bot then
-														if fx > 0.35 then
-															rb_bonus = rb_bonus + 11.5
-														end
-													elseif is_dire_top_left then
-														if (fx * (-0.707) + fy * 0.707) > 0.25 then
-															rb_bonus = rb_bonus + 9.5
-														end
-													elseif is_rad_bot_right then
-														if (fx * 0.707 - fy * 0.707) > 0.25 then
-															rb_bonus = rb_bonus + 12.0
-														end
-														local low_y = (a.pos.y <= b.pos.y) and a.pos or b.pos
-														local high_y = (a.pos.y <= b.pos.y) and b.pos or a.pos
-														local lydx, lydy = low_y.x - w_cx, low_y.y - w_cy
-														local hydx, hydy = high_y.x - w_cx, high_y.y - w_cy
-														local ly_al = math.abs(lydx * wrx + lydy * wry)
-														local ly_pe = math.abs(lydx * fx + lydy * fy)
-														local hy_al = math.abs(hydx * wrx + hydy * wry)
-														local hy_pe = math.abs(hydx * fx + hydy * fy)
-														if ly_al <= 545 and ly_pe <= 92 and hy_al <= 545 and hy_pe <= 92 then
-															rb_bonus = rb_bonus + 16.0 - math.abs(ly_al - hy_al) / 70
-															if ly_pe <= 55 and hy_pe <= 55 then
-																rb_bonus = rb_bonus + 2.5
-															end
-														elseif ly_al <= 605 and ly_pe <= 105 then
-															rb_bonus = rb_bonus + 7.0
-															if ly_pe <= 55 then
-																rb_bonus = rb_bonus + 1.5
-															end
-														end
-													end
-													if not bounty_side and not is_dire_tri and not is_dire_mid_rock and d <= 1360 then
-														local dax, day = a.pos.x - w_cx, a.pos.y - w_cy
-														local dbx, dby = b.pos.x - w_cx, b.pos.y - w_cy
-														local a_al = math.abs(dax * wrx + day * wry)
-														local a_pe = math.abs(dax * fx + day * fy)
-														local b_al = math.abs(dbx * wrx + dby * wry)
-														local b_pe = math.abs(dbx * fx + dby * fy)
-														local a_true = (a_al <= 545 and a_pe <= 92)
-														local b_true = (b_al <= 545 and b_pe <= 92)
-														local a_hit = (a_al <= 615 and a_pe <= 108)
-														local b_hit = (b_al <= 615 and b_pe <= 108)
-														if a_true and b_true then
-															rb_bonus = rb_bonus + 16.0 - math.abs(a_al - b_al) / 90
-															if a_pe <= 55 and b_pe <= 55 then
-																rb_bonus = rb_bonus + 2.5
-															end
-														elseif a_hit and b_hit then
-															rb_bonus = rb_bonus + 8.0
-															if a_pe <= 50 and b_pe <= 50 then
-																rb_bonus = rb_bonus + 1.5
-															end
-														elseif (a_hit or b_hit) and far_w <= 820 then
-															rb_bonus = rb_bonus + 5.0
-															local best_pe = a_hit and a_pe or b_pe
-															if best_pe <= 60 then
-																rb_bonus = rb_bonus + 1.0
-															end
-														end
-													end
-													local in_a = H.farm_point_in_box(stand, a.box, 24)
-													local in_b = H.farm_point_in_box(stand, b.box, 24)
-													local sc = s_open * 0.45 + s_room * 0.65 + w_clear * 0.30
-														+ (stand_wide_clear and 2.6 or 0)
-														- math.max(0, d - 700) / 140
-														- math.max(0, dz_pair - 145) / 100
-														+ ((hits_both and math.abs(p_off) <= (is_rad_bounty and 420 or (bounty_side and 300 or (is_dire_mid_rock and 300 or 125)))) and 4.5 or 0)
-														+ (d_off == 200 and 0.6 or 0)
-														+ (slide == 0 and 0.35 or 0)
-														+ (p_off == 0 and 0.25 or 0)
-														- math.abs(p_off) / 170
-														+ ((not in_a and not in_b) and 1.8 or -1.6)
-														+ ((math.abs(sz - a.pos.z) <= 145 and math.abs(sz - b.pos.z) <= 145) and 1.4 or 0)
-														+ (a.ctype + b.ctype) * 0.45
-														+ rb_bonus
-													if not best_pair or sc > best_pair.score then
-														best_pair = {
-															i = i,
-															j = j,
-															d = d,
-															score = sc,
-															stand = stand,
-															wall_cx = w_cx,
-															wall_cy = w_cy,
-															fx = fx,
-															fy = fy,
-															camp_a = a.pos,
-															camp_b = b.pos,
-															camp_a_box = a.box,
-															camp_b_box = b.box,
-															hits_both = hits_both,
-															bounty_side = bounty_side,
-															is_dire_tri = is_dire_tri,
-															is_dire_mid_rock = is_dire_mid_rock,
-														}
-													end
-												end
-											end
-										end
-									end
-								end
-							end
-						end
-					end
-					if best_pair then
-						candidates[#candidates + 1] = best_pair
+						pairs_q[#pairs_q + 1] = {
+							i = i,
+							j = j,
+							d = d,
+							rx = rx,
+							ry = ry,
+							mx = mx,
+							my = my,
+							min_z = min_z,
+							dz_pair = dz_pair,
+							low_camp = low_camp,
+							high_camp = high_camp,
+							is_dire_top_river = is_dire_top_river,
+							is_dire_tri = is_dire_tri,
+							is_rad_bounty = is_rad_bounty,
+							is_dir_bounty = is_dir_bounty,
+							bounty_side = bounty_side,
+							op_pos = op_pos,
+							op_min_d = op_min_d,
+						}
 					end
 				end
 			end
 		end
 	end
 
+	state.farm_build_job = {
+		camps = camps,
+		pairs = pairs_q,
+		pair_idx = 1,
+		slide_idx = 1,
+		best_pair = nil,
+		tx = nil,
+		ty = nil,
+		tn = 0,
+		trees_for = 0,
+		candidates = {},
+		z_cache = {},
+		tr_cache = {},
+		sig = state.farm_camp_sig,
+	}
+	return true
+end
+
+function H.farm_build_finalize(job)
+	local camps = job.camps
+	local candidates = job.candidates
 	table.sort(candidates, function(x, y)
 		return x.score > y.score
 	end)
@@ -22758,7 +22806,481 @@ function H.build_farm_spots(now)
 	end
 
 	state.farm_spots = selected
+	state.farm_camp_sig = job.sig
+	state.farm_build_job = nil
 	H.log("farm spots built: " .. tostring(#selected) .. " from " .. tostring(#camps) .. " camps (bounty rad=" .. tostring(rad_bounty_added) .. " dir=" .. tostring(dir_bounty_added) .. ")")
+end
+
+function H.tick_farm_spot_builder(now, urgent)
+	local job = state.farm_build_job
+	if not job then return false end
+	local clk_fn = (os and type(os.clock) == "function") and os.clock or nil
+	local deadline = clk_fn and (clk_fn() + (urgent and 0.008 or 0.0022)) or nil
+	local camps = job.camps
+	local pairs_q = job.pairs
+	local z_cache = job.z_cache
+	local tr_cache = job.tr_cache
+	local sides = { 1, -1 }
+	local d_offs = { 200, 180, 220, 160, 240 }
+	local p_offs = { 0, -40, 40, -80, 80, -120, 120, -160, 160, -210, 210 }
+	local wt_offs = { -480, -320, -160, 0, 160, 320, 480 }
+	local cos8 = { 1, 0.70710678, 0, -0.70710678, -1, -0.70710678, 0, 0.70710678 }
+	local sin8 = { 0, 0.70710678, 1, 0.70710678, 0, -0.70710678, -1, -0.70710678 }
+
+	local function c_ground_z(x, y, fz)
+		local gk = math.floor(x * 0.0625 + 0.5) * 65536 + math.floor(y * 0.0625 + 0.5)
+		local zv = z_cache[gk]
+		if zv ~= nil then return zv end
+		zv = H.ground_z(x, y, fz)
+		z_cache[gk] = zv
+		return zv
+	end
+	local function c_trav(x, y, z)
+		local gk = math.floor(x * 0.0625 + 0.5) * 65536 + math.floor(y * 0.0625 + 0.5)
+		local tv = tr_cache[gk]
+		if tv ~= nil then return tv end
+		tv = H.farm_point_traversable(Vector(x, y, z))
+		tr_cache[gk] = tv
+		return tv
+	end
+	local function c_tree_clear(x, y, r2)
+		local tx, ty, tn = job.tx, job.ty, job.tn
+		for ti = 1, tn do
+			local dx_t = x - tx[ti]
+			local dy_t = y - ty[ti]
+			if (dx_t * dx_t + dy_t * dy_t) <= r2 then
+				return false
+			end
+		end
+		return true
+	end
+	local function load_pair_trees(pair)
+		if job.trees_for == job.pair_idx then return end
+		job.trees_for = job.pair_idx
+		local tx, ty, tn = {}, {}, 0
+		if Trees and Trees.InRadius then
+			local scan_r = pair.d * 0.5 + 880
+			local trs = Trees.InRadius(Vector(pair.mx, pair.my, pair.min_z), scan_r, true)
+			if type(trs) == "table" then
+				for ti = 1, #trs do
+					local tp = Entity.GetAbsOrigin(trs[ti])
+					if tp then
+						tn = tn + 1
+						tx[tn] = tp.x
+						ty[tn] = tp.y
+					end
+				end
+			end
+		end
+		job.tx, job.ty, job.tn = tx, ty, tn
+	end
+
+	while job.pair_idx <= #pairs_q do
+		local pair = pairs_q[job.pair_idx]
+		local i, j = pair.i, pair.j
+		local a, b = camps[i], camps[j]
+		local d, rx, ry = pair.d, pair.rx, pair.ry
+		local mx, my = pair.mx, pair.my
+		local min_z, dz_pair = pair.min_z, pair.dz_pair
+		local low_camp, high_camp = pair.low_camp, pair.high_camp
+		local is_dire_top_river = pair.is_dire_top_river
+		local is_dire_tri = pair.is_dire_tri
+		local is_rad_bounty = pair.is_rad_bounty
+		local is_dir_bounty = pair.is_dir_bounty
+		local bounty_side = pair.bounty_side
+		local op_pos, op_min_d = pair.op_pos, pair.op_min_d
+		local best_pair = job.best_pair
+		load_pair_trees(pair)
+
+		if is_dire_top_river then
+			local wrx, wry = rx, ry
+			if wrx < 0 then wrx, wry = -wrx, -wry end
+			local fx, fy = -wry, wrx
+			if fy < 0 then fx, fy = -fx, -fy end
+			for _, ox in ipairs({ -180, -240, -120, -300, -60 }) do
+				for _, oy in ipairs({ -260, -220, -300, -180, -340 }) do
+					for _, d_off in ipairs({ 200, 190, 210 }) do
+						local wc_x, wc_y = mx + ox, my + oy
+						local sx, sy = wc_x - fx * d_off, wc_y - fy * d_off
+						local sz = c_ground_z(sx, sy, min_z)
+						if math.abs(sz - min_z) <= 220 and c_trav(sx, sy, sz) and c_tree_clear(sx, sy, 676) then
+							local s_open = 0
+							for k = 1, 8 do
+								local px, py = sx + cos8[k] * 36, sy + sin8[k] * 36
+								if c_trav(px, py, c_ground_z(px, py, sz)) then
+									s_open = s_open + 1
+								end
+							end
+							if s_open >= 2 then
+								local w_cx, w_cy = sx + fx * 200, sy + fy * 200
+								local w_clear = 0
+								for _, wt_off in ipairs(wt_offs) do
+									local wx, wy = w_cx + wrx * wt_off, w_cy + wry * wt_off
+									local wz = c_ground_z(wx, wy, sz)
+									if math.abs(wz - sz) <= 200 and c_trav(wx, wy, wz) and c_tree_clear(wx, wy, 1296) then
+										w_clear = w_clear + 1
+									end
+								end
+								local sc = 12.0 + s_open * 0.55 + w_clear * 0.70
+									- math.abs(ox + 180) / 140
+									- math.abs(oy + 260) / 140
+									+ (d_off == 200 and 0.4 or 0)
+								if not best_pair or sc > best_pair.score then
+									best_pair = {
+										i = i,
+										j = j,
+										d = d,
+										score = sc,
+										stand = Vector(sx, sy, sz),
+										wall_cx = w_cx,
+										wall_cy = w_cy,
+										fx = fx,
+										fy = fy,
+										camp_a = a.pos,
+										camp_b = b.pos,
+										camp_a_box = a.box,
+										camp_b_box = b.box,
+										hits_both = true,
+									}
+								end
+							end
+						end
+					end
+				end
+			end
+		elseif is_dire_tri and op_pos then
+			local wrx, wry = rx, ry
+			if wry < 0 then wrx, wry = -wrx, -wry end
+			local fx, fy = wry, -wrx
+			if (mx - op_pos.x) * fx + (my - op_pos.y) * fy < 0 then
+				fx, fy = -fx, -fy
+			end
+			for _, d_op in ipairs({ op_min_d, op_min_d + 10, op_min_d + 20, op_min_d + 32, op_min_d + 46, op_min_d + 64, op_min_d + 84 }) do
+				for _, l_op in ipairs({ 0, -24, 24, -48, 48, -72, 72, -96, 96 }) do
+					local sx = op_pos.x + fx * d_op + wrx * l_op
+					local sy = op_pos.y + fy * d_op + wry * l_op
+					local sz = c_ground_z(sx, sy, (a.pos.z + b.pos.z) * 0.5)
+					local d_so = math.sqrt((sx - op_pos.x) ^ 2 + (sy - op_pos.y) ^ 2)
+					if d_so >= op_min_d - 2 and math.abs(sz - a.pos.z) <= 240 and c_trav(sx, sy, sz) and c_tree_clear(sx, sy, 676) then
+						local hull_ok = true
+						for _, h_off in ipairs({ { 24, 0 }, { -24, 0 }, { 0, 24 }, { 0, -24 } }) do
+							local hx, hy = sx + h_off[1], sy + h_off[2]
+							local hz = c_ground_z(hx, hy, sz)
+							if math.abs(hz - sz) > 64 or not c_trav(hx, hy, hz) then
+								hull_ok = false
+								break
+							end
+						end
+						if hull_ok then
+							local w_cx, w_cy = sx + fx * 200, sy + fy * 200
+							local w_clear = 0
+							for _, wt_off in ipairs(wt_offs) do
+								local wx, wy = w_cx + wrx * wt_off, w_cy + wry * wt_off
+								local wz = c_ground_z(wx, wy, sz)
+								if math.abs(wz - sz) <= 185 and c_trav(wx, wy, wz) and c_tree_clear(wx, wy, 2304) then
+									w_clear = w_clear + 1
+								end
+							end
+							local d_wa = math.sqrt((w_cx - a.pos.x) ^ 2 + (w_cy - a.pos.y) ^ 2)
+							local d_wb = math.sqrt((w_cx - b.pos.x) ^ 2 + (w_cy - b.pos.y) ^ 2)
+							local max_dw = math.max(d_wa, d_wb)
+							local sc = 24.0 - (d_op - op_min_d) * 0.22 - math.abs(l_op) * 0.04 + w_clear * 0.35
+								- math.max(0, max_dw - 560) * 0.025 - math.abs(d_wa - d_wb) * 0.015
+							if not best_pair or sc > best_pair.score then
+								best_pair = {
+									i = i,
+									j = j,
+									d = d,
+									score = sc,
+									stand = Vector(sx, sy, sz),
+									wall_cx = w_cx,
+									wall_cy = w_cy,
+									fx = fx,
+									fy = fy,
+									camp_a = a.pos,
+									camp_b = b.pos,
+									camp_a_box = a.box,
+									camp_b_box = b.box,
+									hits_both = true,
+									bounty_side = nil,
+									is_dire_tri = true,
+									is_dire_mid_rock = false,
+								}
+							end
+						end
+					end
+				end
+			end
+		else
+			local is_river_bank = (min_z <= 40 and dz_pair >= 64)
+			local is_rad_tri = (mx >= -5000 and mx <= -1800 and my >= -600 and my <= 1800) and dz_pair <= 120 and d <= 1500
+			local is_dire_mid_rock = (mx >= 200 and mx <= 2600 and my >= 1800 and my <= 4000)
+			local is_rad_mid_bot = (not bounty_side) and (mx >= -3600 and mx <= -400 and my >= -5600 and my <= -2400)
+			local is_rad_bot_right = (not bounty_side) and (mx >= 2400 and mx <= 5800 and my >= -6800 and my <= -3200) and dz_pair < 64
+			local is_dire_top_left = (not bounty_side) and (mx >= -5600 and mx <= -2400 and my >= 3000 and my <= 6200) and dz_pair < 64
+			local slides = bounty_side and { 0, -80, 80, -160, 160, -240, 240 } or { 0, -50, 50, -100, 100, -150, 150, -200, 200 }
+			if not bounty_side and d > 940 then
+				local se = math.min(580, math.max(180, d * 0.5 - 105))
+				slides[#slides + 1] = se
+				slides[#slides + 1] = -se
+			end
+			local use_p_offs = is_rad_bounty and { 0, -60, 60, -120, 120, -180, 180, -240, 240, -300, 300, -360, 360, -420, 420 }
+				or (bounty_side and { 0, -60, 60, -120, 120, -180, 180, -240, 240, -300, 300 }
+					or (is_dire_mid_rock and { 0, -40, 40, -80, 80, -120, 120, -160, 160, -210, 210, -255, 255, -300, 300 } or p_offs))
+			local use_d_offs = bounty_side and { 200, 180, 220 } or d_offs
+			local avg_z = (a.pos.z + b.pos.z) * 0.5
+			local yielded_mid = false
+			for si = job.slide_idx, #slides do
+				local slide = slides[si]
+				local da_w = math.abs(-d * 0.5 - slide)
+				local db_w = math.abs(d * 0.5 - slide)
+				local near_w = math.min(da_w, db_w)
+				local far_w = math.max(da_w, db_w)
+				local max_nw = bounty_side and 1180 or 980
+				local max_fw = bounty_side and 1350 or 1060
+				if near_w <= max_nw and far_w <= max_fw then
+					local hits_both = far_w <= (bounty_side and 680 or 555)
+					for _, p_off in ipairs(use_p_offs) do
+						local wc_x = mx + rx * slide + (-ry) * p_off
+						local wc_y = my + ry * slide + rx * p_off
+						for _, sgn in ipairs(sides) do
+							local fx, fy = -ry * sgn, rx * sgn
+							local wrx, wry = -fy, fx
+							for _, d_off in ipairs(use_d_offs) do
+								local sx, sy = wc_x - fx * d_off, wc_y - fy * d_off
+								local sz = c_ground_z(sx, sy, avg_z)
+								if (math.abs(sz - a.pos.z) <= 300 or math.abs(sz - b.pos.z) <= 300) and c_trav(sx, sy, sz) and c_tree_clear(sx, sy, 676) then
+									local s_open = 0
+									local s_room = 0
+									for k = 1, 8 do
+										local px, py = sx + cos8[k] * 36, sy + sin8[k] * 36
+										if c_trav(px, py, c_ground_z(px, py, sz)) then
+											s_open = s_open + 1
+										end
+										local rx90, ry90 = sx + cos8[k] * 90, sy + sin8[k] * 90
+										if c_trav(rx90, ry90, c_ground_z(rx90, ry90, sz)) and c_tree_clear(rx90, ry90, 1024) then
+											s_room = s_room + 1
+										end
+									end
+									if s_open >= 1 then
+										local stand_wide_clear = c_tree_clear(sx, sy, 3136)
+										local w_clear = 0
+										local w_center_walk = 0
+										local w_cx, w_cy = sx + fx * 200, sy + fy * 200
+										for _, wt_off in ipairs(wt_offs) do
+											local wx, wy = w_cx + wrx * wt_off, w_cy + wry * wt_off
+											local wz = c_ground_z(wx, wy, sz)
+											if math.abs(wz - sz) <= 185 and c_trav(wx, wy, wz) then
+												if (wt_off == -160 or wt_off == 0 or wt_off == 160) and math.abs(wz - sz) <= 96 then
+													w_center_walk = w_center_walk + 1
+												end
+												if c_tree_clear(wx, wy, 3364) then
+													w_clear = w_clear + 1
+												end
+											end
+										end
+										local w_cz = c_ground_z(w_cx, w_cy, sz)
+										local rb_bonus = 0
+										if is_river_bank and not bounty_side then
+											if sz <= min_z + 44 then rb_bonus = rb_bonus + 2.0 end
+											if w_cz <= min_z + 52 then rb_bonus = rb_bonus + 1.6 end
+											local d_low = math.sqrt((w_cx - low_camp.x) ^ 2 + (w_cy - low_camp.y) ^ 2)
+											local d_high = math.sqrt((w_cx - high_camp.x) ^ 2 + (w_cy - high_camp.y) ^ 2)
+											if d_low < d_high and (d_high - d_low) >= 60 and (d_high - d_low) <= 340 then
+												rb_bonus = rb_bonus + 1.2
+											end
+										elseif bounty_side then
+											local d_low = math.sqrt((w_cx - low_camp.x) ^ 2 + (w_cy - low_camp.y) ^ 2)
+											local d_high = math.sqrt((w_cx - high_camp.x) ^ 2 + (w_cy - high_camp.y) ^ 2)
+											if sz <= min_z + 60 then rb_bonus = rb_bonus + 2.2 end
+											if w_cz <= min_z + 70 then rb_bonus = rb_bonus + 2.4 end
+											if d_low < d_high and (d_high - d_low) >= 60 and (d_high - d_low) <= 420 then
+												rb_bonus = rb_bonus + 2.2
+											end
+											if is_dir_bounty then
+												local y_shift = w_cy - my
+												if y_shift >= 80 and y_shift <= 290 then
+													rb_bonus = rb_bonus + 12.0 - math.abs(y_shift - 185) / 24
+												end
+												if fy < -0.25 then
+													rb_bonus = rb_bonus + 4.5
+												end
+											else
+												local y_shift = my - w_cy
+												if y_shift >= 155 and y_shift <= 355 then
+													rb_bonus = rb_bonus + 14.5 - math.abs(y_shift - 250) / 22
+												end
+												if w_cz <= min_z + 45 then
+													rb_bonus = rb_bonus + 3.5
+												end
+												if fy > 0.25 then
+													rb_bonus = rb_bonus + 5.5
+												end
+											end
+										end
+										if is_rad_tri then
+											if (fx * (-0.707) + fy * 0.707) > 0.25 then
+												rb_bonus = rb_bonus + 4.0
+											end
+											local ne_c = (a.pos.x + a.pos.y >= b.pos.x + b.pos.y) and a.pos or b.pos
+											local nedx, nedy = ne_c.x - w_cx, ne_c.y - w_cy
+											local ne_al = math.abs(nedx * wrx + nedy * wry)
+											local ne_pe = math.abs(nedx * fx + nedy * fy)
+											if ne_al <= 565 and ne_pe <= 95 then
+												rb_bonus = rb_bonus + 9.0
+												if ne_al <= 510 and ne_pe <= 60 then
+													rb_bonus = rb_bonus + 2.0
+												end
+											end
+										elseif is_dire_tri then
+											if (fx * 0.707 - fy * 0.707) > 0.25 then
+												rb_bonus = rb_bonus + 5.5
+											end
+											if math.abs(slide) <= 85 and p_off <= 0 and p_off >= -165 then
+												rb_bonus = rb_bonus + 4.5
+											end
+										elseif is_dire_mid_rock then
+											local dx_dm = w_cx - mx
+											if w_center_walk >= 3 and dx_dm >= 115 and dx_dm <= 295 and fx < -0.35 then
+												rb_bonus = rb_bonus + 13.5 - math.abs(dx_dm - 190) / 22
+											elseif w_center_walk >= 2 and dx_dm >= 95 and dx_dm <= 295 and fx < -0.25 then
+												rb_bonus = rb_bonus + 7.5 - math.abs(dx_dm - 185) / 30
+											end
+										elseif is_rad_mid_bot then
+											if fx > 0.35 then
+												rb_bonus = rb_bonus + 11.5
+											end
+										elseif is_dire_top_left then
+											if (fx * (-0.707) + fy * 0.707) > 0.25 then
+												rb_bonus = rb_bonus + 9.5
+											end
+										elseif is_rad_bot_right then
+											if (fx * 0.707 - fy * 0.707) > 0.25 then
+												rb_bonus = rb_bonus + 12.0
+											end
+											local low_y = (a.pos.y <= b.pos.y) and a.pos or b.pos
+											local high_y = (a.pos.y <= b.pos.y) and b.pos or a.pos
+											local lydx, lydy = low_y.x - w_cx, low_y.y - w_cy
+											local hydx, hydy = high_y.x - w_cx, high_y.y - w_cy
+											local ly_al = math.abs(lydx * wrx + lydy * wry)
+											local ly_pe = math.abs(lydx * fx + lydy * fy)
+											local hy_al = math.abs(hydx * wrx + hydy * wry)
+											local hy_pe = math.abs(hydx * fx + hydy * fy)
+											if ly_al <= 545 and ly_pe <= 92 and hy_al <= 545 and hy_pe <= 92 then
+												rb_bonus = rb_bonus + 16.0 - math.abs(ly_al - hy_al) / 70
+												if ly_pe <= 55 and hy_pe <= 55 then
+													rb_bonus = rb_bonus + 2.5
+												end
+											elseif ly_al <= 605 and ly_pe <= 105 then
+												rb_bonus = rb_bonus + 7.0
+												if ly_pe <= 55 then
+													rb_bonus = rb_bonus + 1.5
+												end
+											end
+										end
+										if not bounty_side and not is_dire_tri and not is_dire_mid_rock and d <= 1360 then
+											local dax, day = a.pos.x - w_cx, a.pos.y - w_cy
+											local dbx, dby = b.pos.x - w_cx, b.pos.y - w_cy
+											local a_al = math.abs(dax * wrx + day * wry)
+											local a_pe = math.abs(dax * fx + day * fy)
+											local b_al = math.abs(dbx * wrx + dby * wry)
+											local b_pe = math.abs(dbx * fx + dby * fy)
+											local a_true = (a_al <= 545 and a_pe <= 92)
+											local b_true = (b_al <= 545 and b_pe <= 92)
+											local a_hit = (a_al <= 615 and a_pe <= 108)
+											local b_hit = (b_al <= 615 and b_pe <= 108)
+											if a_true and b_true then
+												rb_bonus = rb_bonus + 16.0 - math.abs(a_al - b_al) / 90
+												if a_pe <= 55 and b_pe <= 55 then
+													rb_bonus = rb_bonus + 2.5
+												end
+											elseif a_hit and b_hit then
+												rb_bonus = rb_bonus + 8.0
+												if a_pe <= 50 and b_pe <= 50 then
+													rb_bonus = rb_bonus + 1.5
+												end
+											elseif (a_hit or b_hit) and far_w <= 820 then
+												rb_bonus = rb_bonus + 5.0
+												local best_pe = a_hit and a_pe or b_pe
+												if best_pe <= 60 then
+													rb_bonus = rb_bonus + 1.0
+												end
+											end
+										end
+										local stand_pt = Vector(sx, sy, sz)
+										local in_a = H.farm_point_in_box(stand_pt, a.box, 24)
+										local in_b = H.farm_point_in_box(stand_pt, b.box, 24)
+										local sc = s_open * 0.45 + s_room * 0.65 + w_clear * 0.30
+											+ (stand_wide_clear and 2.6 or 0)
+											- math.max(0, d - 700) / 140
+											- math.max(0, dz_pair - 145) / 100
+											+ ((hits_both and math.abs(p_off) <= (is_rad_bounty and 420 or (bounty_side and 300 or (is_dire_mid_rock and 300 or 125)))) and 4.5 or 0)
+											+ (d_off == 200 and 0.6 or 0)
+											+ (slide == 0 and 0.35 or 0)
+											+ (p_off == 0 and 0.25 or 0)
+											- math.abs(p_off) / 170
+											+ ((not in_a and not in_b) and 1.8 or -1.6)
+											+ ((math.abs(sz - a.pos.z) <= 145 and math.abs(sz - b.pos.z) <= 145) and 1.4 or 0)
+											+ (a.ctype + b.ctype) * 0.45
+											+ rb_bonus
+										if not best_pair or sc > best_pair.score then
+											best_pair = {
+												i = i,
+												j = j,
+												d = d,
+												score = sc,
+												stand = stand_pt,
+												wall_cx = w_cx,
+												wall_cy = w_cy,
+												fx = fx,
+												fy = fy,
+												camp_a = a.pos,
+												camp_b = b.pos,
+												camp_a_box = a.box,
+												camp_b_box = b.box,
+												hits_both = hits_both,
+												bounty_side = bounty_side,
+												is_dire_tri = is_dire_tri,
+												is_dire_mid_rock = is_dire_mid_rock,
+											}
+										end
+									end
+								end
+							end
+						end
+					end
+				end
+				if deadline and si < #slides and clk_fn() >= deadline then
+					job.best_pair = best_pair
+					job.slide_idx = si + 1
+					yielded_mid = true
+					break
+				end
+			end
+			if yielded_mid then
+				return true
+			end
+		end
+
+		if best_pair then
+			job.candidates[#job.candidates + 1] = best_pair
+		end
+		job.best_pair = nil
+		job.slide_idx = 1
+		job.pair_idx = job.pair_idx + 1
+		if deadline and job.pair_idx <= #pairs_q and clk_fn() >= deadline then
+			return true
+		end
+	end
+
+	H.farm_build_finalize(job)
+	return false
+end
+
+function H.build_farm_spots(now)
+	if H.farm_build_init(now) then
+		H.tick_farm_spot_builder(now, false)
+	end
 end
 
 function H.farm_camp_signature()
@@ -22781,16 +23303,24 @@ function H.farm_camp_signature()
 	return string.format("%d:%d:%d:%d:%d:%d", jc_cnt, raw_cnt, fx, fy, lx, ly), math.max(jc_cnt, raw_cnt)
 end
 
-function H.ensure_farm_spots(now)
+function H.ensure_farm_spots(now, urgent)
+	if state.farm_build_job then
+		H.tick_farm_spot_builder(now, urgent)
+		return
+	end
+	if not urgent and state.farm_spots == nil and state.match_seen_at and now >= state.match_seen_at and (now - state.match_seen_at) < 1.5 then
+		return
+	end
 	local n_spots = state.farm_spots and #state.farm_spots or 0
 	local sig_ttl = (n_spots >= 8 and 30.0) or (n_spots > 0 and 5.0) or 0.50
-	if state.farm_sig_at and now >= state.farm_sig_at and (now - state.farm_sig_at) < sig_ttl then return end
+	if not urgent and state.farm_sig_at and now >= state.farm_sig_at and (now - state.farm_sig_at) < sig_ttl then return end
 	state.farm_sig_at = now
 	local sig, max_cnt = H.farm_camp_signature()
 	if state.farm_spots ~= nil and state.farm_camp_sig == sig and max_cnt <= (state.farm_camp_count or 0) then return end
-	if now - (state.farm_build_at or 0) < 1.5 then return end
-	H.build_farm_spots(now)
-	state.farm_camp_sig = sig
+	if not urgent and now - (state.farm_build_at or 0) < 1.5 then return end
+	if H.farm_build_init(now) then
+		H.tick_farm_spot_builder(now, urgent)
+	end
 end
 
 function H.farm_spawn_minute(now)
@@ -23865,9 +24395,10 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 	end
 	if H.is_ss_priority_active(now) then return end
 
-	H.ensure_farm_spots(now)
+	H.ensure_farm_spots(now, true)
 	local spots = state.farm_spots
 	if not spots or #spots == 0 then
+		if state.farm_build_job ~= nil then return end
 		if key_mode == 1 then state.farm_toggle_on = false end
 		return
 	end
@@ -27429,7 +27960,6 @@ function script.OnUpdate()
 	H.load_presets()
 	H.load_ss_filter_prefs()
 	H.load_full_presets()
-	H.sync_ss_skill_filters(me, GameRules.GetGameTime())
 	H.tick_ui_binds(GameRules.GetGameTime())
 	if not Entity.IsAlive(me) then
 		if state.invoke_q then
@@ -27453,6 +27983,9 @@ function script.OnUpdate()
 	if state.last_game_time and (now + 5.0) < state.last_game_time then
 		H.reset_match_state()
 	end
+	if not state.match_seen_at then
+		state.match_seen_at = now
+	end
 	state.last_game_time = now
 	local srv_tick = (GlobalVars and type(GlobalVars.GetServerTick) == "function") and GlobalVars.GetServerTick() or nil
 	local new_sim_tick
@@ -27470,6 +28003,7 @@ function script.OnUpdate()
 		state.slots_cache_me = me
 		H.update_enemies(me, now)
 		H.sync_alacrity_targets(me, now)
+		H.sync_ss_skill_filters(me, now)
 	elseif state.invoke_q ~= nil then
 		state.d_name, state.f_name = H.slot_names(me)
 		state.slots_cache_key = nil
@@ -27564,6 +28098,9 @@ function script.OnUpdate()
 	H.tick_ss_camera(me, now)
 	H.tick_pending_manual_ss(me, now)
 	H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
+	if state.farm_build_job then
+		H.tick_farm_spot_builder(now, false)
+	end
 	if state.cd_click_q then
 		H.tick_cd_click_queue(me, in_combo, now)
 	end
@@ -27573,7 +28110,9 @@ function script.OnUpdate()
 		H.tick_ss_lethal_notif(me, now)
 		H.tick_auto_ss(me, in_combo, now)
 		if ui.iw_farm_enable:Get() or (ui.iw_farm_key:Get() ~= Enum.ButtonCode.KEY_NONE) then
-			H.ensure_farm_spots(now)
+			if not state.farm_build_job then
+				H.ensure_farm_spots(now, false)
+			end
 			H.farm_update_camp_memory(me, now)
 		end
 		H.tick_auto_orbs(me, in_combo, now)
@@ -28650,6 +29189,7 @@ function H.reset_match_state()
 	state.pending_manual_ss = nil
 	state.cs_for_tornado = nil
 	state.danger_zones = nil
+	state.danger_traps = nil
 	state.danger_zones_at = -99
 	state.switch_hold_dir = 0
 	state.switch_next_step_at = 0
@@ -28702,6 +29242,8 @@ function H.reset_match_state()
 	state.locked_target = nil
 	state.farm_spots = nil
 	state.farm_camps = nil
+	state.farm_build_job = nil
+	state.match_seen_at = nil
 	state.farm_camp_mem = {}
 	state.farm_camp_vis_empty = {}
 	state.farm_mem_scan_at = 0
