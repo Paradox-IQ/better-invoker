@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.3.3** (`1386246` bytes, SHA-256 `C6DA07C864E4`)
+Latest Version: **v3.3.4** (`1386245` bytes, SHA-256 `25A97090E7D6`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,12 +31,10 @@ Latest Version: **v3.3.3** (`1386246` bytes, SHA-256 `C6DA07C864E4`)
 
 ---
 
-## What's New in v3.3.3 / Что нового в v3.3.3
+## What's New in v3.3.4 / Что нового в v3.3.4
 
 ### Русский
-- Переработана боевая постановка Ice Wall (без Аганима) против догоняющих и убегающих врагов: герой больше не бежит навстречу врагу, который сам бежит на Инвокера (сразу разворачивается и ставит стенку перед лицом на пути погони), не попадает в бесконечные танцы туда-сюда при погоне за убегающей целью через крипов, вставляет тычки во время сближения и добивает с руки просевшего убегающего врага вместо лишнего разворота на стенку
-- Исправлена кривая постановка Ice Wall в автофарме двойного кемпа на верхнем мидовом споте сил тьмы (и повышена точность разворота на всех кемпах): убран принудительный порядок молоток раньше стенки на этом споте (из-за которого крипы окружали и сдвигали героя в скалу до каста стенки), а перед кастом Ice Wall теперь гарантированно завершается поворот и гасится инерция шага с защитой от разворота на автоатаку
+- Восстановлена автоматическая подготовка заклинаний (Prepare Spells) и работа Авто-сфер в Ghost Walk и любой другой невидимости (руна невидимости, Glimmer, Shadow Blade, Moonlight Shadow): в Доте переключение сфер и Invoke не сбивают инвиз, поэтому скрипт теперь снова заранее готовит стартовые спеллы комбо во время передвижения в невидимости (непрожатый готовый Ghost Walk в слоте D по-прежнему защищен от перезаписи)
 
 ### English
-- Reworked non-Scepter combat Ice Wall alignment against chasing and fleeing enemies: stops walking straight into an enemy chasing Invoker (immediately turns to drop Ice Wall across their chase path), eliminates infinite approach-turn ping-pong when chasing through creeps, weaves ready auto-attacks while closing distance, and finishes low-HP fleeing targets with right-clicks instead of dancing for an angle
-- Fixed crooked Auto-Farm Ice Wall on the Dire upper mid rock double-camp (and hardened wall turn accuracy on all camps): removed the forced Hammer-first override on that camp (where creeps crowded and pushed Invoker into the cliff before Ice Wall), and ensured full turn settle plus movement stop before casting Ice Wall so cliff slide or auto-attack cannot twist the cast angle
+- Restored automatic Prepare Spells and Auto-Orbs while invisible in Ghost Walk and other invisibility sources (Invisibility Rune, Glimmer Cape, Shadow Blade, Moonlight Shadow): orbs and Invoke do not break invisibility in Dota 2, so the script again pre-invokes opening combo spells while roaming invisible (ready uncast Ghost Walk in slot D remains protected from being overwritten)

@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.3.4
+
+### Русский
+- Восстановлена автоматическая подготовка заклинаний (Prepare Spells) и работа Авто-сфер в Ghost Walk и любой другой невидимости (руна невидимости, Glimmer, Shadow Blade, Moonlight Shadow): в Доте переключение сфер и Invoke не сбивают инвиз, поэтому скрипт теперь снова заранее готовит стартовые спеллы комбо во время передвижения в невидимости (непрожатый готовый Ghost Walk в слоте D по-прежнему защищен от перезаписи)
+
+### English
+- Restored automatic Prepare Spells and Auto-Orbs while invisible in Ghost Walk and other invisibility sources (Invisibility Rune, Glimmer Cape, Shadow Blade, Moonlight Shadow): orbs and Invoke do not break invisibility in Dota 2, so the script again pre-invokes opening combo spells while roaming invisible (ready uncast Ghost Walk in slot D remains protected from being overwritten)
+
 ## v3.3.3
 
 ### Русский
