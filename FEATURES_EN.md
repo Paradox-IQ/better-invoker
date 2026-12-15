@@ -60,7 +60,9 @@ The default Umbrella Invoker follows rigid, hardcoded sequences: it often lifts 
 
 ## 3. Advanced Auto Sun Strike & Cataclysm
 
-- **Steady Course Filter** compares movement over two time windows. The script recalculates aim after Invoke and camera movement. A sharp turn cancels that attempt. The target becomes eligible again once its movement stabilizes.
+- **Steady Course Filter** compares speed and direction over the last 0.49, 0.21 and 0.12 seconds. The script recalculates aim after Invoke and camera movement. After a sharp turn, the target must run straight again for the configured duration.
+- **Auto Sun Strike** checks how soon a disabled target can move before committing the cast. It updates the landing point if the target moves during a cyclone. Time spent stunned no longer counts as idle time.
+- **Debug log** shows the target's distance from the center of Sun Strike at the estimated impact time. A `?` indicates that the target position was unavailable. The value `damage=unknown` means the script received no damage confirmation.
 - **Conservative Auto Cataclysm** is off by default. It adds checks for a disabled target, another enemy within 650 units of that target, threats to Invoker and estimated regular Sun Strike damage. If Refresher is enabled, the script waits for the expected impact and checks the original target again.
 
 Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) globally across the map:

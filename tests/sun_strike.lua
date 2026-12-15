@@ -23,10 +23,12 @@ local H = {
 	queue_invoke = function(_, _, _, done) after_invoke = done return true end,
 }
 local off = { Get = no }
+local bkb_mods = assert(code:match("\n%s*BKB_MODS = (%b{})"))
 local env = setmetatable({
 	H = H, state = state, Vector = vec,
-	K = { BKB_MODS = { modifier_juggernaut_blade_fury = true }, SPELLS = { sun_strike = {} } },
-	ui = setmetatable({ ss_steady_check = { Get = yes }, ss_enable = { Get = yes } },
+	K = { BKB_MODS = assert(load("return " .. bkb_mods, "@BKB_MODS", "t", {}))(), SPELLS = { sun_strike = {} } },
+	ui = setmetatable({ ss_steady_check = { Get = yes }, ss_enable = { Get = yes },
+		ss_walk_time = { Get = function() return 1.6 end }, ss_idle_time = { Get = function() return 1.2 end } },
 		{ __index = function() return off end }),
 	GameRules = { GetGameTime = function() return now end },
 	NetChannel = { GetAvgLatency = function() return 0.04 end },
@@ -37,6 +39,7 @@ local env = setmetatable({
 		HasModifier = function(u, name) return u.modifier == name end,
 		GetMoveSpeed = function() return tr.ms end, IsRunning = function() return target.running end,
 		IsTurning = function() return target.turning end,
+		IsAttacking = no, GetUnitName = function() return "dummy" end,
 	},
 	Ability = {
 		IsCastable = yes, GetCooldown = zero, GetCastPoint = zero, GetManaCost = zero, GetLevelSpecialValueFor = zero,
@@ -49,12 +52,16 @@ for name in ([[
 	clamp norm2d copy_vec is_zero_pos dist2d sample_velocity_between enemy_motion_steady
 	ss_velocity_fit ss_motion_aim combo_lock_end ss_cast_aim ss_impact_delay target_debuff_immune
 	ss_target_still_valid cast_ss_or_cata tick_ss_camera
+	ss_cast_lead ss_landing_aim ss_idle_ready winters_curse_release_time
+	ss_debug_start ss_debug_tick ss_debug_damage
 ]]):gmatch("%S+") do
 	local fn = assert(code:match("\n(function H%." .. name .. "%(.-\nend)\n"), name)
 	assert(load(fn, "@" .. name, "t", env))()
 end
 
 local function track(speed, angle, step)
+	for k in pairs(tr) do tr[k] = nil end
+	tr.straight_since = now - 3
 	local dx, dy = math.cos(angle), math.sin(angle)
 	H.hero_forward_2d = function() return dx, dy end
 	target.hp, target.running, target.turning, target.modifier = 200, true, false, nil
@@ -92,8 +99,13 @@ assert(not after_invoke() and not cast)
 invoke()
 target.running = false
 assert(not after_invoke() and not cast)
+for _, modifier in ipairs({ "modifier_juggernaut_blade_fury", "modifier_life_stealer_rage", "modifier_black_king_bar_immune" }) do
+	invoke()
+	target.modifier = modifier
+	assert(not after_invoke() and not cast)
+end
 invoke()
-target.modifier = "modifier_juggernaut_blade_fury"
+tr.straight_since = now - 0.1
 assert(not after_invoke() and not cast)
 invoke()
 target.hp = 401
@@ -113,4 +125,67 @@ now = now + 3
 expected = track(320, math.pi / 2, 0.05)
 assert(H.cast_ss_or_cata(me, false, target.pos, target, "moving", now, false))
 assert(H.dist2d(cast, expected) < 5)
-print("Sun Strike prediction, Invoke and camera checks passed")
+
+-- A speed change can precede a change in the fitted movement vector.
+track(430, 0, 0.05)
+tr.ms = 360
+assert(not H.ss_cast_aim(me, target, tr, now))
+track(540, 0, 0.05)
+H.hero_forward_2d = function() return math.cos(0.20), math.sin(0.20) end
+assert(not H.ss_cast_aim(me, target, tr, now))
+
+-- The release time and position must still work when Invoke finishes.
+local function landing(left)
+	track(320, 0, 0.05)
+	tr.invuln, tr.cyclone_end = true, now + left
+	available, after_invoke, cast = false, nil, nil
+	assert(H.cast_ss_or_cata(me, false, vec(450, 320), target, "landing", now, true))
+	assert(after_invoke and not cast)
+	available, now = true, now + 0.2
+end
+landing(1.37)
+assert(not after_invoke() and not cast)
+landing(1.90)
+target.pos = vec(745, 300)
+assert(after_invoke() and H.dist2d(cast, target.pos) < 1)
+landing(1.90)
+tr.invuln, tr.cyclone_end = false, 0
+assert(not after_invoke() and not cast)
+landing(1.75)
+tr.ready_ss_dodge = true
+assert(not after_invoke() and not cast)
+landing(1.91)
+tr.ready_ss_dodge = true
+assert(after_invoke() and H.dist2d(cast, target.pos) < 1)
+landing(2.30)
+assert(not after_invoke() and not cast)
+
+track(320, 0, 0.05)
+target.running = false
+tr.idle_since, tr.ss_last_lock_at = now - 3, now - 0.2
+assert(not H.cast_ss_or_cata(me, false, target.pos, target, "idle", now, false))
+assert(not H.cast_ss_or_cata(me, false, target.pos, target, "ctrl", now, false))
+tr.hard_disable_end = now + 1.2
+assert(not H.cast_ss_or_cata(me, false, target.pos, target, "ctrl", now, false))
+tr.hard_disable_end = now + 1.8
+assert(H.cast_ss_or_cata(me, false, target.pos, target, "ctrl", now, false))
+
+-- The debug path must never count an unseen target as a confirmed miss.
+assert(not state.ss_debug)
+local lines = {}
+env.ui.debug = { Get = yes }
+H.log = function(s) lines[#lines + 1] = s end
+expected = track(320, 0, 0.05)
+assert(H.cast_ss_or_cata(me, false, expected, target, "moving", now, false))
+target.pos = vec(cast.x + 65, cast.y)
+H.ss_debug_tick(now + 1.72)
+H.ss_debug_damage(target, now + 1.74)
+H.ss_debug_tick(now + 2.2)
+assert(#lines == 1 and lines[1]:find("distance=65 ") and lines[1]:find("damage=confirmed"))
+H.ss_debug_start(me, target, target.pos, "combo", now)
+tr.dormant = true
+H.ss_debug_tick(now + 1.72)
+H.ss_debug_tick(now + 2.2)
+assert(#lines == 2 and lines[2]:find("state=unseen") and lines[2]:find("damage=unknown"))
+assert(not state.ss_debug)
+print("Sun Strike prediction, Invoke, camera, control, immunity and debug checks passed")
