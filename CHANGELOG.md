@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.3.3
+
+### Русский
+- Переработана боевая постановка Ice Wall (без Аганима) против догоняющих и убегающих врагов: герой больше не бежит навстречу врагу, который сам бежит на Инвокера (сразу разворачивается и ставит стенку перед лицом на пути погони), не попадает в бесконечные танцы туда-сюда при погоне за убегающей целью через крипов, вставляет тычки во время сближения и добивает с руки просевшего убегающего врага вместо лишнего разворота на стенку
+- Исправлена кривая постановка Ice Wall в автофарме двойного кемпа на верхнем мидовом споте сил тьмы (и повышена точность разворота на всех кемпах): убран принудительный порядок молоток раньше стенки на этом споте (из-за которого крипы окружали и сдвигали героя в скалу до каста стенки), а перед кастом Ice Wall теперь гарантированно завершается поворот и гасится инерция шага с защитой от разворота на автоатаку
+
+### English
+- Reworked non-Scepter combat Ice Wall alignment against chasing and fleeing enemies: stops walking straight into an enemy chasing Invoker (immediately turns to drop Ice Wall across their chase path), eliminates infinite approach-turn ping-pong when chasing through creeps, weaves ready auto-attacks while closing distance, and finishes low-HP fleeing targets with right-clicks instead of dancing for an angle
+- Fixed crooked Auto-Farm Ice Wall on the Dire upper mid rock double-camp (and hardened wall turn accuracy on all camps): removed the forced Hammer-first override on that camp (where creeps crowded and pushed Invoker into the cliff before Ice Wall), and ensured full turn settle plus movement stop before casting Ice Wall so cliff slide or auto-attack cannot twist the cast angle
+
 ## v3.3.2
 
 ### Русский
