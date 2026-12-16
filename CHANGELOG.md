@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.3.6
+
+### Русский
+- Исправлена критическая ошибка загрузки скрипта (file access denied), из-за которой на части ПК с нерусской локалью Windows или кириллицей в имени пользователя и названиях файлов скрипт не загружался и не появлялся в меню
+- Сканер дубликатов и автообновление теперь используют безопасные относительные пути и заранее отфильтровывают небезопасные для песочницы Umbrella пути с кириллицей
+
+### English
+- Fixed a critical script load crash (file access denied) that prevented the script and menu from loading on PCs with non-Russian Windows locales or Cyrillic characters in Windows usernames or script filenames
+- Duplicate scanner and auto-updater now prefer safe relative paths and filter out non-ASCII paths rejected by Umbrella Lua security before calling file I/O
+
 ## v3.3.5
 
 ### Русский

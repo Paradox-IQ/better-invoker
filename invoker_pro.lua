@@ -1892,20 +1892,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.3.5",
+	VERSION = "v3.3.6",
 	CHANGELOG = {
 		ru = {
-			"Честная перезагрузка после обновления: в режиме Спрашивать и при ручном нажатии Обновить скрипты больше не перезагружаются сами после скачивания, а ждут клика по кнопке Перезагрузить",
-			"Кнопка Позже и закрытие карточки (включая крестик и ESC) теперь гарантированно отменяют любую отложенную перезагрузку",
-			"Умный режим Авто: автоперезагрузка срабатывает только в режиме Авто и только в главном меню, и при этом ждет окончания загрузки других наших скриптов линейки Better (например, Better Tinker), чтобы не оборвать параллельное обновление",
+			"Исправлена критическая ошибка загрузки скрипта (file access denied), из-за которой на части ПК с нерусской локалью Windows или кириллицей в имени пользователя и названиях файлов скрипт не загружался и не появлялся в меню",
+			"Сканер дубликатов и автообновление теперь используют безопасные относительные пути и заранее отфильтровывают небезопасные для песочницы Umbrella пути с кириллицей",
 		},
 		en = {
-			"Honest post-update reload: in Ask mode and after manually clicking Update, scripts no longer auto-reload on their own and instead wait for you to click Reload",
-			"Later and closing the update card (including X and ESC) now reliably cancel any scheduled reload",
-			"Smart Auto mode: auto-reload now runs only in Auto mode while in the main menu, and waits for other Better scripts (such as Better Tinker) to finish downloading before reloading",
+			"Fixed a critical script load crash (file access denied) that prevented the script and menu from loading on PCs with non-Russian Windows locales or Cyrillic characters in Windows usernames or script filenames",
+			"Duplicate scanner and auto-updater now prefer safe relative paths and filter out non-ASCII paths rejected by Umbrella Lua security before calling file I/O",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.3.6",
+			ru = {
+				"Исправлена критическая ошибка загрузки скрипта (file access denied), из-за которой на части ПК с нерусской локалью Windows или кириллицей в имени пользователя и названиях файлов скрипт не загружался и не появлялся в меню",
+				"Сканер дубликатов и автообновление теперь используют безопасные относительные пути и заранее отфильтровывают небезопасные для песочницы Umbrella пути с кириллицей",
+			},
+			en = {
+				"Fixed a critical script load crash (file access denied) that prevented the script and menu from loading on PCs with non-Russian Windows locales or Cyrillic characters in Windows usernames or script filenames",
+				"Duplicate scanner and auto-updater now prefer safe relative paths and filter out non-ASCII paths rejected by Umbrella Lua security before calling file I/O",
+			},
+		},
 		{
 			ver = "v3.3.5",
 			ru = {
@@ -4136,8 +4145,24 @@ function H.upd_ver_cmp(va, vb)
 	return 0
 end
 
+function H.upd_path_safe(path)
+	if type(path) ~= "string" or path == "" then
+		return false
+	end
+	if path:find("..", 1, true) then
+		return false
+	end
+	for i = 1, #path do
+		local b = path:byte(i)
+		if b < 32 or b > 126 then
+			return false
+		end
+	end
+	return true
+end
+
 function H.upd_read_file(path)
-	if not path or not io or type(io.open) ~= "function" then
+	if not H.upd_path_safe(path) or not io or type(io.open) ~= "function" then
 		return nil
 	end
 	local f = io.open(path, "rb")
@@ -4150,7 +4175,7 @@ function H.upd_read_file(path)
 end
 
 function H.upd_write_file(path, content)
-	if not path or type(content) ~= "string" or not io or type(io.open) ~= "function" then
+	if not H.upd_path_safe(path) or type(content) ~= "string" or not io or type(io.open) ~= "function" then
 		return false
 	end
 	local orig = H.upd_read_file(path)
@@ -4276,7 +4301,7 @@ function H.upd_kv_set(key, val)
 end
 
 function H.upd_can_open(path)
-	if not path or not io or type(io.open) ~= "function" then
+	if not H.upd_path_safe(path) or not io or type(io.open) ~= "function" then
 		return false
 	end
 	local f = io.open(path, "rb")
@@ -4288,17 +4313,17 @@ function H.upd_can_open(path)
 end
 
 function H.upd_scripts_dir()
+	if H.upd_can_open("scripts/" .. K.UPD_FILE) or H.upd_can_open("debug.log") or H.upd_can_open("gui.json") then
+		return "scripts", "."
+	end
 	local dir = ""
 	if Engine and type(Engine.GetCheatDirectory) == "function" then
 		dir = tostring(Engine.GetCheatDirectory() or ""):gsub("\\", "/"):gsub("/+$", "")
 	end
-	if dir ~= "" and (H.upd_can_open(dir .. "/scripts/" .. K.UPD_FILE) or H.upd_can_open(dir .. "/debug.log") or H.upd_can_open(dir .. "/gui.json")) then
-		return dir .. "/scripts", dir
-	end
-	if H.upd_can_open("scripts/" .. K.UPD_FILE) or H.upd_can_open("debug.log") or H.upd_can_open("gui.json") then
-		return "scripts", "."
-	end
-	if dir ~= "" then
+	if H.upd_path_safe(dir) then
+		if H.upd_can_open(dir .. "/scripts/" .. K.UPD_FILE) or H.upd_can_open(dir .. "/debug.log") or H.upd_can_open(dir .. "/gui.json") then
+			return dir .. "/scripts", dir
+		end
 		return dir .. "/scripts", dir
 	end
 	return nil, nil
@@ -4327,6 +4352,9 @@ function H.upd_read_log_scripts(cheat_dir)
 		return out
 	end
 	local log_path = (cheat_dir == "." or cheat_dir == "") and "debug.log" or (cheat_dir .. "/debug.log")
+	if not H.upd_path_safe(log_path) then
+		return out
+	end
 	local f = io.open(log_path, "rb")
 	if not f then
 		return out
@@ -4368,7 +4396,7 @@ function H.upd_read_log_scripts(cheat_dir)
 				break
 			end
 		else
-			local valid = line:find("%.lua$") and (not line:find('[/\\:%*%?"<>|]')) and (not line:find("..", 1, true))
+			local valid = line:find("%.lua$") and (not line:find('[/\\:%*%?"<>|]')) and (not line:find("..", 1, true)) and H.upd_path_safe(line)
 			if not valid then
 				if started then
 					break
@@ -4383,7 +4411,7 @@ function H.upd_read_log_scripts(cheat_dir)
 end
 
 function H.upd_inspect_file(path, fname)
-	if not path or not io or type(io.open) ~= "function" then
+	if not H.upd_path_safe(path) or not io or type(io.open) ~= "function" then
 		return nil
 	end
 	local f = io.open(path, "rb")
@@ -4473,7 +4501,6 @@ function H.upd_scan_files(include_log)
 	add_cand("invoker_pro (1) (1).lua")
 	add_cand("invoker_pro (2) (1).lua")
 	add_cand("invoker_pro - Copy.lua")
-	add_cand("invoker_pro - копия.lua")
 	local found = {}
 	for i = 1, #cands do
 		local nm = cands[i]
@@ -4547,7 +4574,7 @@ function H.upd_consolidate_files()
 	for i = 1, #files do
 		local f = files[i]
 		if f.path:lower() ~= canon_low and not f.is_canon then
-			if os and type(os.remove) == "function" then
+			if H.upd_path_safe(f.path) and os and type(os.remove) == "function" then
 				os.remove(f.path)
 			end
 			if H.upd_read_file(f.path) == nil then
@@ -29851,7 +29878,7 @@ function H.upd_install(target_ver, manual)
 		for i = 1, #all_files do
 			local f = all_files[i]
 			if f.path:lower() ~= path_low then
-				if os and type(os.remove) == "function" then
+				if H.upd_path_safe(f.path) and os and type(os.remove) == "function" then
 					os.remove(f.path)
 				end
 				if H.upd_read_file(f.path) == nil and Log and type(Log.Write) == "function" then

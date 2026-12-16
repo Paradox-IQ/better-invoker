@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.3.5** (`1391669` bytes, SHA-256 `35E9B5E12F29`)
+Latest Version: **v3.3.6** (`1392893` bytes, SHA-256 `EB3974E35E34`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,14 +31,12 @@ Latest Version: **v3.3.5** (`1391669` bytes, SHA-256 `35E9B5E12F29`)
 
 ---
 
-## What's New in v3.3.5 / Что нового в v3.3.5
+## What's New in v3.3.6 / Что нового в v3.3.6
 
 ### Русский
-- Честная перезагрузка после обновления: в режиме Спрашивать и при ручном нажатии Обновить скрипты больше не перезагружаются сами после скачивания, а ждут клика по кнопке Перезагрузить
-- Кнопка Позже и закрытие карточки (включая крестик и ESC) теперь гарантированно отменяют любую отложенную перезагрузку
-- Умный режим Авто: автоперезагрузка срабатывает только в режиме Авто и только в главном меню, и при этом ждет окончания загрузки других наших скриптов линейки Better (например, Better Tinker), чтобы не оборвать параллельное обновление
+- Исправлена критическая ошибка загрузки скрипта (file access denied), из-за которой на части ПК с нерусской локалью Windows или кириллицей в имени пользователя и названиях файлов скрипт не загружался и не появлялся в меню
+- Сканер дубликатов и автообновление теперь используют безопасные относительные пути и заранее отфильтровывают небезопасные для песочницы Umbrella пути с кириллицей
 
 ### English
-- Honest post-update reload: in Ask mode and after manually clicking Update, scripts no longer auto-reload on their own and instead wait for you to click Reload
-- Later and closing the update card (including X and ESC) now reliably cancel any scheduled reload
-- Smart Auto mode: auto-reload now runs only in Auto mode while in the main menu, and waits for other Better scripts (such as Better Tinker) to finish downloading before reloading
+- Fixed a critical script load crash (file access denied) that prevented the script and menu from loading on PCs with non-Russian Windows locales or Cyrillic characters in Windows usernames or script filenames
+- Duplicate scanner and auto-updater now prefer safe relative paths and filter out non-ASCII paths rejected by Umbrella Lua security before calling file I/O
