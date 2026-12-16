@@ -1002,6 +1002,7 @@ local localization = qLocalization.new({
 		ivp_upd_btn_reload = "Reload now",
 		ivp_upd_btn_ok = "Got it",
 		ivp_upd_toast_ready = "[Better Invoker] Updated to %s! Reloading...",
+		ivp_upd_toast_ready_manual = "[Better Invoker] Updated to %s! Click Reload to apply.",
 		ivp_upd_toast_avail = "[Better Invoker] New version %s is available",
 		ivp_upd_toast_latest = "[Better Invoker] Already on the latest version (%s)",
 		ivp_upd_toast_dedup = "[Better Invoker] Removed %d duplicate copy(ies), kept invoker_pro.lua. If they return, clean C:\\Umbrella\\scripts",
@@ -1788,6 +1789,7 @@ local localization = qLocalization.new({
 		ivp_upd_btn_reload = "Перезагрузить",
 		ivp_upd_btn_ok = "Понятно",
 		ivp_upd_toast_ready = "[Better Invoker] Обновлён до %s! Перезагрузка...",
+		ivp_upd_toast_ready_manual = "[Better Invoker] Обновлен до %s! Нажмите Перезагрузить.",
 		ivp_upd_toast_avail = "[Better Invoker] Доступна новая версия %s",
 		ivp_upd_toast_latest = "[Better Invoker] У вас уже последняя версия (%s)",
 		ivp_upd_toast_dedup = "[Better Invoker] Удалены дубликаты скрипта (%d шт.), оставлен invoker_pro.lua. Если вернутся, очистите C:\\Umbrella\\scripts",
@@ -1890,16 +1892,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.3.4",
+	VERSION = "v3.3.5",
 	CHANGELOG = {
 		ru = {
-			"Восстановлена автоматическая подготовка заклинаний (Prepare Spells) и работа Авто-сфер в Ghost Walk и любой другой невидимости (руна невидимости, Glimmer, Shadow Blade, Moonlight Shadow): в Доте переключение сфер и Invoke не сбивают инвиз, поэтому скрипт теперь снова заранее готовит стартовые спеллы комбо во время передвижения в невидимости (непрожатый готовый Ghost Walk в слоте D по-прежнему защищен от перезаписи)",
+			"Честная перезагрузка после обновления: в режиме Спрашивать и при ручном нажатии Обновить скрипты больше не перезагружаются сами после скачивания, а ждут клика по кнопке Перезагрузить",
+			"Кнопка Позже и закрытие карточки (включая крестик и ESC) теперь гарантированно отменяют любую отложенную перезагрузку",
+			"Умный режим Авто: автоперезагрузка срабатывает только в режиме Авто и только в главном меню, и при этом ждет окончания загрузки других наших скриптов линейки Better (например, Better Tinker), чтобы не оборвать параллельное обновление",
 		},
 		en = {
-			"Restored automatic Prepare Spells and Auto-Orbs while invisible in Ghost Walk and other invisibility sources (Invisibility Rune, Glimmer Cape, Shadow Blade, Moonlight Shadow): orbs and Invoke do not break invisibility in Dota 2, so the script again pre-invokes opening combo spells while roaming invisible (ready uncast Ghost Walk in slot D remains protected from being overwritten)",
+			"Honest post-update reload: in Ask mode and after manually clicking Update, scripts no longer auto-reload on their own and instead wait for you to click Reload",
+			"Later and closing the update card (including X and ESC) now reliably cancel any scheduled reload",
+			"Smart Auto mode: auto-reload now runs only in Auto mode while in the main menu, and waits for other Better scripts (such as Better Tinker) to finish downloading before reloading",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.3.5",
+			ru = {
+				"Честная перезагрузка после обновления: в режиме Спрашивать и при ручном нажатии Обновить скрипты больше не перезагружаются сами после скачивания, а ждут клика по кнопке Перезагрузить",
+				"Кнопка Позже и закрытие карточки (включая крестик и ESC) теперь гарантированно отменяют любую отложенную перезагрузку",
+				"Умный режим Авто: автоперезагрузка срабатывает только в режиме Авто и только в главном меню, и при этом ждет окончания загрузки других наших скриптов линейки Better (например, Better Tinker), чтобы не оборвать параллельное обновление",
+			},
+			en = {
+				"Honest post-update reload: in Ask mode and after manually clicking Update, scripts no longer auto-reload on their own and instead wait for you to click Reload",
+				"Later and closing the update card (including X and ESC) now reliably cancel any scheduled reload",
+				"Smart Auto mode: auto-reload now runs only in Auto mode while in the main menu, and waits for other Better scripts (such as Better Tinker) to finish downloading before reloading",
+			},
+		},
 		{
 			ver = "v3.3.4",
 			ru = {
@@ -29727,6 +29746,54 @@ function H.upd_get_layout(text_w)
 	return c
 end
 
+function H.upd_dl_mark(active)
+	local has_db = (type(db) == "userdata" or type(db) == "table")
+	if not has_db then return end
+	local k = "__better_dl_" .. K.DB_KEY
+	if active then
+		local now_ep = (os and type(os.time) == "function") and os.time() or math.floor(os.clock())
+		db[k] = tostring(now_ep)
+		local idx_s = db["__better_uc_ids"]
+		if type(idx_s) ~= "string" or idx_s == "" then
+			db["__better_uc_ids"] = K.DB_KEY
+		elseif not (("," .. idx_s .. ","):find("," .. K.DB_KEY .. ",", 1, true)) then
+			db["__better_uc_ids"] = idx_s .. "," .. K.DB_KEY
+		end
+	elseif db[k] ~= nil then
+		db[k] = nil
+	end
+end
+
+function H.upd_any_other_downloading()
+	local has_db = (type(db) == "userdata" or type(db) == "table")
+	if not has_db then return false end
+	local now_ep = (os and type(os.time) == "function") and os.time() or math.floor(os.clock())
+	local ids = { "invoker_pro", "tinker_pro", "arc_pro", "chen_pro", "meepo_pro", "techies_pro", "rubick_pro" }
+	local idx_s = db["__better_uc_ids"]
+	if type(idx_s) == "string" and idx_s ~= "" then
+		for tok in idx_s:gmatch("[^,]+") do
+			if tok ~= "" then
+				ids[#ids + 1] = tok
+			end
+		end
+	end
+	local seen = {}
+	for i = 1, #ids do
+		local id = ids[i]
+		if id ~= K.DB_KEY and not seen[id] then
+			seen[id] = true
+			local raw = db["__better_dl_" .. id]
+			local ts = tonumber(raw)
+			if ts and math.abs(now_ep - ts) <= 15 then
+				return true
+			elseif ts and math.abs(now_ep - ts) > 30 then
+				db["__better_dl_" .. id] = nil
+			end
+		end
+	end
+	return false
+end
+
 function H.upd_install(target_ver, manual)
 	local u = state.upd
 	if u.st == "downloading" and (os.clock() - (u.busy_since or 0)) <= 125 then
@@ -29737,6 +29804,8 @@ function H.upd_install(target_ver, manual)
 	u.st = "downloading"
 	u.busy_since = os.clock()
 	u.latest = target_ver
+	u._dl_hb_at = u.busy_since
+	H.upd_dl_mark(true)
 	H.upd_refresh_ui()
 	local urls = {}
 	for _, m in ipairs(K.UPD_MIRRORS) do
@@ -29748,6 +29817,7 @@ function H.upd_install(target_ver, manual)
 		if u.req_id ~= my_id then
 			return
 		end
+		H.upd_dl_mark(false)
 		if not ok then
 			u.st = "err"
 			u.err = tostring(body or "dl")
@@ -29793,14 +29863,17 @@ function H.upd_install(target_ver, manual)
 		u.st = "ready"
 		u.pending_reload = true
 		local in_game_now = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
-		u.force_reload = (manual and not in_game_now) and true or false
-		u.reload_at = os.clock() + 1.2
+		local cur_mode = ui.upd_mode and ui.upd_mode:Get() or 0
+		local auto_reload = (not manual) and (cur_mode == 1)
+		u.force_reload = false
+		u.reload_at = auto_reload and (os.clock() + 1.5) or nil
 		if u.card_open then
 			u.card_mode = "ready"
 		end
 		H.upd_refresh_ui()
 		if Render and type(Render.CenteredNotification) == "function" then
-			Render.CenteredNotification(string.format(L("ivp_upd_toast_ready"), target_ver), 5.0)
+			local toast_key = (auto_reload and not in_game_now) and "ivp_upd_toast_ready" or "ivp_upd_toast_ready_manual"
+			Render.CenteredNotification(string.format(L(toast_key), target_ver), 5.0)
 		end
 	end, function()
 		return u.req_id ~= my_id
@@ -29975,19 +30048,37 @@ function H.upd_tick()
 		end
 	end
 	if u.dup_reload_at and clk >= u.dup_reload_at and not in_game then
+		if H.upd_any_other_downloading() then
+			u.dup_reload_at = clk + 1.0
+			return
+		end
 		u.dup_reload_at = nil
 		local now_ts = (os and type(os.time) == "function") and os.time() or 0
 		if now_ts > 0 then
 			H.upd_kv_set("dup_reload_at", now_ts)
 		end
+		H.upd_dl_mark(false)
+		H.upd_stack_clear()
 		if Engine and type(Engine.ReloadScriptSystem) == "function" then
 			Engine.ReloadScriptSystem()
 		end
 		return
 	end
+	if u.st == "downloading" and (clk - (u._dl_hb_at or 0)) >= 1.5 then
+		u._dl_hb_at = clk
+		H.upd_dl_mark(true)
+	end
 	if u.pending_reload and u.reload_at and clk >= u.reload_at then
-		if (not in_game) or u.force_reload then
+		if cur_mode_ui ~= 1 then
 			u.reload_at = nil
+		elseif not in_game then
+			if H.upd_any_other_downloading() then
+				u.reload_at = clk + 1.0
+				return
+			end
+			u.reload_at = nil
+			H.upd_dl_mark(false)
+			H.upd_stack_clear()
 			if Engine and type(Engine.ReloadScriptSystem) == "function" then
 				Engine.ReloadScriptSystem()
 			end
@@ -30039,7 +30130,8 @@ function H.upd_stack_clear()
 		reg[K.DB_KEY] = nil
 	end
 	local u = state.upd
-	if db and (not u or u._stack_db_at ~= 0) then
+	local has_db = (type(db) == "userdata" or type(db) == "table")
+	if has_db and (not u or u._stack_db_at ~= 0) then
 		if db["__better_uc_" .. K.DB_KEY] ~= nil then
 			db["__better_uc_" .. K.DB_KEY] = nil
 		end
@@ -30055,8 +30147,17 @@ function H.upd_stack_collect(clk)
 	local out = {}
 	local seen = {}
 	local now_ep = (os and type(os.time) == "function") and os.time() or math.floor(clk)
-	if db then
-		local ids = { "invoker_pro", "tinker_pro", "arc_pro", "chen_pro", "meepo_pro", K.DB_KEY }
+	local has_db = (type(db) == "userdata" or type(db) == "table")
+	if has_db then
+		local ids = { "invoker_pro", "tinker_pro", "arc_pro", "chen_pro", "meepo_pro", "techies_pro", "rubick_pro", K.DB_KEY }
+		local idx_s = db["__better_uc_ids"]
+		if type(idx_s) == "string" and idx_s ~= "" then
+			for tok in idx_s:gmatch("[^,]+") do
+				if tok ~= "" then
+					ids[#ids + 1] = tok
+				end
+			end
+		end
 		for i = 1, #ids do
 			local id = ids[i]
 			if not seen[id] then
@@ -30109,9 +30210,17 @@ function H.upd_stack_pos(w, h, scr, clk, opened_at)
 		end
 		_G.__better_upd_cards[K.DB_KEY] = { id = K.DB_KEY, w = w, h = h, opened_at = op_ep, ts = clk }
 	end
-	if db and state.upd then
+	local has_db = (type(db) == "userdata" or type(db) == "table")
+	if has_db and state.upd then
 		local h_i = math.floor(h)
 		if (clk - (state.upd._stack_db_at or 0)) >= 0.45 or state.upd._stack_db_h ~= h_i then
+			if (state.upd._stack_db_at or 0) == 0 then
+				local idx_s = db["__better_uc_ids"]
+				local cur_i = (type(idx_s) == "string") and idx_s or ""
+				if not ("," .. cur_i .. ","):find("," .. K.DB_KEY .. ",", 1, true) then
+					db["__better_uc_ids"] = (cur_i == "") and K.DB_KEY or (cur_i .. "," .. K.DB_KEY)
+				end
+			end
 			state.upd._stack_db_at = clk
 			state.upd._stack_db_h = h_i
 			db["__better_uc_" .. K.DB_KEY] = string.format("%d|%.2f|%d", h_i, op_ep, now_ep)
@@ -30388,6 +30497,8 @@ function H.upd_on_key(data)
 		if not H.upd_is_top_card(os.clock()) then
 			return true
 		end
+		u.reload_at = nil
+		u.force_reload = false
 		u.card_open = false
 		H.upd_stack_clear()
 		u.sb_drag = nil
@@ -30455,12 +30566,16 @@ function H.upd_on_key(data)
 				local b = u.btns[i]
 				if mx >= b.x and mx <= b.x + b.w and my >= b.y and my <= b.y + b.h then
 					if b.id == "close" or b.id == "later" or b.id == "ok" then
+						u.reload_at = nil
+						u.force_reload = false
 						u.card_open = false
 						H.upd_stack_clear()
 					elseif b.id == "skip" then
 						if u.latest then
 							H.upd_kv_set("upd_skip_ver", u.latest)
 						end
+						u.reload_at = nil
+						u.force_reload = false
 						u.card_open = false
 						H.upd_stack_clear()
 					elseif b.id == "update" then
@@ -30468,7 +30583,10 @@ function H.upd_on_key(data)
 							H.upd_install(u.latest, true)
 						end
 					elseif b.id == "reload" then
+						u.reload_at = nil
+						H.upd_dl_mark(false)
 						if Engine and type(Engine.ReloadScriptSystem) == "function" then
+							H.upd_stack_clear()
 							Engine.ReloadScriptSystem()
 						end
 					end
@@ -30500,6 +30618,9 @@ if ui.upd_changelog then
 end
 if ui.upd_reload then
 	ui.upd_reload:SetCallback(function()
+		state.upd.reload_at = nil
+		H.upd_dl_mark(false)
+		H.upd_stack_clear()
 		if Engine and type(Engine.ReloadScriptSystem) == "function" then
 			Engine.ReloadScriptSystem()
 		end

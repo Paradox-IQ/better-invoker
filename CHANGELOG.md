@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.3.5
+
+### Русский
+- Честная перезагрузка после обновления: в режиме Спрашивать и при ручном нажатии Обновить скрипты больше не перезагружаются сами после скачивания, а ждут клика по кнопке Перезагрузить
+- Кнопка Позже и закрытие карточки (включая крестик и ESC) теперь гарантированно отменяют любую отложенную перезагрузку
+- Умный режим Авто: автоперезагрузка срабатывает только в режиме Авто и только в главном меню, и при этом ждет окончания загрузки других наших скриптов линейки Better (например, Better Tinker), чтобы не оборвать параллельное обновление
+
+### English
+- Honest post-update reload: in Ask mode and after manually clicking Update, scripts no longer auto-reload on their own and instead wait for you to click Reload
+- Later and closing the update card (including X and ESC) now reliably cancel any scheduled reload
+- Smart Auto mode: auto-reload now runs only in Auto mode while in the main menu, and waits for other Better scripts (such as Better Tinker) to finish downloading before reloading
+
 ## v3.3.4
 
 ### Русский

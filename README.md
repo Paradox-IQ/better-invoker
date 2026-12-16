@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.3.4** (`1386245` bytes, SHA-256 `25A97090E7D6`)
+Latest Version: **v3.3.5** (`1391669` bytes, SHA-256 `35E9B5E12F29`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,10 +31,14 @@ Latest Version: **v3.3.4** (`1386245` bytes, SHA-256 `25A97090E7D6`)
 
 ---
 
-## What's New in v3.3.4 / Что нового в v3.3.4
+## What's New in v3.3.5 / Что нового в v3.3.5
 
 ### Русский
-- Восстановлена автоматическая подготовка заклинаний (Prepare Spells) и работа Авто-сфер в Ghost Walk и любой другой невидимости (руна невидимости, Glimmer, Shadow Blade, Moonlight Shadow): в Доте переключение сфер и Invoke не сбивают инвиз, поэтому скрипт теперь снова заранее готовит стартовые спеллы комбо во время передвижения в невидимости (непрожатый готовый Ghost Walk в слоте D по-прежнему защищен от перезаписи)
+- Честная перезагрузка после обновления: в режиме Спрашивать и при ручном нажатии Обновить скрипты больше не перезагружаются сами после скачивания, а ждут клика по кнопке Перезагрузить
+- Кнопка Позже и закрытие карточки (включая крестик и ESC) теперь гарантированно отменяют любую отложенную перезагрузку
+- Умный режим Авто: автоперезагрузка срабатывает только в режиме Авто и только в главном меню, и при этом ждет окончания загрузки других наших скриптов линейки Better (например, Better Tinker), чтобы не оборвать параллельное обновление
 
 ### English
-- Restored automatic Prepare Spells and Auto-Orbs while invisible in Ghost Walk and other invisibility sources (Invisibility Rune, Glimmer Cape, Shadow Blade, Moonlight Shadow): orbs and Invoke do not break invisibility in Dota 2, so the script again pre-invokes opening combo spells while roaming invisible (ready uncast Ghost Walk in slot D remains protected from being overwritten)
+- Honest post-update reload: in Ask mode and after manually clicking Update, scripts no longer auto-reload on their own and instead wait for you to click Reload
+- Later and closing the update card (including X and ESC) now reliably cancel any scheduled reload
+- Smart Auto mode: auto-reload now runs only in Auto mode while in the main menu, and waits for other Better scripts (such as Better Tinker) to finish downloading before reloading
