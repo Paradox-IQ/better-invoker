@@ -1892,18 +1892,41 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.3.6",
+	VERSION = "v3.4.0",
 	CHANGELOG = {
 		ru = {
-			"Исправлена критическая ошибка загрузки скрипта (file access denied), из-за которой на части ПК с нерусской локалью Windows или кириллицей в имени пользователя и названиях файлов скрипт не загружался и не появлялся в меню",
-			"Сканер дубликатов и автообновление теперь используют безопасные относительные пути и заранее отфильтровывают небезопасные для песочницы Umbrella пути с кириллицей",
+			"Умная работа с Mirror Shield и Linken's Sphere: Mirror Shield теперь аккуратно сбивается безопасными кнопками (без отражения Hex, Orchid, Eul или Nullifier обратно в Инвокера) вместо полной блокировки комбо, а Cast Guard отменяет направленный каст при внезапном появлении Линки или Mirror Shield во время разворота",
+			"Учет бонуса к дальности каста (Aether Lens, нейтральные предметы и таланты): комбо и Blink Dagger теперь используют реальную увеличенную дальность заклинаний и предметов, не тратя лишнее время на сближение",
+			"Точные тайминги и защита от наложений: исправлена длительность Eul и Wind Waker против врагов с сопротивлением эффектам, а BKB и Minotaur Horn больше не прожимаются поверх уже активного иммунитета к эффектам",
+			"Надежность реакций и плавность сфер: пошаговое включение трех Wex после Ghost Walk без пропуска нажатий, единая проверка всех видов контроля на Инвокере и повторная проверка цели после Invoke для авто-сбития, диспела и анти-инициации",
+			"Усиленный Auto Sun Strike и оптимизация FPS: добавлен стил Рошана в тумане войны, более точный анти-оверкилл с учетом летящих снарядов и периодического урона союзников, улучшенное отслеживание врагов в тумане и снижение нагрузки при автофарме и отрисовке",
 		},
 		en = {
-			"Fixed a critical script load crash (file access denied) that prevented the script and menu from loading on PCs with non-Russian Windows locales or Cyrillic characters in Windows usernames or script filenames",
-			"Duplicate scanner and auto-updater now prefer safe relative paths and filter out non-ASCII paths rejected by Umbrella Lua security before calling file I/O",
+			"Smarter Mirror Shield and Linken's Sphere handling: Mirror Shield is now broken with safe spells and items (never reflecting Hex, Orchid, Eul, or Nullifier back onto Invoker) instead of locking out targeted combos, and Cast Guard cancels targeted casts if Linken or Mirror Shield appears mid-turn",
+			"Cast Range Bonus support (Aether Lens, neutral items, and talents): combos and Blink Dagger now use true effective cast range instead of walking unnecessarily close",
+			"Accurate timings and overlap protection: fixed Eul and Wind Waker cyclone duration against high Status Resistance targets, and prevented BKB and Minotaur Horn from overlapping active debuff immunity",
+			"More reliable reactions and smoother orb switching: stepped triple-Wex activation after Ghost Walk without dropped presses, unified self-incapacitation checks across saves and automation, and post-Invoke target re-validation for auto-interrupt, dispel, and anti-initiation",
+			"Upgraded Auto Sun Strike and FPS optimization: added Roshan steal through fog of war, more accurate anti-overkill using incoming ally projectiles and DoT prediction, improved fog position tracking, and reduced frame allocations in Auto-Farm and rendering",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.0",
+			ru = {
+				"Умная работа с Mirror Shield и Linken's Sphere: Mirror Shield теперь аккуратно сбивается безопасными кнопками (без отражения Hex, Orchid, Eul или Nullifier обратно в Инвокера) вместо полной блокировки комбо, а Cast Guard отменяет направленный каст при внезапном появлении Линки или Mirror Shield во время разворота",
+				"Учет бонуса к дальности каста (Aether Lens, нейтральные предметы и таланты): комбо и Blink Dagger теперь используют реальную увеличенную дальность заклинаний и предметов, не тратя лишнее время на сближение",
+				"Точные тайминги и защита от наложений: исправлена длительность Eul и Wind Waker против врагов с сопротивлением эффектам, а BKB и Minotaur Horn больше не прожимаются поверх уже активного иммунитета к эффектам",
+				"Надежность реакций и плавность сфер: пошаговое включение трех Wex после Ghost Walk без пропуска нажатий, единая проверка всех видов контроля на Инвокере и повторная проверка цели после Invoke для авто-сбития, диспела и анти-инициации",
+				"Усиленный Auto Sun Strike и оптимизация FPS: добавлен стил Рошана в тумане войны, более точный анти-оверкилл с учетом летящих снарядов и периодического урона союзников, улучшенное отслеживание врагов в тумане и снижение нагрузки при автофарме и отрисовке",
+			},
+			en = {
+				"Smarter Mirror Shield and Linken's Sphere handling: Mirror Shield is now broken with safe spells and items (never reflecting Hex, Orchid, Eul, or Nullifier back onto Invoker) instead of locking out targeted combos, and Cast Guard cancels targeted casts if Linken or Mirror Shield appears mid-turn",
+				"Cast Range Bonus support (Aether Lens, neutral items, and talents): combos and Blink Dagger now use true effective cast range instead of walking unnecessarily close",
+				"Accurate timings and overlap protection: fixed Eul and Wind Waker cyclone duration against high Status Resistance targets, and prevented BKB and Minotaur Horn from overlapping active debuff immunity",
+				"More reliable reactions and smoother orb switching: stepped triple-Wex activation after Ghost Walk without dropped presses, unified self-incapacitation checks across saves and automation, and post-Invoke target re-validation for auto-interrupt, dispel, and anti-initiation",
+				"Upgraded Auto Sun Strike and FPS optimization: added Roshan steal through fog of war, more accurate anti-overkill using incoming ally projectiles and DoT prediction, improved fog position tracking, and reduced frame allocations in Auto-Farm and rendering",
+			},
+		},
 		{
 			ver = "v3.3.6",
 			ru = {
@@ -6561,6 +6584,15 @@ function H.log(text)
 	end
 end
 
+function H.trace_decision(now, act, target, res, why)
+	if not ui.debug:Get() then return end
+	local tn = (target and Entity.IsNPC(target)) and (NPC.GetUnitName(target) or "npc") or "none"
+	local sig = tostring(act) .. "|" .. tn .. "|" .. tostring(res) .. "|" .. tostring(why)
+	if state.trace_last == sig then return end
+	state.trace_last = sig
+	Log.Write(string.format("[Invoker Pro][TRACE] t=%.2f act=%s tgt=%s res=%s why=%s", now or GameRules.GetGameTime(), tostring(act), tn, tostring(res), tostring(why)))
+end
+
 function H.clamp(v, lo, hi)
 	if v < lo then return lo end
 	if v > hi then return hi end
@@ -9217,7 +9249,20 @@ function H.target_pos(u, tr)
 	if u and Entity.IsNPC(u) and Entity.IsAlive(u) and not Entity.IsDormant(u) then
 		return Entity.GetAbsOrigin(u)
 	end
-	return tr and (tr.last_seen_pos or tr.pos) or nil
+	if tr and (tr.last_seen_pos or tr.pos) then
+		return tr.last_seen_pos or tr.pos
+	end
+	if u and Entity.IsHero(u) and Entity.IsAlive(u) then
+		local xh = _G and _G["XHelpers"]
+		local xhero = type(xh) == "table" and xh.XHero or nil
+		if type(xhero) == "table" and type(xhero.GetDormantPosition) == "function" then
+			local dp = xhero:GetDormantPosition(u)
+			if dp and not H.is_zero_pos(dp) then
+				return dp
+			end
+		end
+	end
+	return nil
 end
 
 function H.is_target_fog_valid(u, me, now)
@@ -9568,17 +9613,46 @@ end
 
 function H.spell_cast_range(me, ent, def, id)
 	if id == "sun_strike" or id == "cataclysm" then return 99999 end
-	local r = ent and Ability.GetCastRange(ent) or 0
 	if id == "ice_wall" and H.has_quas_scepter(me) then
+		local r_iw = ent and Ability.GetCastRange(ent) or 0
 		local vr = ent and Ability.GetLevelSpecialValueFor(ent, "vector_cast_range") or 600
-		if vr > 0 then r = math.max(r, vr + (NPC.GetCastRangeBonus(me) or 0)) end
+		if vr > 0 then r_iw = math.max(r_iw, vr + (NPC.GetCastRangeBonus(me) or 0)) end
+		return r_iw > 0 and r_iw or 600
 	elseif id == "ice_wall" then
-		r = 550
+		return 550
 	elseif id == "tornado" then
 		local wl = H.clamp((state.orb_lv and state.orb_lv.W) or 1, 1, 9)
-		r = math.min(1200 + 300 * wl - 80, 3200)
+		return math.min(1200 + 300 * wl - 80, 3200)
 	end
+	local r = ent and Ability.GetCastRange(ent) or 0
 	if r <= 0 then r = def and def.range or 0 end
+	local no_bonus = (def and (def.target == "self" or def.target == "none"))
+		or id == "shiva" or id == "veil" or id == "crellas_crozier" or id == "jidi_pollen_bag"
+		or id == "crimson" or id == "pipe" or id == "bloodstone"
+		or id == "blade_mail" or id == "bkb" or id == "manta" or id == "refresher"
+		or id == "forge_spirit" or id == "ghost_walk" or id == "kobold_cup"
+		or id == "demonicon" or id == "riftshadow_prism"
+	if id == "deafening_blast" then
+		return math.min(r > 0 and r or 1000, 1000)
+	end
+	if not no_bonus and me and r > 0 then
+		local eff_r = nil
+		if ent then
+			local xh = _G and _G["XHelpers"]
+			local xab = type(xh) == "table" and xh.XAbility or nil
+			if type(xab) == "table" and type(xab.GetEffectiveCastRange) == "function" then
+				local er = xab:GetEffectiveCastRange(ent)
+				if type(er) == "number" and er >= r and er < 50000 then
+					eff_r = er
+				end
+			end
+		end
+		if eff_r then
+			r = eff_r
+		else
+			r = r + (NPC.GetCastRangeBonus(me) or 0)
+		end
+	end
 	return r
 end
 
@@ -9913,6 +9987,7 @@ function H.queue_invoke(me, spell_id, prefer_primary, on_done, is_auto_ss, on_fa
 		is_auto_ss = is_auto_ss == true,
 	}
 	H.tick_invoke(me, now)
+	H.tick_gw_wex_burst(me, now)
 	return true
 end
 
@@ -9950,7 +10025,7 @@ function H.tick_invoke(me, now)
 	if now >= (q.hard_deadline or (now + 1)) or now < (q.started_at or now) - 0.1 then
 		return abort_q("expired")
 	end
-	if not q.invoked_sent and (NPC.IsStunned(me) or NPC.IsSilenced(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED)) then
+	if not q.invoked_sent and H.is_self_incapacitated(me, false, true) then
 		return abort_q("disabled")
 	end
 	if q.abort_on_invis and H.is_invis_or_fading(me, now) then
@@ -10384,6 +10459,7 @@ end
 
 function H.update_enemies(me, now)
 	local my_team = Entity.GetTeamNum(me)
+	local en_fountain = H.find_fountain_pos(me, true)
 	local units = {}
 	local has_enemy_ld = false
 	local has_danger_hero = false
@@ -10397,10 +10473,11 @@ function H.update_enemies(me, now)
 		if hun == "npc_dota_hero_faceless_void" then
 			has_danger_hero = true
 			has_void = true
-		elseif hun and K.DANGER_ZONE_HEROES[hun] then
-			has_danger_hero = true
 		end
 		if h ~= me and Entity.GetTeamNum(h) ~= my_team then
+			if hun and K.DANGER_ZONE_HEROES[hun] then
+				has_danger_hero = true
+			end
 			units[#units + 1] = h
 			if not has_enemy_ld and hun == "npc_dota_hero_lone_druid" then
 				has_enemy_ld = true
@@ -10601,7 +10678,8 @@ function H.update_enemies(me, now)
 					mem.regen = math.max(0, reg_m)
 					mem.mana_regen = math.max(0, mreg_m)
 					mem.barrier = math.max(0, b_all_m)
-					mem.in_fountain = NPC.HasModifier(h, "modifier_fountain_aura_buff") == true
+					mem.in_fountain = (NPC.HasModifier(h, "modifier_fountain_aura_buff") == true)
+						and (en_fountain == nil or H.dist2d(pos, en_fountain) <= 1250)
 				end
 			end
 			local is_hex = NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_HEXED)
@@ -10755,7 +10833,7 @@ function H.update_enemies(me, now)
 							tr.ice_blast_kill_pct = 12
 						end
 					end
-					if mn == "modifier_item_lotus_orb_active" or mn == "modifier_antimage_counterspell" then
+					if mn == "modifier_item_lotus_orb_active" or mn == "modifier_antimage_counterspell" or mn == "modifier_antimage_counterspell_ally" then
 						local r_dt = (dt > now) and dt or (now + 2.0)
 						if r_dt > tr.reflect_end then tr.reflect_end = r_dt end
 					end
@@ -11051,10 +11129,24 @@ function H.update_enemies(me, now)
 					end
 				end
 			end
-			if NPC.IsMirrorProtected and NPC.IsMirrorProtected(h) and tr.reflect_end <= now then
-				tr.reflect_end = now + 2.0
+			tr.mirror_shield = (NPC.IsMirrorProtected and NPC.IsMirrorProtected(h)) == true
+			local xh_u = _G and _G["XHelpers"]
+			local xnpc_u = type(xh_u) == "table" and xh_u.XNPC or nil
+			if type(xnpc_u) == "table" then
+				if (not tr.mirror_shield) and type(xnpc_u.GetSpellReflectDuration) == "function" then
+					local rd_x = xnpc_u:GetSpellReflectDuration(h)
+					if type(rd_x) == "number" and rd_x > 0 and rd_x <= 15 and (now + rd_x) > tr.reflect_end then
+						tr.reflect_end = now + rd_x
+					end
+				end
+				if type(xnpc_u.GetSpellBlockCount) == "function" then
+					local sb_x = xnpc_u:GetSpellBlockCount(h)
+					if type(sb_x) == "number" and sb_x > 0 then
+						tr.linken = true
+					end
+				end
 			end
-			if NPC.IsLinkensProtected and NPC.IsLinkensProtected(h) then
+			if (NPC.IsLinkensProtected and NPC.IsLinkensProtected(h)) or tr.mirror_shield then
 				tr.linken = true
 			end
 			if tr.immune and tr.bkb_end <= now and NPC.GetStatesDuration then
@@ -11345,8 +11437,28 @@ function H.update_enemies(me, now)
 				tr.dormant = true
 				tr.vx = tr.vx * 0.5
 				tr.vy = tr.vy * 0.5
+				if Entity.IsHero(k) then
+					local xh = _G and _G["XHelpers"]
+					local xhero = type(xh) == "table" and xh.XHero or nil
+					if type(xhero) == "table" and type(xhero.GetDormantPosition) == "function" then
+						local xdt = type(xhero.GetDormantTime) == "function" and xhero:GetDormantTime(k) or nil
+						local our_age = now - (tr.last_seen_at or 0)
+						if (not tr.last_seen_pos) or (type(xdt) == "number" and xdt >= 0 and xdt + 0.05 < our_age) then
+							local xdp = xhero:GetDormantPosition(k)
+							if xdp and not H.is_zero_pos(xdp) then
+								tr.last_seen_pos = H.copy_vec(xdp)
+								tr.pos = H.copy_vec(xdp)
+								local mem_x = state.enemy_hp_mem[k]
+								if mem_x and mem_x.pos then
+									mem_x.pos.x, mem_x.pos.y, mem_x.pos.z = xdp.x, xdp.y, xdp.z
+								end
+							end
+						end
+					end
+				end
 			else
 				state.enemies[k] = nil
+				if state.dp_cache then state.dp_cache[k] = nil end
 			end
 		end
 	end
@@ -12689,6 +12801,27 @@ function H.me_has_debuff_immune(me)
 		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
 end
 
+function H.is_self_incapacitated(me, check_mute, check_silence)
+	if not me then return true end
+	if NPC.IsStunned(me)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_TAUNTED)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_FEARED)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME)
+	then
+		return true
+	end
+	if check_mute and NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
+		return true
+	end
+	if check_silence and NPC.IsSilenced(me) then
+		return true
+	end
+	return false
+end
+
 function H.point_in_danger_zone(me, pos)
 	if not pos then return false, nil, 0 end
 	local zones = H.get_danger_zones(me)
@@ -13399,8 +13532,8 @@ function H.aim_for_action(me, id, target, locked_point, now)
 	elseif id == "blink" then
 		local nx, ny, dist = H.norm2d(tp.x - mp.x, tp.y - mp.y)
 		local b_ent = select(1, H.get_action_entity(me, "blink"))
-		local raw_r = b_ent and Ability.GetCastRange(b_ent) or 0
-		local max_jump = math.min(1180, raw_r > 200 and (raw_r - 20) or 1180)
+		local raw_r = H.spell_cast_range(me, b_ent, K.ITEMS.blink, "blink")
+		local max_jump = math.max(960, raw_r > 200 and (raw_r - 20) or 1180)
 		local off = H.clamp(ui.blink_safe_dist:Get(), 0, 350)
 		local want_jump = math.max(0, dist - off)
 		if want_jump > max_jump then
@@ -13563,7 +13696,13 @@ function H.is_linken_breaker_enabled(id)
 	return false
 end
 
-function H.pick_linken_breaker(me, target)
+function H.is_mirror_unsafe_breaker(id)
+	return id == "hex" or id == "bloodthorn" or id == "orchid" or id == "nullifier"
+		or id == "ethereal" or id == "eul" or id == "wind_waker"
+		or id == "abyssal" or id == "skypiercer" or id == "halberd"
+end
+
+function H.pick_linken_breaker(me, target, avoid_mirror_reflect)
 	local mp = Entity.GetAbsOrigin(me)
 	local tp = Entity.GetAbsOrigin(target)
 	local dist = H.dist2d(mp, tp)
@@ -13579,7 +13718,7 @@ function H.pick_linken_breaker(me, target)
 			end
 		elseif ui.items_enable:Get() then
 			local id, def = H.find_item_by_menu(menu_name)
-			if id and def then
+			if id and def and (not avoid_mirror_reflect or not H.is_mirror_unsafe_breaker(id)) then
 				local ok, ent = H.can_cast_action(me, id, false)
 				if ok and ent then
 					local r = H.spell_cast_range(me, ent, def, id)
@@ -13597,6 +13736,9 @@ function H.is_protected_from_linken(id)
 	return id == "hex" or id == "bloodthorn" or id == "orchid" or id == "nullifier"
 		or id == "ethereal" or id == "dagon" or id == "eul" or id == "wind_waker"
 		or id == "abyssal" or id == "skypiercer"
+		or id == "atos" or id == "halberd" or id == "harpoon"
+		or id == "diffusal" or id == "disperser" or id == "vessel" or id == "urn"
+		or id == "essence_distiller" or id == "crippling_crossbow" or id == "brick"
 end
 
 function H.hammer_total_delay(me, id)
@@ -13827,6 +13969,7 @@ end
 function H.try_self_items(me, now)
 	if not ui.items_enable:Get() then return false end
 	if now - state.last_self_item_at < 0.40 or H.queue_len() >= 3 then return false end
+	if H.is_hero_channelling(me) or H.is_self_incapacitated(me, true, false) then return false end
 	local mp = Entity.GetAbsOrigin(me)
 	local my_team = Entity.GetTeamNum(me)
 	local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me)) * 100
@@ -13845,7 +13988,7 @@ function H.try_self_items(me, now)
 			if ok then
 				local fire = false
 				if id == "bkb" then
-					fire = (nearby >= ui.bkb_enemies:Get() or hp_pct <= bkb_hp_thr) and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+					fire = (nearby >= ui.bkb_enemies:Get() or hp_pct <= bkb_hp_thr) and not H.me_has_debuff_immune(me)
 				elseif id == "lotus" then
 					fire = not NPC.HasModifier(me, "modifier_item_lotus_orb_active")
 				elseif id == "glimmer" or id == "ghost" or id == "bloodstone" then
@@ -13873,7 +14016,7 @@ end
 function H.try_neutral_saves(me, in_combo, now)
 	if not ui.neutrals_enable:Get() then return false end
 	if now - (state.last_neutral_save_at or 0) < 0.35 or H.queue_len() >= 3 then return false end
-	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then return false end
+	if H.is_hero_channelling(me) or H.is_self_incapacitated(me, true, false) then return false end
 	if not in_combo and H.is_invis_or_fading(me, now) then return false end
 
 	local owned = state.owned_neu_def_list
@@ -13927,7 +14070,7 @@ function H.try_neutral_saves(me, in_combo, now)
 		local tgt = me
 		local pos = mp
 		if id == "minotaur_horn" then
-			fire = nearby > 0 and (nearby >= ui.bkb_enemies:Get() or hp_pct <= save_hp) and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+			fire = nearby > 0 and (nearby >= ui.bkb_enemies:Get() or hp_pct <= save_hp) and not H.me_has_debuff_immune(me)
 		elseif id == "psychic_headband" then
 			if closest_enemy and closest_d <= 340 then
 				local ctr = state.enemies[closest_enemy]
@@ -14211,11 +14354,11 @@ function H.should_cast_tornado(me, target, dist, tr, now, crafted_force)
 	local allow_cs_cc = (crafted_force or cs_setup_torn) and is_cs_t and not tr.rooted and not tr.is_hex and not tr.nightmared and not tr.taunted
 	local cc_limit = allow_cs_cc and 0.65 or 0.25
 	if cc_rem > cc_limit or tr.taunted or (tr.hard_lock_end or 0) > now + 0.15 then
-		if crafted_force then H.log("crafted tornado skip: cc_rem=" .. string.format("%.2f", cc_rem)) end
+		if crafted_force and ui.debug:Get() then H.log("crafted tornado skip: cc_rem=" .. string.format("%.2f", cc_rem)) end
 		return false
 	end
 	if not allow_cs_cc and (tr.rooted or tr.is_hex or tr.nightmared or tr.frozen or tr.taunted or (tr.stunned and cc_rem > 0.18)) and cc_rem > 0.18 then
-		if crafted_force then H.log("crafted tornado skip: cc_rem=" .. string.format("%.2f", cc_rem)) end
+		if crafted_force and ui.debug:Get() then H.log("crafted tornado skip: cc_rem=" .. string.format("%.2f", cc_rem)) end
 		return false
 	end
 	if not tp then return true end
@@ -14869,7 +15012,9 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist)
 		if H.shield_blocks_action(me, sid, ent, def, target, tr, now_t, 0.22) then
 			return false
 		end
-		if def.target == "enemy" and tr.linken and not H.pick_linken_breaker(me, target) and not H.is_linken_breaker_enabled(sid) and H.is_protected_from_linken(sid) then
+		if def.target == "enemy" and tr.linken and not H.pick_linken_breaker(me, target, tr.mirror_shield == true)
+			and ((tr.mirror_shield and H.is_mirror_unsafe_breaker(sid)) or (not H.is_linken_breaker_enabled(sid) and H.is_protected_from_linken(sid)))
+		then
 			return false
 		end
 		if def.target == "enemy" and tr.lotus then return false end
@@ -15107,7 +15252,7 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 	if state.atos_flight and state.atos_flight.target == target and state.atos_flight.until_at > now then
 		cc_rem = math.max(cc_rem, (state.atos_flight.until_at - now) + 1.5)
 	end
-	local has_breaker = (not tr or not tr.linken) or (H.pick_linken_breaker(me, target) ~= nil)
+	local has_breaker = (not tr or not tr.linken) or (H.pick_linken_breaker(me, target, tr.mirror_shield == true) ~= nil)
 	if ui.items_enable:Get() then
 		for _, menu_name in ipairs(ui.items:ListEnabled()) do
 			local id, def = H.find_item_by_menu(menu_name)
@@ -15207,7 +15352,9 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 							if item_ok and defer_for_tornado and not force_pre_torn and (not is_ch_hammer) and id ~= "hex" and id ~= "abyssal" and id ~= "atos" and id ~= "gleipnir" and not is_catch_override then
 								item_ok = false
 							end
-							if item_ok and tr and tr.linken and def.target == "enemy" and not has_breaker and H.is_protected_from_linken(id) and not H.is_linken_breaker_enabled(id) then
+							if item_ok and tr and tr.linken and def.target == "enemy" and not has_breaker
+								and ((tr.mirror_shield and H.is_mirror_unsafe_breaker(id)) or (H.is_protected_from_linken(id) and not H.is_linken_breaker_enabled(id)))
+							then
 								item_ok = false
 							end
 							if item_ok then
@@ -15565,7 +15712,7 @@ end
 function H.pick_air_landing_item(me, target, dist, tr, now, explicit_skip)
 	if not ui.items_enable:Get() or not target or not tr or tr.dormant then return nil end
 	local hard_rem = math.max(0, (tr.hard_disable_end or 0) - now)
-	local has_breaker = (not tr.linken) or (H.pick_linken_breaker(me, target) ~= nil)
+	local has_breaker = (not tr.linken) or (H.pick_linken_breaker(me, target, tr.mirror_shield == true) ~= nil)
 	local function item_ready_for_landing(id, def)
 		if explicit_skip and explicit_skip[id] then return false end
 		if not H.is_hud_item_enabled(id, "off") then return false end
@@ -15575,7 +15722,9 @@ function H.pick_air_landing_item(me, target, dist, tr, now, explicit_skip)
 		if def.target == "enemy" and tr.lotus then return false end
 		local r = H.spell_cast_range(me, ent, def, id)
 		if dist > r + 40 then return false end
-		if tr.linken and def.target == "enemy" and not has_breaker and H.is_protected_from_linken(id) and not H.is_linken_breaker_enabled(id) then
+		if tr.linken and def.target == "enemy" and not has_breaker
+			and ((tr.mirror_shield and H.is_mirror_unsafe_breaker(id)) or (H.is_protected_from_linken(id) and not H.is_linken_breaker_enabled(id)))
+		then
 			return false
 		end
 		if (id == "hex" or id == "abyssal") and ui.hex_no_overlap:Get() and hard_rem > 0.35 then
@@ -16651,7 +16800,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		for _, hid in ipairs({ "starforge", "meteor_hammer" }) do
 			if H.is_hud_item_enabled(hid, "off") then
 				local ok_h, ent_h, def_h = H.can_cast_action(me, hid, false)
-				if ok_h and ent_h then
+				if ok_h and ent_h and not (tr and (tr.dormant or H.shield_blocks_action(me, hid, ent_h, def_h, target, tr, now))) then
 					local _, edge_h = H.hammer_edge_reach(me, ent_h, def_h, hid)
 					if dist <= edge_h + 40 then
 						return hid, false
@@ -17971,7 +18120,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		end
 		return true
 	end
-	if NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED) then
+	if H.is_self_incapacitated(me, false, false) then
 		return true
 	end
 	if H.is_ext_cast_yielding(now) or now < (state.manual_cast_yield_until or 0) then return true end
@@ -18020,7 +18169,7 @@ function H.tick_combo(me, target, is_cursor, now)
 				end
 			elseif (pc.id == "eul" or pc.id == "wind_waker") and pc_target then
 				if not (state.enemies[pc_target] and (state.enemies[pc_target].cyclone_end or 0) > now) then
-					local eul_d = 2.50 * H.status_resist_factor(pc_target)
+					local eul_d = 2.50
 					state.eul_flight = { target = pc_target, lift_end = now + eul_d, expire_at = now + 0.35 }
 				end
 			elseif pc.id == "hex" and pc_target then
@@ -18137,7 +18286,7 @@ function H.tick_combo(me, target, is_cursor, now)
 				state.wave.prev_action = finished_id
 				state.wave.idx = state.wave.idx + 1
 				state.wave.retry_idx = nil
-			elseif (pc.retries or 0) >= 1 and not NPC.IsStunned(me) and not NPC.IsSilenced(me) then
+			elseif (pc.retries or 0) >= 1 and not H.is_self_incapacitated(me, K.ITEMS[finished_id] ~= nil, K.SPELLS[finished_id] ~= nil) then
 				state.wave.idx = state.wave.idx + 1
 				state.wave.retry_idx = nil
 			else
@@ -18632,13 +18781,14 @@ function H.tick_combo(me, target, is_cursor, now)
 	end
 
 	if not is_cursor and eff_target and tr and ((def.target == "enemy" and tr.dormant) or H.shield_blocks_action(me, action_id, ent, def, eff_target, tr, now, 0.04)) then
+		H.trace_decision(now, action_id, eff_target, "SKIP", (def.target == "enemy" and tr.dormant) and "fog" or (tr.immune and "bkb" or "lotus"))
 		if not smart_injected and not state.wave.dynamic then state.wave.idx = state.wave.idx + 1 end
 		H.try_attack_or_move(me, target, now)
 		return true
 	end
 
 	if not is_cursor and target and def.target == "enemy" and tr and tr.linken then
-		local br_id = H.pick_linken_breaker(me, target)
+		local br_id = H.pick_linken_breaker(me, target, tr.mirror_shield == true)
 		if br_id then
 			if br_id == "cold_snap" then
 				local cs_def = K.SPELLS.cold_snap
@@ -18656,13 +18806,15 @@ function H.tick_combo(me, target, is_cursor, now)
 				local cd_b = br_ent and Ability.GetCooldown(br_ent) or 0
 				local br_pos = H.target_pos(target, tr)
 				if H.cast_order(me, br_id, target, br_pos, nil) then
+					H.trace_decision(now, br_id, target, "CAST", tr.mirror_shield and "mirror_break" or "linken_break")
 					state.pending_linken = { ent = br_ent, cd = cd_b, until_at = now + 0.35 }
 					state.status_key = "ivp_st_linken"
 					state.status_detail = H.action_display_name(br_id)
 					return true
 				end
 			end
-		elseif not H.is_linken_breaker_enabled(action_id) and H.is_protected_from_linken(action_id) then
+		elseif (tr.mirror_shield and H.is_mirror_unsafe_breaker(action_id)) or (not H.is_linken_breaker_enabled(action_id) and H.is_protected_from_linken(action_id)) then
+			H.trace_decision(now, action_id, target, "SKIP", tr.mirror_shield and "mirror" or "linken")
 			if not smart_injected and not state.wave.dynamic then
 				state.wave.idx = state.wave.idx + 1
 			end
@@ -18849,7 +19001,10 @@ function H.tick_combo(me, target, is_cursor, now)
 	end
 	local cast_ok, cast_sent_pos = H.cast_order(me, action_id, order_tgt, aim_pos, aim_vec, use_pair)
 	if cast_ok then
-		H.watch_cast_guard(action_id, ent, def, eff_target, aim_pos, false, now)
+		local is_lb = (tr ~= nil and tr.linken == true and def.target == "enemy"
+			and (H.is_linken_breaker_enabled(action_id) or not H.is_protected_from_linken(action_id))
+			and not (tr.mirror_shield and H.is_mirror_unsafe_breaker(action_id)))
+		H.watch_cast_guard(action_id, ent, def, eff_target, aim_pos, false, now, is_lb)
 		local turn_t = 0
 		if (def.target == "point" or def.target == "enemy") and aim_pos and action_id ~= "sun_strike" and action_id ~= "cataclysm" then
 			local cfx, cfy = H.hero_forward_2d(me)
@@ -18866,7 +19021,7 @@ function H.tick_combo(me, target, is_cursor, now)
 			state.last_blink_at = now
 		end
 		if (action_id == "eul" or action_id == "wind_waker") and eff_target and dist_to_aim <= H.spell_cast_range(me, ent, def, action_id) + 60 then
-			local eul_dur = 2.50 * H.status_resist_factor(eff_target)
+			local eul_dur = 2.50
 			state.eul_flight = { target = eff_target, lift_end = now + eul_dur, expire_at = now + 0.35 }
 		elseif action_id == "hex" and eff_target and dist_to_aim <= H.spell_cast_range(me, ent, def, action_id) + 60 then
 			local hex_dur = 2.80 * H.status_resist_factor(eff_target)
@@ -18942,7 +19097,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		}
 		state.status_key = "ivp_st_cast"
 		state.status_detail = H.action_display_name(action_id)
-		H.log("cast " .. tostring(action_id))
+		H.trace_decision(now, action_id, eff_target, "CAST", state.wave and state.wave.dynamic and "dyn" or "slot")
 	elseif not is_cursor and target then
 		H.try_attack_or_move(me, target, now)
 	end
@@ -19006,7 +19161,7 @@ end
 
 function H.tick_auto_orbs(me, in_combo, now)
 	if not ui.auto_orbs:Get() or state.farm_run then return end
-	if state.invoke_q or state.pending_cast or state.wall_turn or state.quick_wall or H.is_ss_priority_active(now) then return end
+	if state.invoke_q or state.gw_wex_q or state.pending_cast or state.wall_turn or state.quick_wall or H.is_ss_priority_active(now) then return end
 	if H.is_hero_channelling(me) then return end
 	if (state.ghost_cast_at or 0) > 0 and now >= state.ghost_cast_at and (now - state.ghost_cast_at) < 0.35 then return end
 	if H.is_ext_cast_yielding(now) or not H.humanizer_ready() then return end
@@ -19068,7 +19223,7 @@ function H.tick_auto_orbs(me, in_combo, now)
 	end
 	if not desired then return end
 	if state.last_orb_kind == desired then
-		if now - state.last_orb_press_at < 0.025 then return end
+		if now - state.last_orb_press_at < 0.036 then return end
 	else
 		local is_e_burst = (desired == "E") and (burst_e or NPC.IsAttacking(me) or lh_bypass)
 		if not is_e_burst and (now - state.last_orb_kind_at < 0.14) then
@@ -19122,6 +19277,49 @@ function H.try_ghost_purge(me, now)
 	return false
 end
 
+function H.start_gw_wex_burst(me, now)
+	local lv = state.orb_lv or H.orb_levels(me)
+	if (lv.W or 0) <= 0 then return end
+	local t_now = now or GameRules.GetGameTime()
+	state.gw_wex_q = { left = 3, next_at = t_now + 0.04, expire_at = t_now + 0.45 }
+end
+
+function H.tick_gw_wex_burst(me, now)
+	local q = state.gw_wex_q
+	if not q then return end
+	if now >= q.expire_at or q.left <= 0 or state.invoke_q or H.is_hero_channelling(me) or H.is_self_incapacitated(me, false, true) then
+		state.gw_wex_q = nil
+		return
+	end
+	if now < q.next_at or now - (state.last_orb_press_at or 0) < 0.036 or H.queue_len() >= 3 then return end
+	local cur = H.active_orbs(me)
+	local wc = 0
+	for _, o in ipairs(cur) do
+		if o == "W" then wc = wc + 1 end
+	end
+	if wc >= 3 then
+		state.gw_wex_q = nil
+		return
+	end
+	local w_ab = NPC.GetAbility(me, K.ORBS.W)
+	if not w_ab or Ability.GetLevel(w_ab) <= 0 then
+		state.gw_wex_q = nil
+		return
+	end
+	Ability.CastNoTarget(w_ab, false, false, false, "ivp_gw")
+	H.invalidate_orbs_cache()
+	if state.last_orb_kind ~= "W" then
+		state.last_orb_kind = "W"
+		state.last_orb_kind_at = now
+	end
+	state.last_orb_press_at = now
+	q.left = q.left - 1
+	q.next_at = now + 0.04
+	if q.left <= 0 then
+		state.gw_wex_q = nil
+	end
+end
+
 function H.cast_ghost_walk_escape(me, use_wex, now)
 	H.try_ghost_purge(me, now)
 	if NPC.IsSilenced(me) then return false end
@@ -19130,13 +19328,10 @@ function H.cast_ghost_walk_escape(me, use_wex, now)
 	local lv = state.orb_lv or H.orb_levels(me)
 	return H.queue_invoke(me, "ghost_walk", false, function()
 		H.cast_order(me, "ghost_walk", me, Entity.GetAbsOrigin(me), nil)
-		state.ghost_cast_at = GameRules.GetGameTime()
+		local t_now = GameRules.GetGameTime()
+		state.ghost_cast_at = t_now
 		if use_wex and (lv.W or 0) > 0 then
-			local w_ab = NPC.GetAbility(me, K.ORBS.W)
-			if w_ab then
-				for _ = 1, 3 do Ability.CastNoTarget(w_ab, false, false, false, "ivp_gw") end
-				H.invalidate_orbs_cache()
-			end
+			H.start_gw_wex_burst(me, t_now)
 		end
 	end)
 end
@@ -19145,7 +19340,7 @@ function H.try_combo_end_ghost(me, reason, now)
 	local mode = ui.combo_end_ghost:Get()
 	if mode == 0 or state.combo_ghost_fired or not state.combo_did_cast then return false end
 	if state.farm_run or state.invoke_q or H.is_ss_priority_active(now) then return false end
-	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) then return false end
+	if H.is_hero_channelling(me) or H.is_self_incapacitated(me, false, true) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE) then return false end
 	local allow = false
 	if mode == 1 then
 		allow = (reason == "done")
@@ -19417,7 +19612,7 @@ function H.enemy_under_active_ss(h, tr, now)
 	return false
 end
 
-function H.watch_cast_guard(id, ent, def, target, pos, manual, now)
+function H.watch_cast_guard(id, ent, def, target, pos, manual, now, is_linken_break)
 	if not ui.cast_guard:Get() or not ent or not def then return end
 	if id == "ice_wall" or id == "cataclysm" or id == "alacrity" or id == "forge_spirit" or id == "ghost_walk"
 		or id == "blink" or id == "refresher" or id == "bkb" or id == "meteor_hammer" or id == "starforge"
@@ -19442,6 +19637,7 @@ function H.watch_cast_guard(id, ent, def, target, pos, manual, now)
 		init_d = init_d,
 		cd = Ability.GetCooldown(ent) or 0,
 		manual = manual == true,
+		is_linken_break = is_linken_break == true,
 		started_at = now,
 		expire_at = now + cp + 0.45,
 	}
@@ -19490,6 +19686,10 @@ function H.tick_cast_guard(me, now)
 				elseif ui.shield_smart:Get() and (tr.reflect_end or 0) > now + math.max(0, rem - 0.04) then
 					broken = true
 				elseif (not ui.shield_smart:Get()) and tr.lotus then
+					broken = true
+				elseif (not cg.is_linken_break) and tr.mirror_shield and H.is_mirror_unsafe_breaker(cg.id) then
+					broken = true
+				elseif (not cg.is_linken_break) and tr.linken and not H.is_linken_breaker_enabled(cg.id) and H.is_protected_from_linken(cg.id) then
 					broken = true
 				elseif not cg.def.pierce and tr.immune then
 					if (tr.bkb_end or 0) <= now or (tr.bkb_end - now) > math.max(0, rem - 0.04) then
@@ -19678,8 +19878,15 @@ function H.tick_anti_init(me, now)
 						)
 						if torn_ok and best_d <= r and not H.shield_blocks_action(me, sid, ent, def, threat, threat_tr, now) and not (def.target == "enemy" and threat_tr.linken) then
 							local function fire_ai()
-								if H.is_target_eligible(threat, me) then
-									local t_now = GameRules.GetGameTime()
+								local t_now = GameRules.GetGameTime()
+								if H.is_invis_or_fading(me, t_now) or H.is_self_incapacitated(me, not is_sp, is_sp) then
+									return
+								end
+								local tr_ai = state.enemies[threat]
+								if H.is_target_eligible(threat, me) and tr_ai and not tr_ai.dormant and not tr_ai.invuln and not tr_ai.out_of_game
+									and not H.shield_blocks_action(me, sid, ent, def, threat, tr_ai, t_now)
+									and not (def.target == "enemy" and tr_ai.linken)
+								then
 									local aim = Entity.GetAbsOrigin(threat)
 									if sid == "tornado" or sid == "deafening_blast" then
 										local p_ai = H.predict_intercept(me, threat, sid == "tornado" and 1000 or 1100, 0.05 + NetChannel.GetAvgLatency(), t_now)
@@ -19693,6 +19900,7 @@ function H.tick_anti_init(me, now)
 									if H.cast_order(me, sid, threat, aim, nil) then
 										H.watch_cast_guard(sid, ent, def, threat, aim, false, t_now)
 										H.mark_auto_order_tick()
+										H.trace_decision(t_now, sid, threat, "CAST", "anti_init")
 										state.anti_init_cd[threat] = t_now + 1.2
 										threat_tr.jump_event_at = nil
 										if sid == "tornado" then
@@ -20285,7 +20493,7 @@ end
 
 function H.tick_automation(me, in_combo, now)
 	if in_combo or state.farm_run or state.invoke_q or state.pending_cast then return end
-	if H.is_hero_channelling(me) or NPC.IsStunned(me) then return end
+	if H.is_hero_channelling(me) or H.is_self_incapacitated(me, false, false) then return end
 	if H.is_ss_priority_active(now) or not H.can_issue_auto_order(now) then return end
 	local is_invis = H.is_invis_or_fading(me, now)
 	local is_silenced = NPC.IsSilenced(me)
@@ -20339,8 +20547,12 @@ function H.tick_automation(me, in_combo, now)
 				if ok then
 					H.queue_invoke(me, "tornado", false, function()
 						local t_now = GameRules.GetGameTime()
-						if H.is_invis_or_fading(me, t_now) then return end
-						if H.is_target_eligible(chaser, me) then
+						if H.is_invis_or_fading(me, t_now) or H.is_self_incapacitated(me, false, true) then return end
+						local tr_d = state.enemies[chaser]
+						if H.is_target_eligible(chaser, me) and tr_d and not tr_d.dormant
+							and not tr_d.immune and not tr_d.invuln and not tr_d.taunted and not tr_d.out_of_game
+							and (tr_d.hard_lock_end or 0) <= t_now + 0.25
+						then
 							local cp = Entity.GetAbsOrigin(chaser)
 							if H.tornado_unsafe_for_ally_lock(me, chaser, cp, t_now) then
 								return
@@ -20350,6 +20562,7 @@ function H.tick_automation(me, in_combo, now)
 								H.watch_cast_guard("tornado", t_ent_d, K.SPELLS.tornado, chaser, cp, false, t_now)
 								H.record_tornado_flight(me, chaser, cp, t_now, true)
 								H.mark_auto_order_tick()
+								H.trace_decision(t_now, "tornado", chaser, "CAST", "def_tornado")
 							end
 						end
 					end)
@@ -20370,7 +20583,7 @@ function H.tick_automation(me, in_combo, now)
 				if ok and ent then
 					for enemy, tr in pairs(state.enemies) do
 						local need_cancel = (want_tp and tr.channel_tp) or (want_ch and tr.channel_spell)
-						if need_cancel and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.dormant and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.15 then
+						if need_cancel and (tr.interrupt_sent_until or 0) <= now and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.dormant and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.15 then
 							local torn_safe = sid ~= "tornado" or (
 								(tr.teamfight_lock_end or 0) <= now + 0.15
 								and (tr.curse_end or 0) <= now + 0.15
@@ -20384,14 +20597,16 @@ function H.tick_automation(me, in_combo, now)
 									local queued = H.queue_invoke(me, sid, false, function()
 										local t_now = GameRules.GetGameTime()
 										local tr_now = state.enemies[enemy]
-										if H.is_invis_or_fading(me, t_now) then
+										if H.is_invis_or_fading(me, t_now) or H.is_self_incapacitated(me, false, true) then
 											if tr_now then tr_now.interrupt_sent_until = 0 end
 											return
 										end
 										local w_tp = ui.interrupt_tp:Get()
 										local w_ch = ui.interrupt_channels:Get()
 										local still_need = tr_now and ((w_tp and tr_now.channel_tp) or (w_ch and tr_now.channel_spell))
-										if still_need and H.is_target_eligible(enemy, me) and not tr_now.dormant and not tr_now.immune and not tr_now.invuln and not tr_now.taunted and not tr_now.out_of_game then
+										if still_need and H.is_target_eligible(enemy, me) and not tr_now.dormant and not tr_now.immune and not tr_now.invuln and not tr_now.taunted and not tr_now.out_of_game
+											and (sid ~= "cold_snap" or (not tr_now.linken and not tr_now.lotus))
+										then
 											local torn_ok_now = sid ~= "tornado" or (
 												(tr_now.teamfight_lock_end or 0) <= t_now + 0.15
 												and (tr_now.curse_end or 0) <= t_now + 0.15
@@ -20442,8 +20657,13 @@ function H.tick_automation(me, in_combo, now)
 				if tr.dispel_buff and (tr.ally_ethereal_end or 0) <= now + 0.10 and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.25 and (tr.teamfight_lock_end or 0) <= now + 0.15 and (tr.curse_end or 0) <= now + 0.15 and (tr.cc_end or 0) <= now + 0.35 and not H.enemy_under_active_ss(enemy, tr, now) and not tr.dormant and H.dist2d(mp, Entity.GetAbsOrigin(enemy)) <= r and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now) then
 					H.queue_invoke(me, "tornado", false, function()
 						local t_now = GameRules.GetGameTime()
-						if H.is_invis_or_fading(me, t_now) then return end
-						if H.is_target_eligible(enemy, me) then
+						if H.is_invis_or_fading(me, t_now) or H.is_self_incapacitated(me, false, true) then return end
+						local tr_now = state.enemies[enemy]
+						if H.is_target_eligible(enemy, me) and tr_now and tr_now.dispel_buff
+							and (tr_now.ally_ethereal_end or 0) <= t_now + 0.10
+							and not tr_now.dormant and not tr_now.immune and not tr_now.invuln and not tr_now.taunted and not tr_now.out_of_game
+							and (tr_now.teamfight_lock_end or 0) <= t_now + 0.15 and (tr_now.curse_end or 0) <= t_now + 0.15
+						then
 							local aim = H.predict_intercept(me, enemy, 1000, 0.05 + lat, t_now) or Entity.GetAbsOrigin(enemy)
 							if H.tornado_unsafe_for_ally_lock(me, enemy, aim, t_now) then
 								return
@@ -20452,6 +20672,7 @@ function H.tick_automation(me, in_combo, now)
 								H.watch_cast_guard("tornado", ent, def, enemy, aim, false, t_now)
 								H.record_tornado_flight(me, enemy, aim, t_now, true)
 								H.mark_auto_order_tick()
+								H.trace_decision(t_now, "tornado", enemy, "CAST", "auto_dispel")
 							end
 						end
 					end)
@@ -21050,13 +21271,10 @@ function H.tick_binds(me, now)
 		if ok then
 			H.queue_invoke(me, "ghost_walk", false, function()
 				H.cast_order(me, "ghost_walk", me, Entity.GetAbsOrigin(me), nil)
-				state.ghost_cast_at = GameRules.GetGameTime()
+				local t_now = GameRules.GetGameTime()
+				state.ghost_cast_at = t_now
 				if ui.self_ghost_wex:Get() and (state.orb_lv and state.orb_lv.W or 0) > 0 then
-					local w_ab = NPC.GetAbility(me, K.ORBS.W)
-					if w_ab then
-						for _ = 1, 3 do Ability.CastNoTarget(w_ab, false, false, false, "ivp_gw") end
-				H.invalidate_orbs_cache()
-					end
+					H.start_gw_wex_burst(me, t_now)
 				end
 			end)
 		end
@@ -21321,11 +21539,17 @@ function H.refresh_inv_rects(scr, now)
 	R.inv_rects_w = scr.x
 	R.inv_rects = {}
 	R.inv_panels = {}
-	local hud = Panorama.GetPanelByPath({ "DotaHud", "Hud", "HUDElements", "lower_hud" })
+	local hom = _G and _G["HudOverlayManager"]
+	local hom_ok = type(hom) == "table" and type(hom.GetInventorySlotPanel) == "function"
+	local hud = (hom_ok and type(hom.lower_hud_panel) == "function" and hom:lower_hud_panel())
+		or Panorama.GetPanelByPath({ "DotaHud", "Hud", "HUDElements", "lower_hud" })
 	R.lower_hud_panel = hud
 	for slot = 0, 5 do
 		local name = "inventory_slot_" .. slot
-		local p = hud and hud:FindChildTraverse(name) or Panorama.GetPanelByName(name, false)
+		local p = hom_ok and hom:GetInventorySlotPanel(slot) or nil
+		if not p or not p:IsValid() or (type(p.GetID) == "function" and p:GetID() ~= name) then
+			p = hud and hud:FindChildTraverse(name) or Panorama.GetPanelByName(name, false)
+		end
 		if p and p:IsValid() and p:IsVisible() then
 			local b = p:GetBounds()
 			if b and b.w and b.w > 12 and b.h > 12 and b.x >= 0 and b.x < scr.x and b.y >= 0 and b.y < scr.y then
@@ -23546,7 +23770,8 @@ function H.farm_update_camp_memory(me, now)
 	if (dota_t % 60) < 2.5 then
 		state.farm_camp_vis_empty = {}
 	end
-	local alive_pts = {}
+	local alive_xs, alive_ys = {}, {}
+	local alive_n = 0
 	local alive_camp_keys = {}
 	local jc_get = JungleCampsManager and JungleCampsManager.get_camp_by_creep
 	local seen = {}
@@ -23554,9 +23779,11 @@ function H.farm_update_camp_memory(me, now)
 		if not u or seen[u] then return end
 		seen[u] = true
 		if Entity.IsAlive(u) and NPC.IsNeutral(u) and not NPC.IsWaitingToSpawn(u) and (not Entity.IsDormant(u) or NPC.IsVisible(u)) then
-			local p = Entity.GetAbsOrigin(u)
-			if p then
-				alive_pts[#alive_pts + 1] = p
+			local ux, uy = Entity.GetAbsOriginXYZ(u)
+			if ux and uy then
+				alive_n = alive_n + 1
+				alive_xs[alive_n] = ux
+				alive_ys[alive_n] = uy
 			end
 			if jc_get then
 				local jc = jc_get(JungleCampsManager, u)
@@ -23567,7 +23794,7 @@ function H.farm_update_camp_memory(me, now)
 			end
 		end
 	end
-	for _, u in ipairs(NPCs.GetAll() or {}) do
+	for _, u in ipairs(NPCs.GetAll(Enum.UnitTypeFlags.TYPE_CREEP) or {}) do
 		record_creep(u)
 	end
 	if JungleCreepsManager and type(JungleCreepsManager.list) == "table" then
@@ -23581,8 +23808,14 @@ function H.farm_update_camp_memory(me, now)
 		if camp.key then
 			local has_creep = alive_camp_keys[camp.key] == true
 			if not has_creep then
-				for _, p in ipairs(alive_pts) do
-					if H.dist2d(p, camp.pos) <= 720 or (camp.box and H.farm_point_in_box(p, camp.box, 240)) then
+				local cpx, cpy = camp.pos.x, camp.pos.y
+				local cb = camp.box
+				for ai = 1, alive_n do
+					local ax, ay = alive_xs[ai], alive_ys[ai]
+					local dx, dy = ax - cpx, ay - cpy
+					if (dx * dx + dy * dy) <= 518400
+						or (cb and ax >= cb.min.x - 240 and ax <= cb.max.x + 240 and ay >= cb.min.y - 240 and ay <= cb.max.y + 240)
+					then
 						has_creep = true
 						break
 					end
@@ -23696,7 +23929,10 @@ function H.draw_ice_wall_farm(me, scr, now)
 			local wall_line = Color(fr, fg, fb, line_a)
 			local wall_mid = Color(fr, fg, fb, math.floor(line_a * 0.45))
 
-			local sn, sf, sm = {}, {}, {}
+			local sn = R.farm_sn or {}; R.farm_sn = sn
+			local sf = R.farm_sf or {}; R.farm_sf = sf
+			local sm = R.farm_sm or {}; R.farm_sm = sm
+			local tri = R.farm_tri or {}; R.farm_tri = tri
 			local any_vis = false
 			for k = 1, 4 do
 				local idx = (k - 1) * 2 + 1
@@ -23711,8 +23947,10 @@ function H.draw_ice_wall_farm(me, scr, now)
 				local lw = (aligned or is_active) and 2.5 or 1.8
 				for i = 1, 3 do
 					if sn[i] and sn[i + 1] and sf[i] and sf[i + 1] then
-						Render.FilledTriangle({ sn[i], sn[i + 1], sf[i + 1] }, wall_fill)
-						Render.FilledTriangle({ sn[i], sf[i + 1], sf[i] }, wall_fill)
+						tri[1], tri[2], tri[3] = sn[i], sn[i + 1], sf[i + 1]
+						Render.FilledTriangle(tri, wall_fill)
+						tri[1], tri[2], tri[3] = sn[i], sf[i + 1], sf[i]
+						Render.FilledTriangle(tri, wall_fill)
 					end
 					if sn[i] and sn[i + 1] then Render.Line(sn[i], sn[i + 1], wall_line, lw) end
 					if sf[i] and sf[i + 1] then Render.Line(sf[i], sf[i + 1], wall_line, lw) end
@@ -23743,7 +23981,7 @@ function H.draw_ice_wall_farm(me, scr, now)
 					end
 					local stand_fill = Color(sr, sg, sb, math.floor(H.clamp((on_stand and 75 or 38) * fade, 0, 255)))
 					local stand_line = Color(sr, sg, sb, line_a)
-					local s_ring = {}
+					local s_ring = R.farm_ring or {}; R.farm_ring = s_ring
 					local ring_ok = true
 					for k = 1, 10 do
 						local rp = proj_ok(spot.ring_pts[(k - 1) * 2 + 1])
@@ -23752,7 +23990,8 @@ function H.draw_ice_wall_farm(me, scr, now)
 					end
 					if sc and ring_ok then
 						for i = 1, 9 do
-							Render.FilledTriangle({ sc, s_ring[i], s_ring[i + 1] }, stand_fill)
+							tri[1], tri[2], tri[3] = sc, s_ring[i], s_ring[i + 1]
+							Render.FilledTriangle(tri, stand_fill)
 						end
 						Render.PolyLine(s_ring, stand_line, on_stand and 2.4 or 1.8)
 						Render.FilledCircle(sc, 4, stand_line, 0, 1.0, 16)
@@ -23776,7 +24015,8 @@ function H.draw_ice_wall_farm(me, scr, now)
 						if as and at then
 							Render.Line(as, at, turn_col, 2.5)
 							if al and ar then
-								Render.FilledTriangle({ at, al, ar }, turn_col)
+								tri[1], tri[2], tri[3] = at, al, ar
+								Render.FilledTriangle(tri, turn_col)
 							end
 						end
 						if td and td_vis then
@@ -23878,7 +24118,7 @@ function H.farm_spot_creeps(me, spot)
 	for _, u in ipairs(Entity.GetUnitsInRadius(me, 2200, Enum.TeamType.TEAM_ENEMY, false, true) or {}) do
 		consider_creep(u)
 	end
-	for _, u in ipairs(NPCs.GetAll() or {}) do
+	for _, u in ipairs(NPCs.GetAll(Enum.UnitTypeFlags.TYPE_CREEP) or {}) do
 		consider_creep(u)
 	end
 	if JungleCreepsManager and type(JungleCreepsManager.list) == "table" then
@@ -24469,7 +24709,7 @@ function H.farm_set_orbs(me, desired, now)
 	if H.queue_len() >= 3 then return end
 	local lv = state.orb_lv or H.orb_levels(me)
 	if (lv[desired] or 0) <= 0 then return end
-	if now - (state.last_orb_press_at or 0) < 0.03 then return end
+	if now - (state.last_orb_press_at or 0) < 0.036 then return end
 	local cur = H.active_orbs(me)
 	local same = 0
 	for _, o in ipairs(cur) do
@@ -24479,6 +24719,7 @@ function H.farm_set_orbs(me, desired, now)
 	local orb_ab = NPC.GetAbility(me, K.ORBS[desired])
 	if orb_ab and Ability.GetLevel(orb_ab) > 0 then
 		Ability.CastNoTarget(orb_ab, false, false, false, "ivp_farm_orb")
+		H.invalidate_orbs_cache()
 		if state.last_orb_kind ~= desired then
 			state.last_orb_kind = desired
 			state.last_orb_kind_at = now
@@ -25560,19 +25801,20 @@ function H.ss_split_count(me, pos, target)
 		if NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) then return end
 		local invuln_u = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) == true
 		if invuln_u and not (target_in_torn and NPC.HasModifier(u, "modifier_invoker_tornado") == true) then return end
-		local up = Entity.GetAbsOrigin(u)
-		if not up then return end
+		local ux, uy = Entity.GetAbsOriginXYZ(u)
+		if not ux or not uy then return end
 		local hit_r = 175 + ((NPC.GetHullRadius and NPC.GetHullRadius(u)) or 24)
 		local running = NPC.IsRunning(u) == true
+		local dx0, dy0 = ux - pos.x, uy - pos.y
 		if not is_moving_pred then
-			if H.dist2d(pos, up) <= hit_r then
+			if (dx0 * dx0 + dy0 * dy0) <= (hit_r * hit_r) then
 				cnt = cnt + 1
 			elseif running and not invuln_u then
 				local ufx, ufy = H.hero_forward_2d(u)
 				if ufx then
 					local ums = math.max(0, NPC.GetMoveSpeed(u) or 300)
-					local dpx = up.x + ufx * ums * pred_t - pos.x
-					local dpy = up.y + ufy * ums * pred_t - pos.y
+					local dpx = ux + ufx * ums * pred_t - pos.x
+					local dpy = uy + ufy * ums * pred_t - pos.y
 					if (dpx * dpx + dpy * dpy) <= (hit_r * hit_r) then
 						cnt = cnt + 1
 					end
@@ -25581,7 +25823,7 @@ function H.ss_split_count(me, pos, target)
 			return
 		end
 		if not running or invuln_u then
-			if H.dist2d(pos, up) <= hit_r then
+			if (dx0 * dx0 + dy0 * dy0) <= (hit_r * hit_r) then
 				cnt = cnt + 1
 			end
 			return
@@ -25589,8 +25831,8 @@ function H.ss_split_count(me, pos, target)
 		local ufx, ufy = H.hero_forward_2d(u)
 		if ufx then
 			local ums = math.max(0, NPC.GetMoveSpeed(u) or t_ms)
-			local ex = up.x + ufx * ums * pred_t
-			local ey = up.y + ufy * ums * pred_t
+			local ex = ux + ufx * ums * pred_t
+			local ey = uy + ufy * ums * pred_t
 			local dpx = ex - pos.x
 			local dpy = ey - pos.y
 			if (dpx * dpx + dpy * dpy) <= ((hit_r + 18) * (hit_r + 18)) then
@@ -25598,7 +25840,7 @@ function H.ss_split_count(me, pos, target)
 				return
 			end
 			if target_un and NPC.IsIllusion(u) and NPC.GetUnitName(u) == target_un then
-				if tpos and H.dist2d(tpos, up) <= 230 and (ufx * move_dx + ufy * move_dy) >= 0.65 and math.abs(ums - t_ms) <= 80 then
+				if tpos and ((ux - tpos.x) * (ux - tpos.x) + (uy - tpos.y) * (uy - tpos.y)) <= 52900 and (ufx * move_dx + ufy * move_dy) >= 0.65 and math.abs(ums - t_ms) <= 80 then
 					cnt = cnt + 1
 					return
 				end
@@ -26026,6 +26268,51 @@ function H.ally_has_gapclose_ready(h)
 	return false, 0
 end
 
+function H.dp_incoming_ally_dmg(me, target, hit_win, now)
+	if not target or not Entity.IsNPC(target) or Entity.IsDormant(target) then return 0 end
+	local dp = _G and _G["LIB_DAMAGE_PREDICTION"]
+	if type(dp) ~= "table" or type(dp.begin_outgoing) ~= "function" or type(dp.targets) ~= "table" then
+		return 0
+	end
+	if type(dp.frame_seq) == "number" and dp.frame_seq <= 0 then
+		return 0
+	end
+	state.dp_cache = state.dp_cache or {}
+	local c = state.dp_cache[target]
+	if c and (now - (c.at or -99)) <= 0.08 and math.abs((c.win or 0) - hit_win) <= 0.10 then
+		return c.dmg or 0
+	end
+	local hp = Entity.GetHealth(target)
+	local mhp = math.max(1, Entity.GetMaxHealth(target))
+	if hp <= 0 then return 0 end
+	dp:begin_outgoing(target, hp, mhp)
+	if type(dp.collect_attacks) == "function" then dp:collect_attacks(target, true) end
+	if type(dp.collect_projectiles) == "function" then dp:collect_projectiles(target) end
+	if type(dp.collect_ability_projectiles) == "function" then dp:collect_ability_projectiles(target) end
+	if type(dp.collect_modifiers) == "function" then dp:collect_modifiers(target) end
+	if type(dp.filter_dead_attacks) == "function" then dp:filter_dead_attacks(target) end
+	local fc = dp.targets[target]
+	local atks = fc and fc.attacks or nil
+	local total = 0
+	local deadline = now + hit_win
+	if type(atks) == "table" then
+		local atk_types = type(dp.attack_types) == "table" and dp.attack_types or nil
+		local t_self = atk_types and atk_types.self_attack or 14
+		local t_reflect = atk_types and atk_types.reflect or 12
+		for _, hit in ipairs(atks) do
+			if type(hit) == "table" and hit.attacker ~= me and hit.attacker ~= target and hit.type ~= t_self and hit.type ~= t_reflect then
+				local ttd = hit.time_to_damage
+				local hd = hit.damage
+				if type(ttd) == "number" and type(hd) == "number" and hd > 0 and ttd >= now - 0.05 and ttd <= deadline then
+					total = total + (hit.is_risk and (hd * 0.50) or hd)
+				end
+			end
+		end
+	end
+	state.dp_cache[target] = { at = now, win = hit_win, dmg = total }
+	return total
+end
+
 function H.ss_allies_overkilling(me, target, eff_dmg)
 	if not ui.ss_anti_overkill:Get() or not target or not Entity.IsNPC(target) or Entity.IsDormant(target) then return false end
 	local tp = Entity.GetAbsOrigin(target)
@@ -26039,8 +26326,13 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 	local my_team = Entity.GetTeamNum(me)
 	local hp = Entity.GetHealth(target)
 	local bar = NPC.GetBarriers and NPC.GetBarriers(target) or nil
-	local phys_bar = ((bar and bar.physical and bar.physical.current) or 0) + ((bar and bar.all and bar.all.current) or 0)
+	local b_phys_only = (bar and bar.physical and bar.physical.current) or 0
+	local b_mag_only = (bar and bar.magical and bar.magical.current) or 0
+	local b_all_only = (bar and bar.all and bar.all.current) or 0
+	local phys_bar = b_phys_only + b_all_only
 	local hp_phys = H.apply_medusa_mana_shield(target, hp + phys_bar, 0)
+	local hp_dp = H.apply_medusa_mana_shield(target, hp + b_all_only + math.max(b_phys_only, b_mag_only), 0)
+	local dp_dmg = H.dp_incoming_ally_dmg(me, target, hit_win, now)
 	local arm_mult = H.clamp((NPC.GetArmorDamageMultiplier and NPC.GetArmorDamageMultiplier(target)) or 0.72, 0.15, 1.35)
 	local lock_rem = tr and math.max(0, math.max(tr.hard_disable_end or 0, tr.disable_end or 0) - now) or 0
 	local is_locked = (lock_rem >= 0.45) or (tr ~= nil and (tr.stunned or tr.rooted or tr.is_hex or tr.ice_walled))
@@ -26132,6 +26424,9 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 		end
 	end
 	if allies == 0 then
+		if dp_dmg >= hp_dp * 1.15 then
+			return true
+		end
 		return hp_phys <= 160 and unit_dmg >= hp_phys * 1.25
 	end
 
@@ -26154,7 +26449,7 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 	end
 
 	local safety = (can_escape and not gap_chasing) and 1.45 or ((allies >= 2 or is_locked or hitting >= 1 or gap_chasing) and 1.05 or 1.35)
-	if math.max(ally_dmg + unit_dmg, hist_dmg) >= hp_phys * safety then
+	if math.max(ally_dmg + unit_dmg, hist_dmg) >= hp_phys * safety or dp_dmg >= hp_dp * safety then
 		return true
 	end
 	local dmg = eff_dmg or H.ss_raw_damage(me, target)
@@ -26432,7 +26727,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.85)
 		return H.queue_invoke(me, "sun_strike", false, function()
 			local t_now = GameRules.GetGameTime()
-			if not Entity.IsAlive(me) or H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.IsSilenced(me) then
+			if not Entity.IsAlive(me) or H.is_hero_channelling(me) or H.is_self_incapacitated(me, false, true) then
 				return false
 			end
 			if H.is_invis_or_fading(me, t_now) and not ui.ss_in_invis:Get() then
@@ -26501,7 +26796,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		if not ent or Ability.GetCooldown(ent) > 0.05 or not Ability.IsCastable(ent, NPC.GetMana(me)) then
 			return false
 		end
-		if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.IsSilenced(me) then
+		if H.is_hero_channelling(me) or H.is_self_incapacitated(me, false, true) then
 			return false
 		end
 		local t_now = GameRules.GetGameTime()
@@ -26510,6 +26805,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			state.cata_refreshed_until = 0
 			Ability.CastTarget(ent, me, false, false, true, "ivp_ss")
 			H.mark_auto_order_tick()
+			H.trace_decision(t_now, "cataclysm", target, "CAST", kind or "cata")
 			state.ss_last_cast_at = t_now
 			state.last_cast_at = t_now
 			if ui.cata_refresher:Get() and not was_refreshed then
@@ -26546,6 +26842,7 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		local cd_ss_before = Ability.GetCooldown(ent)
 		Ability.CastPosition(ent, aim, false, false, false, "ivp_ss", use_minimap)
 		H.mark_auto_order_tick()
+		H.trace_decision(t_now, "sun_strike", target, "CAST", kind or "ss")
 		if target then
 			H.watch_cast_guard("sun_strike", ent, K.SPELLS.sun_strike, target, aim, false, t_now)
 		end
@@ -26944,6 +27241,7 @@ function H.tick_auto_ss(me, in_combo, now)
 			state._boss_scan_at = now
 			local bmask = (want_rosh and Enum.UnitTypeFlags.TYPE_ROSHAN or 0) | (want_torm and Enum.UnitTypeFlags.TYPE_TORMENTOR or 0)
 			local boss_lead = ss_delay + 0.05 + one_way_s + (need_inv_s and 0.14 or 0.0)
+			local saw_vis_rosh = false
 			for _, u in ipairs(NPCs.GetAll(bmask) or {}) do
 				if Entity.IsAlive(u) then
 					local is_rosh = want_rosh and NPC.IsRoshan and NPC.IsRoshan(u)
@@ -26952,6 +27250,7 @@ function H.tick_auto_ss(me, in_combo, now)
 						if Entity.IsDormant(u) then
 							state.boss_dps[u] = nil
 						else
+							if is_rosh then saw_vis_rosh = true end
 							local hp = Entity.GetHealth(u)
 							local b = state.boss_dps[u]
 							if not b or not b.samples or (now - (b.at or 0)) > 2.5 or hp > (b.last_hp or hp) + 250 then
@@ -26990,6 +27289,39 @@ function H.tick_auto_ss(me, in_combo, now)
 											end
 										end
 									end
+								end
+							end
+						end
+					end
+				end
+			end
+			if want_rosh and not saw_vis_rosh then
+				local rosh = _G and _G["Roshan"]
+				if type(rosh) == "table"
+					and type(rosh.is_alive) == "function"
+					and type(rosh.is_visible) == "function"
+					and type(rosh.is_under_attack) == "function"
+					and type(rosh.get_hp) == "function"
+					and type(rosh.get_position) == "function"
+					and type(rosh.get_roshan_dps) == "function"
+				then
+					local r_moving = type(rosh.is_moving) == "function" and rosh:is_moving()
+					if rosh:is_alive() and (not rosh:is_visible()) and (not r_moving) and rosh:is_under_attack() then
+						local rhp = rosh:get_hp()
+						local rdps = rosh:get_roshan_dps()
+						local rpos = rosh:get_position()
+						if type(rhp) == "number" and rhp > 0
+							and type(rdps) == "number" and rdps >= 40
+							and rpos and not H.is_zero_pos(rpos)
+						then
+							local eff_dps = math.max(0, rdps - 20)
+							local split_b = math.max(1, H.ss_split_count(me, rpos, nil))
+							local boss_dmg = base_dmg / split_b
+							local pred_hp = rhp - eff_dps * boss_lead
+							if pred_hp <= boss_dmg * 0.90 and pred_hp >= -boss_dmg * 0.30 then
+								if H.cast_ss_or_cata(me, false, rpos, nil, "boss", now, allow_inv) then
+									H.trace_decision(now, "sun_strike", nil, "CAST", "roshan_fog")
+									return
 								end
 							end
 						end
@@ -28196,6 +28528,7 @@ function script.OnUpdate()
 	H.tick_binds(me, now)
 	local had_inv_q = state.invoke_q ~= nil
 	H.tick_invoke(me, now)
+	H.tick_gw_wex_burst(me, now)
 	local inv_just_done = had_inv_q and state.invoke_q == nil
 	if inv_just_done then
 		state.d_name, state.f_name = H.slot_names(me)
@@ -28984,8 +29317,9 @@ function script.OnPrepareUnitOrders(data)
 					local tp_e = Entity.GetAbsOrigin(data.target)
 					local e_rng = (Ability.GetCastRange and Ability.GetCastRange(data.ability)) or 550
 					if e_rng <= 0 then e_rng = 550 end
+					e_rng = e_rng + (NPC.GetCastRangeBonus(me) or 0)
 					if mp_e and tp_e and H.dist2d(mp_e, tp_e) <= e_rng + 120 then
-						local eul_dur = 2.50 * H.status_resist_factor(data.target)
+						local eul_dur = 2.50
 						state.eul_flight = { target = data.target, lift_end = now + eul_dur, expire_at = now + 0.35 }
 					end
 				end
@@ -28994,6 +29328,7 @@ function script.OnPrepareUnitOrders(data)
 					local tp_h = Entity.GetAbsOrigin(data.target)
 					local h_rng = (Ability.GetCastRange and Ability.GetCastRange(data.ability)) or 800
 					if h_rng <= 0 then h_rng = 800 end
+					h_rng = h_rng + (NPC.GetCastRangeBonus(me) or 0)
 					if mp_h and tp_h and H.dist2d(mp_h, tp_h) <= h_rng + 120 then
 						local hex_dur = 2.80 * H.status_resist_factor(data.target)
 						state.hex_flight = { target = data.target, hex_end = now + hex_dur, expire_at = now + 0.35 }
@@ -29077,7 +29412,7 @@ function script.OnPrepareUnitOrders(data)
 					for _, o in ipairs(cur) do
 						if o == "E" then ec = ec + 1 end
 					end
-					if ec < 3 and now - state.last_orb_press_at >= 0.02 and H.queue_len() < 3 then
+					if ec < 3 and now - state.last_orb_press_at >= 0.036 and H.queue_len() < 3 then
 						local orb_ab = NPC.GetAbility(me, K.ORBS.E)
 						if orb_ab and Ability.GetLevel(orb_ab) > 0 then
 							Ability.CastNoTarget(orb_ab, false, false, false, "ivp_autoorb")
@@ -29355,6 +29690,9 @@ function H.reset_match_state()
 	state.precast_auto_target = nil
 	state.precast_auto_at = 0
 	state.ghost_cast_at = 0
+	state.gw_wex_q = nil
+	state.trace_last = nil
+	state.dp_cache = nil
 	state.moving_since = nil
 	state.last_unit_order_at = 0
 	state.last_util_at = 0
