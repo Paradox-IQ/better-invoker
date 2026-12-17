@@ -2,17 +2,27 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.4.1
+
+### Русский
+- Исправлена работа предметов, игнорирующих Linken's Sphere (Spirit Vessel, Urn of Shadows, Essence Distiller, Crippling Crossbow, Brick и Psychic Headband): комбо больше не пропускает их и не тратит сбитие Линки перед их применением
+- Уточнен список предметов, защищенных от слива в Linken's Sphere (оставлены только реально блокируемые Линкой: Hex, Orchid, Bloodthorn, Nullifier, Ethereal, Dagon, Eul, Wind Waker, Abyssal, Skypiercer, Atos, Halberd, Harpoon, Diffusal и Disperser)
+
+### English
+- Fixed items that bypass Linken's Sphere (Spirit Vessel, Urn of Shadows, Essence Distiller, Crippling Crossbow, Brick, and Psychic Headband): combos no longer skip them or spend a Linken breaker before casting them
+- Refined the Linken-protected item list to include only items actually blocked by Linken's Sphere (Hex, Orchid, Bloodthorn, Nullifier, Ethereal, Dagon, Eul, Wind Waker, Abyssal, Skypiercer, Atos, Halberd, Harpoon, Diffusal, and Disperser)
+
 ## v3.4.0
 
 ### Русский
-- Умная работа с Mirror Shield и Linken's Sphere: Mirror Shield теперь аккуратно сбивается безопасными кнопками (без отражения Hex, Orchid, Eul или Nullifier обратно в Инвокера) вместо полной блокировки комбо, а Cast Guard отменяет направленный каст при внезапном появлении Линки или Mirror Shield во время разворота
+- Умная работа с Linken's Sphere и отражением заклинаний: Cast Guard теперь отменяет направленный каст при внезапном появлении Линки во время разворота, расширена защита от слива предметов в Линку и добавлен учет Counterspell на союзнике от Anti-Mage
 - Учет бонуса к дальности каста (Aether Lens, нейтральные предметы и таланты): комбо и Blink Dagger теперь используют реальную увеличенную дальность заклинаний и предметов, не тратя лишнее время на сближение
 - Точные тайминги и защита от наложений: исправлена длительность Eul и Wind Waker против врагов с сопротивлением эффектам, а BKB и Minotaur Horn больше не прожимаются поверх уже активного иммунитета к эффектам
 - Надежность реакций и плавность сфер: пошаговое включение трех Wex после Ghost Walk без пропуска нажатий, единая проверка всех видов контроля на Инвокере и повторная проверка цели после Invoke для авто-сбития, диспела и анти-инициации
 - Усиленный Auto Sun Strike и оптимизация FPS: добавлен стил Рошана в тумане войны, более точный анти-оверкилл с учетом летящих снарядов и периодического урона союзников, улучшенное отслеживание врагов в тумане и снижение нагрузки при автофарме и отрисовке
 
 ### English
-- Smarter Mirror Shield and Linken's Sphere handling: Mirror Shield is now broken with safe spells and items (never reflecting Hex, Orchid, Eul, or Nullifier back onto Invoker) instead of locking out targeted combos, and Cast Guard cancels targeted casts if Linken or Mirror Shield appears mid-turn
+- Smarter Linken's Sphere and spell reflection handling: Cast Guard now cancels targeted casts if Linken's Sphere appears mid-turn, expanded Linken protection across targeted items, and added Anti-Mage Counterspell Ally tracking
 - Cast Range Bonus support (Aether Lens, neutral items, and talents): combos and Blink Dagger now use true effective cast range instead of walking unnecessarily close
 - Accurate timings and overlap protection: fixed Eul and Wind Waker cyclone duration against high Status Resistance targets, and prevented BKB and Minotaur Horn from overlapping active debuff immunity
 - More reliable reactions and smoother orb switching: stepped triple-Wex activation after Ghost Walk without dropped presses, unified self-incapacitation checks across saves and automation, and post-Invoke target re-validation for auto-interrupt, dispel, and anti-initiation

@@ -1892,35 +1892,40 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.4.0",
+	VERSION = "v3.4.1",
 	CHANGELOG = {
 		ru = {
-			"Умная работа с Mirror Shield и Linken's Sphere: Mirror Shield теперь аккуратно сбивается безопасными кнопками (без отражения Hex, Orchid, Eul или Nullifier обратно в Инвокера) вместо полной блокировки комбо, а Cast Guard отменяет направленный каст при внезапном появлении Линки или Mirror Shield во время разворота",
-			"Учет бонуса к дальности каста (Aether Lens, нейтральные предметы и таланты): комбо и Blink Dagger теперь используют реальную увеличенную дальность заклинаний и предметов, не тратя лишнее время на сближение",
-			"Точные тайминги и защита от наложений: исправлена длительность Eul и Wind Waker против врагов с сопротивлением эффектам, а BKB и Minotaur Horn больше не прожимаются поверх уже активного иммунитета к эффектам",
-			"Надежность реакций и плавность сфер: пошаговое включение трех Wex после Ghost Walk без пропуска нажатий, единая проверка всех видов контроля на Инвокере и повторная проверка цели после Invoke для авто-сбития, диспела и анти-инициации",
-			"Усиленный Auto Sun Strike и оптимизация FPS: добавлен стил Рошана в тумане войны, более точный анти-оверкилл с учетом летящих снарядов и периодического урона союзников, улучшенное отслеживание врагов в тумане и снижение нагрузки при автофарме и отрисовке",
+			"Исправлена работа предметов, игнорирующих Linken's Sphere (Spirit Vessel, Urn of Shadows, Essence Distiller, Crippling Crossbow, Brick и Psychic Headband): комбо больше не пропускает их и не тратит сбитие Линки перед их применением",
+			"Уточнен список предметов, защищенных от слива в Linken's Sphere (оставлены только реально блокируемые Линкой: Hex, Orchid, Bloodthorn, Nullifier, Ethereal, Dagon, Eul, Wind Waker, Abyssal, Skypiercer, Atos, Halberd, Harpoon, Diffusal и Disperser)",
 		},
 		en = {
-			"Smarter Mirror Shield and Linken's Sphere handling: Mirror Shield is now broken with safe spells and items (never reflecting Hex, Orchid, Eul, or Nullifier back onto Invoker) instead of locking out targeted combos, and Cast Guard cancels targeted casts if Linken or Mirror Shield appears mid-turn",
-			"Cast Range Bonus support (Aether Lens, neutral items, and talents): combos and Blink Dagger now use true effective cast range instead of walking unnecessarily close",
-			"Accurate timings and overlap protection: fixed Eul and Wind Waker cyclone duration against high Status Resistance targets, and prevented BKB and Minotaur Horn from overlapping active debuff immunity",
-			"More reliable reactions and smoother orb switching: stepped triple-Wex activation after Ghost Walk without dropped presses, unified self-incapacitation checks across saves and automation, and post-Invoke target re-validation for auto-interrupt, dispel, and anti-initiation",
-			"Upgraded Auto Sun Strike and FPS optimization: added Roshan steal through fog of war, more accurate anti-overkill using incoming ally projectiles and DoT prediction, improved fog position tracking, and reduced frame allocations in Auto-Farm and rendering",
+			"Fixed items that bypass Linken's Sphere (Spirit Vessel, Urn of Shadows, Essence Distiller, Crippling Crossbow, Brick, and Psychic Headband): combos no longer skip them or spend a Linken breaker before casting them",
+			"Refined the Linken-protected item list to include only items actually blocked by Linken's Sphere (Hex, Orchid, Bloodthorn, Nullifier, Ethereal, Dagon, Eul, Wind Waker, Abyssal, Skypiercer, Atos, Halberd, Harpoon, Diffusal, and Disperser)",
 		},
 	},
 	CHANGELOG_HISTORY = {
 		{
+			ver = "v3.4.1",
+			ru = {
+				"Исправлена работа предметов, игнорирующих Linken's Sphere (Spirit Vessel, Urn of Shadows, Essence Distiller, Crippling Crossbow, Brick и Psychic Headband): комбо больше не пропускает их и не тратит сбитие Линки перед их применением",
+				"Уточнен список предметов, защищенных от слива в Linken's Sphere (оставлены только реально блокируемые Линкой: Hex, Orchid, Bloodthorn, Nullifier, Ethereal, Dagon, Eul, Wind Waker, Abyssal, Skypiercer, Atos, Halberd, Harpoon, Diffusal и Disperser)",
+			},
+			en = {
+				"Fixed items that bypass Linken's Sphere (Spirit Vessel, Urn of Shadows, Essence Distiller, Crippling Crossbow, Brick, and Psychic Headband): combos no longer skip them or spend a Linken breaker before casting them",
+				"Refined the Linken-protected item list to include only items actually blocked by Linken's Sphere (Hex, Orchid, Bloodthorn, Nullifier, Ethereal, Dagon, Eul, Wind Waker, Abyssal, Skypiercer, Atos, Halberd, Harpoon, Diffusal, and Disperser)",
+			},
+		},
+		{
 			ver = "v3.4.0",
 			ru = {
-				"Умная работа с Mirror Shield и Linken's Sphere: Mirror Shield теперь аккуратно сбивается безопасными кнопками (без отражения Hex, Orchid, Eul или Nullifier обратно в Инвокера) вместо полной блокировки комбо, а Cast Guard отменяет направленный каст при внезапном появлении Линки или Mirror Shield во время разворота",
+				"Умная работа с Linken's Sphere и отражением заклинаний: Cast Guard теперь отменяет направленный каст при внезапном появлении Линки во время разворота, расширена защита от слива предметов в Линку и добавлен учет Counterspell на союзнике от Anti-Mage",
 				"Учет бонуса к дальности каста (Aether Lens, нейтральные предметы и таланты): комбо и Blink Dagger теперь используют реальную увеличенную дальность заклинаний и предметов, не тратя лишнее время на сближение",
 				"Точные тайминги и защита от наложений: исправлена длительность Eul и Wind Waker против врагов с сопротивлением эффектам, а BKB и Minotaur Horn больше не прожимаются поверх уже активного иммунитета к эффектам",
 				"Надежность реакций и плавность сфер: пошаговое включение трех Wex после Ghost Walk без пропуска нажатий, единая проверка всех видов контроля на Инвокере и повторная проверка цели после Invoke для авто-сбития, диспела и анти-инициации",
 				"Усиленный Auto Sun Strike и оптимизация FPS: добавлен стил Рошана в тумане войны, более точный анти-оверкилл с учетом летящих снарядов и периодического урона союзников, улучшенное отслеживание врагов в тумане и снижение нагрузки при автофарме и отрисовке",
 			},
 			en = {
-				"Smarter Mirror Shield and Linken's Sphere handling: Mirror Shield is now broken with safe spells and items (never reflecting Hex, Orchid, Eul, or Nullifier back onto Invoker) instead of locking out targeted combos, and Cast Guard cancels targeted casts if Linken or Mirror Shield appears mid-turn",
+				"Smarter Linken's Sphere and spell reflection handling: Cast Guard now cancels targeted casts if Linken's Sphere appears mid-turn, expanded Linken protection across targeted items, and added Anti-Mage Counterspell Ally tracking",
 				"Cast Range Bonus support (Aether Lens, neutral items, and talents): combos and Blink Dagger now use true effective cast range instead of walking unnecessarily close",
 				"Accurate timings and overlap protection: fixed Eul and Wind Waker cyclone duration against high Status Resistance targets, and prevented BKB and Minotaur Horn from overlapping active debuff immunity",
 				"More reliable reactions and smoother orb switching: stepped triple-Wex activation after Ghost Walk without dropped presses, unified self-incapacitation checks across saves and automation, and post-Invoke target re-validation for auto-interrupt, dispel, and anti-initiation",
@@ -13732,13 +13737,17 @@ function H.pick_linken_breaker(me, target, avoid_mirror_reflect)
 	return nil
 end
 
+function H.ignores_linken(id)
+	return id == "urn" or id == "vessel" or id == "essence_distiller"
+		or id == "crippling_crossbow" or id == "brick" or id == "psychic_headband"
+end
+
 function H.is_protected_from_linken(id)
 	return id == "hex" or id == "bloodthorn" or id == "orchid" or id == "nullifier"
 		or id == "ethereal" or id == "dagon" or id == "eul" or id == "wind_waker"
 		or id == "abyssal" or id == "skypiercer"
 		or id == "atos" or id == "halberd" or id == "harpoon"
-		or id == "diffusal" or id == "disperser" or id == "vessel" or id == "urn"
-		or id == "essence_distiller" or id == "crippling_crossbow" or id == "brick"
+		or id == "diffusal" or id == "disperser"
 end
 
 function H.hammer_total_delay(me, id)
@@ -18787,7 +18796,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		return true
 	end
 
-	if not is_cursor and target and def.target == "enemy" and tr and tr.linken then
+	if not is_cursor and target and def.target == "enemy" and tr and tr.linken and not H.ignores_linken(action_id) then
 		local br_id = H.pick_linken_breaker(me, target, tr.mirror_shield == true)
 		if br_id then
 			if br_id == "cold_snap" then
