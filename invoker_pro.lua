@@ -1101,6 +1101,10 @@ local localization = qLocalization.new({
 		ivp_hum_off = "Off",
 		ivp_hum_soft = "Soft",
 		ivp_hum_natural = "Natural",
+		ivp_combo_bar_layout = "Slot Layout",
+		ivp_combo_bar_layout_tip = "1 Row = classic wide bar; Grid (2 Rows) = compact layout with a tall D button on the left and 2 rows of numbered slots (2x6 for 12 slots).",
+		ivp_cbar_lay_row = "1 Row",
+		ivp_cbar_lay_grid = "Grid (2 Rows)",
 	},
 	ru = {
 		ivp_group_hero = "Настройки героя",
@@ -1893,6 +1897,10 @@ local localization = qLocalization.new({
 		ivp_hum_off = "Выкл",
 		ivp_hum_soft = "Мягкий",
 		ivp_hum_natural = "Естественный",
+		ivp_combo_bar_layout = "Ориентация слотов",
+		ivp_combo_bar_layout_tip = "В 1 ряд = классическая широкая полоса; Сетка (2 ряда) = компактный вид с высокой кнопкой D слева и двумя рядами слотов (2x6 при 12 слотах).",
+		ivp_cbar_lay_row = "В 1 ряд",
+		ivp_cbar_lay_grid = "Сетка (2 ряда)",
 	},
 })
 
@@ -1902,24 +1910,25 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.4.3",
+	VERSION = "v3.4.4",
 	CHANGELOG = {
 		ru = {
-			"Живое растягивание окон HUD: панели перезарядок, комбо, биндов и конструктор теперь можно уменьшать и увеличивать прямо в игре за правый нижний угол (с отменой по ПКМ или Escape), добавлен лимит высоты панели биндов с переходом в +N и полная изоляция кликов между окнами",
-			"Плавный темп (Humanizer) и Auto Orbs: добавлен режим естественных пауз (Выкл, Мягкий, Естественный) для сфер, Invoke, некритичных кастов и фоновых реакций без задержки сейвов и таймингов Tornado/Eul, добавлен гистерезис Quas по здоровью, сброс бега и серии Exort при отмене атаки",
-			"Исправления Auto Sun Strike и Cataclysm: заработал расчет приземления для Boots of Travel 2, исправлен режим Близко к леталу в Cataclysm, отложенный Refresher теперь проверяет порог маны и самоинвок, Eul больше не считается Tornado, а отсутствие события урона не включает ложную паузу промахов",
-			"Боевые исправления динамики и ввода: учет щита маны Медузы при проверке добивания с руки, исключение магического барьера для чистого урона Sun Strike, защита очереди комбо при случайном нажатии Precast, очистка прогнозов и таймеров при отмене Cast Guard и смене матча, сохранение ручного контроля над Форжами в бою",
-			"Надежность пресетов и автообновления: автонумерация пустых имен больше не перезаписывает соседний профиль, импорт без применения слотов сохраняет слоты внутри пресета, ужесточена проверка сохранения файлов и исключена путаница путей канонической копии",
+			"Сетка в 2 ряда для панели комбо: добавлена настройка ориентации слотов (В 1 ряд или Сетка 2 ряда) с высокой кнопкой D слева и двумя ровными рядами слотов справа (например 2x6 при 12 слотах), чтобы панель стала заметно уже и компактнее на экране",
 		},
 		en = {
-			"Live drag-to-resize HUD windows: the cooldown bar, combo bar, keybinds panel, and builder can now be resized directly in game by dragging the bottom-right corner (cancel with RMB or Escape), added a keybinds panel height cap with +N overflow, and blocked click-through between overlapping panels",
-			"Smooth Humanizer and Auto Orbs: added a natural pacing mode (Off, Soft, Natural) for orbs, Invoke, non-critical casts, and background reactions without delaying saves or Tornado/Eul drops, added Quas HP hysteresis, and reset walk/Exort burst timers on attack cancel",
-			"Auto Sun Strike and Cataclysm fixes: fixed Boots of Travel 2 landing window calculation, fixed Cataclysm Near-Lethal threshold enforcement, delayed Refresher now checks mana reserve percentage and self-invoke rules, Eul is no longer counted as Tornado, and missing hurt callbacks no longer trigger false miss pauses",
-			"Dynamic combat and input fixes: accounted for Medusa Mana Shield in right-click lethal checks, excluded magic barriers from pure Sun Strike checks, protected combo queues from accidental Precast presses, cleared cancelled Cast Guard predictions and match-end timers, and kept manual control over Forged Spirits during combat",
-			"Preset and updater hardening: empty-name auto-numbering picks the lowest free slot without overwriting neighbors, importing without applying slots still preserves slots in the saved preset, tightened flush/close file write checks, and hardened canonical duplicate path filtering",
+			"2-Row Grid layout for Combo Bar: added a Slot Layout setting (1 Row or Grid 2 Rows) featuring a tall D button on the left and two even rows of numbered slots on the right (2x6 for 12 slots) for a much more compact on-screen bar",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.4",
+			ru = {
+				"Сетка в 2 ряда для панели комбо: добавлена настройка ориентации слотов (В 1 ряд или Сетка 2 ряда) с высокой кнопкой D слева и двумя ровными рядами слотов справа (например 2x6 при 12 слотах), чтобы панель стала заметно уже и компактнее на экране",
+			},
+			en = {
+				"2-Row Grid layout for Combo Bar: added a Slot Layout setting (1 Row or Grid 2 Rows) featuring a tall D button on the left and two even rows of numbered slots on the right (2x6 for 12 slots) for a much more compact on-screen bar",
+			},
+		},
 		{
 			ver = "v3.4.3",
 			ru = {
@@ -5083,6 +5092,9 @@ do
 	ui.combo_bar:ToolTip("ivp_combo_bar_tip")
 	ui.combo_bar_scale = g_cbar:Slider("ivp_combo_bar_scale", 75, 140, 100, "%d%%")
 	ui.combo_bar_scale:Icon("\u{f065}")
+	ui.combo_bar_layout = g_cbar:Combo("ivp_combo_bar_layout", { "ivp_cbar_lay_row", "ivp_cbar_lay_grid" }, 0)
+	ui.combo_bar_layout:Icon("\u{f009}")
+	ui.combo_bar_layout:ToolTip("ivp_combo_bar_layout_tip")
 	ui.combo_bar_status = g_cbar:Switch("ivp_combo_bar_status", true, "\u{f05a}")
 	ui.combo_bar_status:ToolTip("ivp_combo_bar_status_tip")
 	ui.combo_bar_preview = g_cbar:Switch("ivp_combo_bar_preview", true, "\u{f03e}")
@@ -5933,6 +5945,7 @@ local function refresh_disabled()
 	ui.fcfg_import:Disabled(not on)
 	ui.combo_bar:Disabled(not on)
 	ui.combo_bar_scale:Disabled(not on or not ui.combo_bar:Get())
+	ui.combo_bar_layout:Disabled(not on or not ui.combo_bar:Get())
 	ui.combo_bar_status:Disabled(not on or not ui.combo_bar:Get())
 	ui.combo_bar_preview:Disabled(not on or not ui.combo_bar:Get())
 	ui.combo_bar_cds:Disabled(not on or not ui.combo_bar:Get() or not ui.combo_bar_preview:Get())
@@ -6289,6 +6302,7 @@ do
 		{ k = "sc", w = "slot_count", t = "i", min = 1, max = K.MAX_SLOTS, def = K.MAX_SLOTS },
 		{ k = "cb", w = "combo_bar", t = "b", def = true },
 		{ k = "cbs", w = "combo_bar_scale", t = "i", min = 75, max = 140, def = 100 },
+		{ k = "cbl", w = "combo_bar_layout", t = "i", min = 0, max = 1, def = 0 },
 		{ k = "cbt", w = "combo_bar_status", t = "b", def = true },
 		{ k = "cbp", w = "combo_bar_preview", t = "b", def = true },
 		{ k = "se", w = "ss_enable", t = "b", def = true },
@@ -22423,13 +22437,23 @@ function H.draw_combo_bar(me, scr, now)
 	local preview = ui.combo_bar_preview:Get()
 	local show_queue = preview and slot > 0
 	local acts = (show_queue and sl and sl.actions) or K.EMPTY_BAR_ACTIONS
-	local min_cols = math.min(8, math.max(6, count + 1))
-	local btns_w = (count + 1) * (tab + gap) - gap
+	local grid_mode = (ui.combo_bar_layout and ui.combo_bar_layout:Get() == 1) and count >= 2
+	local r1_cnt = grid_mode and math.ceil(count / 2) or (count + 1)
+	local d_w = math.floor(28 * sc)
+	local min_cols, btns_w, tray_h
+	if grid_mode then
+		min_cols = math.min(6, math.max(5, r1_cnt))
+		btns_w = d_w + gap + r1_cnt * (tab + gap) - gap
+		tray_h = th * 2 + 3 * gap
+	else
+		min_cols = math.min(8, math.max(6, count + 1))
+		btns_w = (count + 1) * (tab + gap) - gap
+		tray_h = th + 2 * gap
+	end
 	local body_w = math.max(min_cols * (sz + gap) - gap, btns_w)
 	local w = 2 * pad + body_w
 	local cols = math.floor((body_w + gap) / (sz + gap))
 	local rows = show_queue and math.max(1, math.ceil(#acts / cols)) or 0
-	local tray_h = th + 2 * gap
 	local preview_h = show_queue and (rows * (sz + gap)) or 0
 	local base_h = header_h + (show_queue and pad or 0) + preview_h
 	if not state.bar_pos then state.bar_pos = { x = 36, y = 240 } end
@@ -22502,22 +22526,38 @@ function H.draw_combo_bar(me, scr, now)
 	if reveal_h > 0 then
 		Render.PushClip(Vec2(px + 1, y), Vec2(px + w - 1, y + reveal_h), false)
 		local x0 = px + pad
-		local step = (body_w + gap) / (count + 1)
-		local by = y + gap
-		local enabled = hover and reveal_h >= th + gap
-		for idx = 0, count do
-			local edge = math.floor(idx * step + 0.5)
-			local x = x0 + edge
-			local button_w = math.floor((idx + 1) * step + 0.5) - edge - gap
+		local enabled = hover and reveal_h >= tray_h - gap
+		local function draw_slot_btn(idx, bx, by_b, bw, bh)
 			local active = slot == idx
-			local over = enabled and Input.IsCursorInRect(x, by, button_w, th)
+			local over = enabled and Input.IsCursorInRect(bx, by_b, bw, bh)
 			if active and st_ui >= 2 then
-				H.panel_glow(x, by, button_w, th, theme.primary, 0.85)
+				H.panel_glow(bx, by_b, bw, bh, theme.primary, 0.85)
 			end
-			H.panel_fill(x, by, button_w, th, active and theme.primary or (over and theme.button_active_background or theme.button_background), 5)
-			H.panel_center(R.font_panel, math.floor(13 * sc), idx == 0 and "D" or tostring(idx), x, by, button_w, th,
+			H.panel_fill(bx, by_b, bw, bh, active and theme.primary or (over and theme.button_active_background or theme.button_background), 5)
+			H.panel_center(R.font_panel, math.floor(13 * sc), idx == 0 and "D" or tostring(idx), bx, by_b, bw, bh,
 				(active or over) and theme.active_widgets_text or theme.primary_widgets_text)
-			if enabled then H.register_hit(x, by, button_w, th, "select_slot", idx) end
+			if enabled then H.register_hit(bx, by_b, bw, bh, "select_slot", idx) end
+		end
+		if grid_mode then
+			draw_slot_btn(0, x0, y + gap, d_w, th * 2 + gap)
+			local slots_x0 = x0 + d_w + gap
+			local slots_w = body_w - d_w - gap
+			local step = (slots_w + gap) / r1_cnt
+			for idx = 1, count do
+				local row_i = (idx <= r1_cnt) and 0 or 1
+				local col_i = (row_i == 0) and (idx - 1) or (idx - r1_cnt - 1)
+				local edge = math.floor(col_i * step + 0.5)
+				local button_w = math.floor((col_i + 1) * step + 0.5) - edge - gap
+				draw_slot_btn(idx, slots_x0 + edge, y + gap + row_i * (th + gap), button_w, th)
+			end
+		else
+			local step = (body_w + gap) / (count + 1)
+			local by = y + gap
+			for idx = 0, count do
+				local edge = math.floor(idx * step + 0.5)
+				local button_w = math.floor((idx + 1) * step + 0.5) - edge - gap
+				draw_slot_btn(idx, x0 + edge, by, button_w, th)
+			end
 		end
 		Render.PopClip()
 	end

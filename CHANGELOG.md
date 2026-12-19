@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.4.4
+
+### Русский
+- Сетка в 2 ряда для панели комбо: добавлена настройка ориентации слотов (В 1 ряд или Сетка 2 ряда) с высокой кнопкой D слева и двумя ровными рядами слотов справа (например 2x6 при 12 слотах), чтобы панель стала заметно уже и компактнее на экране
+
+### English
+- 2-Row Grid layout for Combo Bar: added a Slot Layout setting (1 Row or Grid 2 Rows) featuring a tall D button on the left and two even rows of numbered slots on the right (2x6 for 12 slots) for a much more compact on-screen bar
+
 ## v3.4.3
 
 ### Русский
