@@ -2,6 +2,22 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.4.3
+
+### Русский
+- Живое растягивание окон HUD: панели перезарядок, комбо, биндов и конструктор теперь можно уменьшать и увеличивать прямо в игре за правый нижний угол (с отменой по ПКМ или Escape), добавлен лимит высоты панели биндов с переходом в +N и полная изоляция кликов между окнами
+- Плавный темп (Humanizer) и Auto Orbs: добавлен режим естественных пауз (Выкл, Мягкий, Естественный) для сфер, Invoke, некритичных кастов и фоновых реакций без задержки сейвов и таймингов Tornado/Eul, добавлен гистерезис Quas по здоровью, сброс бега и серии Exort при отмене атаки
+- Исправления Auto Sun Strike и Cataclysm: заработал расчет приземления для Boots of Travel 2, исправлен режим Близко к леталу в Cataclysm, отложенный Refresher теперь проверяет порог маны и самоинвок, Eul больше не считается Tornado, а отсутствие события урона не включает ложную паузу промахов
+- Боевые исправления динамики и ввода: учет щита маны Медузы при проверке добивания с руки, исключение магического барьера для чистого урона Sun Strike, защита очереди комбо при случайном нажатии Precast, очистка прогнозов и таймеров при отмене Cast Guard и смене матча, сохранение ручного контроля над Форжами в бою
+- Надежность пресетов и автообновления: автонумерация пустых имен больше не перезаписывает соседний профиль, импорт без применения слотов сохраняет слоты внутри пресета, ужесточена проверка сохранения файлов и исключена путаница путей канонической копии
+
+### English
+- Live drag-to-resize HUD windows: the cooldown bar, combo bar, keybinds panel, and builder can now be resized directly in game by dragging the bottom-right corner (cancel with RMB or Escape), added a keybinds panel height cap with +N overflow, and blocked click-through between overlapping panels
+- Smooth Humanizer and Auto Orbs: added a natural pacing mode (Off, Soft, Natural) for orbs, Invoke, non-critical casts, and background reactions without delaying saves or Tornado/Eul drops, added Quas HP hysteresis, and reset walk/Exort burst timers on attack cancel
+- Auto Sun Strike and Cataclysm fixes: fixed Boots of Travel 2 landing window calculation, fixed Cataclysm Near-Lethal threshold enforcement, delayed Refresher now checks mana reserve percentage and self-invoke rules, Eul is no longer counted as Tornado, and missing hurt callbacks no longer trigger false miss pauses
+- Dynamic combat and input fixes: accounted for Medusa Mana Shield in right-click lethal checks, excluded magic barriers from pure Sun Strike checks, protected combo queues from accidental Precast presses, cleared cancelled Cast Guard predictions and match-end timers, and kept manual control over Forged Spirits during combat
+- Preset and updater hardening: empty-name auto-numbering picks the lowest free slot without overwriting neighbors, importing without applying slots still preserves slots in the saved preset, tightened flush/close file write checks, and hardened canonical duplicate path filtering
+
 ## v3.4.2
 
 ### Русский

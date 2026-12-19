@@ -1096,6 +1096,11 @@ local localization = qLocalization.new({
 		ivp_kb_u_ill_j = "Illusions: Jungle",
 		ivp_kb_u_ill_l = "Illusions: Lanes",
 		ivp_kb_u_abuse = "Item Abuse",
+		ivp_humanizer_mode = "Smooth Humanizer",
+		ivp_humanizer_mode_tip = "Adds natural micro-variation to orb presses, Invoke, non-critical casts, and background reactions without breaking Tornado/Eul timings or emergency saves.",
+		ivp_hum_off = "Off",
+		ivp_hum_soft = "Soft",
+		ivp_hum_natural = "Natural",
 	},
 	ru = {
 		ivp_group_hero = "Настройки героя",
@@ -1883,6 +1888,11 @@ local localization = qLocalization.new({
 		ivp_kb_u_ill_j = "Иллюзии: лес",
 		ivp_kb_u_ill_l = "Иллюзии: линии",
 		ivp_kb_u_abuse = "Абуз предметов",
+		ivp_humanizer_mode = "Плавный темп (Humanizer)",
+		ivp_humanizer_mode_tip = "Добавляет естественную вариацию пауз на сферы, Invoke, некритичные касты и фоновые реакции без поломки таймингов Tornado/Eul и сейвов.",
+		ivp_hum_off = "Выкл",
+		ivp_hum_soft = "Мягкий",
+		ivp_hum_natural = "Естественный",
 	},
 })
 
@@ -1892,24 +1902,41 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.4.2",
+	VERSION = "v3.4.3",
 	CHANGELOG = {
 		ru = {
-			"Исправлен экспорт и импорт конфигов: флаг приземлений Sun Strike больше не конфликтует со слотами комбо и не сбрасывает сохраненные связки, а фильтры Auto Sun Strike корректно сохраняются и загружаются из базы",
-			"Повышена надежность автообновления и защиты копий: обновление не заменяет файл при сбое резервной копии, не удаляет локально измененные копии той же версии, а случайное отпускание кнопки мыши вне кнопки в карточке больше не запускает действие",
-			"Исправлены ошибки Cataclysm и Refresher: враги в Astral и Disruption больше не считаются уязвимыми раньше времени выхода, цель и число врагов перепроверяются после Invoke, отложенный Refresher соблюдает все ограничения и ману, а в курсор-динамике Refresher и Refresher Shard не тратятся в пустую землю",
-			"Исправлены боевые баги и тайминги: инвертированный знак смещения тайминга падения из Tornado и Eul, отказ от добивающих спеллов под обезоруживанием, пауза при уходе в невидимость, ложный Ghost Walk при открытии чата или магазина, лишние прыжки Blink в режиме инициации, обнаружение вражеского канала Meteor Hammer и учет магического барьера в анти-оверкилле",
-			"Исправлены ошибки интерфейса и стабильности: клики сквозь окно конструктора комбо, ложный индикатор KILL при перезарядке Invoke, таймер активного Sun Strike, подсветка переключателей в панели биндов, сортировка Форжей и утечки глобальных переменных",
+			"Живое растягивание окон HUD: панели перезарядок, комбо, биндов и конструктор теперь можно уменьшать и увеличивать прямо в игре за правый нижний угол (с отменой по ПКМ или Escape), добавлен лимит высоты панели биндов с переходом в +N и полная изоляция кликов между окнами",
+			"Плавный темп (Humanizer) и Auto Orbs: добавлен режим естественных пауз (Выкл, Мягкий, Естественный) для сфер, Invoke, некритичных кастов и фоновых реакций без задержки сейвов и таймингов Tornado/Eul, добавлен гистерезис Quas по здоровью, сброс бега и серии Exort при отмене атаки",
+			"Исправления Auto Sun Strike и Cataclysm: заработал расчет приземления для Boots of Travel 2, исправлен режим Близко к леталу в Cataclysm, отложенный Refresher теперь проверяет порог маны и самоинвок, Eul больше не считается Tornado, а отсутствие события урона не включает ложную паузу промахов",
+			"Боевые исправления динамики и ввода: учет щита маны Медузы при проверке добивания с руки, исключение магического барьера для чистого урона Sun Strike, защита очереди комбо при случайном нажатии Precast, очистка прогнозов и таймеров при отмене Cast Guard и смене матча, сохранение ручного контроля над Форжами в бою",
+			"Надежность пресетов и автообновления: автонумерация пустых имен больше не перезаписывает соседний профиль, импорт без применения слотов сохраняет слоты внутри пресета, ужесточена проверка сохранения файлов и исключена путаница путей канонической копии",
 		},
 		en = {
-			"Fixed config export and import: the Sun Strike landing flag no longer collides with combo slots or wipes saved combos, and Auto Sun Strike skill filters load and save properly from storage",
-			"Hardened auto-updater and duplicate safety: updates abort instead of overwriting if backup creation fails, same-version copies with local changes are never deleted as duplicates, and releasing mouse click from outside an update card button never triggers it",
-			"Fixed Cataclysm and Refresher logic: enemies banished in Astral or Disruption are no longer counted as vulnerable before exiting banishment, targets and quorum are re-validated after Invoke, delayed Refresher respects all locks and mana checks, and cursor dynamic combos never waste Refresher Orb or Shard on empty ground",
-			"Fixed combat bugs and timings: corrected inverted Tornado/Eul drop offset slider sign, stopped disarmed Invoker from skipping lethal spells for right-clicks, fixed invisibility pause initialization, prevented Ghost Walk when opening chat or shop, fixed close-range Blink in initiation mode, added enemy Meteor Hammer channel detection, and fixed magic barrier accounting in anti-overkill",
-			"Fixed HUD and stability issues: blocked click-through inside the Combo Builder window, fixed false KILL indicator while Invoke is on cooldown, fixed active Sun Strike timer display, fixed toggle highlight in Keybinds Panel, fixed Forged Spirits sort ordering, and removed accidental global leaks",
+			"Live drag-to-resize HUD windows: the cooldown bar, combo bar, keybinds panel, and builder can now be resized directly in game by dragging the bottom-right corner (cancel with RMB or Escape), added a keybinds panel height cap with +N overflow, and blocked click-through between overlapping panels",
+			"Smooth Humanizer and Auto Orbs: added a natural pacing mode (Off, Soft, Natural) for orbs, Invoke, non-critical casts, and background reactions without delaying saves or Tornado/Eul drops, added Quas HP hysteresis, and reset walk/Exort burst timers on attack cancel",
+			"Auto Sun Strike and Cataclysm fixes: fixed Boots of Travel 2 landing window calculation, fixed Cataclysm Near-Lethal threshold enforcement, delayed Refresher now checks mana reserve percentage and self-invoke rules, Eul is no longer counted as Tornado, and missing hurt callbacks no longer trigger false miss pauses",
+			"Dynamic combat and input fixes: accounted for Medusa Mana Shield in right-click lethal checks, excluded magic barriers from pure Sun Strike checks, protected combo queues from accidental Precast presses, cleared cancelled Cast Guard predictions and match-end timers, and kept manual control over Forged Spirits during combat",
+			"Preset and updater hardening: empty-name auto-numbering picks the lowest free slot without overwriting neighbors, importing without applying slots still preserves slots in the saved preset, tightened flush/close file write checks, and hardened canonical duplicate path filtering",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.3",
+			ru = {
+				"Живое растягивание окон HUD: панели перезарядок, комбо, биндов и конструктор теперь можно уменьшать и увеличивать прямо в игре за правый нижний угол (с отменой по ПКМ или Escape), добавлен лимит высоты панели биндов с переходом в +N и полная изоляция кликов между окнами",
+				"Плавный темп (Humanizer) и Auto Orbs: добавлен режим естественных пауз (Выкл, Мягкий, Естественный) для сфер, Invoke, некритичных кастов и фоновых реакций без задержки сейвов и таймингов Tornado/Eul, добавлен гистерезис Quas по здоровью, сброс бега и серии Exort при отмене атаки",
+				"Исправления Auto Sun Strike и Cataclysm: заработал расчет приземления для Boots of Travel 2, исправлен режим Близко к леталу в Cataclysm, отложенный Refresher теперь проверяет порог маны и самоинвок, Eul больше не считается Tornado, а отсутствие события урона не включает ложную паузу промахов",
+				"Боевые исправления динамики и ввода: учет щита маны Медузы при проверке добивания с руки, исключение магического барьера для чистого урона Sun Strike, защита очереди комбо при случайном нажатии Precast, очистка прогнозов и таймеров при отмене Cast Guard и смене матча, сохранение ручного контроля над Форжами в бою",
+				"Надежность пресетов и автообновления: автонумерация пустых имен больше не перезаписывает соседний профиль, импорт без применения слотов сохраняет слоты внутри пресета, ужесточена проверка сохранения файлов и исключена путаница путей канонической копии",
+			},
+			en = {
+				"Live drag-to-resize HUD windows: the cooldown bar, combo bar, keybinds panel, and builder can now be resized directly in game by dragging the bottom-right corner (cancel with RMB or Escape), added a keybinds panel height cap with +N overflow, and blocked click-through between overlapping panels",
+				"Smooth Humanizer and Auto Orbs: added a natural pacing mode (Off, Soft, Natural) for orbs, Invoke, non-critical casts, and background reactions without delaying saves or Tornado/Eul drops, added Quas HP hysteresis, and reset walk/Exort burst timers on attack cancel",
+				"Auto Sun Strike and Cataclysm fixes: fixed Boots of Travel 2 landing window calculation, fixed Cataclysm Near-Lethal threshold enforcement, delayed Refresher now checks mana reserve percentage and self-invoke rules, Eul is no longer counted as Tornado, and missing hurt callbacks no longer trigger false miss pauses",
+				"Dynamic combat and input fixes: accounted for Medusa Mana Shield in right-click lethal checks, excluded magic barriers from pure Sun Strike checks, protected combo queues from accidental Precast presses, cleared cancelled Cast Guard predictions and match-end timers, and kept manual control over Forged Spirits during combat",
+				"Preset and updater hardening: empty-name auto-numbering picks the lowest free slot without overwriting neighbors, importing without applying slots still preserves slots in the saved preset, tightened flush/close file write checks, and hardened canonical duplicate path filtering",
+			},
+		},
 		{
 			ver = "v3.4.2",
 			ru = {
@@ -4238,7 +4265,7 @@ function H.upd_write_file(path, content)
 			local ok_bw = fb:write(orig)
 			local ok_bf = fb:flush()
 			local ok_bc = fb:close()
-			if ok_bw and ok_bf ~= false and ok_bc ~= false and H.upd_read_file(bak) == orig then
+			if ok_bw and ok_bf ~= nil and ok_bf ~= false and ok_bc ~= nil and ok_bc ~= false and H.upd_read_file(bak) == orig then
 				bak_ok = true
 			end
 		end
@@ -4254,7 +4281,7 @@ function H.upd_write_file(path, content)
 		local ok_tf = ft:flush()
 		local ok_tc = ft:close()
 		local verify = H.upd_read_file(tmp)
-		if ok_tw and ok_tf ~= false and ok_tc ~= false and verify == content then
+		if ok_tw and ok_tf ~= nil and ok_tf ~= false and ok_tc ~= nil and ok_tc ~= false and verify == content then
 			if has_rm and has_rn then
 				local ok_ren = os.rename(tmp, path)
 				local removed_orig = false
@@ -4272,7 +4299,7 @@ function H.upd_write_file(path, content)
 						local r_w = fw_rec:write(content)
 						local r_f = fw_rec:flush()
 						local r_c = fw_rec:close()
-						if r_w and r_f ~= false and r_c ~= false and H.upd_read_file(path) == content then
+						if r_w and r_f ~= nil and r_f ~= false and r_c ~= nil and r_c ~= false and H.upd_read_file(path) == content then
 							return true
 						end
 					end
@@ -4289,7 +4316,7 @@ function H.upd_write_file(path, content)
 			local ok_fw = fw:write(content)
 			local ok_ff = fw:flush()
 			local ok_fc = fw:close()
-			if ok_fw and ok_ff ~= false and ok_fc ~= false and H.upd_read_file(path) == content then
+			if ok_fw and ok_ff ~= nil and ok_ff ~= false and ok_fc ~= nil and ok_fc ~= false and H.upd_read_file(path) == content then
 				return true
 			end
 		end
@@ -4642,7 +4669,7 @@ function H.upd_consolidate_files()
 	local locked = 0
 	for i = 1, #files do
 		local f = files[i]
-		if f.path:lower() ~= canon_low and not f.is_canon then
+		if f.path:lower() ~= canon_low and not f.is_canon and (f.name or ""):lower() ~= K.UPD_FILE:lower() and f.ver_t and best.ver_t then
 			local cmp_f = H.upd_ver_cmp(f.ver_t, best.ver_t)
 			local is_older = cmp_f < 0
 			local is_exact_copy = (cmp_f == 0) and (H.upd_read_file(f.path) == canon_body)
@@ -4788,6 +4815,9 @@ do
 	ui.combo_speed = g_extra:Combo("ivp_combo_speed", { "ivp_spd_fast", "ivp_spd_normal", "ivp_spd_smooth" }, 0)
 	ui.combo_speed:Icon("\u{f0e7}")
 	ui.combo_speed:ToolTip("ivp_combo_speed_tip")
+	ui.humanizer_mode = g_extra:Combo("ivp_humanizer_mode", { "ivp_hum_off", "ivp_hum_soft", "ivp_hum_natural" }, 0)
+	ui.humanizer_mode:Icon("\u{f254}")
+	ui.humanizer_mode:ToolTip("ivp_humanizer_mode_tip")
 	ui.smart_tornado = g_extra:Switch("ivp_smart_tornado", true, "\u{f72e}")
 	ui.smart_tornado:ToolTip("ivp_smart_tornado_tip")
 	ui.tornado_escape_check = g_extra:Switch("ivp_tornado_escape_check", true, "\u{f3ed}")
@@ -5813,6 +5843,7 @@ local function refresh_disabled()
 	ui.manual_pause:Disabled(not on)
 	ui.timing_offset:Disabled(not on)
 	ui.combo_speed:Disabled(not on)
+	ui.humanizer_mode:Disabled(not on)
 	ui.smart_tornado:Disabled(not on)
 	ui.tornado_escape_check:Disabled(not on)
 	ui.smart_dyn_ss:Disabled(not on)
@@ -6195,6 +6226,7 @@ do
 		{ k = "mp", w = "manual_pause", t = "f", min = 0.0, max = 10.0, def = 1.5, prec = 1 },
 		{ k = "to", w = "timing_offset", t = "i", min = -150, max = 150, def = 0 },
 		{ k = "cs", w = "combo_speed", t = "i", min = 0, max = 2, def = 0 },
+		{ k = "hum", w = "humanizer_mode", t = "i", min = 0, max = 2, def = 0 },
 		{ k = "st", w = "smart_tornado", t = "b", def = true },
 		{ k = "te", w = "tornado_escape_check", t = "b", def = true },
 		{ k = "sd", w = "smart_dyn_ss", t = "b", def = true },
@@ -6430,6 +6462,7 @@ K.BUILTIN_FULL_PROFILES = {
 		name = "Legit",
 		vals = {
 			combo_speed = 2,
+			humanizer_mode = 1,
 			manual_pause = 3.0,
 			timing_offset = 25,
 			fog_combo_time = 0.6,
@@ -7348,7 +7381,7 @@ function H.write_store_file(packed)
 	local ok_w = f:write(table.concat(out, "\n") .. "\n")
 	local ok_f = f:flush()
 	local ok_c = f:close()
-	return ok_w ~= nil and ok_f ~= false and ok_c ~= false
+	return ok_w ~= nil and ok_f ~= nil and ok_f ~= false and ok_c ~= nil and ok_c ~= false
 end
 
 function H.read_store_file()
@@ -8201,11 +8234,28 @@ function H.load_presets()
 	H.refresh_preset_dropdown(nil)
 end
 
+function H.next_free_preset_name(list, prefix)
+	local used = {}
+	for _, p in ipairs(list or {}) do
+		if p and type(p.name) == "string" then
+			used[p.name:lower()] = true
+		end
+	end
+	local n = 1
+	while used[(prefix .. " " .. tostring(n)):lower()] do
+		n = n + 1
+	end
+	return prefix .. " " .. tostring(n)
+end
+
 function H.upsert_preset(name, slots_tbl)
 	H.load_presets()
 	local clean = type(name) == "string" and name:gsub("[:|=%c]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "") or ""
 	if clean == "" then
-		clean = "Config " .. tostring(#state.presets + 1)
+		clean = H.next_free_preset_name(state.presets, "Config")
+	end
+	if clean:lower() == "standard" then
+		clean = "Standard Custom"
 	end
 	local code = H.encode_share_code(slots_tbl, clean)
 	local decoded_tbl, real_name = H.decode_share_code(code)
@@ -8503,7 +8553,7 @@ function H.upsert_full_preset(name, include_slots)
 	H.load_full_presets()
 	local clean = type(name) == "string" and name:gsub("[:|=%c&]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "") or ""
 	if clean == "" then
-		clean = "Profile " .. tostring(math.max(1, #state.full_presets - #K.BUILTIN_FULL_PROFILES + 1))
+		clean = H.next_free_preset_name(state.full_presets, "Profile")
 	end
 	if K.BUILTIN_FULL_NAMES[clean:lower()] then
 		clean = clean .. " Custom"
@@ -8537,7 +8587,7 @@ function H.write_full_export_file(code)
 			local ok_w = f:write(code .. "\n")
 			local ok_f = f:flush()
 			local ok_c = f:close()
-			return ok_w ~= nil and ok_f ~= false and ok_c ~= false
+			return ok_w ~= nil and ok_f ~= nil and ok_f ~= false and ok_c ~= nil and ok_c ~= false
 		end
 	end
 	return false
@@ -8719,7 +8769,8 @@ ui.fcfg_import:SetCallback(function()
 	if K.BUILTIN_FULL_NAMES[clean:lower()] then
 		clean = clean .. " Custom"
 	end
-	local code = H.encode_full_code(clean, nil, (inc and parsed.slots ~= nil) and state.slots or nil)
+	local save_slots = (parsed.slots ~= nil) and parsed.slots or nil
+	local code = H.encode_full_code(clean, nil, save_slots)
 	local exists = false
 	for _, p in ipairs(state.full_presets) do
 		if not p.builtin and p.name:lower() == clean:lower() then
@@ -9499,6 +9550,33 @@ function H.combo_speed_profile(slot_id)
 	}
 end
 
+function H.hum_mode()
+	return (ui.humanizer_mode and ui.humanizer_mode:Get()) or 0
+end
+
+function H.hum_jitter(base, spread)
+	local m = H.hum_mode()
+	if m == 0 then return base end
+	if m == 1 then
+		return base + spread * (0.25 + math.random() * 0.55)
+	end
+	return base + spread * (0.55 + math.random() * 0.90)
+end
+
+function H.hum_reaction_ready(key, now, urgent)
+	if urgent then return true end
+	local m = H.hum_mode()
+	if m == 0 then return true end
+	if not state.hum_react then state.hum_react = {} end
+	local e = state.hum_react[key]
+	if not e or (now - e.seen_at) > 0.65 or now < e.seen_at then
+		local delay = (m == 1) and (0.07 + math.random() * 0.07) or (0.14 + math.random() * 0.10)
+		state.hum_react[key] = { seen_at = now, wait = delay }
+		return false
+	end
+	return (now - e.seen_at) >= e.wait
+end
+
 function H.is_hud_item_enabled(id, kind)
 	local def = K.ITEMS[id]
 	if not def then return false end
@@ -9943,6 +10021,10 @@ function H.queue_invoke(me, spell_id, prefer_primary, on_done, is_auto_ss, on_fa
 	end
 	if prev_q then
 		if prev_q.spell_id == spell_id and prev_q.prefer_primary == want_d and (not prev_q.invoked_sent or now < (prev_q.deadline or (now + 1))) then
+			if on_done ~= nil and prev_q.on_done ~= nil and prev_q.on_done ~= on_done then
+				if on_fail then on_fail("busy") end
+				return false
+			end
 			if on_done and not prev_q.on_done then
 				prev_q.on_done = on_done
 			end
@@ -10061,6 +10143,9 @@ function H.tick_invoke(me, now)
 			local is_last_orb = (q.idx == #q.presses)
 			local same_next = (not is_last_orb) and (q.presses[q.idx + 1] == q.presses[q.idx])
 			local step_gap = is_last_orb and sp.inv_gap or (same_next and math.max(sp.orb_gap, 0.036) or sp.orb_gap)
+			if not q.is_auto_ss and H.hum_mode() > 0 then
+				step_gap = H.hum_jitter(step_gap, is_last_orb and 0.036 or 0.032)
+			end
 			step_gap = math.max(step_gap, q.retry_gap or 0)
 			q.idx = q.idx + 1
 			q.next_at = now + step_gap
@@ -10714,6 +10799,7 @@ function H.update_enemies(me, now)
 			tr.linken = false
 			tr.reflect_end = 0
 			tr.cyclone_end = 0
+			tr.tornado_end = 0
 			tr.cc_end = 0
 			tr.non_cs_cc_end = 0
 			tr.disable_end = 0
@@ -10958,6 +11044,9 @@ function H.update_enemies(me, now)
 							if state.tornado_flight and state.tornado_flight.target == h then
 								state.tornado_flight = nil
 							end
+						end
+						if mn == "modifier_invoker_tornado" and eff_dt > (tr.tornado_end or 0) then
+							tr.tornado_end = eff_dt
 						end
 						if eff_dt > tr.disable_end then tr.disable_end = eff_dt end
 						local m_ss_ok = true
@@ -11401,9 +11490,19 @@ function H.update_enemies(me, now)
 				state.active_ss.confirmed = true
 			elseif now >= (state.active_ss.confirm_by or 0) then
 				state.active_ss = nil
+	state.active_emp = nil
+	state.active_meteor = nil
+	state.hum_react = {}
+	state.orb_quas_latched = false
+	state.hurt_cb_seen = false
 			end
 		elseif now >= (state.active_ss.end_at or 0) then
 			state.active_ss = nil
+	state.active_emp = nil
+	state.active_meteor = nil
+	state.hum_react = {}
+	state.orb_quas_latched = false
+	state.hurt_cb_seen = false
 		end
 	end
 	if state.active_blast and now >= (state.active_blast.end_at or 0) then
@@ -15760,12 +15859,14 @@ function H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_
 	local my_mana = NPC.GetMana(me) or 0
 	local visible = target and tr and not tr.dormant and Entity.IsNPC(target)
 	local target_eff_hp = 9999
+	local pure_eff_hp = 9999
 	local mag_mult = 0.75
 	if visible then
 		local bar = NPC.GetBarriers and NPC.GetBarriers(target) or nil
 		local b_all = (bar and bar.all and bar.all.current) or 0
 		local b_mag = (bar and bar.magic and bar.magic.current) or 0
 		target_eff_hp = H.apply_medusa_mana_shield(target, Entity.GetHealth(target) + math.max(0, b_all) + math.max(0, b_mag), 0)
+		pure_eff_hp = H.apply_medusa_mana_shield(target, Entity.GetHealth(target) + math.max(0, b_all), 0)
 		mag_mult = H.clamp(NPC.GetMagicalArmorDamageMultiplier(target) or 0.75, 0.15, 1.5)
 	end
 	local spell_amp = (NPC.GetModifierProperty(me, Enum.ModifierFunction.MODIFIER_PROPERTY_SPELL_AMPLIFY_PERCENTAGE) or 0)
@@ -15826,7 +15927,7 @@ function H.assess_dynamic_context(me, target, tr, lv, dist, near_count, cyclone_
 		and not ready_mobility and not tr.ready_escape
 	local ss_usable = air_rem >= 1.35 or hard_ss_c >= 1.50 or (not ui.smart_dyn_ss:Get() and ctrl_rem >= 0.85)
 		or (tr and (tr.channel_tp or tr.channel_spell or qe_cs_ss or (tr.ice_walled and (tr.ms or 320) <= 210 and not is_elusive and not ready_mobility and not ready_bkb_immune)))
-	local ss_lethal_ready = visible and ss_ready and dmg_ss >= target_eff_hp and ss_usable
+	local ss_lethal_ready = visible and ss_ready and dmg_ss >= pure_eff_hp and ss_usable
 	local kite_on = ui.hitrun:Get() and ui.kiting:Get()
 	local has_ranged_dyn = H.dyn_spell_can_use(me, "tornado") or H.dyn_spell_can_use(me, "cold_snap") or H.dyn_spell_can_use(me, "emp") or H.dyn_spell_can_use(me, "chaos_meteor") or H.dyn_spell_can_use(me, "deafening_blast")
 	return {
@@ -17006,6 +17107,7 @@ function H.is_finishable_by_attacks(me, target, max_hits)
 	local b_all = (bar and bar.all and bar.all.current) or 0
 	local b_phys = (bar and bar.physical and bar.physical.current) or 0
 	local eff_hp = (Entity.GetHealth(target) or 9999) + math.max(0, b_all) + math.max(0, b_phys)
+	eff_hp = H.apply_medusa_mana_shield(target, eff_hp, 0)
 	local mult = H.clamp((NPC.GetArmorDamageMultiplier and NPC.GetArmorDamageMultiplier(target)) or 0.72, 0.15, 1.5)
 	local dmg = H.unit_attack_damage(me) * mult
 	if dmg <= 0 then return false end
@@ -17583,8 +17685,16 @@ function H.control_units(me, target, now)
 	local allow_illus = ui.unit_types:Get("Illusions")
 	local ordered = false
 	local moved_forges = {}
-	if allow_forges and #state.my_summons.forges >= 1 and ui.unit_utility:Get() and ui.forge_spread:Get() then
-		moved_forges = H.spread_forged_spirits(me, player, state.my_summons.forges, target, now)
+	local free_forges = {}
+	if allow_forges then
+		for _, u in ipairs(state.my_summons.forges) do
+			if not H.is_forge_manual_busy(u, now) then
+				free_forges[#free_forges + 1] = u
+			end
+		end
+	end
+	if allow_forges and #free_forges >= 1 and ui.unit_utility:Get() and ui.forge_spread:Get() then
+		moved_forges = H.spread_forged_spirits(me, player, free_forges, target, now)
 		if next(moved_forges) ~= nil then
 			ordered = true
 		end
@@ -17612,7 +17722,7 @@ function H.control_units(me, target, now)
 			end
 		end
 	end
-	if allow_forges then order_list(state.my_summons.forges, moved_forges, true) end
+	if allow_forges then order_list(free_forges, moved_forges, true) end
 	if allow_illus then order_list(state.my_summons.illus, nil, false) end
 	if ordered then state.last_unit_order_at = now end
 end
@@ -18443,6 +18553,8 @@ function H.tick_combo(me, target, is_cursor, now)
 					local slot_bkb_buf = (state.wave.timed and ui.shield_smart:Get()) and 0.25 or 0
 					if not H.recipe_learned(def.recipe, lv) or not ab or Ability.GetCooldown(ab) > 0.05 or NPC.GetMana(me) < Ability.GetManaCost(ab) then
 						state.wave.idx = state.wave.idx + 1
+					elseif now < (state.cast_guard_cd[ab] or 0) then
+						state.wave.idx = state.wave.idx + 1
 					elseif def.target == "enemy" and tr_slot and tr_slot.dormant then
 						state.wave.idx = state.wave.idx + 1
 					elseif tr_slot and H.shield_blocks_action(me, cand, ab, def, target, tr_slot, now, slot_bkb_buf) then
@@ -18982,9 +19094,21 @@ function H.tick_combo(me, target, is_cursor, now)
 	state.ss_turn_wait = nil
 
 	local sp_cast = H.combo_speed_profile(state.wave and state.wave.slot or state.active_slot)
-	if sp_cast.cast_gap > 0 and action_id ~= "refresher" and action_id ~= "blink" and action_id ~= "cold_snap"
-		and not (tr and ((tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now))
-		and (now - (state.last_combo_cast_at or 0)) < sp_cast.cast_gap
+	local hum_m = H.hum_mode()
+	local is_rushing_drop = tr ~= nil and ((tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now)
+	local eff_cast_gap = sp_cast.cast_gap
+	if hum_m > 0 and not is_rushing_drop then
+		local base_hg = math.max(sp_cast.cast_gap, hum_m == 1 and 0.045 or 0.085)
+		local ref_at = state.last_combo_cast_at or 0
+		if state.hum_cast_gap_ref ~= ref_at or not state.hum_cast_gap then
+			state.hum_cast_gap_ref = ref_at
+			state.hum_cast_gap = H.hum_jitter(base_hg, hum_m == 1 and 0.040 or 0.065)
+		end
+		eff_cast_gap = state.hum_cast_gap
+	end
+	if eff_cast_gap > 0 and action_id ~= "refresher" and action_id ~= "blink" and action_id ~= "cold_snap"
+		and not is_rushing_drop
+		and (now - (state.last_combo_cast_at or 0)) < eff_cast_gap
 	then
 		H.try_ranged_hold_or_attack(me, target, action_id, now)
 		return true
@@ -19177,12 +19301,16 @@ function H.is_umbrella_lasthit_active(now)
 end
 
 function H.tick_auto_orbs(me, in_combo, now)
+	if state.orb_burst and now > state.orb_burst.until_at then
+		state.orb_burst = nil
+	end
 	if not ui.auto_orbs:Get() or state.farm_run then return end
 	if state.invoke_q or state.gw_wex_q or state.pending_cast or state.wall_turn or state.quick_wall or H.is_ss_priority_active(now) then return end
 	if H.is_hero_channelling(me) then return end
 	if (state.ghost_cast_at or 0) > 0 and now >= state.ghost_cast_at and (now - state.ghost_cast_at) < 0.35 then return end
 	if H.is_ext_cast_yielding(now) or not H.humanizer_ready() then return end
 	if H.queue_len() >= 2 then return end
+	if ui.orb_mode:Get() == 2 and not in_combo then return end
 
 	local lh_active, lh_is_toggle = false, false
 	if not in_combo and ui.exort_lasthit:Get() then
@@ -19213,16 +19341,26 @@ function H.tick_auto_orbs(me, in_combo, now)
 	local hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me)) * 100
 
 	local burst_e = state.orb_burst and state.orb_burst.orb == "E" and now <= state.orb_burst.until_at
+	local q_thr = ui.quas_hp:Get()
+	if hp_pct < q_thr then
+		state.orb_quas_latched = true
+	elseif hp_pct >= q_thr + 2.5 then
+		state.orb_quas_latched = false
+	end
+	local want_quas = allowed_q and (hp_pct < q_thr or (state.orb_quas_latched and hp_pct < q_thr + 2.5))
 	local desired = nil
 	if lh_bypass then
+		state.moving_since = nil
 		if allowed_e then
 			desired = "E"
 		else
 			return
 		end
 	elseif (burst_e or NPC.IsAttacking(me) or (now - state.last_atk_launch_at < 0.25)) and ui.exort_attack:Get() and allowed_e then
+		state.moving_since = nil
 		desired = "E"
-	elseif hp_pct < ui.quas_hp:Get() and allowed_q then
+	elseif want_quas then
+		state.moving_since = nil
 		desired = "Q"
 	elseif NPC.IsRunning(me) and allowed_w then
 		if not state.moving_since then state.moving_since = now end
@@ -19239,11 +19377,28 @@ function H.tick_auto_orbs(me, in_combo, now)
 		end
 	end
 	if not desired then return end
+	local hum_o = H.hum_mode()
 	if state.last_orb_kind == desired then
-		if now - state.last_orb_press_at < 0.036 then return end
+		local press_gap = 0.036
+		if hum_o > 0 then
+			if state.hum_orb_gap_ref ~= state.last_orb_press_at or not state.hum_orb_gap then
+				state.hum_orb_gap_ref = state.last_orb_press_at
+				state.hum_orb_gap = (hum_o == 1) and (0.055 + math.random() * 0.040) or (0.095 + math.random() * 0.055)
+			end
+			press_gap = state.hum_orb_gap
+		end
+		if now - state.last_orb_press_at < press_gap then return end
 	else
 		local is_e_burst = (desired == "E") and (burst_e or NPC.IsAttacking(me) or lh_bypass)
-		if not is_e_burst and (now - state.last_orb_kind_at < 0.14) then
+		local kind_gap = 0.14
+		if hum_o > 0 then
+			if state.hum_kind_gap_ref ~= state.last_orb_kind_at or not state.hum_kind_gap then
+				state.hum_kind_gap_ref = state.last_orb_kind_at
+				state.hum_kind_gap = (hum_o == 1) and (0.22 + math.random() * 0.16) or (0.38 + math.random() * 0.24)
+			end
+			kind_gap = state.hum_kind_gap
+		end
+		if not is_e_burst and (now - state.last_orb_kind_at < kind_gap) then
 			return
 		end
 	end
@@ -19459,8 +19614,8 @@ end
 
 function H.tornado_expected_land_time(me, h, tr, now)
 	if not h or not tr then return nil, false end
-	if (tr.cyclone_end or 0) > now then
-		return tr.cyclone_end, true
+	if (tr.tornado_end or 0) > now then
+		return tr.tornado_end, true
 	end
 	local tc = state.auto_tornado_corridor
 	if tc and now < (tc.until_at or 0) and tc.cast_pos and (tr.bkb_end or 0) <= now + 0.10 and not tr.invuln and not tr.out_of_game then
@@ -19512,7 +19667,7 @@ end
 function H.eval_cata_targets(me, now, c_lead, cata_mode, tornado_only)
 	local entries = {}
 	local use_flt = ui.cata_use_skill_filter:Get() == true
-	local allow_hard_nonlethal = (cata_mode == 2) or (cata_mode == 0 and ui.ss_hard_always:Get())
+	local allow_hard_nonlethal = (cata_mode == 0 and ui.ss_hard_always:Get())
 	for h, tr in pairs(state.enemies) do
 		if H.is_target_eligible(h, me) and not NPC.IsIllusion(h) and not tr.dormant and not tr.unkillable and not H.ss_target_blocked(h)
 			and not (cata_mode == 1 and H.has_reincarnation_ready(h))
@@ -19766,6 +19921,24 @@ function H.tick_cast_guard(me, now)
 			Player.HoldPosition(player, me, false, false, true, "ivp_cg")
 		end
 		state.cast_guard_cd[cg.ent] = now + 0.40
+		if cg.id == "sun_strike" and state.active_ss and state.active_ss.confirmed == false then
+			state.active_ss = nil
+	state.active_emp = nil
+	state.active_meteor = nil
+	state.hum_react = {}
+	state.orb_quas_latched = false
+	state.hurt_cb_seen = false
+		elseif cg.id == "emp" and state.active_emp and (now - (state.active_emp.cast_at or 0)) <= 0.60 then
+			state.active_emp = nil
+		elseif cg.id == "chaos_meteor" and state.active_meteor and (now - (state.active_meteor.cast_at or 0)) <= 0.60 then
+			state.active_meteor = nil
+		elseif cg.id == "tornado" then
+			state.tornado_flight = nil
+			state.auto_tornado_corridor = nil
+			if (now - (state.own_tornado_cast_at or -99)) <= 0.60 then
+				state.own_tornado_cast_at = -99
+			end
+		end
 		if state.pending_cast and state.pending_cast.ent == cg.ent then
 			state.pending_cast = nil
 		end
@@ -20624,7 +20797,7 @@ function H.tick_automation(me, in_combo, now)
 							)
 							if torn_safe and (sid ~= "cold_snap" or (not tr.linken and not tr.lotus)) then
 								local can_hit = H.interrupt_can_reach(me, sid, ent, def, enemy, tr, want_tp, want_ch, now, false)
-								if can_hit then
+								if can_hit and H.hum_reaction_ready("int_" .. tostring(enemy), now, tr.channel_spell == true) then
 									local was_chan = tr.channel_spell == true
 									local queued = H.queue_invoke(me, sid, false, function()
 										local t_now = GameRules.GetGameTime()
@@ -20686,7 +20859,7 @@ function H.tick_automation(me, in_combo, now)
 			local r = math.min(ui.dispel_range:Get(), H.spell_cast_range(me, ent, def, "tornado"))
 			local lat = NetChannel.GetAvgLatency()
 			for enemy, tr in pairs(state.enemies) do
-				if tr.dispel_buff and (tr.ally_ethereal_end or 0) <= now + 0.10 and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.25 and (tr.teamfight_lock_end or 0) <= now + 0.15 and (tr.curse_end or 0) <= now + 0.15 and (tr.cc_end or 0) <= now + 0.35 and not H.enemy_under_active_ss(enemy, tr, now) and not tr.dormant and H.dist2d(mp, Entity.GetAbsOrigin(enemy)) <= r and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now) then
+				if tr.dispel_buff and (tr.ally_ethereal_end or 0) <= now + 0.10 and H.is_target_eligible(enemy, me) and not NPC.IsIllusion(enemy) and not tr.immune and not tr.invuln and not tr.taunted and not tr.out_of_game and (tr.hard_lock_end or 0) <= now + 0.25 and (tr.teamfight_lock_end or 0) <= now + 0.15 and (tr.curse_end or 0) <= now + 0.15 and (tr.cc_end or 0) <= now + 0.35 and not H.enemy_under_active_ss(enemy, tr, now) and not tr.dormant and H.dist2d(mp, Entity.GetAbsOrigin(enemy)) <= r and not H.tornado_unsafe_for_ally_lock(me, enemy, Entity.GetAbsOrigin(enemy), now) and H.hum_reaction_ready("disp_" .. tostring(enemy), now, false) then
 					H.queue_invoke(me, "tornado", false, function()
 						local t_now = GameRules.GetGameTime()
 						if H.is_invis_or_fading(me, t_now) or H.is_self_incapacitated(me, false, true) then return end
@@ -20740,14 +20913,14 @@ function H.tick_automation(me, in_combo, now)
 					best_tgt, best_dmg = H.pick_alacrity_ally(me, nil, now, false)
 				end
 				local self_ok = (not NPC.HasModifier(me, "modifier_invoker_alacrity")) and NPC.IsAttacking(me) and H.alacrity_has_hostile_near(me, me, my_team)
-				if best_tgt then
+				if best_tgt and H.hum_reaction_ready("alac", now, false) then
 					if ui.alacrity_priority:Get() == 1 and self_ok and H.unit_attack_damage(me) > best_dmg then
 						best_tgt = me
 					end
 				elseif self_ok then
 					best_tgt = me
 				end
-				if best_tgt then
+				if best_tgt and H.hum_reaction_ready("alac", now, false) then
 					H.queue_invoke(me, "alacrity", false, function()
 						if H.is_invis_or_fading(me, GameRules.GetGameTime()) then return end
 						if Entity.IsAlive(best_tgt) then
@@ -20934,6 +21107,11 @@ end
 
 function H.tick_precast(me, in_combo, now, new_sim_tick)
 	local pm = ui.precast_mode:Get()
+	if in_combo then
+		state.precast_target = nil
+		state.precast_req_until = 0
+		return
+	end
 	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 	local inv_cd_p = inv_ab and Ability.GetCooldown(inv_ab) or 0
 	local key_down = (not Input.IsInputCaptured()) and ui.precast_key:IsDown()
@@ -20946,10 +21124,8 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		if state.invoke_q and not state.invoke_q.is_auto_ss then
 			state.invoke_q = nil
 		end
-		if not in_combo then
-			state.pending_cast = nil
-		end
-	elseif key_down and not in_combo then
+		state.pending_cast = nil
+	elseif key_down then
 		state.farm_run = nil
 		state.farm_toggle_on = false
 		state.cd_click_q = nil
@@ -20957,11 +21133,6 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		if state.invoke_q and not state.invoke_q.is_auto_ss and not state.invoke_q.is_precast and not state.invoke_q.invoked_sent then
 			state.invoke_q = nil
 		end
-	end
-	if in_combo then
-		state.precast_target = nil
-		state.precast_req_until = 0
-		return
 	end
 	if state.farm_run or state.invoke_q or state.pending_cast or state.cd_click_q then return end
 	local is_tp = H.is_teleporting(me)
@@ -21838,12 +22009,12 @@ function H.draw_inventory_badges(me, scr, now)
 			H.panel_center(R.font_panel, fsz, lbl, bx, by, bw, bh, tc)
 			if ctrl_req then
 				if ctrl_down then
-					H.register_hit(b.x, b.y, b.w, b.h, "toggle_inv_item", { id = info.id, kind = info.kind })
+					H.register_hit(b.x, b.y, b.w, b.h, "toggle_inv_item", { id = info.id, kind = info.kind, need_alt = false })
 				end
 			elseif alt_down then
-				H.register_hit(b.x, b.y, b.w, b.h, "toggle_inv_item", { id = info.id, kind = info.kind })
+				H.register_hit(b.x, b.y, b.w, b.h, "toggle_inv_item", { id = info.id, kind = info.kind, need_alt = true })
 			else
-				H.register_hit(bx - 2, by - 2, bw + 4, bh + 4, "toggle_inv_item", { id = info.id, kind = info.kind })
+				H.register_hit(bx - 2, by - 2, bw + 4, bh + 4, "toggle_inv_item", { id = info.id, kind = info.kind, need_alt = false })
 			end
 		end
 	end
@@ -21992,6 +22163,7 @@ function H.draw_spell_bar(me, scr, now)
 	local reveal = H.panel_ease(R.cd_handle)
 	local shown = math.floor(handle_h * reveal + 0.5)
 	H.panel_frame(px, py - shown, w, h + shown, theme, theme.main_background, round_bg, 1, false)
+	H.register_hit(px, py - shown, w, h + shown, "panel_bg", "cd")
 	if shown > 0 then
 		local grip_w = math.min(math.floor(42 * sc), w - 2 * pad)
 		local grip_y = py - math.floor(shown * 0.5)
@@ -22069,11 +22241,18 @@ function H.draw_spell_bar(me, scr, now)
 			H.register_hit(ix, iy, sz, cell_h, "invoke_spell", id)
 		end
 	end
+	local hover_bar = (not Input.IsInputCaptured()) and Input.IsCursorInRect(px, py - shown, w, h + shown)
+	H.draw_resize_grip(px, py - shown, w, h + shown, "resize_cd", ui.cd_scale, 70, 150, theme, hover_bar, sc)
 end
 
 function H.refresh_combo_bar_cds(me, acts, now)
-	if (not R.bar_act_cd_at) or R.bar_act_cd_at < 0 or (now - R.bar_act_cd_at) >= 0.06 or now < R.bar_act_cd_at then
+	local cur_rev = R.ui_rev or 0
+	if (not R.bar_act_cd_at) or R.bar_act_cd_at < 0 or (now - R.bar_act_cd_at) >= 0.06 or now < R.bar_act_cd_at
+		or R.bar_act_cd_slot ~= state.active_slot or R.bar_act_cd_rev ~= cur_rev
+	then
 		R.bar_act_cd_at = now
+		R.bar_act_cd_slot = state.active_slot
+		R.bar_act_cd_rev = cur_rev
 		local map = {}
 		local levels = state.orb_lv or H.orb_levels(me)
 		for _, aid in ipairs(acts) do
@@ -22226,6 +22405,7 @@ function H.remove_queue_action(slot, actions, idx)
 	table.remove(actions, idx)
 	state.slots[slot].actions = H.sanitize_slot_actions(actions)
 	state.slots_customized = true
+	R.ui_rev = (R.ui_rev or 0) + 1
 	H.save_store()
 end
 
@@ -22268,6 +22448,7 @@ function H.draw_combo_bar(me, scr, now)
 	R.bar_rect = { x = px, y = py, w = w, h = h }
 	H.panel_frame(px, py, w, h, theme, theme.main_background, 7, 1, false)
 	H.panel_fill(px, py, w, header_h, theme.left_tabs_background, 7)
+	H.register_hit(px, py, w, h, "panel_bg", "bar")
 
 	local cur_now = now or GameRules.GetGameTime()
 	H.refresh_combo_bar_cds(me, acts, cur_now)
@@ -22385,6 +22566,7 @@ function H.draw_combo_bar(me, scr, now)
 	else
 		R.bar_anim = nil
 	end
+	H.draw_resize_grip(px, py, w, h, "resize_bar", ui.combo_bar_scale, 75, 140, theme, hover, sc)
 end
 
 function H.draw_switch_toast(scr)
@@ -22426,6 +22608,70 @@ function H.draw_switch_toast(scr)
 	end
 end
 
+function H.draw_resize_grip(px, py, w, h, kind, slider_w, min_sc, max_sc, theme, panel_hover, sc)
+	if not slider_w then return end
+	local unlocked = (not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down()
+	local gz = math.max(12, math.floor(14 * sc))
+	local gx = px + w - gz
+	local gy = py + h - gz
+	local active = R.drag ~= nil and R.drag.kind == kind
+	local hovered = unlocked and (not Input.IsInputCaptured()) and Input.IsCursorInRect(gx, gy, gz + 2, gz + 2)
+	if active or hovered or panel_hover then
+		local col = (active or hovered) and theme.primary or H.panel_alpha(theme.primary_widgets_text, unlocked and 0.40 or 0.22)
+		local lw = (active or hovered) and 1.8 or 1.2
+		local x2 = px + w - 3
+		local y2 = py + h - 3
+		Render.Line(Vec2(x2 - math.floor(8 * sc), y2), Vec2(x2, y2 - math.floor(8 * sc)), col, lw)
+		Render.Line(Vec2(x2 - math.floor(4 * sc), y2), Vec2(x2, y2 - math.floor(4 * sc)), col, lw)
+	end
+	if unlocked then
+		H.register_hit(gx, gy, gz + 2, gz + 2, kind, {
+			ox = px,
+			oy = py,
+			ow = w,
+			oh = h,
+			orig_scale = slider_w:Get(),
+			min_sc = min_sc,
+			max_sc = max_sc,
+		})
+	end
+	if active then
+		local pct_txt = tostring(slider_w:Get()) .. "%"
+		local fsz = math.max(10, math.floor(11 * sc))
+		local pts = H.text_size(R.font_panel, fsz, pct_txt)
+		local bw = pts.x + 8
+		local bh = math.max(16, math.ceil(pts.y) + 4)
+		local bx = math.max(8, px + w - bw - 14)
+		local by = math.max(8, py + h - bh - 4)
+		H.panel_fill(bx, by, bw, bh, H.panel_alpha(theme.main_background, 0.92), 4)
+		Render.Rect(Vec2(bx, by), Vec2(bx + bw, by + bh), theme.primary, 4, Enum.DrawFlags.RoundCornersAll, 1)
+		H.panel_center(R.font_panel, fsz, pct_txt, bx, by, bw, bh, theme.active_widgets_text)
+	end
+end
+
+function H.cancel_drag()
+	local dq = R.drag
+	if not dq then return end
+	R.drag = nil
+	if dq.kind == "drag_cd" and dq.ox and dq.oy then
+		state.cd_pos = { x = dq.ox, y = dq.oy }
+	elseif dq.kind == "drag_bar" and dq.ox and dq.oy then
+		state.bar_pos = { x = dq.ox, y = dq.oy }
+	elseif dq.kind == "drag_builder" and dq.ox and dq.oy then
+		state.builder_pos = { x = dq.ox, y = dq.oy }
+	elseif dq.kind == "drag_kb" and dq.ox and dq.oy then
+		state.kb_pos = { x = dq.ox, y = dq.oy }
+	elseif dq.kind == "resize_cd" and dq.orig_scale and ui.cd_scale then
+		ui.cd_scale:Set(dq.orig_scale)
+	elseif dq.kind == "resize_bar" and dq.orig_scale and ui.combo_bar_scale then
+		ui.combo_bar_scale:Set(dq.orig_scale)
+	elseif dq.kind == "resize_builder" and dq.orig_scale and ui.builder_scale then
+		ui.builder_scale:Set(dq.orig_scale)
+	elseif dq.kind == "resize_kb" and dq.orig_scale and ui.kb_scale then
+		ui.kb_scale:Set(dq.orig_scale)
+	end
+end
+
 function H.finish_drag(mx, my)
 	local dq = R.drag
 	if not dq then return false end
@@ -22448,6 +22694,7 @@ function H.finish_drag(mx, my)
 						H.queue_anim_order("bar_anim", dq.slot, #sl.actions, dq.from_idx, to_idx)
 						sl.actions = test
 						state.slots_customized = true
+						R.ui_rev = (R.ui_rev or 0) + 1
 						H.save_store()
 					end
 				end
@@ -22460,6 +22707,9 @@ function H.finish_drag(mx, my)
 		end
 		return true
 	else
+		if dq.kind == "resize_cd" or dq.kind == "resize_bar" or dq.kind == "resize_builder" or dq.kind == "resize_kb" then
+			return true
+		end
 		local dx = mx - dq.sx
 		local dy = my - dq.sy
 		if dq.kind == "drag_cd" then
@@ -22634,6 +22884,9 @@ function H.draw_builder_content(scr, opacity)
 			Render.PopClip()
 			H.register_hit(bx, by, cw, ch, "toggle_dyn_spell", entry.label)
 		end
+		if state.builder_open or (R.drag and R.drag.kind == "resize_builder") then
+			H.draw_resize_grip(px, py, w, h, "resize_builder", ui.builder_scale, 75, 140, theme, true, sc)
+		end
 		return
 	end
 	local sl = state.slots[state.builder_slot]
@@ -22733,7 +22986,7 @@ function H.draw_builder_content(scr, opacity)
 			Render.Rect(Vec2(ax, ay), Vec2(ax + isz, ay + isz), H.panel_alpha(theme.primary, icon.alpha / 255), 5, Enum.DrawFlags.RoundCornersAll, 1.5)
 		end
 		bq.hits[i] = { x = ax, y = ay }
-		if not dq then H.register_hit(ax, ay, isz, isz, "queue_action", i) end
+		if not dq then H.register_hit(ax, ay, isz, isz, "queue_action", { idx = i, slot = state.builder_slot, aid = acts[i], rev = R.ui_rev or 0 }) end
 	end
 	Render.PopClip()
 	if dq then
@@ -22742,6 +22995,11 @@ function H.draw_builder_content(scr, opacity)
 		local accent = (over_trash or valid == false) and theme.indication_inactive or theme.primary
 		H.draw_action_icon(dq.aid, fx, fy, isz, 5, 0, over_trash and 184 or 242)
 		Render.Rect(Vec2(fx, fy), Vec2(fx + isz, fy + isz), accent, 5, Enum.DrawFlags.RoundCornersAll, 1.5)
+	end
+	if state.builder_open and not dq then
+		H.draw_resize_grip(px, py, w, h, "resize_builder", ui.builder_scale, 75, 140, theme, true, sc)
+	elseif R.drag and R.drag.kind == "resize_builder" then
+		H.draw_resize_grip(px, py, w, h, "resize_builder", ui.builder_scale, 75, 140, theme, true, sc)
 	end
 end
 
@@ -25361,8 +25619,6 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 				fr.phase = "step_into_wall"
 				fr.pull_pos = pull_pt
 				fr.step_wall_until = now + 0.95
-				fr.step_wall_after = next_ph
-				fr.step_wall_wait_mh = wait_before_mh or 0.08
 				fr.last_order_at = 0
 			else
 				fr.phase = "finish"
@@ -25527,23 +25783,11 @@ function H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 		local dst = fr.pull_pos
 		local info_p = H.farm_spot_creeps(me, spot)
 		local still_need = dst and H.farm_ranged_pull_pos(me, spot, info_p) ~= nil
-		local next_ph = fr.step_wall_after or "finish"
 		if not dst or not still_need or H.dist2d(mp, dst) <= 28 or now >= (fr.step_wall_until or 0) then
 			fr.pull_pos = nil
-			if next_ph == "cast_hammer_after" then
-				local player = Players.GetLocal()
-				if player and NPC.IsRunning(me) and H.queue_len() < 3 then
-					Player.HoldPosition(player, me, false, false, false, "ivp_farm")
-					fr.last_order_at = now
-				end
-				fr.phase = "cast_hammer_after"
-				fr.hammer_at = now + (fr.step_wall_wait_mh or 0.08)
-				fr.hammer_max_wait = now + 0.90
-			else
-				fr.phase = "finish"
-				fr.finish_entered_at = now
-				fr.finish_empty_since = nil
-			end
+			fr.phase = "finish"
+			fr.finish_entered_at = now
+			fr.finish_empty_since = nil
 			return
 		end
 		if H.queue_len() < 3 and now - (fr.last_order_at or 0) >= 0.12 then
@@ -26391,7 +26635,7 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 						local aps = H.clamp((NPC.GetAttacksPerSecond and NPC.GetAttacksPerSecond(h)) or 1.0, 0.4, 4.5)
 						local raw_swings = NPC.IsAttacking(h) and (1 + math.floor(math.max(0, atk_time - 0.12) * aps)) or math.floor(atk_time * aps)
 						local swings = (d <= a_rng + 40 and atk_time >= 0.45) and math.max(1, raw_swings) or raw_swings
-						if hp_phys <= hit_dmg * 1.15 and (d <= a_rng + 40 or (d <= math.max(a_rng + 110, 380) and (toward or is_locked or a_ms >= tgt_ms))) then
+						if hp_phys <= hit_dmg * 1.15 and (NPC.IsAttacking(h) or dp_dmg > 0 or (is_locked and d <= a_rng + 40)) and (d <= a_rng + 40 or (d <= math.max(a_rng + 110, 380) and (toward or is_locked or a_ms >= tgt_ms))) then
 							return true
 						end
 						ally_dmg = ally_dmg + hit_dmg * math.max(0, swings)
@@ -26580,6 +26824,11 @@ function H.tick_ss_camera(me, now)
 		state.ss_cam_pending_cast = nil
 	end
 	if pend then
+		if pend.kind ~= "manual" and not ui.ss_cam_move:Get() then
+			state.ss_cam_pending_cast = nil
+			state.ss_cam_session = nil
+			return
+		end
 		state.ss_priority_until = math.max(state.ss_priority_until or 0, now + 0.30)
 		if (not pend.me)
 			or (pend.me ~= me)
@@ -26926,7 +27175,7 @@ function H.tick_auto_ss(me, in_combo, now)
 	for i = #state.ss_shots, 1, -1 do
 		local sh = state.ss_shots[i]
 		if now >= sh.check_at then
-			if not sh.hit and sh.target and state.enemies[sh.target] then
+			if state.hurt_cb_seen == true and not sh.hit and sh.target and state.enemies[sh.target] then
 				local tr = state.enemies[sh.target]
 				tr.ss_misses = (tr.ss_misses or 0) + 1
 				if ui.ss_dodge_pause:Get() and tr.ss_misses >= 2 then
@@ -26960,10 +27209,13 @@ function H.tick_auto_ss(me, in_combo, now)
 				local ok_r, ref_ent = H.can_cast_action(me, "refresher", false, false)
 				local need_inv_r = not H.is_invoked(me, "invoker_sun_strike")
 				local inv_ab_r = need_inv_r and NPC.GetAbility(me, "invoker_invoke") or nil
-				local inv_ready_r = (not need_inv_r) or (inv_ab_r ~= nil and Ability.GetCooldown(inv_ab_r) <= 0.15)
+				local inv_ready_r = (not need_inv_r) or (ui.cata_self_invoke:Get() and inv_ab_r ~= nil and Ability.GetCooldown(inv_ab_r) <= 0.05)
 				local inv_cost_r = (need_inv_r and inv_ab_r and Ability.GetManaCost and Ability.GetManaCost(inv_ab_r)) or 0
-				local need_mana_r = (ref_ent and Ability.GetManaCost(ref_ent) or 0) + (Ability.GetManaCost(ss_ab) or 175) + inv_cost_r
-				if ok_r and ref_ent and inv_ready_r and (NPC.GetMana(me) or 0) >= need_mana_r then
+				local ref_cost_r = (ref_ent and Ability.GetManaCost(ref_ent)) or 0
+				local ss_cost_r = (Ability.GetManaCost(ss_ab) or 175)
+				local rem_mana_r = (NPC.GetMana(me) or 0) - ref_cost_r
+				local pct_mana_r = (NPC.GetMaxMana(me) or 0) * ((ui.cata_min_mana:Get() or 0) / 100)
+				if ok_r and ref_ent and inv_ready_r and rem_mana_r >= math.max(ss_cost_r + inv_cost_r, pct_mana_r) then
 					local min_h_r = ui.cata_min_heroes:Get()
 					local one_way_r = H.clamp(NetChannel.GetAvgLatency() * 0.5, 0.01, 0.08)
 					local ss_d_r = H.ss_impact_delay(me)
@@ -27088,7 +27340,7 @@ function H.tick_auto_ss(me, in_combo, now)
 									if H.cast_ss_or_cata(me, false, tp_st.pos, st_hero, "tp", now, allow_inv) then
 										tp_st.fired = true
 										for _, tp_s2 in pairs(state.tp_spots) do
-											if tp_s2.hero == st_hero or (tp_s2.hero == nil and math.abs((tp_s2.created_at or 0) - (tp_st.created_at or 0)) <= 0.25) then
+											if tp_s2.hero == st_hero then
 												tp_s2.fired = true
 											end
 										end
@@ -27109,7 +27361,9 @@ function H.tick_auto_ss(me, in_combo, now)
 					state.tp_spots[idx] = nil
 				else
 					local rem = tp_s.end_at - now
-					if rem <= target_rem + 0.04 and rem >= target_rem - 0.18 and (now - tp_s.created_at) >= 0.70 then
+					local tp_dur = (tp_s.end_at or 0) - (tp_s.created_at or 0)
+					local min_tp_age = (tp_hero ~= nil and tp_dur > 0 and tp_dur <= 2.35) and 0.15 or 0.70
+					if rem <= target_rem + 0.04 and rem >= target_rem - 0.18 and (now - tp_s.created_at) >= min_tp_age then
 						local to_en_fountain = (en_f ~= nil and H.dist2d(en_f, tp_s.pos) <= 1500)
 						local tp_visible = H.pos_has_vision(tp_s.pos)
 						local need_lethal = ui.ss_land_lethal:Get() or to_en_fountain or (not tp_visible)
@@ -28353,7 +28607,9 @@ function H.draw_keybinds_panel(me, scr, now)
 		req_w = math.max(req_w, pad * 2 + ets.x + math.floor(12 * sc))
 	end
 	local w = H.clamp(math.floor(req_w + 0.5), math.floor(205 * sc), math.floor(325 * sc))
+	local max_panel_h = math.max(180, scr.y - 96)
 	local body_h = 0
+	local hidden_cnt = 0
 	if #rows == 0 then
 		body_h = row_h
 	else
@@ -28368,6 +28624,32 @@ function H.draw_keybinds_panel(me, scr, now)
 			end
 			body_h = body_h + row_h
 		end
+		if header_h + pad + body_h + pad > max_panel_h then
+			show_secs = false
+			local act_list, inact_list = {}, {}
+			for _, r in ipairs(rows) do
+				if r.anim > 0.05 then
+					act_list[#act_list + 1] = r
+				else
+					inact_list[#inact_list + 1] = r
+				end
+			end
+			local sorted_rows = {}
+			for _, r in ipairs(act_list) do sorted_rows[#sorted_rows + 1] = r end
+			for _, r in ipairs(inact_list) do sorted_rows[#sorted_rows + 1] = r end
+			local avail_body = max_panel_h - header_h - pad * 2 - row_gap - row_h
+			local max_vis = math.max(1, math.floor((avail_body + row_gap) / math.max(1, row_h + row_gap)))
+			local kept = {}
+			for ri = 1, math.min(#sorted_rows, max_vis) do
+				kept[ri] = sorted_rows[ri]
+			end
+			hidden_cnt = math.max(0, #sorted_rows - #kept)
+			rows = kept
+			body_h = #rows * row_h + math.max(0, #rows - 1) * row_gap
+			if hidden_cnt > 0 then
+				body_h = body_h + row_gap + row_h
+			end
+		end
 	end
 	local h = header_h + pad + body_h + pad
 	if not state.kb_pos then state.kb_pos = { x = 36, y = 390 } end
@@ -28378,6 +28660,7 @@ function H.draw_keybinds_panel(me, scr, now)
 	R.kb_rect = { x = px, y = py, w = w, h = h }
 	H.panel_frame(px, py, w, h, theme, theme.main_background, 7, 1, false)
 	H.panel_fill(px, py, w, header_h, theme.left_tabs_background, 7)
+	H.register_hit(px, py, w, h, "panel_bg", "kb")
 	if (not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down() then
 		H.register_hit(px, py, w, header_h, "drag_kb", { ox = px, oy = py })
 	end
@@ -28400,6 +28683,8 @@ function H.draw_keybinds_panel(me, scr, now)
 	local cy = py + header_h + pad
 	if #rows == 0 then
 		H.panel_center(R.font_panel, fsz, empty_txt, px + pad, cy, w - pad * 2, row_h, theme.primary_widgets_text)
+		local kb_hover_e = (not Input.IsInputCaptured()) and Input.IsCursorInRect(px, py, w, h)
+		H.draw_resize_grip(px, py, w, h, "resize_kb", ui.kb_scale, 75, 140, theme, kb_hover_e, sc)
 		return
 	end
 	local prev_sec = nil
@@ -28465,6 +28750,12 @@ function H.draw_keybinds_panel(me, scr, now)
 		end
 		cy = cy + row_h
 	end
+	if hidden_cnt > 0 then
+		cy = cy + row_gap
+		H.panel_center(R.font_panel, ssz, "+" .. tostring(hidden_cnt), px + pad, cy, w - pad * 2, row_h, theme.primary_widgets_text)
+	end
+	local kb_hover = (not Input.IsInputCaptured()) and Input.IsCursorInRect(px, py, w, h)
+	H.draw_resize_grip(px, py, w, h, "resize_kb", ui.kb_scale, 75, 140, theme, kb_hover, sc)
 end
 
 function H.sync_hero_binds(me)
@@ -28525,6 +28816,11 @@ function script.OnUpdate()
 		state.ss_cam_session = nil
 		state.pending_cata_refresh = nil
 		state.gw_wex_q = nil
+		state.was_in_combo = false
+		state.combo_did_cast = false
+		state.cd_click_q = nil
+		state.locked_target = nil
+		H.reset_combo_run()
 		return
 	end
 	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then
@@ -28554,6 +28850,10 @@ function script.OnUpdate()
 		state.ss_cam_session = nil
 		state.pending_cata_refresh = nil
 		state.gw_wex_q = nil
+		state.was_in_combo = false
+		state.combo_did_cast = false
+		state.cd_click_q = nil
+		state.locked_target = nil
 		H.reset_combo_run()
 		return
 	end
@@ -28600,6 +28900,11 @@ function script.OnUpdate()
 		state.slots_cache_me = me
 	end
 
+	local captured = Input.IsInputCaptured()
+	if captured then
+		state.quick_wall = nil
+		state.wall_turn = nil
+	end
 	if state.quick_wall then
 		if now >= state.quick_wall.expire_at then
 			state.quick_wall = nil
@@ -28613,12 +28918,6 @@ function script.OnUpdate()
 				state.quick_wall = nil
 			end
 		end
-	end
-
-	local captured = Input.IsInputCaptured()
-	if captured then
-		state.quick_wall = nil
-		state.wall_turn = nil
 	end
 	local combo_down = (not captured) and ui.combo_key:IsDown()
 	local cursor_down = (not captured) and ui.cursor_key:IsDown()
@@ -28765,6 +29064,24 @@ function script.OnDraw()
 			state.builder_pos = { x = R.drag.ox + dx, y = R.drag.oy + dy }
 		elseif R.drag.kind == "drag_kb" then
 			state.kb_pos = { x = R.drag.ox + dx, y = R.drag.oy + dy }
+		elseif R.drag.kind == "resize_cd" or R.drag.kind == "resize_bar" or R.drag.kind == "resize_kb" or R.drag.kind == "resize_builder" then
+			local adx, ady = math.abs(dx), math.abs(dy)
+			local ratio = 1.0
+			if (adx + ady) > 0 then
+				local rx = (R.drag.ow + dx) / math.max(1, R.drag.ow)
+				local ry = (R.drag.oh + dy) / math.max(1, R.drag.oh)
+				ratio = (rx * adx + ry * ady) / (adx + ady)
+			end
+			local new_sc = H.clamp(math.floor(R.drag.orig_scale * ratio + 0.5), R.drag.min_sc, R.drag.max_sc)
+			if R.drag.kind == "resize_cd" and ui.cd_scale then
+				ui.cd_scale:Set(new_sc)
+			elseif R.drag.kind == "resize_bar" and ui.combo_bar_scale then
+				ui.combo_bar_scale:Set(new_sc)
+			elseif R.drag.kind == "resize_kb" and ui.kb_scale then
+				ui.kb_scale:Set(new_sc)
+			elseif R.drag.kind == "resize_builder" and ui.builder_scale then
+				ui.builder_scale:Set(new_sc)
+			end
 		end
 	end
 	H.draw_ice_wall_farm(me, scr, now)
@@ -28802,7 +29119,8 @@ function script.OnKeyEvent(data)
 			wheel_ok = H.is_alt_down()
 		elseif wm == 3 and R.bar_rect then
 			local mx, my = Input.GetCursorPos()
-			wheel_ok = mx >= R.bar_rect.x and mx <= R.bar_rect.x + R.bar_rect.w and my >= R.bar_rect.y and my <= R.bar_rect.y + R.bar_rect.h
+			local blocked_by_bld = state.builder_open and R.builder_rect and H.panel_contains(R.builder_rect, mx, my)
+			wheel_ok = (not blocked_by_bld) and mx >= R.bar_rect.x and mx <= R.bar_rect.x + R.bar_rect.w and my >= R.bar_rect.y and my <= R.bar_rect.y + R.bar_rect.h
 		end
 		if wheel_ok then
 			local clk = os.clock()
@@ -28812,6 +29130,11 @@ function script.OnKeyEvent(data)
 			end
 			return false
 		end
+	end
+	if data.key == Enum.ButtonCode.KEY_ESCAPE and data.event == Enum.EKeyEvent.EKeyEvent_KEY_DOWN and R.drag then
+		H.cancel_drag()
+		R.swallow = true
+		return false
 	end
 	local is_lmb = data.key == Enum.ButtonCode.KEY_MOUSE1
 	local is_rmb = data.key == Enum.ButtonCode.KEY_MOUSE2
@@ -28833,7 +29156,7 @@ function script.OnKeyEvent(data)
 				return false
 			end
 			if is_rmb and R.drag then
-				R.drag = nil
+				H.cancel_drag()
 				R.swallow = true
 				return false
 			end
@@ -28850,10 +29173,13 @@ function script.OnKeyEvent(data)
 					local is_builder_hb = (hb.kind == "builder_tab" or hb.kind == "toggle_dyn_spell" or hb.kind == "dyn_enable_all"
 						or hb.kind == "toggle_dyn_crafted_disabled" or hb.kind == "toggle_timed" or hb.kind == "toggle_smart_items"
 						or hb.kind == "toggle_slot_speed" or hb.kind == "clear_slot" or hb.kind == "add_action"
-						or hb.kind == "queue_action" or hb.kind == "drag_builder"
+						or hb.kind == "queue_action" or hb.kind == "drag_builder" or hb.kind == "resize_builder"
 						or (hb.kind == "toggle_builder" and hb.payload == false))
-					if (not over_builder or is_builder_hb) and mx >= hb.x and mx <= hb.x + hb.w and my >= hb.y and my <= hb.y + hb.h then
-						if hb.kind == "ss_toast_cam" then
+					if (not is_builder_hb or state.builder_open) and (not over_builder or is_builder_hb) and mx >= hb.x and mx <= hb.x + hb.w and my >= hb.y and my <= hb.y + hb.h then
+						if hb.kind == "panel_bg" then
+							R.swallow = true
+							return false
+						elseif hb.kind == "ss_toast_cam" then
 							local pay = hb.payload
 							if is_lmb and pay then
 								local cp_t = pay.pos
@@ -28873,7 +29199,7 @@ function script.OnKeyEvent(data)
 							end
 							R.swallow = true
 							return false
-						elseif hb.kind == "toggle_inv_item" and is_lmb and ((not ui.inv_ctrl_toggle:Get()) or H.is_ctrl_down()) then
+						elseif hb.kind == "toggle_inv_item" and is_lmb and ((not ui.inv_ctrl_toggle:Get()) or H.is_ctrl_down()) and (not hb.payload.need_alt or H.is_alt_down()) then
 							local clk = os.clock()
 							local same_id = (R.last_hud_toggle_id == hb.payload.id)
 							local dt_t = clk - (R.last_hud_toggle_at or 0)
@@ -28890,6 +29216,11 @@ function script.OnKeyEvent(data)
 								state.builder_open = hb.payload == true and (not state.builder_open) or false
 								if state.builder_open then
 									state.builder_slot = H.clamp(state.active_slot or 0, 0, ui.slot_count:Get())
+								else
+									R.hitboxes = {}
+									if R.drag and (R.drag.kind == "drag_builder" or R.drag.kind == "resize_builder" or R.drag.kind == "reorder_queue") then
+										H.cancel_drag()
+									end
 								end
 								R.last_ui_toggle_at = clk
 							end
@@ -28917,6 +29248,7 @@ function script.OnKeyEvent(data)
 						elseif hb.kind == "builder_tab" and is_lmb then
 							state.builder_slot = hb.payload
 							state.active_slot = hb.payload
+							R.ui_rev = (R.ui_rev or 0) + 1
 							if state.was_in_combo then
 								state.wave = nil
 								state.wall_turn = nil
@@ -29008,6 +29340,7 @@ function script.OnKeyEvent(data)
 							if sl then
 								sl.actions = {}
 								state.slots_customized = true
+								R.ui_rev = (R.ui_rev or 0) + 1
 								H.save_store()
 							end
 							R.swallow = true
@@ -29017,25 +29350,29 @@ function script.OnKeyEvent(data)
 							if sl and H.can_add_action_to_slot(sl.actions, hb.payload) then
 								sl.actions[#sl.actions + 1] = hb.payload
 								state.slots_customized = true
+								R.ui_rev = (R.ui_rev or 0) + 1
 								H.save_store()
 							end
 							R.swallow = true
 							return false
 						elseif hb.kind == "queue_action" then
+							local pay = hb.payload
 							local sl = state.slots[state.builder_slot]
-							if sl and sl.actions and hb.payload >= 1 and hb.payload <= #sl.actions then
+							if type(pay) == "table" and pay.rev == (R.ui_rev or 0) and pay.slot == state.builder_slot
+								and sl and sl.actions and pay.idx >= 1 and pay.idx <= #sl.actions and sl.actions[pay.idx] == pay.aid
+							then
 								if is_lmb then
 									R.drag = {
 										kind = "reorder_queue",
 										slot = state.builder_slot,
-										from_idx = hb.payload,
-										aid = sl.actions[hb.payload],
+										from_idx = pay.idx,
+										aid = pay.aid,
 										sx = mx,
 										sy = my,
 										started_frame = R.frame_id,
 									}
 								elseif is_rmb then
-									H.remove_queue_action(state.builder_slot, sl.actions, hb.payload)
+									H.remove_queue_action(state.builder_slot, sl.actions, pay.idx)
 								end
 							end
 							R.swallow = true
@@ -29128,6 +29465,22 @@ function script.OnKeyEvent(data)
 							return false
 						elseif (hb.kind == "drag_cd" or hb.kind == "drag_bar" or hb.kind == "drag_builder" or hb.kind == "drag_kb") and is_lmb and ((not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down()) then
 							R.drag = { kind = hb.kind, sx = mx, sy = my, ox = hb.payload.ox, oy = hb.payload.oy, started_frame = R.frame_id }
+							R.swallow = true
+							return false
+						elseif (hb.kind == "resize_cd" or hb.kind == "resize_bar" or hb.kind == "resize_builder" or hb.kind == "resize_kb") and is_lmb and ((not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down()) then
+							R.drag = {
+								kind = hb.kind,
+								sx = mx,
+								sy = my,
+								ox = hb.payload.ox,
+								oy = hb.payload.oy,
+								ow = hb.payload.ow,
+								oh = hb.payload.oh,
+								orig_scale = hb.payload.orig_scale,
+								min_sc = hb.payload.min_sc,
+								max_sc = hb.payload.max_sc,
+								started_frame = R.frame_id,
+							}
 							R.swallow = true
 							return false
 						end
@@ -29251,6 +29604,9 @@ function script.OnPrepareUnitOrders(data)
 			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE
 		then
 			state.atk_target_by_unit[me] = nil
+			if not is_ivp then
+				state.orb_burst = nil
+			end
 		end
 	end
 	if not is_ivp and state.farm_toggle_on then
@@ -29348,6 +29704,7 @@ function script.OnPrepareUnitOrders(data)
 				state.slots_cache_key = nil
 				state.cd_click_q = nil
 				state.last_cast_at = now
+				state.last_manual_orb_at = now
 				state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_u)
 				state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(6.0, ui.manual_pause:Get() * 3.5))
 				state.manual_cast_yield_until = math.max(state.manual_cast_yield_until or 0, now + 0.35)
@@ -29359,8 +29716,8 @@ function script.OnPrepareUnitOrders(data)
 					state.manual_cast_yield_until = math.max(state.manual_cast_yield_until or 0, now + math.max(0.28, cp_m + 0.24))
 					if is_invis_ab then
 						state.manual_pause_until = math.max(state.manual_pause_until or 0, now + 0.40)
-						state.orb_manual_pause_until = now + 0.40
-						state.precast_pause_until = now + 0.40
+						state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + 0.40)
+						state.precast_pause_until = math.max(state.precast_pause_until or 0, now + 0.40)
 					else
 						state.manual_pause_until = now + ui.manual_pause:Get()
 						state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_p)
@@ -29535,13 +29892,14 @@ function script.OnEntityHurt(data)
 	if not ui.enable:Get() or not data then return end
 	local me = Heroes.GetLocal()
 	if not me or NPC.GetUnitName(me) ~= K.HERO_NAME then return end
+	state.hurt_cb_seen = true
 	if data.target == me and data.source and data.source ~= me and Entity.IsNPC(data.source) and Entity.IsHero(data.source) and (data.damage or 0) >= 20 then
 		if not Entity.IsSameTeam(data.source, me) then
 			state.last_hero_hurt_at = GameRules.GetGameTime()
 			state.last_hero_hurt_by = data.source
 		end
 	end
-	if data.source == me and data.target and (data.damage or 0) >= 80 then
+	if data.source == me and data.target and (data.damage or 0) >= 45 then
 		local ab_name = (data.ability and Ability.GetName) and Ability.GetName(data.ability) or nil
 		if ab_name ~= nil and ab_name ~= "" and ab_name ~= "invoker_sun_strike" then
 			return
@@ -29681,6 +30039,11 @@ function H.reset_match_state()
 	state.f_name = nil
 	state.invoke_q = nil
 	state.active_ss = nil
+	state.active_emp = nil
+	state.active_meteor = nil
+	state.hum_react = {}
+	state.orb_quas_latched = false
+	state.hurt_cb_seen = false
 	state.eul_flight = nil
 	state.hex_flight = nil
 	R.kb_entries = nil
@@ -30269,12 +30632,13 @@ function H.upd_install(target_ver, manual)
 			return
 		end
 		local path_low = path:lower()
+		local path_fname = (path:match("([^/\\]+)$") or ""):lower()
 		local tv_t = H.upd_parse_ver(target_ver)
 		local all_files = H.upd_scan_files(true)
 		for i = 1, #all_files do
 			local f = all_files[i]
-			if f.path:lower() ~= path_low then
-				local cmp_u = (tv_t and f.ver_t) and H.upd_ver_cmp(f.ver_t, tv_t) or -1
+			if f.path:lower() ~= path_low and not f.is_canon and (f.name or ""):lower() ~= path_fname and tv_t and f.ver_t then
+				local cmp_u = H.upd_ver_cmp(f.ver_t, tv_t)
 				local can_rm = (cmp_u < 0) or (cmp_u == 0 and H.upd_read_file(f.path) == body)
 				if can_rm and H.upd_path_safe(f.path) and os and type(os.remove) == "function" then
 					local rm_ok = os.remove(f.path) == true
