@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.4.4** (`1441213` bytes, SHA-256 `EF1F6B83A332`)
+Latest Version: **v3.4.5** (`1445617` bytes, SHA-256 `18AEDE702555`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,10 +31,14 @@ Latest Version: **v3.4.4** (`1441213` bytes, SHA-256 `EF1F6B83A332`)
 
 ---
 
-## What's New in v3.4.4 / Что нового в v3.4.4
+## What's New in v3.4.5 / Что нового в v3.4.5
 
 ### Русский
-- Сетка в 2 ряда для панели комбо: добавлена настройка ориентации слотов (В 1 ряд или Сетка 2 ряда) с высокой кнопкой D слева и двумя ровными рядами слотов справа (например 2x6 при 12 слотах), чтобы панель стала заметно уже и компактнее на экране
+- Исправлено возможное залипание кликов мыши по слотам и кнопкам HUD: сброс залипшего состояния перехвата клика при новом нажатии ЛКМ и корректная обработка нулевого времени кадра, чтобы вкладки конструктора комбо и выдвижная панель слотов не переставали реагировать
+- Исправлено перекрытие кликов на панели комбо: панель биндов больше не блокирует нажатия по слотам при наложении, а уголок растягивания не перехватывает клик по последнему слоту в режиме Динамики или без превью
+- Синхронизировано переключение слотов при открытом конструкторе комбо: выбор слота на панели комбо, биндами или колесом мыши сразу переключает активную вкладку конструктора, а закрытие конструктора горячей клавишей корректно отменяет перетаскивание
 
 ### English
-- 2-Row Grid layout for Combo Bar: added a Slot Layout setting (1 Row or Grid 2 Rows) featuring a tall D button on the left and two even rows of numbered slots on the right (2x6 for 12 slots) for a much more compact on-screen bar
+- Fixed mouse clicks potentially stopping on combo slots and HUD buttons: cleared stale click-swallow state on fresh LMB press and guarded zero frame-time steps so Combo Builder tabs and the expandable Combo Bar tray never freeze
+- Fixed Combo Bar click blocking: Keybinds Panel no longer swallows clicks on overlapping Combo Bar slots, and the bottom-right resize grip yields to the last slot button when Dynamic mode or queue preview is hidden
+- Synced slot switching with open Combo Builder: changing slots via Combo Bar, hotkeys, or mouse wheel immediately updates the open Builder tab, and closing Builder by hotkey cleanly cancels active dragging

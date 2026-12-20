@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.4.5
+
+### Русский
+- Исправлено возможное залипание кликов мыши по слотам и кнопкам HUD: сброс залипшего состояния перехвата клика при новом нажатии ЛКМ и корректная обработка нулевого времени кадра, чтобы вкладки конструктора комбо и выдвижная панель слотов не переставали реагировать
+- Исправлено перекрытие кликов на панели комбо: панель биндов больше не блокирует нажатия по слотам при наложении, а уголок растягивания не перехватывает клик по последнему слоту в режиме Динамики или без превью
+- Синхронизировано переключение слотов при открытом конструкторе комбо: выбор слота на панели комбо, биндами или колесом мыши сразу переключает активную вкладку конструктора, а закрытие конструктора горячей клавишей корректно отменяет перетаскивание
+
+### English
+- Fixed mouse clicks potentially stopping on combo slots and HUD buttons: cleared stale click-swallow state on fresh LMB press and guarded zero frame-time steps so Combo Builder tabs and the expandable Combo Bar tray never freeze
+- Fixed Combo Bar click blocking: Keybinds Panel no longer swallows clicks on overlapping Combo Bar slots, and the bottom-right resize grip yields to the last slot button when Dynamic mode or queue preview is hidden
+- Synced slot switching with open Combo Builder: changing slots via Combo Bar, hotkeys, or mouse wheel immediately updates the open Builder tab, and closing Builder by hotkey cleanly cancels active dragging
+
 ## v3.4.4
 
 ### Русский

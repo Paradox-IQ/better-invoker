@@ -1910,16 +1910,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.4.4",
+	VERSION = "v3.4.5",
 	CHANGELOG = {
 		ru = {
-			"Сетка в 2 ряда для панели комбо: добавлена настройка ориентации слотов (В 1 ряд или Сетка 2 ряда) с высокой кнопкой D слева и двумя ровными рядами слотов справа (например 2x6 при 12 слотах), чтобы панель стала заметно уже и компактнее на экране",
+			"Исправлено возможное залипание кликов мыши по слотам и кнопкам HUD: сброс залипшего состояния перехвата клика при новом нажатии ЛКМ и корректная обработка нулевого времени кадра, чтобы вкладки конструктора комбо и выдвижная панель слотов не переставали реагировать",
+			"Исправлено перекрытие кликов на панели комбо: панель биндов больше не блокирует нажатия по слотам при наложении, а уголок растягивания не перехватывает клик по последнему слоту в режиме Динамики или без превью",
+			"Синхронизировано переключение слотов при открытом конструкторе комбо: выбор слота на панели комбо, биндами или колесом мыши сразу переключает активную вкладку конструктора, а закрытие конструктора горячей клавишей корректно отменяет перетаскивание",
 		},
 		en = {
-			"2-Row Grid layout for Combo Bar: added a Slot Layout setting (1 Row or Grid 2 Rows) featuring a tall D button on the left and two even rows of numbered slots on the right (2x6 for 12 slots) for a much more compact on-screen bar",
+			"Fixed mouse clicks potentially stopping on combo slots and HUD buttons: cleared stale click-swallow state on fresh LMB press and guarded zero frame-time steps so Combo Builder tabs and the expandable Combo Bar tray never freeze",
+			"Fixed Combo Bar click blocking: Keybinds Panel no longer swallows clicks on overlapping Combo Bar slots, and the bottom-right resize grip yields to the last slot button when Dynamic mode or queue preview is hidden",
+			"Synced slot switching with open Combo Builder: changing slots via Combo Bar, hotkeys, or mouse wheel immediately updates the open Builder tab, and closing Builder by hotkey cleanly cancels active dragging",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.5",
+			ru = {
+				"Исправлено возможное залипание кликов мыши по слотам и кнопкам HUD: сброс залипшего состояния перехвата клика при новом нажатии ЛКМ и корректная обработка нулевого времени кадра, чтобы вкладки конструктора комбо и выдвижная панель слотов не переставали реагировать",
+				"Исправлено перекрытие кликов на панели комбо: панель биндов больше не блокирует нажатия по слотам при наложении, а уголок растягивания не перехватывает клик по последнему слоту в режиме Динамики или без превью",
+				"Синхронизировано переключение слотов при открытом конструкторе комбо: выбор слота на панели комбо, биндами или колесом мыши сразу переключает активную вкладку конструктора, а закрытие конструктора горячей клавишей корректно отменяет перетаскивание",
+			},
+			en = {
+				"Fixed mouse clicks potentially stopping on combo slots and HUD buttons: cleared stale click-swallow state on fresh LMB press and guarded zero frame-time steps so Combo Builder tabs and the expandable Combo Bar tray never freeze",
+				"Fixed Combo Bar click blocking: Keybinds Panel no longer swallows clicks on overlapping Combo Bar slots, and the bottom-right resize grip yields to the last slot button when Dynamic mode or queue preview is hidden",
+				"Synced slot switching with open Combo Builder: changing slots via Combo Bar, hotkeys, or mouse wheel immediately updates the open Builder tab, and closing Builder by hotkey cleanly cancels active dragging",
+			},
+		},
 		{
 			ver = "v3.4.4",
 			ru = {
@@ -21379,6 +21396,10 @@ function H.step_combo_slot(dir, now)
 	local target_slot = list[next_idx]
 	if target_slot == cur then return false end
 	state.active_slot = target_slot
+	if state.builder_open then
+		state.builder_slot = target_slot
+		R.ui_rev = (R.ui_rev or 0) + 1
+	end
 	if state.was_in_combo then
 		state.wave = nil
 		state.wall_turn = nil
@@ -21445,10 +21466,19 @@ function H.tick_ui_binds(now)
 		state.builder_open = not state.builder_open
 		if state.builder_open then
 			state.builder_slot = H.clamp(state.active_slot or 0, 0, ui.slot_count:Get())
+		else
+			R.hitboxes = {}
+			if R.drag and (R.drag.kind == "drag_builder" or R.drag.kind == "resize_builder" or R.drag.kind == "reorder_queue") then
+				H.cancel_drag()
+			end
 		end
 	end
 	if ui.slot_bind_d:IsPressed() then
 		state.active_slot = 0
+		if state.builder_open then
+			state.builder_slot = 0
+			R.ui_rev = (R.ui_rev or 0) + 1
+		end
 		if state.was_in_combo then
 			state.wave = nil
 			state.wall_turn = nil
@@ -21463,6 +21493,10 @@ function H.tick_ui_binds(now)
 	for i = 1, ui.slot_count:Get() do
 		if ui.slot_binds[i]:IsPressed() then
 			state.active_slot = i
+			if state.builder_open then
+				state.builder_slot = i
+				R.ui_rev = (R.ui_rev or 0) + 1
+			end
 			if state.was_in_combo then
 				state.wave = nil
 				state.wall_turn = nil
@@ -22523,6 +22557,7 @@ function H.draw_combo_bar(me, scr, now)
 	end
 
 	local y = py + header_h
+	local slot_btn_hovered = false
 	if reveal_h > 0 then
 		Render.PushClip(Vec2(px + 1, y), Vec2(px + w - 1, y + reveal_h), false)
 		local x0 = px + pad
@@ -22530,6 +22565,7 @@ function H.draw_combo_bar(me, scr, now)
 		local function draw_slot_btn(idx, bx, by_b, bw, bh)
 			local active = slot == idx
 			local over = enabled and Input.IsCursorInRect(bx, by_b, bw, bh)
+			if over then slot_btn_hovered = true end
 			if active and st_ui >= 2 then
 				H.panel_glow(bx, by_b, bw, bh, theme.primary, 0.85)
 			end
@@ -22606,7 +22642,7 @@ function H.draw_combo_bar(me, scr, now)
 	else
 		R.bar_anim = nil
 	end
-	H.draw_resize_grip(px, py, w, h, "resize_bar", ui.combo_bar_scale, 75, 140, theme, hover, sc)
+	H.draw_resize_grip(px, py, w, h, "resize_bar", ui.combo_bar_scale, 75, 140, theme, hover, sc, (not show_queue) and slot_btn_hovered)
 end
 
 function H.draw_switch_toast(scr)
@@ -22648,14 +22684,15 @@ function H.draw_switch_toast(scr)
 	end
 end
 
-function H.draw_resize_grip(px, py, w, h, kind, slider_w, min_sc, max_sc, theme, panel_hover, sc)
+function H.draw_resize_grip(px, py, w, h, kind, slider_w, min_sc, max_sc, theme, panel_hover, sc, block_hit)
 	if not slider_w then return end
 	local unlocked = (not ui.panels_ctrl_drag:Get()) or H.is_ctrl_down()
+	local hit_ok = unlocked and (not block_hit)
 	local gz = math.max(12, math.floor(14 * sc))
 	local gx = px + w - gz
 	local gy = py + h - gz
 	local active = R.drag ~= nil and R.drag.kind == kind
-	local hovered = unlocked and (not Input.IsInputCaptured()) and Input.IsCursorInRect(gx, gy, gz + 2, gz + 2)
+	local hovered = hit_ok and (not Input.IsInputCaptured()) and Input.IsCursorInRect(gx, gy, gz + 2, gz + 2)
 	if active or hovered or panel_hover then
 		local col = (active or hovered) and theme.primary or H.panel_alpha(theme.primary_widgets_text, unlocked and 0.40 or 0.22)
 		local lw = (active or hovered) and 1.8 or 1.2
@@ -22664,7 +22701,7 @@ function H.draw_resize_grip(px, py, w, h, kind, slider_w, min_sc, max_sc, theme,
 		Render.Line(Vec2(x2 - math.floor(8 * sc), y2), Vec2(x2, y2 - math.floor(8 * sc)), col, lw)
 		Render.Line(Vec2(x2 - math.floor(4 * sc), y2), Vec2(x2, y2 - math.floor(4 * sc)), col, lw)
 	end
-	if unlocked then
+	if hit_ok then
 		H.register_hit(gx, gy, gz + 2, gz + 2, kind, {
 			ox = px,
 			oy = py,
@@ -29059,7 +29096,8 @@ function script.OnDraw()
 	local now = GameRules.GetGameTime()
 	H.ensure_render()
 	R.frame_id = (R.frame_id or 0) + 1
-	R.panel_dt = H.clamp((GlobalVars and GlobalVars.GetAbsFrameTime and GlobalVars.GetAbsFrameTime()) or 0.016, 0, 0.05)
+	local raw_dt = (GlobalVars and GlobalVars.GetAbsFrameTime and GlobalVars.GetAbsFrameTime()) or 0
+	R.panel_dt = (type(raw_dt) == "number" and raw_dt > 0) and H.clamp(raw_dt, 0.001, 0.05) or 0.016
 	R.panel_time = (R.panel_time or 0) + R.panel_dt
 	local scr = Render.ScreenSize()
 	local mx, my = Input.GetCursorPos()
@@ -29130,9 +29168,9 @@ function script.OnDraw()
 	H.draw_target_ring(me)
 	H.draw_ability_indicator(me)
 	H.draw_inventory_badges(me, scr, now)
+	H.draw_keybinds_panel(me, scr, now)
 	H.draw_spell_bar(me, scr, now)
 	H.draw_combo_bar(me, scr, now)
-	H.draw_keybinds_panel(me, scr, now)
 	H.draw_builder(me, scr)
 	H.draw_switch_toast(scr)
 	H.draw_ss_toasts(scr, now)
@@ -29200,8 +29238,8 @@ function script.OnKeyEvent(data)
 				R.swallow = true
 				return false
 			end
-			if is_lmb and R.swallow then
-				return false
+			if R.swallow then
+				R.swallow = false
 			end
 			local mx, my = Input.GetCursorPos()
 			local captured = Input.IsInputCaptured()
@@ -29268,6 +29306,10 @@ function script.OnKeyEvent(data)
 							return false
 						elseif hb.kind == "select_slot" and is_lmb then
 							state.active_slot = hb.payload
+							if state.builder_open then
+								state.builder_slot = hb.payload
+								R.ui_rev = (R.ui_rev or 0) + 1
+							end
 							if state.was_in_combo then
 								state.wave = nil
 								state.wall_turn = nil
@@ -31476,7 +31518,8 @@ end
 
 function script.OnFrame()
 	if not (Engine and Engine.IsInGame and Engine.IsInGame()) then
-		R.panel_dt = H.clamp((GlobalVars and GlobalVars.GetAbsFrameTime and GlobalVars.GetAbsFrameTime()) or 0.016, 0, 0.05)
+		local raw_dt_f = (GlobalVars and GlobalVars.GetAbsFrameTime and GlobalVars.GetAbsFrameTime()) or 0
+		R.panel_dt = (type(raw_dt_f) == "number" and raw_dt_f > 0) and H.clamp(raw_dt_f, 0.001, 0.05) or 0.016
 		R.panel_time = (R.panel_time or 0) + R.panel_dt
 	end
 	H.upd_draw_card()
