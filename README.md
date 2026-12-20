@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.4.5** (`1445617` bytes, SHA-256 `18AEDE702555`)
+Latest Version: **v3.4.6** (`1445131` bytes, SHA-256 `7E0C764BD928`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -19,26 +19,22 @@ Latest Version: **v3.4.5** (`1445617` bytes, SHA-256 `18AEDE702555`)
 1. Нажмите [`invoker_pro.lua`](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua) — браузер сразу скачает самую свежую версию.
 2. Поместите файл в папку `scripts` вашего Umbrella.
 3. Перезагрузите скрипты, откройте **`Heroes -> Hero List -> Invoker Pro`** и отключите стандартного Инвокера.
-4. Если включён встроенный **`General -> Kill Stealer`** в Umbrella, отключите в нём скиллы Инвокера (минимум `Sun Strike`) и «подсчёт стила с руки» — иначе он отменяет тычки в комбо и мешает Авто-SS.
+4. Если включён встроенный **Основной -> Килл-стиллер** (`General -> Kill Stealer`) и он мешает Авто-SS или сбивает тычки в комбо, просто выключите в нём главный тумблер **Включить** (или отключите в игровой панели КС на время матча).
 5. Дальше перекачивать ничего не нужно: встроенное автообновление само предложит скачать свежую версию прямо в меню.
 
 ## Quick Install (EN)
 1. Click [`invoker_pro.lua`](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua) to download the latest release directly.
 2. Place the file inside your Umbrella `scripts` folder.
 3. Reload scripts, open **`Heroes -> Hero List -> Invoker Pro`**, and disable the default Invoker script.
-4. If Umbrella's built-in **`General -> Kill Stealer`** is enabled, disable Invoker spells (at least `Sun Strike`) and right-click killsteal calculation inside it — otherwise KS can cancel combo attacks and conflict with Auto Sun Strike.
+4. If Umbrella's built-in **General -> Kill Stealer** causes Auto Sun Strike delays or interrupts combo attacks, simply turn off its main **Enable** toggle (or disable it in the in-game KS panel during the match).
 5. No manual re-downloads needed afterward — the built-in auto-updater notifies and updates inside Dota 2.
 
 ---
 
-## What's New in v3.4.5 / Что нового в v3.4.5
+## What's New in v3.4.6 / Что нового в v3.4.6
 
 ### Русский
-- Исправлено возможное залипание кликов мыши по слотам и кнопкам HUD: сброс залипшего состояния перехвата клика при новом нажатии ЛКМ и корректная обработка нулевого времени кадра, чтобы вкладки конструктора комбо и выдвижная панель слотов не переставали реагировать
-- Исправлено перекрытие кликов на панели комбо: панель биндов больше не блокирует нажатия по слотам при наложении, а уголок растягивания не перехватывает клик по последнему слоту в режиме Динамики или без превью
-- Синхронизировано переключение слотов при открытом конструкторе комбо: выбор слота на панели комбо, биндами или колесом мыши сразу переключает активную вкладку конструктора, а закрытие конструктора горячей клавишей корректно отменяет перетаскивание
+- Уточнены подсказки в меню и инструкции по совместимости со встроенным Килл-стиллером Umbrella: убраны упоминания несуществующих пунктов и указаны реальные настройки отключения
 
 ### English
-- Fixed mouse clicks potentially stopping on combo slots and HUD buttons: cleared stale click-swallow state on fresh LMB press and guarded zero frame-time steps so Combo Builder tabs and the expandable Combo Bar tray never freeze
-- Fixed Combo Bar click blocking: Keybinds Panel no longer swallows clicks on overlapping Combo Bar slots, and the bottom-right resize grip yields to the last slot button when Dynamic mode or queue preview is hidden
-- Synced slot switching with open Combo Builder: changing slots via Combo Bar, hotkeys, or mouse wheel immediately updates the open Builder tab, and closing Builder by hotkey cleanly cancels active dragging
+- Clarified menu tooltips and compatibility notes for Umbrella's built-in Kill Stealer: removed references to nonexistent toggles and pointed to the actual disable switches

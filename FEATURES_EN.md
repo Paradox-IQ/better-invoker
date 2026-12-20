@@ -4,7 +4,7 @@
 
 Menu location: **`Heroes -> Hero List -> Invoker Pro`** *(disable the default Invoker script first)*.
 
-> **Compatibility:** if Umbrella's built-in **`General -> Kill Stealer`** is enabled, disable Invoker spells (at least `Sun Strike`) and right-click killsteal calculation inside it so KS does not cancel combo attacks or conflict with Auto Sun Strike.
+> **Compatibility:** if Umbrella's built-in **General -> Kill Stealer** causes Auto Sun Strike delays or interrupts combo attacks, temporarily turn off **Enable** in `General -> Kill Stealer` (or toggle it off in the in-game KS panel during the match). Also check if `[v2]Last Hit Helper` has non-lasthit attack cancelling enabled while your lasthit bind is active.
 
 ---
 

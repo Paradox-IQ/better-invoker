@@ -2,6 +2,14 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.4.6
+
+### Русский
+- Уточнены подсказки в меню и инструкции по совместимости со встроенным Килл-стиллером Umbrella: убраны упоминания несуществующих пунктов и указаны реальные настройки отключения
+
+### English
+- Clarified menu tooltips and compatibility notes for Umbrella's built-in Kill Stealer: removed references to nonexistent toggles and pointed to the actual disable switches
+
 ## v3.4.5
 
 ### Русский
