@@ -22,7 +22,9 @@ The default Umbrella Invoker follows rigid, hardcoded sequences: it often lifts 
   - Checks enemy escapes, BKB, and dispels before committing. Against mobile heroes (Anti-Mage, Queen of Pain, Void Spirit, Storm Spirit, etc.) it opens with Hex, Silence, or instant lockdown instead of wasting Tornado first.
   - Never lifts enemies with Tornado while they are already locked down by ally ultimates (Chronosphere, Black Hole, Reverse Polarity, Duel, etc.).
   - Can open cleanly with **Tornado** into **Starforge / Meteor Hammer** when nearby enemies aren't threatening and the target has no instant escape.
-  - **Cast Crafted First & Slot-2 (`F`) Protection:** before invoking a new spell, Dynamic inspects ready high-value spells in slot `F` (`Meteor`, `Sun Strike`, `Cataclysm`, `EMP`, `Blast`, `Tornado`) — either casting the ready spell first or free-swapping it to `D` (0s Invoke CD) and executing a 2-step **Tornado** lift plan instead of discarding it.
+  - **Joint 4.5s Adaptive-Depth Planner (Dynamic):** evaluates combined spell, item, and Refresher second-rotation sequences up to 4.5s ahead with adaptive depth, accounting for mana, cooldowns, Invoke time, current `D`/`F` spells, orb levels, control windows, and enemy defensive buttons. Works with Ready D/F Priority both on and off, and stabilizes choices before and during combos to avoid pointless D/F cycling on tiny distance shifts.
+  - **Cast Crafted First & Slot-2 (`F`) Protection:** before invoking a new spell, Dynamic inspects ready high-value spells in slot `F` (`Meteor`, `Sun Strike`, `Cataclysm`, `EMP`, `Blast`, `Tornado`), casting the ready spell first or free-swapping it to `D` (0s Invoke CD) and executing a 2-step **Tornado** lift plan instead of discarding it.
+  - **Fixed Slot & `Slot Only` Protection:** in `Slot Only` item mode, auto-Blink and stray offensive item insertions are strictly blocked; `Cold Snap -> Ice Wall -> Sun Strike / Cataclysm` openers, Tornado priority (respecting `Use Before Tornado`), and Hammer/Starforge sequencing stay protected.
   - **Smart Forged Spirit Respawn Guard:** reads your live Quas/Exort spirit cap (`1/2/3`) in Dynamic and avoids wasting Invoke when all spirits are already alive within `1000u` of the fight.
   - Lets you toggle which spells Dynamic is allowed to invoke and use.
 - **12 Custom Combo Slots + Built-in `Standard` Preset:**
@@ -42,14 +44,15 @@ The default Umbrella Invoker follows rigid, hardcoded sequences: it often lifts 
 
 - **Accurate Timings & Prediction:**
   - Calculates exact landing times for **Tornado**, **Eul's Scepter**, **Wind Waker**, astral banishes (Astral Imprisonment, Disruption), and **Aegis** reincarnation so Chaos Meteor, Sun Strike, EMP, Cataclysm, Deafening Blast, and Ice Wall hit right as invulnerability ends.
-  - **Chaos Meteor + Deafening Blast sync:** holds Blast until Meteor drops so it pushes the target along the rolling boulder instead of knocking them away early.
+  - **Chaos Meteor + Deafening Blast sync:** aims close-range Meteor accurately (including targets crossing over Invoker under Hex), holds Blast until Meteor drops along its roll direction, protects active Sun Strike from early knockback, and respects active EMP Shard pull windows.
+  - **Ice Wall & Knockback Precision:** improved Ice Wall alignment against moving targets, post-knockback Sun Strike prediction, and Hammer/Starforge reach checks after Blast displacement.
   - **Vector Aghanim's Ice Wall:** places Ice Wall accurately along the target's movement angle without stalling Invoker.
   - **Terrain & Fog-of-War handling:** Tornado and Blast no longer veer sideways on high-ground ramps or sharp turns; AoE spells follow into fog smoothly without throwing blind shots when an enemy reverses direction.
   - **AoE Cluster:** adjusts AoE aim to hit multiple grouped enemies when possible.
 - **Cast Guard (Auto-Cancel Bad Windups):**
   - If an enemy dies, blinks away, activates BKB/Lotus/Eul, or walks outside AoE radius mid-castpoint, Cast Guard cancels the windup so you don't waste mana or cooldowns.
 - **Smart Shield, Reflect & Linken's Logic:**
-  - Tracks **Lotus Orb**, Anti-Mage **Counterspell**, **Mirror Shield**, and **BKB** remaining durations: avoids reflecting single-target spells back at you, while timing spells cleanly for the moment BKB expires.
+  - Tracks **Lotus Orb**, Anti-Mage **Counterspell**, **Mirror Shield**, **Blade Mail**, and **BKB** remaining durations: avoids reflecting single-target spells back at you, pauses attacks/combos/Auto-SS/Forged Spirits against active **Blade Mail** (configurable via **`Attack into Blade Mail`**, off by default), and times spells cleanly for the moment BKB expires.
   - **Auto Linken's Breaker:** pops Linken's automatically using your draggable priority list (Cold Snap, Force Staff, Rod of Atos, Nullifier, Orchid, etc.) before major lockdown.
 
 ---
@@ -79,10 +82,10 @@ Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) gl
 
 ## 4. Items, Neutral Items & In-Game Inventory Toggles
 
-- **Offensive Items:** Hex, Abyssal Blade, Bloodthorn, Orchid, Nullifier, Ethereal Blade, Dagon, Rod of Atos, Gleipnir, Shiva's Guard, Starforge, Meteor Hammer, Bloodslinger, and Refresher Orb — with drag-and-drop priority, hex/stun overlap prevention, **`Use Root in Hex`** (stack Atos/Gleipnir during Hex), and **`Use Before Tornado`** item overrides.
-- **Smart Blink Dagger / Overwhelming / Swift / Arcane Blink:** `Off`, `Initiation Only`, or `Smart` (with adjustable safe distance buffer from enemies).
+- **Offensive Items:** Hex, Abyssal Blade, Bloodthorn, Orchid, Nullifier, Ethereal Blade, Dagon, Rod of Atos, Gleipnir, Shiva's Guard, Starforge, Meteor Hammer, Bloodslinger, and Refresher Orb, with drag-and-drop priority, hex/stun overlap prevention, refined **`Hex -> EMP Shard -> Meteor Hammer / Starforge`** timing checks (remaining control, turn time, mana, Invoke readiness), **`Use Root in Hex`** (stack Atos/Gleipnir during Hex), and **`Use Before Tornado`** item overrides.
+- **Smart Blink Dagger / Overwhelming / Swift / Arcane Blink:** `Off`, `Initiation Only`, `Smart`, or **`Adaptive`** (automatically picks optimal jump distance and flanking angle around moving targets for Ice Wall, Chaos Meteor, Deafening Blast, and Tornado while checking obstacles, elevation, danger zones, and nearby threats; explicit slot Blink keeps your configured offset slider).
 - **Defensive Items & Neutrals:** BKB (based on nearby enemy count or low HP %), Satanic, Lotus Orb, Black Grimoire, plus offensive & defensive neutral items (Minotaur Horn, Psychic Headband, Idol of Screeauk, Ash Legion Shield, Flicker, etc.) at your chosen HP threshold.
-- **On-Screen Inventory Toggles:** small enable/disable badges directly on your HUD inventory slots let you toggle any item in or out of combos mid-match without opening menus.
+- **On-Screen Inventory Toggles:** small enable/disable badges directly on your HUD inventory slots let you toggle any item in or out of combos mid-match without opening menus (requires a clean click-and-release on the same badge so dragging items never triggers accidental toggles).
 
 ---
 
@@ -130,7 +133,7 @@ Automatically casts **Sun Strike** and **Cataclysm** (with Aghanim's Scepter) gl
 ## 8. HUD Panels, Quick Binds & Built-in Auto-Updater
 
 - **Ability Cooldown Panel:** displays all 10 Invoker spells and cooldowns; click any icon to invoke that spell immediately (`Tornado`, `Meteor`, `Sun Strike`, etc.). Supports **`Classic`** / **`Immortal`** spell icon styles across HUD panels, Builder, Ability Indicator, and alerts, plus dragging (with optional Ctrl-drag lock).
-- **Hero HUD Indicators:** shows your current `D`/`F` spells, queued next invoke, and active item toggles.
+- **Hero HUD Indicators:** shows your current `D`/`F` spells, queued next invoke, and active item toggles; Dynamic mode keeps the status readout clean by hiding noisy `Invoke` / `Cast` / `Attacking` flicker while keeping useful wait and control indicators.
 - **Quick Spell Binds:** dedicated hotkeys for every spell + Cataclysm (either `Invoke Only` or `Invoke + Cast`) and instant self-cast Ghost Walk / Alacrity keys.
 - **Built-in Auto-Updater:** checks GitHub releases automatically, opens a scrollable **What's New** window (mouse wheel, draggable scrollbar, track click, and arrow keys) with version history, updates/reloads inside Dota 2 in one click, and automatically guards against duplicate `invoker_pro*.lua` copies in `scripts/`.
 
