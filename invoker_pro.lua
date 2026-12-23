@@ -1920,24 +1920,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.0",
+	VERSION = "v3.5.1",
 	CHANGELOG = {
 		ru = {
-			"Переработана Динамика и совместный планировщик: расчет цепочек заклинаний, предметов и второй прокрутки через Refresher на горизонте до 4.5 с с адаптивной глубиной, учетом маны, перезарядок, времени Invoke, текущих D/F, контроля и кнопок защиты врага; работает при обоих положениях приоритета D/F и снижает лишнее перебирание слотов при смещении дистанции",
-			"Добавлен четвертый режим Blink (Адаптивный): сам подбирает дистанцию и оптимальный угол прыжка вокруг цели под Ice Wall, Chaos Meteor, Deafening Blast и Tornado с проверкой препятствий, перепадов высоты, опасных зон и лишних врагов рядом; прежние режимы и ручной Blink в слоте сохранены",
-			"Добавлена настройка Атаковать в Blade Mail (выключена по умолчанию): скрипт защищает атаки, комбо, Авто-SS и форжей от возврата урона при активном Blade Mail; доработаны связки Hex -> EMP с Shard -> Meteor Hammer / Starforge и окна продления контроля",
-			"Усилена защита фиксированных слотов и прицеливание: исправлен режим Только слот (без обходов через авто-Blink и посторонние предметы), защищены старт Cold Snap -> Ice Wall -> Sun Strike / Cataclysm и приоритет Tornado; улучшены постановка Ice Wall по движущейся цели, ближний Chaos Meteor, синхронизация Blast с прокатом Meteor и притяжением EMP, а также прогноз Sun Strike и дальности Hammer после отталкивания",
-			"Улучшены HUD, ввод и надежность хранения: метки предметов в инвентаре переключаются только полноценным кликом по одной метке (перетаскивание предметов больше не сбивает настройки), в Динамике убрано мелькание частых статусов каста, обновлены переносы подсказок EN/RU, все 32 бинда обновляют подписи при смене языка, а сохранение переведено на чистый db с одноразовым переносом старого профиля",
+			"Исправлено лишнее сближение к врагу в паузах комбо на ранних уровнях: во время перезарядки Invoke и подъема цели в Tornado или Eul Инвокер теперь держится на безопасной дистанции атаки вместо того, чтобы подходить вплотную под героя",
+			"Улучшен обход препятствий при выборе точки удержания дистанции: при деревьях или рельефе рядом с целью герой больше не получает запасной приказ идти прямо в ноги врага, при этом погоня за убегающей целью, добивание с руки, постановка Ice Wall и подход на дальность коротких спеллов работают как раньше",
 		},
 		en = {
-			"Overhauled Dynamic combo planner: joint 4.5s adaptive-depth search across all 10 spells, offensive items, and Refresher second rotations accounting for mana, cooldowns, Invoke time, current D/F, control windows, and enemy defenses; active with Ready D/F Priority both on and off, with stabilized decisions that stop pointless D/F cycling",
-			"Added Adaptive Blink mode: automatically picks optimal jump distance and flanking angle around the target for Ice Wall, Chaos Meteor, Deafening Blast, and Tornado while checking obstacles, elevation, danger zones, and nearby threats; previous Blink modes and explicit slot Blink keep their behavior",
-			"Added Attack into Blade Mail toggle (off by default) to protect attacks, combos, Auto Sun Strike, and Forged Spirits from active Blade Mail reflection; refined Hex -> EMP Shard -> Meteor Hammer / Starforge windows and control chaining",
-			"Hardened fixed combo slots and aiming: fixed Slot Only item mode (no unintended auto-Blink or stray item bypasses), protected Cold Snap -> Ice Wall -> Sun Strike / Cataclysm openers and Tornado priority; improved Ice Wall alignment on moving targets, close-range Chaos Meteor aim, Blast sync with Meteor roll and EMP Shard pull, plus post-knockback Sun Strike and Hammer reach checks",
-			"Improved HUD, input, and storage reliability: inventory item badges now require a clean click-and-release on the same badge so dragging items never misfires toggles, removed noisy cast-status flicker in Dynamic, refined EN/RU tooltip wrapping, refreshed all 32 bind names on language switches, and moved persistence cleanly to db with one-time legacy import",
+			"Fixed Invoker walking unnecessarily close under enemy heroes during early-game combo cooldowns: while waiting on Invoke cooldown or during Tornado and Eul lift, Invoker now holds near max attack range instead of stepping right under the target",
+			"Improved spacing fallback around trees and cliffs: ring positioning no longer falls back directly onto the target's coordinates when blocked, while chasing fleeing targets, right-click finishers, Ice Wall alignment, and short-range spell approaches remain unchanged",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.1",
+			ru = {
+				"Исправлено лишнее сближение к врагу в паузах комбо на ранних уровнях: во время перезарядки Invoke и подъема цели в Tornado или Eul Инвокер теперь держится на безопасной дистанции атаки вместо того, чтобы подходить вплотную под героя",
+				"Улучшен обход препятствий при выборе точки удержания дистанции: при деревьях или рельефе рядом с целью герой больше не получает запасной приказ идти прямо в ноги врага, при этом погоня за убегающей целью, добивание с руки, постановка Ice Wall и подход на дальность коротких спеллов работают как раньше",
+			},
+			en = {
+				"Fixed Invoker walking unnecessarily close under enemy heroes during early-game combo cooldowns: while waiting on Invoke cooldown or during Tornado and Eul lift, Invoker now holds near max attack range instead of stepping right under the target",
+				"Improved spacing fallback around trees and cliffs: ring positioning no longer falls back directly onto the target's coordinates when blocked, while chasing fleeing targets, right-click finishers, Ice Wall alignment, and short-range spell approaches remain unchanged",
+			},
+		},
 		{
 			ver = "v3.5.0",
 			ru = {
@@ -9421,7 +9426,20 @@ function H.ring_move_pos(mp, anchor, stop_r)
 			return ok_pt
 		end
 	end
-	return H.nearest_walkable_pos(anchor, anchor, rz)
+	local far_r = stop_r + 140
+	if d > far_r + 20 then
+		for _, a in ipairs({ 0, 0.45, -0.45, 0.90, -0.90 }) do
+			local ca, sa = math.cos(a), math.sin(a)
+			local rx = nx * ca - ny * sa
+			local ry = nx * sa + ny * ca
+			local ok_pt = H.pos_is_walkable(anchor.x + rx * far_r, anchor.y + ry * far_r, rz, structs, 26, 34)
+			if ok_pt then
+				return ok_pt
+			end
+		end
+	end
+	local ring_pt = Vector(anchor.x + nx * stop_r, anchor.y + ny * stop_r, rz)
+	return H.nearest_walkable_pos(ring_pt, mp, rz)
 end
 
 function H.emp_drag_speed(me)
@@ -18705,9 +18723,20 @@ function H.move_step(me, target, now)
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local keep_pct = ui.keep_distance:Get()
 	local eff_keep = math.min(atk_r - 25, atk_r * (keep_pct / 100))
-	local stop_r = (keep_pct > 0) and math.max(120, eff_keep) or 120
+	local fleeing_away = false
+	if tr and not tr.dormant and not tr.invuln and not tr.out_of_game then
+		local vnx, vny, vlen = H.norm2d(tr.vx, tr.vy)
+		local ux, uy, dl = H.norm2d(tp.x - mp.x, tp.y - mp.y)
+		if vlen >= 80 and dl > 1 and (vnx * ux + vny * uy) >= 0.45 then
+			fleeing_away = true
+		end
+	end
+	local finish_now = H.is_finishable_by_attacks(me, target, 2)
+	local tight_chase = fleeing_away or finish_now or (tr ~= nil and tr.dormant)
+	local hold_r = math.min(atk_r - 25, math.max(eff_keep, atk_r - 50))
+	local stop_r = tight_chase and ((keep_pct > 0) and math.max(120, eff_keep) or 120) or hold_r
 	local d = H.dist2d(mp, tp)
-	local chase_r = math.min(atk_r - 15, stop_r + 30)
+	local chase_r = math.min(atk_r - 15, stop_r + (tight_chase and 30 or 25))
 	if d > chase_r and now - state.last_move_at >= 0.16 then
 		local dst = H.ring_move_pos(mp, tp, stop_r)
 		local safe_dst, blk_dst = H.safe_move_pos(me, mp, dst)
@@ -18883,7 +18912,7 @@ function H.try_attack_or_move(me, target, now)
 				H.move_step(me, target, now)
 				return
 			elseif ms == 0 then
-				local close_r = (keep_pct > 0) and math.max(120, eff_keep) or 180
+				local close_r = math.min(atk_r - 25, math.max(eff_keep, atk_r - 45))
 				if d > close_r + 25 then
 					if now - state.last_move_at >= 0.16 and H.queue_len() < 2 then
 						local dst = H.ring_move_pos(mp, tp, close_r)
@@ -19863,7 +19892,7 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 		H.hold_no_stray_attack(me, now)
 		return
 	end
-	local combat_r = (keep_pct > 0) and math.max(120, eff_keep) or math.min(atk_r - 35, 520)
+	local combat_r = math.min(atk_r - 25, math.max(eff_keep, atk_r - 45))
 	local want_r = (eff_r > 0 and eff_r < 50000) and math.min(combat_r, eff_r - 45) or combat_r
 	if d <= want_r + 20 then
 		H.hold_no_stray_attack(me, now)
