@@ -1920,31 +1920,35 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.2",
+	VERSION = "v3.5.3",
 	CHANGELOG = {
 		ru = {
-			"Исправлен завышенный приоритет Forge Spirit в Динамике и автоподготовке: планировщик больше не вызывает и не кастует форжей раньше основных боевых заклинаний и предметов, а использует их только в самом конце, когда все остальные заклинания на перезарядке или недоступны",
-			"Убрана промежуточная вставка Forge Spirit в окнах ожидания таймингов Tornado и Meteor, а также автоподготовка форжей в слоты D/F при наличии доступных боевых заклинаний",
+			"Исправлена заморозка комбо в тимфайтах из-за чужого Blade Mail: если враг рядом с целью включил Blade Mail, Динамика и слоты теперь пропускают опасный AoE-каст и продолжают комбо безопасными способностями и предметами вместо паузы на все время возврата",
+			"Исправлено поведение Динамики под сайленсом: скрипт больше не зацикливается на попытках каста заклинаний и сразу продолжает использовать доступные предметы (Hex, Shiva, Orchid, Starforge и др.)",
+			"Исправлен завышенный приоритет Alacrity в Динамике: планировщик больше не тратит время на инвок и каст Alacrity раньше основных боевых заклинаний, оставляя баф на финал комбо и окна ожидания",
 		},
 		en = {
-			"Fixed Forge Spirit taking priority over real combat spells in Dynamic mode and auto-preparation: the planner no longer invokes or casts Forge Spirit ahead of core spells and items, saving it strictly for the end when no other spells are available",
-			"Removed mid-combo Forge Spirit wait-window filler casts during Tornado and Meteor timings and stopped auto-precast from loading Forge Spirit into D/F while combat spells are ready",
+			"Fixed teamfight combo stalls caused by a nearby enemy activating Blade Mail: Dynamic mode and slots now skip the unsafe AoE cast and continue with safe spells and items instead of pausing the entire combo",
+			"Fixed Dynamic mode stalling while silenced: the planner now stops selecting uncastable spells while silenced and immediately uses available offensive items (Hex, Shiva, Orchid, Starforge, etc.)",
+			"Fixed Alacrity taking priority over core combat spells in Dynamic mode: the planner no longer invokes or casts Alacrity ahead of main damage and control spells, saving it for late-combo filler and wait windows",
 		},
 	},
 	CHANGELOG_HISTORY = {
 		{
-			ver = "v3.5.2",
+			ver = "v3.5.3",
 			ru = {
-				"Исправлен завышенный приоритет Forge Spirit в Динамике и автоподготовке: планировщик больше не вызывает и не кастует форжей раньше основных боевых заклинаний и предметов, а использует их только в самом конце, когда все остальные заклинания на перезарядке или недоступны",
-				"Убрана промежуточная вставка Forge Spirit в окнах ожидания таймингов Tornado и Meteor, а также автоподготовка форжей в слоты D/F при наличии доступных боевых заклинаний",
+				"Исправлена заморозка комбо в тимфайтах из-за чужого Blade Mail: если враг рядом с целью включил Blade Mail, Динамика и слоты теперь пропускают опасный AoE-каст и продолжают комбо безопасными способностями и предметами вместо паузы на все время возврата",
+				"Исправлено поведение Динамики под сайленсом: скрипт больше не зацикливается на попытках каста заклинаний и сразу продолжает использовать доступные предметы (Hex, Shiva, Orchid, Starforge и др.)",
+				"Исправлен завышенный приоритет Alacrity в Динамике: планировщик больше не тратит время на инвок и каст Alacrity раньше основных боевых заклинаний, оставляя баф на финал комбо и окна ожидания",
 			},
 			en = {
-				"Fixed Forge Spirit taking priority over real combat spells in Dynamic mode and auto-preparation: the planner no longer invokes or casts Forge Spirit ahead of core spells and items, saving it strictly for the end when no other spells are available",
-				"Removed mid-combo Forge Spirit wait-window filler casts during Tornado and Meteor timings and stopped auto-precast from loading Forge Spirit into D/F while combat spells are ready",
+				"Fixed teamfight combo stalls caused by a nearby enemy activating Blade Mail: Dynamic mode and slots now skip the unsafe AoE cast and continue with safe spells and items instead of pausing the entire combo",
+				"Fixed Dynamic mode stalling while silenced: the planner now stops selecting uncastable spells while silenced and immediately uses available offensive items (Hex, Shiva, Orchid, Starforge, etc.)",
+				"Fixed Alacrity taking priority over core combat spells in Dynamic mode: the planner no longer invokes or casts Alacrity ahead of main damage and control spells, saving it for late-combo filler and wait windows",
 			},
 		},
 		{
-			ver = "v3.5.1",
+			ver = "v3.5.2",
 			ru = {
 				"Переработана Динамика и совместный планировщик: расчет цепочек заклинаний, предметов и второй прокрутки через Refresher на горизонте до 4.5 с с адаптивной глубиной, учетом маны, перезарядок, времени Invoke, текущих D/F, контроля и кнопок защиты врага; работает при обоих положениях приоритета D/F и снижает лишнее перебирание слотов при смещении дистанции",
 				"Добавлен четвертый режим Blink (Адаптивный): сам подбирает дистанцию и оптимальный угол прыжка вокруг цели под Ice Wall, Chaos Meteor, Deafening Blast и Tornado с проверкой препятствий, перепадов высоты, опасных зон и лишних врагов рядом; прежние режимы и ручной Blink в слоте сохранены",
@@ -9979,6 +9983,14 @@ function H.bm_in_area(pos, radius)
 	return false
 end
 
+function H.bm_area_radius(id, ent)
+	local base = id == "sun_strike" and 175 or id == "emp" and 675 or id == "chaos_meteor" and 275 or (id == "meteor_hammer" or id == "starforge") and 400 or 0
+	if base <= 0 then return 0 end
+	local key = (id == "meteor_hammer" or id == "starforge") and "impact_radius" or "area_of_effect"
+	local live = ent and Ability.GetLevelSpecialValueFor(ent, key) or 0
+	return (live and live > 0) and live or base
+end
+
 function H.bm_combo_pause(me, target, now)
 	state.status_key = "ivp_st_bm"
 	state.status_detail = ""
@@ -15420,6 +15432,7 @@ function H.should_respawn_forge(me, target, now)
 end
 
 function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist, preview)
+	if NPC.IsSilenced(me) then return false end
 	if not H.dyn_spell_can_use(me, sid) then return false end
 	if sid == "deafening_blast" and not preview and target and state.active_ss
 		and H.ss_blast_wait(target, tr, GameRules.GetGameTime(), dist) > 0 then return false end
@@ -15444,6 +15457,13 @@ function H.can_dyn_spell(me, sid, target, tr, is_cursor, dist, preview)
 		if tr.dormant and def.target == "enemy" then return false end
 		if H.shield_blocks_action(me, sid, ent, def, target, tr, now_t, 0.22) then
 			return false
+		end
+		if not is_cursor and not ui.allow_bm:Get() then
+			if sid == "cataclysm" and H.bm_in_area() then return false end
+			if sid == "sun_strike" or sid == "emp" or sid == "chaos_meteor" then
+				local tp_bm = H.target_pos(target, tr)
+				if tp_bm and H.bm_in_area(tp_bm, H.bm_area_radius(sid, ent)) then return false end
+			end
 		end
 		if def.target == "enemy" and tr.linken and not H.pick_linken_breaker(me, target, tr.mirror_shield == true)
 			and ((tr.mirror_shield and H.is_mirror_unsafe_breaker(sid)) or (not H.is_linken_breaker_enabled(sid) and H.is_protected_from_linken(sid)))
@@ -15591,6 +15611,12 @@ function H.hammer_ready_for_target(me, id, target, tr, dist, r, now, air_rem, ha
 	local oog = tr and tr.out_of_game or false
 	local mh_d = H.hammer_total_delay(me, id)
 	local ent_mh, def_mh = H.get_action_entity(me, id)
+	if not ui.allow_bm:Get() and target then
+		local tp_bm = H.target_pos(target, tr)
+		if tp_bm and H.bm_in_area(tp_bm, H.bm_area_radius(id, ent_mh)) then
+			return false
+		end
+	end
 	local _, edge_r = H.hammer_edge_reach(me, ent_mh, def_mh or K.ITEMS[id], id)
 	local walk_t = math.max(0, dist - edge_r) / math.max(200, NPC.GetMoveSpeed(me) or 300)
 	local tf_hit_mh, tf_lift_mh = H.tornado_flight_eta(me, target, tr, now)
@@ -17115,7 +17141,7 @@ function H.plan_candidate(p, sid, a)
 	local name = def.ability
 	local ready = name == p.d or name == p.f
 	local ss = sid == "sun_strike" or sid == "cataclysm"
-	if sid == "forge_spirit" and p.baseline ~= "forge_spirit" and info.prepared ~= "forge_spirit" then return false end
+	if (sid == "forge_spirit" or sid == "alacrity") and p.baseline ~= sid and info.prepared ~= sid then return false end
 	if ss and ((sid == "cataclysm") ~= p.cata) then return false end
 	local ok, ent = H.can_dyn_spell(me, sid, target, tr, false, p.dist, p)
 	if not ok or not ent then return false end
@@ -17323,7 +17349,7 @@ function H.plan_step(p, s, a, o, first)
 	elseif a.buff then
 		local attacks = math.floor(math.max(0, p.window - math.max(hit,air)) / p.attack_period)
 		if id == "alacrity" then
-			if p.attack and p.dist <= p.atk_range + 80 then utility = math.min(3, attacks) * (12 * p.e - 2) * 0.60 end
+			if p.attack and p.dist <= p.atk_range + 80 then utility = math.min(2, attacks) * (5 + 3 * p.e) * 0.35 end
 		else
 			utility = math.min(2, attacks) * (4 + 2 * p.e) * 0.35
 		end
@@ -17625,8 +17651,8 @@ function H.prepared_dynamic_id(me, name, target, tr, is_cursor, now, info)
 	if sid == "ice_wall" and tr and (tr.ice_walled or tr.slow_immune and not H.has_quas_scepter(me)) then return nil end
 	local dist = info.dist
 	if not H.can_dyn_spell(me, sid, target, tr, is_cursor, dist) then return nil end
-	if sid == "forge_spirit" then return ((info.inv_cd or 99) > 0.35) and sid or nil end
-	if sid == "sun_strike" or sid == "cataclysm" or sid == "alacrity" then return sid end
+	if sid == "forge_spirit" or sid == "alacrity" then return ((info.inv_cd or 99) > 0.35) and sid or nil end
+	if sid == "sun_strike" or sid == "cataclysm" then return sid end
 	if sid == "ice_wall" and not H.has_quas_scepter(me) then
 		if dist > 600 or (dist > 540 and (ui.move_style:Get() == 2 or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED))) then return nil end
 	else
@@ -18127,8 +18153,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 					if H.can_dyn_spell(me, sid, target, tr, is_cursor, dist) then
 						if H.dyn_mana_skip_filler(me, sid, ctx, lv) then
 						elseif urgent_ctrl_mh and (sid ~= "emp" or not (hex_shard_burst and fit_emp)) then
-						elseif sid == "forge_spirit" and target and not is_cursor and (hex_burst_pending or dyn_ground_mh ~= nil or inv_cd <= 0.35) then
-						elseif sid == "alacrity" and target and not is_cursor and (hex_burst_pending or dyn_ground_mh ~= nil or (inv_cd <= 0.35 and (dist > 540 or blast_finish_now))) then
+						elseif (sid == "forge_spirit" or sid == "alacrity") and target and not is_cursor and (hex_burst_pending or dyn_ground_mh ~= nil or inv_cd <= 0.35) then
 						elseif dyn_ground_mh ~= nil and (sid == "tornado" or sid == "emp") and not urgent_ctrl_mh then
 						elseif curse_rem > 0.25 and (sid == "cold_snap" or sid == "ice_wall" or sid == "deafening_blast") then
 						elseif curse_rem > 1.30 and sid == "chaos_meteor" then
@@ -18439,7 +18464,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		end
 	elseif (under_attack_close or (ctx and ctx.is_melee_threat and dist <= 480)) and hard_rem < 0.35 then
 		if under_attack_close or (me_hp_pct < 0.55 and dist <= 340) then
-			free_seq = { "deafening_blast", "tornado", "ice_wall", "cold_snap", "chaos_meteor", "emp", "alacrity", "cataclysm", "sun_strike", "forge_spirit" }
+			free_seq = { "deafening_blast", "tornado", "ice_wall", "cold_snap", "chaos_meteor", "emp", "cataclysm", "sun_strike", "alacrity", "forge_spirit" }
 		else
 			free_seq = { "cold_snap", "ice_wall", "deafening_blast", "tornado", "chaos_meteor", "emp", "cataclysm", "sun_strike", "forge_spirit", "alacrity" }
 		end
@@ -18475,7 +18500,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				free_seq = { "tornado", "emp", "cold_snap", "chaos_meteor", "deafening_blast", "ice_wall", "cataclysm", "sun_strike", "forge_spirit", "alacrity" }
 			end
 		else
-			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "emp", "alacrity", "tornado", "cataclysm", "sun_strike", "forge_spirit" }
+			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "emp", "tornado", "cataclysm", "sun_strike", "alacrity", "forge_spirit" }
 		end
 	elseif target and not is_cursor and dist <= 300 then
 		if not state.combo_did_cast and not (tr and (tr.ice_walled or tr.cold_snapped)) then
@@ -18488,17 +18513,17 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	elseif lv.E >= lv.W and lv.E >= 3 then
 		if target and not is_cursor and dist > 480 then
 			if slow_invoke then
-				free_seq = { "tornado", "cold_snap", "chaos_meteor", "deafening_blast", "ice_wall", "emp", "alacrity", "cataclysm", "sun_strike", "forge_spirit" }
+				free_seq = { "tornado", "cold_snap", "chaos_meteor", "deafening_blast", "ice_wall", "emp", "cataclysm", "sun_strike", "alacrity", "forge_spirit" }
 			else
 				free_seq = { "tornado", "cold_snap", "chaos_meteor", "deafening_blast", "emp", "ice_wall", "cataclysm", "sun_strike", "forge_spirit", "alacrity" }
 			end
 		elseif slow_invoke and lv.W > 0 then
-			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "tornado", "emp", "alacrity", "cataclysm", "sun_strike", "forge_spirit" }
+			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "tornado", "emp", "cataclysm", "sun_strike", "alacrity", "forge_spirit" }
 		else
 			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "cataclysm", "sun_strike", "tornado", "emp", "forge_spirit", "alacrity" }
 		end
 	else
-		free_seq = { "tornado", "emp", "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "alacrity", "cataclysm", "sun_strike", "forge_spirit" }
+		free_seq = { "tornado", "emp", "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "cataclysm", "sun_strike", "alacrity", "forge_spirit" }
 	end
 
 	for _, sid in ipairs(free_seq) do
@@ -20932,10 +20957,13 @@ function H.tick_combo(me, target, is_cursor, now)
 		return true
 	end
 	if aim_pos and (action_id == "sun_strike" or action_id == "emp" or action_id == "chaos_meteor" or action_id == "meteor_hammer" or action_id == "starforge") then
-		local radius = action_id == "sun_strike" and 175 or action_id == "emp" and 675 or action_id == "chaos_meteor" and 275 or 400
-		local key = (action_id == "meteor_hammer" or action_id == "starforge") and "impact_radius" or "area_of_effect"
-		local live = Ability.GetLevelSpecialValueFor(ent, key)
-		if H.bm_in_area(aim_pos, (live and live > 0) and live or radius) then
+		local bm_r = H.bm_area_radius(action_id, ent)
+		if bm_r > 0 and H.bm_in_area(aim_pos, bm_r) then
+			if not smart_injected and not state.wave.dynamic and not H.bm_blocked(eff_target) then
+				state.wave.idx = state.wave.idx + 1
+				H.try_attack_or_move(me, target, now)
+				return true
+			end
 			H.bm_combo_pause(me, eff_target, now)
 			return true
 		end

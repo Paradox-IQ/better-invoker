@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.5.2** (`1548995` bytes, SHA-256 `78DAE825ACA6`)
+Latest Version: **v3.5.3** (`1550866` bytes, SHA-256 `6BB0401FC5C7`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,12 +31,14 @@ Latest Version: **v3.5.2** (`1548995` bytes, SHA-256 `78DAE825ACA6`)
 
 ---
 
-## What's New in v3.5.2 / Что нового в v3.5.2
+## What's New in v3.5.3 / Что нового в v3.5.3
 
 ### Русский
-- Исправлен завышенный приоритет Forge Spirit в Динамике и автоподготовке: планировщик больше не вызывает и не кастует форжей раньше основных боевых заклинаний и предметов, а использует их только в самом конце, когда все остальные заклинания на перезарядке или недоступны
-- Убрана промежуточная вставка Forge Spirit в окнах ожидания таймингов Tornado и Meteor, а также автоподготовка форжей в слоты D/F при наличии доступных боевых заклинаний
+- Исправлена заморозка комбо в тимфайтах из-за чужого Blade Mail: если враг рядом с целью включил Blade Mail, Динамика и слоты теперь пропускают опасный AoE-каст и продолжают комбо безопасными способностями и предметами вместо паузы на все время возврата
+- Исправлено поведение Динамики под сайленсом: скрипт больше не зацикливается на попытках каста заклинаний и сразу продолжает использовать доступные предметы (Hex, Shiva, Orchid, Starforge и др.)
+- Исправлен завышенный приоритет Alacrity в Динамике: планировщик больше не тратит время на инвок и каст Alacrity раньше основных боевых заклинаний, оставляя баф на финал комбо и окна ожидания
 
 ### English
-- Fixed Forge Spirit taking priority over real combat spells in Dynamic mode and auto-preparation: the planner no longer invokes or casts Forge Spirit ahead of core spells and items, saving it strictly for the end when no other spells are available
-- Removed mid-combo Forge Spirit wait-window filler casts during Tornado and Meteor timings and stopped auto-precast from loading Forge Spirit into D/F while combat spells are ready
+- Fixed teamfight combo stalls caused by a nearby enemy activating Blade Mail: Dynamic mode and slots now skip the unsafe AoE cast and continue with safe spells and items instead of pausing the entire combo
+- Fixed Dynamic mode stalling while silenced: the planner now stops selecting uncastable spells while silenced and immediately uses available offensive items (Hex, Shiva, Orchid, Starforge, etc.)
+- Fixed Alacrity taking priority over core combat spells in Dynamic mode: the planner no longer invokes or casts Alacrity ahead of main damage and control spells, saving it for late-combo filler and wait windows
