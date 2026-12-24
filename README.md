@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.5.1** (`1549378` bytes, SHA-256 `41E0DA5F6381`)
+Latest Version: **v3.5.2** (`1548995` bytes, SHA-256 `78DAE825ACA6`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,12 +31,12 @@ Latest Version: **v3.5.1** (`1549378` bytes, SHA-256 `41E0DA5F6381`)
 
 ---
 
-## What's New in v3.5.1 / Что нового в v3.5.1
+## What's New in v3.5.2 / Что нового в v3.5.2
 
 ### Русский
-- Исправлено лишнее сближение к врагу в паузах комбо на ранних уровнях: во время перезарядки Invoke и подъема цели в Tornado или Eul Инвокер теперь держится на безопасной дистанции атаки вместо того, чтобы подходить вплотную под героя
-- Улучшен обход препятствий при выборе точки удержания дистанции: при деревьях или рельефе рядом с целью герой больше не получает запасной приказ идти прямо в ноги врага, при этом погоня за убегающей целью, добивание с руки, постановка Ice Wall и подход на дальность коротких спеллов работают как раньше
+- Исправлен завышенный приоритет Forge Spirit в Динамике и автоподготовке: планировщик больше не вызывает и не кастует форжей раньше основных боевых заклинаний и предметов, а использует их только в самом конце, когда все остальные заклинания на перезарядке или недоступны
+- Убрана промежуточная вставка Forge Spirit в окнах ожидания таймингов Tornado и Meteor, а также автоподготовка форжей в слоты D/F при наличии доступных боевых заклинаний
 
 ### English
-- Fixed Invoker walking unnecessarily close under enemy heroes during early-game combo cooldowns: while waiting on Invoke cooldown or during Tornado and Eul lift, Invoker now holds near max attack range instead of stepping right under the target
-- Improved spacing fallback around trees and cliffs: ring positioning no longer falls back directly onto the target's coordinates when blocked, while chasing fleeing targets, right-click finishers, Ice Wall alignment, and short-range spell approaches remain unchanged
+- Fixed Forge Spirit taking priority over real combat spells in Dynamic mode and auto-preparation: the planner no longer invokes or casts Forge Spirit ahead of core spells and items, saving it strictly for the end when no other spells are available
+- Removed mid-combo Forge Spirit wait-window filler casts during Tornado and Meteor timings and stopped auto-precast from loading Forge Spirit into D/F while combat spells are ready

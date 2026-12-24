@@ -2,17 +2,17 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
-## v3.5.1
+## v3.5.2
 
 ### Русский
-- Исправлено лишнее сближение к врагу в паузах комбо на ранних уровнях: во время перезарядки Invoke и подъема цели в Tornado или Eul Инвокер теперь держится на безопасной дистанции атаки вместо того, чтобы подходить вплотную под героя
-- Улучшен обход препятствий при выборе точки удержания дистанции: при деревьях или рельефе рядом с целью герой больше не получает запасной приказ идти прямо в ноги врага, при этом погоня за убегающей целью, добивание с руки, постановка Ice Wall и подход на дальность коротких спеллов работают как раньше
+- Исправлен завышенный приоритет Forge Spirit в Динамике и автоподготовке: планировщик больше не вызывает и не кастует форжей раньше основных боевых заклинаний и предметов, а использует их только в самом конце, когда все остальные заклинания на перезарядке или недоступны
+- Убрана промежуточная вставка Forge Spirit в окнах ожидания таймингов Tornado и Meteor, а также автоподготовка форжей в слоты D/F при наличии доступных боевых заклинаний
 
 ### English
-- Fixed Invoker walking unnecessarily close under enemy heroes during early-game combo cooldowns: while waiting on Invoke cooldown or during Tornado and Eul lift, Invoker now holds near max attack range instead of stepping right under the target
-- Improved spacing fallback around trees and cliffs: ring positioning no longer falls back directly onto the target's coordinates when blocked, while chasing fleeing targets, right-click finishers, Ice Wall alignment, and short-range spell approaches remain unchanged
+- Fixed Forge Spirit taking priority over real combat spells in Dynamic mode and auto-preparation: the planner no longer invokes or casts Forge Spirit ahead of core spells and items, saving it strictly for the end when no other spells are available
+- Removed mid-combo Forge Spirit wait-window filler casts during Tornado and Meteor timings and stopped auto-precast from loading Forge Spirit into D/F while combat spells are ready
 
-## v3.5.0
+## v3.5.1
 
 ### Русский
 - Переработана Динамика и совместный планировщик: расчет цепочек заклинаний, предметов и второй прокрутки через Refresher на горизонте до 4.5 с с адаптивной глубиной, учетом маны, перезарядок, времени Invoke, текущих D/F, контроля и кнопок защиты врага; работает при обоих положениях приоритета D/F и снижает лишнее перебирание слотов при смещении дистанции

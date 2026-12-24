@@ -1920,31 +1920,31 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.1",
+	VERSION = "v3.5.2",
 	CHANGELOG = {
 		ru = {
-			"Исправлено лишнее сближение к врагу в паузах комбо на ранних уровнях: во время перезарядки Invoke и подъема цели в Tornado или Eul Инвокер теперь держится на безопасной дистанции атаки вместо того, чтобы подходить вплотную под героя",
-			"Улучшен обход препятствий при выборе точки удержания дистанции: при деревьях или рельефе рядом с целью герой больше не получает запасной приказ идти прямо в ноги врага, при этом погоня за убегающей целью, добивание с руки, постановка Ice Wall и подход на дальность коротких спеллов работают как раньше",
+			"Исправлен завышенный приоритет Forge Spirit в Динамике и автоподготовке: планировщик больше не вызывает и не кастует форжей раньше основных боевых заклинаний и предметов, а использует их только в самом конце, когда все остальные заклинания на перезарядке или недоступны",
+			"Убрана промежуточная вставка Forge Spirit в окнах ожидания таймингов Tornado и Meteor, а также автоподготовка форжей в слоты D/F при наличии доступных боевых заклинаний",
 		},
 		en = {
-			"Fixed Invoker walking unnecessarily close under enemy heroes during early-game combo cooldowns: while waiting on Invoke cooldown or during Tornado and Eul lift, Invoker now holds near max attack range instead of stepping right under the target",
-			"Improved spacing fallback around trees and cliffs: ring positioning no longer falls back directly onto the target's coordinates when blocked, while chasing fleeing targets, right-click finishers, Ice Wall alignment, and short-range spell approaches remain unchanged",
+			"Fixed Forge Spirit taking priority over real combat spells in Dynamic mode and auto-preparation: the planner no longer invokes or casts Forge Spirit ahead of core spells and items, saving it strictly for the end when no other spells are available",
+			"Removed mid-combo Forge Spirit wait-window filler casts during Tornado and Meteor timings and stopped auto-precast from loading Forge Spirit into D/F while combat spells are ready",
 		},
 	},
 	CHANGELOG_HISTORY = {
 		{
-			ver = "v3.5.1",
+			ver = "v3.5.2",
 			ru = {
-				"Исправлено лишнее сближение к врагу в паузах комбо на ранних уровнях: во время перезарядки Invoke и подъема цели в Tornado или Eul Инвокер теперь держится на безопасной дистанции атаки вместо того, чтобы подходить вплотную под героя",
-				"Улучшен обход препятствий при выборе точки удержания дистанции: при деревьях или рельефе рядом с целью герой больше не получает запасной приказ идти прямо в ноги врага, при этом погоня за убегающей целью, добивание с руки, постановка Ice Wall и подход на дальность коротких спеллов работают как раньше",
+				"Исправлен завышенный приоритет Forge Spirit в Динамике и автоподготовке: планировщик больше не вызывает и не кастует форжей раньше основных боевых заклинаний и предметов, а использует их только в самом конце, когда все остальные заклинания на перезарядке или недоступны",
+				"Убрана промежуточная вставка Forge Spirit в окнах ожидания таймингов Tornado и Meteor, а также автоподготовка форжей в слоты D/F при наличии доступных боевых заклинаний",
 			},
 			en = {
-				"Fixed Invoker walking unnecessarily close under enemy heroes during early-game combo cooldowns: while waiting on Invoke cooldown or during Tornado and Eul lift, Invoker now holds near max attack range instead of stepping right under the target",
-				"Improved spacing fallback around trees and cliffs: ring positioning no longer falls back directly onto the target's coordinates when blocked, while chasing fleeing targets, right-click finishers, Ice Wall alignment, and short-range spell approaches remain unchanged",
+				"Fixed Forge Spirit taking priority over real combat spells in Dynamic mode and auto-preparation: the planner no longer invokes or casts Forge Spirit ahead of core spells and items, saving it strictly for the end when no other spells are available",
+				"Removed mid-combo Forge Spirit wait-window filler casts during Tornado and Meteor timings and stopped auto-precast from loading Forge Spirit into D/F while combat spells are ready",
 			},
 		},
 		{
-			ver = "v3.5.0",
+			ver = "v3.5.1",
 			ru = {
 				"Переработана Динамика и совместный планировщик: расчет цепочек заклинаний, предметов и второй прокрутки через Refresher на горизонте до 4.5 с с адаптивной глубиной, учетом маны, перезарядок, времени Invoke, текущих D/F, контроля и кнопок защиты врага; работает при обоих положениях приоритета D/F и снижает лишнее перебирание слотов при смещении дистанции",
 				"Добавлен четвертый режим Blink (Адаптивный): сам подбирает дистанцию и оптимальный угол прыжка вокруг цели под Ice Wall, Chaos Meteor, Deafening Blast и Tornado с проверкой препятствий, перепадов высоты, опасных зон и лишних врагов рядом; прежние режимы и ручной Blink в слоте сохранены",
@@ -17115,6 +17115,7 @@ function H.plan_candidate(p, sid, a)
 	local name = def.ability
 	local ready = name == p.d or name == p.f
 	local ss = sid == "sun_strike" or sid == "cataclysm"
+	if sid == "forge_spirit" and p.baseline ~= "forge_spirit" and info.prepared ~= "forge_spirit" then return false end
 	if ss and ((sid == "cataclysm") ~= p.cata) then return false end
 	local ok, ent = H.can_dyn_spell(me, sid, target, tr, false, p.dist, p)
 	if not ok or not ent then return false end
@@ -17324,7 +17325,7 @@ function H.plan_step(p, s, a, o, first)
 		if id == "alacrity" then
 			if p.attack and p.dist <= p.atk_range + 80 then utility = math.min(3, attacks) * (12 * p.e - 2) * 0.60 end
 		else
-			utility = math.min(2, attacks) * (10 + 10 * p.e) * 0.55
+			utility = math.min(2, attacks) * (4 + 2 * p.e) * 0.35
 		end
 	end
 	if mix and not a.pure and s.amp > 0 and hit >= s.amp_from and hit < s.amp_end then damage = damage * (1+s.amp) end
@@ -17624,7 +17625,8 @@ function H.prepared_dynamic_id(me, name, target, tr, is_cursor, now, info)
 	if sid == "ice_wall" and tr and (tr.ice_walled or tr.slow_immune and not H.has_quas_scepter(me)) then return nil end
 	local dist = info.dist
 	if not H.can_dyn_spell(me, sid, target, tr, is_cursor, dist) then return nil end
-	if sid == "sun_strike" or sid == "cataclysm" or sid == "forge_spirit" or sid == "alacrity" then return sid end
+	if sid == "forge_spirit" then return ((info.inv_cd or 99) > 0.35) and sid or nil end
+	if sid == "sun_strike" or sid == "cataclysm" or sid == "alacrity" then return sid end
 	if sid == "ice_wall" and not H.has_quas_scepter(me) then
 		if dist > 600 or (dist > 540 and (ui.move_style:Get() == 2 or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED))) then return nil end
 	else
@@ -18125,7 +18127,8 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 					if H.can_dyn_spell(me, sid, target, tr, is_cursor, dist) then
 						if H.dyn_mana_skip_filler(me, sid, ctx, lv) then
 						elseif urgent_ctrl_mh and (sid ~= "emp" or not (hex_shard_burst and fit_emp)) then
-						elseif (sid == "forge_spirit" or sid == "alacrity") and target and not is_cursor and (hex_burst_pending or dyn_ground_mh ~= nil or (inv_cd <= 0.35 and (dist > 540 or blast_finish_now))) then
+						elseif sid == "forge_spirit" and target and not is_cursor and (hex_burst_pending or dyn_ground_mh ~= nil or inv_cd <= 0.35) then
+						elseif sid == "alacrity" and target and not is_cursor and (hex_burst_pending or dyn_ground_mh ~= nil or (inv_cd <= 0.35 and (dist > 540 or blast_finish_now))) then
 						elseif dyn_ground_mh ~= nil and (sid == "tornado" or sid == "emp") and not urgent_ctrl_mh then
 						elseif curse_rem > 0.25 and (sid == "cold_snap" or sid == "ice_wall" or sid == "deafening_blast") then
 						elseif curse_rem > 1.30 and sid == "chaos_meteor" then
@@ -18436,7 +18439,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		end
 	elseif (under_attack_close or (ctx and ctx.is_melee_threat and dist <= 480)) and hard_rem < 0.35 then
 		if under_attack_close or (me_hp_pct < 0.55 and dist <= 340) then
-			free_seq = { "deafening_blast", "tornado", "ice_wall", "cold_snap", "chaos_meteor", "emp", "alacrity", "forge_spirit", "cataclysm", "sun_strike" }
+			free_seq = { "deafening_blast", "tornado", "ice_wall", "cold_snap", "chaos_meteor", "emp", "alacrity", "cataclysm", "sun_strike", "forge_spirit" }
 		else
 			free_seq = { "cold_snap", "ice_wall", "deafening_blast", "tornado", "chaos_meteor", "emp", "cataclysm", "sun_strike", "forge_spirit", "alacrity" }
 		end
@@ -18472,7 +18475,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 				free_seq = { "tornado", "emp", "cold_snap", "chaos_meteor", "deafening_blast", "ice_wall", "cataclysm", "sun_strike", "forge_spirit", "alacrity" }
 			end
 		else
-			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "emp", "forge_spirit", "alacrity", "tornado", "cataclysm", "sun_strike" }
+			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "emp", "alacrity", "tornado", "cataclysm", "sun_strike", "forge_spirit" }
 		end
 	elseif target and not is_cursor and dist <= 300 then
 		if not state.combo_did_cast and not (tr and (tr.ice_walled or tr.cold_snapped)) then
@@ -18481,21 +18484,21 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "cataclysm", "sun_strike", "emp", "forge_spirit", "alacrity" }
 		end
 	elseif (lv.W or 0) == 0 and target and not is_cursor and dist > 380 then
-		free_seq = { "cold_snap", "forge_spirit", "sun_strike", "ice_wall" }
+		free_seq = { "cold_snap", "ice_wall", "sun_strike", "forge_spirit" }
 	elseif lv.E >= lv.W and lv.E >= 3 then
 		if target and not is_cursor and dist > 480 then
 			if slow_invoke then
-				free_seq = { "tornado", "cold_snap", "chaos_meteor", "deafening_blast", "ice_wall", "emp", "forge_spirit", "alacrity", "cataclysm", "sun_strike" }
+				free_seq = { "tornado", "cold_snap", "chaos_meteor", "deafening_blast", "ice_wall", "emp", "alacrity", "cataclysm", "sun_strike", "forge_spirit" }
 			else
 				free_seq = { "tornado", "cold_snap", "chaos_meteor", "deafening_blast", "emp", "ice_wall", "cataclysm", "sun_strike", "forge_spirit", "alacrity" }
 			end
 		elseif slow_invoke and lv.W > 0 then
-			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "tornado", "emp", "forge_spirit", "alacrity", "cataclysm", "sun_strike" }
+			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "tornado", "emp", "alacrity", "cataclysm", "sun_strike", "forge_spirit" }
 		else
 			free_seq = { "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "cataclysm", "sun_strike", "tornado", "emp", "forge_spirit", "alacrity" }
 		end
 	else
-		free_seq = { "tornado", "emp", "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "alacrity", "forge_spirit", "cataclysm", "sun_strike" }
+		free_seq = { "tornado", "emp", "cold_snap", "chaos_meteor", "ice_wall", "deafening_blast", "alacrity", "cataclysm", "sun_strike", "forge_spirit" }
 	end
 
 	for _, sid in ipairs(free_seq) do
@@ -19802,7 +19805,7 @@ function H.pick_wait_window_filler(me, target, tr, awaited_id, wait_sec, dist, i
 	local need_await_inv = await_def ~= nil and not H.is_invoked(me, await_def.ability)
 	local await_mana = ((await_ent and Ability.GetManaCost(await_ent)) or 0) + (need_await_inv and inv_cost or 0)
 
-	local order = { "emp", "ice_wall", "cold_snap", "forge_spirit", "alacrity" }
+	local order = { "emp", "ice_wall", "cold_snap", "alacrity" }
 	for _, fid in ipairs(order) do
 		if fid ~= awaited_id and H.dyn_spell_can_use(me, fid) then
 			local ok_f, ent_f, def_f = H.can_cast_action(me, fid, true)
@@ -19828,8 +19831,6 @@ function H.pick_wait_window_filler(me, target, tr, awaited_id, wait_sec, dist, i
 						cond_ok = air_rem <= 0.05 and not tr.invuln and not tr.out_of_game and not tr.cold_snapped
 							and not tr.immune and not tr.lotus and not tr.linken
 							and wait_sec >= 0.52 and dist <= cs_r - 15
-					elseif fid == "forge_spirit" then
-						cond_ok = wait_sec >= 0.52 and dist <= 850 and H.should_respawn_forge(me, target, now)
 					elseif fid == "alacrity" then
 						cond_ok = wait_sec >= 0.52 and dist <= atk_r + 360 and not NPC.HasModifier(me, "modifier_invoker_alacrity")
 					end
@@ -22882,12 +22883,12 @@ function H.dynamic_opener_pair(me, target, auto)
 	end
 	if not pref then
 		if lv.W == 0 then
-			pref = { "cold_snap", "forge_spirit", "ice_wall" }
+			pref = { "cold_snap", "ice_wall", "sun_strike", "forge_spirit" }
 		elseif lv.E == 0 or lv.W >= lv.E + 2 then
 			pref = { "tornado", "emp", "cold_snap", "ice_wall", "alacrity" }
 		elseif lv.E >= lv.W + 2 then
 			if orb_sum < 12 then
-				pref = { "cold_snap", "tornado", "forge_spirit", "chaos_meteor", "ice_wall", "alacrity" }
+				pref = { "cold_snap", "tornado", "chaos_meteor", "ice_wall", "alacrity", "forge_spirit" }
 			else
 				pref = { "tornado", "chaos_meteor", "cold_snap", "ice_wall", "emp", "deafening_blast" }
 			end
