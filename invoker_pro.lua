@@ -1920,35 +1920,31 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.3",
+	VERSION = "v3.5.4",
 	CHANGELOG = {
 		ru = {
-			"Исправлена заморозка комбо в тимфайтах из-за чужого Blade Mail: если враг рядом с целью включил Blade Mail, Динамика и слоты теперь пропускают опасный AoE-каст и продолжают комбо безопасными способностями и предметами вместо паузы на все время возврата",
-			"Исправлено поведение Динамики под сайленсом: скрипт больше не зацикливается на попытках каста заклинаний и сразу продолжает использовать доступные предметы (Hex, Shiva, Orchid, Starforge и др.)",
-			"Исправлен завышенный приоритет Alacrity в Динамике: планировщик больше не тратит время на инвок и каст Alacrity раньше основных боевых заклинаний, оставляя баф на финал комбо и окна ожидания",
+			"Исправлен краш отрисовки HUD и индикаторов Sun Strike в матчах против иллюзионистов (Phantom Lancer, Naga Siren, Terrorblade, Manta): кэш героев теперь проверяет актуальность сущностей при исчезновении иллюзий между кадрами",
+			"Повышена надежность Invoke при потере нажатия или высокой нагрузке на очередь приказов: если нажатие Invoke не дошло до сервера при готовых сферах и нулевой перезарядке, скрипт автоматически делает одну безопасную повторную попытку вместо сброса по таймауту",
 		},
 		en = {
-			"Fixed teamfight combo stalls caused by a nearby enemy activating Blade Mail: Dynamic mode and slots now skip the unsafe AoE cast and continue with safe spells and items instead of pausing the entire combo",
-			"Fixed Dynamic mode stalling while silenced: the planner now stops selecting uncastable spells while silenced and immediately uses available offensive items (Hex, Shiva, Orchid, Starforge, etc.)",
-			"Fixed Alacrity taking priority over core combat spells in Dynamic mode: the planner no longer invokes or casts Alacrity ahead of main damage and control spells, saving it for late-combo filler and wait windows",
+			"Fixed an OnDraw crash affecting HUD and Sun Strike indicators in matches with illusion heroes (Phantom Lancer, Naga Siren, Terrorblade, Manta): cached hero handles are now validated before use when illusions despawn between frames",
+			"Improved Invoke reliability when an order is dropped under heavy queue load: if Invoke remains off cooldown with matching orbs after the initial press, the script performs one safe retry through the normal order queue instead of timing out",
 		},
 	},
 	CHANGELOG_HISTORY = {
 		{
-			ver = "v3.5.3",
+			ver = "v3.5.4",
 			ru = {
-				"Исправлена заморозка комбо в тимфайтах из-за чужого Blade Mail: если враг рядом с целью включил Blade Mail, Динамика и слоты теперь пропускают опасный AoE-каст и продолжают комбо безопасными способностями и предметами вместо паузы на все время возврата",
-				"Исправлено поведение Динамики под сайленсом: скрипт больше не зацикливается на попытках каста заклинаний и сразу продолжает использовать доступные предметы (Hex, Shiva, Orchid, Starforge и др.)",
-				"Исправлен завышенный приоритет Alacrity в Динамике: планировщик больше не тратит время на инвок и каст Alacrity раньше основных боевых заклинаний, оставляя баф на финал комбо и окна ожидания",
+				"Исправлен краш отрисовки HUD и индикаторов Sun Strike в матчах против иллюзионистов (Phantom Lancer, Naga Siren, Terrorblade, Manta): кэш героев теперь проверяет актуальность сущностей при исчезновении иллюзий между кадрами",
+				"Повышена надежность Invoke при потере нажатия или высокой нагрузке на очередь приказов: если нажатие Invoke не дошло до сервера при готовых сферах и нулевой перезарядке, скрипт автоматически делает одну безопасную повторную попытку вместо сброса по таймауту",
 			},
 			en = {
-				"Fixed teamfight combo stalls caused by a nearby enemy activating Blade Mail: Dynamic mode and slots now skip the unsafe AoE cast and continue with safe spells and items instead of pausing the entire combo",
-				"Fixed Dynamic mode stalling while silenced: the planner now stops selecting uncastable spells while silenced and immediately uses available offensive items (Hex, Shiva, Orchid, Starforge, etc.)",
-				"Fixed Alacrity taking priority over core combat spells in Dynamic mode: the planner no longer invokes or casts Alacrity ahead of main damage and control spells, saving it for late-combo filler and wait windows",
+				"Fixed an OnDraw crash affecting HUD and Sun Strike indicators in matches with illusion heroes (Phantom Lancer, Naga Siren, Terrorblade, Manta): cached hero handles are now validated before use when illusions despawn between frames",
+				"Improved Invoke reliability when an order is dropped under heavy queue load: if Invoke remains off cooldown with matching orbs after the initial press, the script performs one safe retry through the normal order queue instead of timing out",
 			},
 		},
 		{
-			ver = "v3.5.2",
+			ver = "v3.5.3",
 			ru = {
 				"Переработана Динамика и совместный планировщик: расчет цепочек заклинаний, предметов и второй прокрутки через Refresher на горизонте до 4.5 с с адаптивной глубиной, учетом маны, перезарядок, времени Invoke, текущих D/F, контроля и кнопок защиты врага; работает при обоих положениях приоритета D/F и снижает лишнее перебирание слотов при смещении дистанции",
 				"Добавлен четвертый режим Blink (Адаптивный): сам подбирает дистанцию и оптимальный угол прыжка вокруг цели под Ice Wall, Chaos Meteor, Deafening Blast и Tornado с проверкой препятствий, перепадов высоты, опасных зон и лишних врагов рядом; прежние режимы и ручной Blink в слоте сохранены",
@@ -8981,9 +8977,26 @@ function H.get_heroes()
 	local key = state.last_sim_tick or state.last_sim_now
 	local now = GameRules.GetGameTime()
 	if state.heroes_cache and ((key and state.heroes_cache_key == key) or (state.heroes_cache_at and math.abs(now - state.heroes_cache_at) < 0.032)) then
-		return state.heroes_cache
+		local stale = false
+		for i = 1, #state.heroes_cache do
+			local h = state.heroes_cache[i]
+			if not h or not Entity.IsEntity(h) or not Entity.IsNPC(h) then
+				stale = true
+				break
+			end
+		end
+		if not stale then
+			return state.heroes_cache
+		end
 	end
-	local list = Heroes.GetAll() or {}
+	local raw = Heroes.GetAll() or {}
+	local list = {}
+	for i = 1, #raw do
+		local h = raw[i]
+		if h and Entity.IsEntity(h) and Entity.IsNPC(h) then
+			list[#list + 1] = h
+		end
+	end
 	state.heroes_cache = list
 	state.heroes_cache_key = key
 	state.heroes_cache_at = now
@@ -10344,6 +10357,7 @@ function H.tick_invoke(me, now)
 		state.slots_cache_key = nil
 		q.invoked_sent = true
 		q.invoked_at = now
+		q.inv_retried = false
 		q.deadline = now + math.max(K.INVOKE_TIMEOUT, 0.18 + lat * 2.5)
 		return true
 	end
@@ -10352,6 +10366,19 @@ function H.tick_invoke(me, now)
 		local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 		if inv_ab and Ability.GetCooldown(inv_ab) > 0.15 and not (q.prefer_primary and slot == 3) then
 			return abort_q("cd_fail")
+		end
+		if not q.inv_retried and inv_ab and Ability.GetCooldown(inv_ab) <= 0.05
+			and not H.is_self_incapacitated(me, false, true)
+			and not (H.is_hero_channelling(me) and not H.is_teleporting(me))
+			and H.queue_len() < 4
+			and (not q.recipe or H.orbs_match_recipe(H.active_orbs(me), q.recipe))
+		then
+			Ability.CastNoTarget(inv_ab, false, false, false, "ivp_inv")
+			state.slots_cache_key = nil
+			q.inv_retried = true
+			q.invoked_at = now
+			q.deadline = now + math.max(K.INVOKE_TIMEOUT, 0.18 + lat * 2.5)
+			return true
 		end
 	end
 	local max_wait = math.max(0.28, 0.18 + lat * 2.5)
@@ -10759,7 +10786,14 @@ function H.update_enemies(me, now)
 	local has_enemy_ld = false
 	local has_danger_hero = false
 	local has_void = false
-	local all_heroes = Heroes.GetAll() or {}
+	local raw_heroes = Heroes.GetAll() or {}
+	local all_heroes = {}
+	for i = 1, #raw_heroes do
+		local h = raw_heroes[i]
+		if h and Entity.IsEntity(h) and Entity.IsNPC(h) then
+			all_heroes[#all_heroes + 1] = h
+		end
+	end
 	state.heroes_cache = all_heroes
 	state.heroes_cache_key = state.last_sim_tick or state.last_sim_now
 	state.heroes_cache_at = now
@@ -28536,7 +28570,7 @@ function H.ss_allies_overkilling(me, target, eff_dmg)
 
 	local allies, hitting, ally_dmg, chasing, gap_chasing = 0, 0, 0, false, false
 	for _, h in ipairs(H.get_heroes()) do
-		if h ~= me and Entity.GetTeamNum(h) == my_team and Entity.IsAlive(h) and not NPC.IsIllusion(h) then
+		if h and h ~= me and Entity.IsEntity(h) and Entity.IsNPC(h) and Entity.GetTeamNum(h) == my_team and Entity.IsAlive(h) and not NPC.IsIllusion(h) then
 			if not NPC.IsStunned(h) and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_HEXED) and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_DISARMED) and not NPC.HasState(h, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED) then
 				local ap = Entity.GetAbsOrigin(h)
 				local d = ap and H.dist2d(ap, tp) or 9999

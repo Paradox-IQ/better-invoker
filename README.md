@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.5.3** (`1550866` bytes, SHA-256 `6BB0401FC5C7`)
+Latest Version: **v3.5.4** (`1551179` bytes, SHA-256 `ABC4ECBA5417`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,14 +31,12 @@ Latest Version: **v3.5.3** (`1550866` bytes, SHA-256 `6BB0401FC5C7`)
 
 ---
 
-## What's New in v3.5.3 / Что нового в v3.5.3
+## What's New in v3.5.4 / Что нового в v3.5.4
 
 ### Русский
-- Исправлена заморозка комбо в тимфайтах из-за чужого Blade Mail: если враг рядом с целью включил Blade Mail, Динамика и слоты теперь пропускают опасный AoE-каст и продолжают комбо безопасными способностями и предметами вместо паузы на все время возврата
-- Исправлено поведение Динамики под сайленсом: скрипт больше не зацикливается на попытках каста заклинаний и сразу продолжает использовать доступные предметы (Hex, Shiva, Orchid, Starforge и др.)
-- Исправлен завышенный приоритет Alacrity в Динамике: планировщик больше не тратит время на инвок и каст Alacrity раньше основных боевых заклинаний, оставляя баф на финал комбо и окна ожидания
+- Исправлен краш отрисовки HUD и индикаторов Sun Strike в матчах против иллюзионистов (Phantom Lancer, Naga Siren, Terrorblade, Manta): кэш героев теперь проверяет актуальность сущностей при исчезновении иллюзий между кадрами
+- Повышена надежность Invoke при потере нажатия или высокой нагрузке на очередь приказов: если нажатие Invoke не дошло до сервера при готовых сферах и нулевой перезарядке, скрипт автоматически делает одну безопасную повторную попытку вместо сброса по таймауту
 
 ### English
-- Fixed teamfight combo stalls caused by a nearby enemy activating Blade Mail: Dynamic mode and slots now skip the unsafe AoE cast and continue with safe spells and items instead of pausing the entire combo
-- Fixed Dynamic mode stalling while silenced: the planner now stops selecting uncastable spells while silenced and immediately uses available offensive items (Hex, Shiva, Orchid, Starforge, etc.)
-- Fixed Alacrity taking priority over core combat spells in Dynamic mode: the planner no longer invokes or casts Alacrity ahead of main damage and control spells, saving it for late-combo filler and wait windows
+- Fixed an OnDraw crash affecting HUD and Sun Strike indicators in matches with illusion heroes (Phantom Lancer, Naga Siren, Terrorblade, Manta): cached hero handles are now validated before use when illusions despawn between frames
+- Improved Invoke reliability when an order is dropped under heavy queue load: if Invoke remains off cooldown with matching orbs after the initial press, the script performs one safe retry through the normal order queue instead of timing out
