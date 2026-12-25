@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.5.6
+
+### Русский
+- Исправлен приоритет Chaos Meteor и Deafening Blast в Динамике: после Cold Snap с Ice Wall, Forge Spirit или Hex скрипт больше не кидает Blast раньше Meteor, честно учитывает полное горение и тики Meteor, а также учитывает только что скастованную Ice Wall
+- Восстановлена защита от преждевременного Deafening Blast в планировщике: Blast теперь не отталкивает врага со стенки и раньше Meteor, но по-прежнему применяется для добивания, защиты от атаки вплотную и сбития телепортов или каналов
+- Улучшен Плавный темп для нажатия сфер: при включенном режиме Мягкий или Естественный сферы больше не прожимаются мгновенно даже при выбранной скорости Быстрая (Бурст), а тайминги Tornado и Eul автоматически учитывают выбранный темп
+
+### English
+- Fixed Chaos Meteor vs Deafening Blast priority in Dynamic combos: after Cold Snap with Ice Wall, Forge Spirit, or Hex, the planner no longer casts Blast ahead of Meteor, accounts for full Meteor burn and realistic contacts, and recognizes a freshly cast Ice Wall
+- Restored premature Deafening Blast protection in the planner: Blast no longer knocks enemies off Ice Wall ahead of Meteor, while still triggering for kills, close-range peel, and TP or channel interrupts
+- Improved Smooth Humanizer orb pacing: when Soft or Natural is enabled, orb presses are spaced out naturally instead of firing instantly even with Fast (Burst) combo speed selected, and Tornado/Eul timings stay synced
+
 ## v3.5.5
 
 ### Русский

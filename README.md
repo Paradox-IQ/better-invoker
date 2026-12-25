@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.5.5** (`1554640` bytes, SHA-256 `57B76BD59DF9`)
+Latest Version: **v3.5.6** (`1560642` bytes, SHA-256 `6D34AC5AE37D`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,14 +31,14 @@ Latest Version: **v3.5.5** (`1554640` bytes, SHA-256 `57B76BD59DF9`)
 
 ---
 
-## What's New in v3.5.5 / Что нового в v3.5.5
+## What's New in v3.5.6 / Что нового в v3.5.6
 
 ### Русский
-- Исправлена постановка обычной Ice Wall поперек убегающего врага и промахи перед целью: скрипт теперь разворачивается боком вдоль пути отхода цели даже на ближней и средней дистанции и не отпускает стенку в пустоту при неполном развороте
-- Исправлен выбор угла прыжка в Адаптивном Blink под Ice Wall: теперь прыжок оценивает расположение стенки вдоль движения противника, а не поперек
-- Устранен сброс угла разворота Ice Wall во время паузы между кастами: при включенном сглаживании или обычной скорости комбо герой удерживает разворот под стенку вместо лишних тычек и поворотов в цель
+- Исправлен приоритет Chaos Meteor и Deafening Blast в Динамике: после Cold Snap с Ice Wall, Forge Spirit или Hex скрипт больше не кидает Blast раньше Meteor, честно учитывает полное горение и тики Meteor, а также учитывает только что скастованную Ice Wall
+- Восстановлена защита от преждевременного Deafening Blast в планировщике: Blast теперь не отталкивает врага со стенки и раньше Meteor, но по-прежнему применяется для добивания, защиты от атаки вплотную и сбития телепортов или каналов
+- Улучшен Плавный темп для нажатия сфер: при включенном режиме Мягкий или Естественный сферы больше не прожимаются мгновенно даже при выбранной скорости Быстрая (Бурст), а тайминги Tornado и Eul автоматически учитывают выбранный темп
 
 ### English
-- Fixed normal Ice Wall being cast perpendicular in front of fleeing enemies or falling short: Invoker now turns sideways along the target's escape path even at close and mid range and avoids releasing the wall prematurely before turning
-- Fixed Adaptive Blink angle scoring for Ice Wall: jump positions now reward aligning the wall along the enemy's movement direction instead of across it
-- Fixed Ice Wall facing reset during cast gaps: in non-Burst or Humanizer profiles, Invoker now holds the wall alignment during the delay between casts instead of turning back toward the target
+- Fixed Chaos Meteor vs Deafening Blast priority in Dynamic combos: after Cold Snap with Ice Wall, Forge Spirit, or Hex, the planner no longer casts Blast ahead of Meteor, accounts for full Meteor burn and realistic contacts, and recognizes a freshly cast Ice Wall
+- Restored premature Deafening Blast protection in the planner: Blast no longer knocks enemies off Ice Wall ahead of Meteor, while still triggering for kills, close-range peel, and TP or channel interrupts
+- Improved Smooth Humanizer orb pacing: when Soft or Natural is enabled, orb presses are spaced out naturally instead of firing instantly even with Fast (Burst) combo speed selected, and Tornado/Eul timings stay synced

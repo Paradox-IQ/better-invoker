@@ -1920,20 +1920,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.5",
+	VERSION = "v3.5.6",
 	CHANGELOG = {
 		ru = {
-			"Исправлена постановка обычной Ice Wall поперек убегающего врага и промахи перед целью: скрипт теперь разворачивается боком вдоль пути отхода цели даже на ближней и средней дистанции и не отпускает стенку в пустоту при неполном развороте",
-			"Исправлен выбор угла прыжка в Адаптивном Blink под Ice Wall: теперь прыжок оценивает расположение стенки вдоль движения противника, а не поперек",
-			"Устранен сброс угла разворота Ice Wall во время паузы между кастами: при включенном сглаживании или обычной скорости комбо герой удерживает разворот под стенку вместо лишних тычек и поворотов в цель",
+			"Исправлен приоритет Chaos Meteor и Deafening Blast в Динамике: после Cold Snap с Ice Wall, Forge Spirit или Hex скрипт больше не кидает Blast раньше Meteor, честно учитывает полное горение и тики Meteor, а также учитывает только что скастованную Ice Wall",
+			"Восстановлена защита от преждевременного Deafening Blast в планировщике: Blast теперь не отталкивает врага со стенки и раньше Meteor, но по-прежнему применяется для добивания, защиты от атаки вплотную и сбития телепортов или каналов",
+			"Улучшен Плавный темп для нажатия сфер: при включенном режиме Мягкий или Естественный сферы больше не прожимаются мгновенно даже при выбранной скорости Быстрая (Бурст), а тайминги Tornado и Eul автоматически учитывают выбранный темп",
 		},
 		en = {
-			"Fixed normal Ice Wall being cast perpendicular in front of fleeing enemies or falling short: Invoker now turns sideways along the target's escape path even at close and mid range and avoids releasing the wall prematurely before turning",
-			"Fixed Adaptive Blink angle scoring for Ice Wall: jump positions now reward aligning the wall along the enemy's movement direction instead of across it",
-			"Fixed Ice Wall facing reset during cast gaps: in non-Burst or Humanizer profiles, Invoker now holds the wall alignment during the delay between casts instead of turning back toward the target",
+			"Fixed Chaos Meteor vs Deafening Blast priority in Dynamic combos: after Cold Snap with Ice Wall, Forge Spirit, or Hex, the planner no longer casts Blast ahead of Meteor, accounts for full Meteor burn and realistic contacts, and recognizes a freshly cast Ice Wall",
+			"Restored premature Deafening Blast protection in the planner: Blast no longer knocks enemies off Ice Wall ahead of Meteor, while still triggering for kills, close-range peel, and TP or channel interrupts",
+			"Improved Smooth Humanizer orb pacing: when Soft or Natural is enabled, orb presses are spaced out naturally instead of firing instantly even with Fast (Burst) combo speed selected, and Tornado/Eul timings stay synced",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.6",
+			ru = {
+				"Исправлен приоритет Chaos Meteor и Deafening Blast в Динамике: после Cold Snap с Ice Wall, Forge Spirit или Hex скрипт больше не кидает Blast раньше Meteor, честно учитывает полное горение и тики Meteor, а также учитывает только что скастованную Ice Wall",
+				"Восстановлена защита от преждевременного Deafening Blast в планировщике: Blast теперь не отталкивает врага со стенки и раньше Meteor, но по-прежнему применяется для добивания, защиты от атаки вплотную и сбития телепортов или каналов",
+				"Улучшен Плавный темп для нажатия сфер: при включенном режиме Мягкий или Естественный сферы больше не прожимаются мгновенно даже при выбранной скорости Быстрая (Бурст), а тайминги Tornado и Eul автоматически учитывают выбранный темп",
+			},
+			en = {
+				"Fixed Chaos Meteor vs Deafening Blast priority in Dynamic combos: after Cold Snap with Ice Wall, Forge Spirit, or Hex, the planner no longer casts Blast ahead of Meteor, accounts for full Meteor burn and realistic contacts, and recognizes a freshly cast Ice Wall",
+				"Restored premature Deafening Blast protection in the planner: Blast no longer knocks enemies off Ice Wall ahead of Meteor, while still triggering for kills, close-range peel, and TP or channel interrupts",
+				"Improved Smooth Humanizer orb pacing: when Soft or Natural is enabled, orb presses are spaced out naturally instead of firing instantly even with Fast (Burst) combo speed selected, and Tornado/Eul timings stay synced",
+			},
+		},
 		{
 			ver = "v3.5.5",
 			ru = {
@@ -10324,7 +10337,8 @@ function H.tick_invoke(me, now)
 	end
 	if not q.invoked_sent then
 		if now < q.next_at or H.queue_len() >= 4 then return true end
-		local use_fast = sp.fast_exec and (q.orb_retries or 0) == 0
+		local hum_m = q.is_auto_ss and 0 or H.hum_mode()
+		local use_fast = sp.fast_exec and (q.orb_retries or 0) == 0 and hum_m == 0
 		if q.idx <= #q.presses then
 			local orb_ab = NPC.GetAbility(me, K.ORBS[q.presses[q.idx]])
 			if not orb_ab or Ability.GetLevel(orb_ab) <= 0 then
@@ -10335,8 +10349,10 @@ function H.tick_invoke(me, now)
 			state.last_orb_press_at = now
 			local is_last_orb = (q.idx == #q.presses)
 			local same_next = (not is_last_orb) and (q.presses[q.idx + 1] == q.presses[q.idx])
-			local step_gap = is_last_orb and sp.inv_gap or (same_next and math.max(sp.orb_gap, 0.036) or sp.orb_gap)
-			if not q.is_auto_ss and H.hum_mode() > 0 then
+			local base_og = (hum_m == 2) and math.max(sp.orb_gap, 0.058) or ((hum_m == 1) and math.max(sp.orb_gap, 0.036) or sp.orb_gap)
+			local base_ig = (hum_m == 2) and math.max(sp.inv_gap, 0.072) or ((hum_m == 1) and math.max(sp.inv_gap, 0.048) or sp.inv_gap)
+			local step_gap = is_last_orb and base_ig or (same_next and math.max(base_og, 0.036) or base_og)
+			if hum_m > 0 then
 				step_gap = H.hum_jitter(step_gap, is_last_orb and 0.036 or 0.032)
 			end
 			step_gap = math.max(step_gap, q.retry_gap or 0)
@@ -15217,11 +15233,15 @@ function H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now,
 	local cast_r = math.max(700, H.spell_cast_range(me, m_ent, K.SPELLS.chaos_meteor, "chaos_meteor"))
 	local reach_r = math.max(cast_r, H.spell_effective_reach(me, m_ent, K.SPELLS.chaos_meteor, "chaos_meteor"))
 	local roll_t = (dist > cast_r - 20) and math.min(1.40, (dist - (cast_r - 20)) / 300) or 0
-	if cyclone_rem >= math.max(0.85, 0.85 + roll_t * 0.70) and cyclone_rem <= (1.95 + roll_t) then return true end
-	if ctrl_rem >= (0.55 + roll_t * 0.85) or tr.ice_walled then return true end
-	if (tr.ms < 250 and dist <= cast_r + 120) or tr.channel_tp or tr.channel_spell then return true end
 	local t_now = now or GameRules.GetGameTime()
 	if H.should_skip_delayed_after_tornado_fail(target, tr, t_now, nil) then return false end
+	local riw = state.recent_ice_wall
+	local recent_iw = riw ~= nil and riw.target == target and t_now < (riw.until_at or 0)
+		and not tr.slow_immune and not tr.invuln and not tr.out_of_game
+		and (not riw.pos or not tr.pos or H.dist2d(riw.pos, tr.pos) <= 180)
+	if cyclone_rem >= math.max(0.85, 0.85 + roll_t * 0.70) and cyclone_rem <= (1.95 + roll_t) then return true end
+	if ctrl_rem >= (0.55 + roll_t * 0.85) or tr.ice_walled or recent_iw then return true end
+	if (tr.ms < 250 and dist <= cast_r + 120) or tr.channel_tp or tr.channel_spell then return true end
 	local land_t = H.action_delay(me, "chaos_meteor", 0) + roll_t + NetChannel.GetAvgLatency()
 	local v_away, v_side = H.meteor_target_motion(me, target, tr)
 	local is_cs = tr.cold_snapped or (state.recent_cold_snap ~= nil and state.recent_cold_snap.target == target and t_now < (state.recent_cold_snap.until_at or 0))
@@ -15362,7 +15382,8 @@ function H.blast_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, targe
 	if H.has_quas_scepter(me) and (tr.ice_walled or H.scepter_wall_state(me, target, tr, now) ~= nil) and not tr.rooted and dist > 280 then
 		return false
 	end
-	local meteor_ok = H.dyn_spell_can_use(me, "chaos_meteor") and H.can_cast_action(me, "chaos_meteor", true)
+	local meteor_ok = H.can_dyn_spell(me, "chaos_meteor", target, tr, false, dist)
+		and H.meteor_is_justified(me, target, dist, tr, cyclone_rem, ctrl_rem, now, ctx)
 	if not meteor_ok then
 		local non_cs_rem_b = math.max(0, (tr.non_cs_cc_end or 0) - now)
 		if tr.ice_walled or non_cs_rem_b > 0.25 then
@@ -17265,7 +17286,17 @@ function H.plan_candidate(p, sid, a)
 	elseif sid == "deafening_blast" then
 		if H.blast_unsafe_for_ally_setup(me, target, tr, p.now) then return false end
 		if info.protect_pull then first = false end
-		if info.prepared == "chaos_meteor" and (info.hold_rem >= 1.30 or tr.ice_walled or tr.cold_snapped) then first = false end
+		local riw = state.recent_ice_wall
+		local recent_iw = riw ~= nil and riw.target == target and p.now < (riw.until_at or 0)
+			and not tr.slow_immune and not tr.invuln and not tr.out_of_game
+			and (not riw.pos or not tr.pos or H.dist2d(riw.pos, tr.pos) <= 180)
+		local iw_now = tr.ice_walled or recent_iw
+		if info.prepared == "chaos_meteor" and (info.hold_rem >= 1.30 or iw_now or tr.cold_snapped or info.snap_active) then first = false end
+		if first and not selected and (not ready or not info.prefer_ready) and p.air <= 0.05
+			and not H.blast_is_justified(me, target, p.dist, tr, info.cyclone_rem, info.ctrl_rem, info.target_hp, p.now, info.ctx)
+		then
+			first = false
+		end
 		dmg, radius = info.ctx.dmg_blast, 175
 	elseif not buff then
 		return false
@@ -17336,6 +17367,8 @@ function H.plan_step(p, s, a, o, first)
 	if a.pure and p.smart and not (first and a.first and air <= 0.05) and hit > math.max(s.hold,air) + 0.23 and not (s.wall and s.snap) then return false end
 	local lock = math.max(air, s.hold)
 	local open = math.max(0, hit - lock)
+	local move_from = math.max(lock, launch)
+	local move_open = math.max(0, hit - move_from)
 	local can_act = hit - math.max(air,s.lock)
 	local evade = not a.pure and p.move <= hit and open > 0.10
 	local immune = not a.pure and not a.buff and p.immune <= hit and can_act > 0.10
@@ -17349,31 +17382,31 @@ function H.plan_step(p, s, a, o, first)
 	local snap = s.snap and p.dispel > hit
 	if snap then speed = speed * 0.65 end
 	if s.wall then speed = math.min(speed, 115) end
-	local reach = speed * open
+	local reach = speed * move_open
 	local pull_from,pull_end = s.pull_from,s.pull_end
 	if id == "emp" and p.drag > 0 and not p.no_push then
 		pull_from,pull_end = launch + p.oneway + 0.05,hit
 	end
 	local hex = mix and s.hex or p.hex
 	if hex > 0 and air <= 0.05 and s.hold <= hex + 0.05 then
-		local from = mix and s.hex_from or 0
-		local walking = math.min(hit,hex)
-		local pulled = math.max(0,math.min(walking,pull_end)-math.max(from,pull_from))
-		local sheep = math.min(140,speed)
-		reach = speed * math.max(0,hit-hex) + math.max(0,walking-from) * sheep - math.min(sheep,p.drag) * pulled
+		local from = math.max(move_from, mix and s.hex_from or 0)
+		local walking = math.max(0, math.min(hit, hex) - from)
+		local pulled = (not p.no_push) and math.max(0, math.min(math.min(hit, hex), pull_end) - math.max(from, pull_from)) or 0
+		local sheep = math.min(140, speed)
+		reach = math.max(0, speed * math.max(0, hit - math.max(hex, move_from)) + walking * sheep - math.min(sheep, p.drag) * pulled)
 	end
-	if pull_end > lock and not p.no_push then
-		local pulled = math.max(0, math.min(hit, pull_end) - math.max(lock, pull_from, hex))
+	if pull_end > move_from and not p.no_push then
+		local pulled = math.max(0, math.min(hit, pull_end) - math.max(move_from, pull_from, hex))
 		reach = math.max(0, reach - math.min(speed, p.drag) * pulled)
 	end
-	if mix and s.slow > 0 and hit > s.slow_from then
-		local slow_time = math.max(0, math.min(hit,s.slow_end) - math.max(lock,s.slow_from))
-		reach = math.max(0,reach - speed*s.slow*slow_time)
+	if mix and s.slow > 0 and hit > math.max(move_from, s.slow_from) then
+		local slow_time = math.max(0, math.min(hit, s.slow_end) - math.max(move_from, s.slow_from))
+		reach = math.max(0, reach - speed * s.slow * slow_time)
 	end
 	local chance = 1
 	if a.radius > 0 then
 		chance = math.min(1, a.radius / math.max(1, reach))
-		if p.zigzag and open > 0.35 and not s.wall then chance = chance * 0.80 end
+		if p.zigzag and move_open > 0.35 and not s.wall then chance = chance * 0.80 end
 	end
 	if evade or dodge then chance = chance * 0.42 end
 	if immune then chance = chance * 0.30 end
@@ -17390,18 +17423,27 @@ function H.plan_step(p, s, a, o, first)
 		hit = air
 	elseif id == "chaos_meteor" then
 		meteor = hit
-		if hit + 0.50 <= p.window and (s.wall or hold >= hit + 0.50 or s.blast and hold > hit) then
+		if hit + 0.50 <= p.window and (s.wall or snap or hold >= hit + 0.50 or pull_end >= hit + 0.50 or (s.blast and hold > hit)) then
 			local roll = a.roll or 150
 			local offset = p.dist > 180 and math.min(85,p.dist-100) or math.min(0,p.dist-60)
-			local slip = (s.wall or pull_end >= hit+0.50) and 0 or math.min(reach, a.radius)
-			if roll - offset + slip <= a.radius then damage = damage + a.damage end
+			local slip = (s.wall or pull_end >= hit+0.50) and 0 or (snap and p.dispel > hit + 0.50 and math.min(reach * 0.45, a.radius) or math.min(reach, a.radius))
+			if roll - offset + slip <= a.radius then
+				damage = damage + a.damage
+				if hit + 1.00 <= p.window and (s.wall or hold >= hit + 1.00) and (p.move > hit + 1.00 or hold >= hit + 1.00) and (p.immune > hit + 1.00 or s.lock >= hit + 1.00) then
+					damage = damage + a.damage * 0.85
+				end
+			end
 		end
-		if hit + 1 <= p.window then damage = damage + p.burn_tick end
+		utility = utility + p.burn_tick * math.min(3, math.max(0, p.window - hit))
 	elseif id == "deafening_blast" then
 		if not p.no_push and chance >= 0.75 then
 			hold = math.max(hold, hit + p.knock)
-			if meteor > 0 and hit >= meteor - 0.10 and hit <= meteor + 0.45 and meteor + 0.50 <= p.window and not s.wall and s.hold < meteor + 0.50 then
-				utility = p.contact * s.meteor_chance
+			if meteor > 0 and hit >= meteor - 0.10 and hit <= meteor + 0.45 and meteor + 0.50 <= p.window then
+				if not s.wall and s.hold < meteor + 0.50 then
+					utility = 1.45 * p.contact * s.meteor_chance
+				elseif s.hold < meteor + 1.00 then
+					utility = 0.25 * p.contact * s.meteor_chance
+				end
 			end
 		end
 	elseif id == "cold_snap" then
@@ -17430,7 +17472,9 @@ function H.plan_step(p, s, a, o, first)
 	o.hold,o.air,o.air_chance = hold,air,air_chance
 	o.lock = id == "cold_snap" and chance >= 0.75 and math.max(s.lock, hit + 0.40 * p.sr) or s.lock
 	o.meteor,o.meteor_chance = meteor,id == "chaos_meteor" and chance or s.meteor_chance
-	o.wall,o.snap = s.wall or id == "ice_wall" and chance >= 0.75,s.snap or id == "cold_snap" and chance >= 0.75
+	local next_wall = s.wall or (id == "ice_wall" and chance >= 0.75)
+	if id == "deafening_blast" and not p.no_push and chance >= 0.75 then next_wall = false end
+	o.wall,o.snap = next_wall,s.snap or id == "cold_snap" and chance >= 0.75
 	o.blast,o.payload = s.blast or id == "deafening_blast",s.payload or a.pure or id == "emp" or id == "chaos_meteor"
 	o.last = math.max(s.last,hit)
 	o.value = s.value + value / (1 + hit * 0.24)
@@ -17535,7 +17579,12 @@ function H.plan_dynamic(me, target, tr, now, info, baseline)
 	local inv = NPC.GetAbility(me, "invoker_invoke")
 	local lat = H.clamp(NetChannel.GetAvgLatency(), 0, 0.40)
 	local tick = 1 / 30
-	local orb_gap,inv_gap = math.max(tick, sp.orb_gap),math.max(tick, sp.inv_gap)
+	local hum_p = H.hum_mode()
+	local base_og = (hum_p == 2) and (math.max(sp.orb_gap, 0.058) + 0.032)
+		or ((hum_p == 1) and (math.max(sp.orb_gap, 0.036) + 0.018) or sp.orb_gap)
+	local base_ig = (hum_p == 2) and (math.max(sp.inv_gap, 0.072) + 0.036)
+		or ((hum_p == 1) and (math.max(sp.inv_gap, 0.048) + 0.020) or sp.inv_gap)
+	local orb_gap,inv_gap = math.max(tick, base_og),math.max(tick, base_ig)
 	p.prep,p.same_prep = 2 * orb_gap + inv_gap,2 * math.max(orb_gap,0.036) + inv_gap
 	p.ack,p.gap = math.max(tick,lat + tick),math.max(sp.cast_gap,0.05 + lat + tick)
 	p.recovery = math.max(0, (state.last_combo_cast_at or 0) + sp.cast_gap - now)
@@ -17563,7 +17612,12 @@ function H.plan_dynamic(me, target, tr, now, info, baseline)
 	if meteor and (not meteor.target or meteor.target == target) and meteor.pos and (meteor.land_at or 0) > now and H.dist2d(meteor.pos,p.pos) <= 450 then
 		s.meteor = meteor.land_at - now
 	end
-	s.wall,s.snap,s.blast,s.payload = tr.ice_walled,info.snap_active or tr.cold_snapped,false,false
+	local riw = state.recent_ice_wall
+	local recent_iw = riw ~= nil and riw.target == target and now < (riw.until_at or 0)
+		and not tr.slow_immune and not tr.invuln and not tr.out_of_game
+		and (not riw.pos or not tr.pos or H.dist2d(riw.pos, tr.pos) <= 180)
+	local wall_active = tr.ice_walled or recent_iw
+	s.wall,s.snap,s.blast,s.payload = wall_active,info.snap_active or tr.cold_snapped,false,false
 	local emp = state.active_emp
 	s.pull_from,s.pull_end = 0,0
 	if emp and emp.shard and emp.pos and emp.explode_at > now and H.dist2d(emp.pos, p.pos) <= 675 then
@@ -17737,6 +17791,11 @@ function H.prepared_damage_score(me, sid, target, tr, now, info)
 	local control = info.hold_rem
 	local mm = ctx.magic_mult
 	local pure = sid == "sun_strike" or sid == "cataclysm"
+	local riw = state.recent_ice_wall
+	local iw_now = tr and (tr.ice_walled or (riw ~= nil and riw.target == target and now < (riw.until_at or 0)
+		and not tr.slow_immune and not tr.invuln and not tr.out_of_game
+		and (not riw.pos or not tr.pos or H.dist2d(riw.pos, tr.pos) <= 180)))
+	local snap_now = tr and (tr.cold_snapped or info.snap_active)
 	if sid == "deafening_blast" then
 		hit = ctx.dmg_blast
 		delay = 0.05 + info.dist / 1100
@@ -17747,8 +17806,8 @@ function H.prepared_damage_score(me, sid, target, tr, now, info)
 		local reach = H.spell_cast_range(me, NPC.GetAbility(me, meteor.ability), meteor, sid) - 20
 		delay = 1.30 + math.max(0, info.dist - reach) / 300
 		radius = 275
-		local contacts = (info.dist >= 135 and (control >= delay + 0.50 or tr.ice_walled)) and 2 or 1
-		hit = ((35 + 20 * ev) * contacts + (delay <= 2 and (8 + 4 * ev) or 0)) * mm
+		local contacts = (control >= delay + 1.00 or iw_now) and 3 or ((control >= delay + 0.50 or snap_now) and 2 or 1)
+		hit = ((35 + 20 * ev) * contacts + 3 * (8 + 4 * ev)) * mm
 	elseif sid == "emp" then
 		local ent = NPC.GetAbility(me, K.SPELLS.emp.ability)
 		local pct = ent and Ability.GetLevelSpecialValueFor(ent, "damage_per_mana_pct")
@@ -17767,8 +17826,8 @@ function H.prepared_damage_score(me, sid, target, tr, now, info)
 	local primary = pure and hit or math.max(0, hit - ctx.magic_barrier)
 	local open = math.max(0, delay - control)
 	local speed = tr.ms or 320
-	if tr.ice_walled then speed = math.min(speed, 115) end
-	if tr.cold_snapped then speed = speed * 0.65 end
+	if iw_now then speed = math.min(speed, 115) end
+	if snap_now then speed = speed * 0.65 end
 	if sid == "emp" then speed = math.max(0, speed - H.emp_drag_speed(me)) end
 	local risk = (tr.channel_tp or tr.channel_spell) and 0 or math.max(0, open * speed / radius - 1)
 	if open > 0.10 then
@@ -17825,9 +17884,14 @@ function H.pick_prepared_dynamic(me, target, tr, is_cursor, now, info)
 	if (a == "chaos_meteor" and b == "deafening_blast") or (b == "chaos_meteor" and a == "deafening_blast") then
 		local meteor = NPC.GetAbility(me, K.SPELLS.chaos_meteor.ability)
 		local blast = NPC.GetAbility(me, K.SPELLS.deafening_blast.ability)
+		local riw = state.recent_ice_wall
+		local iw_now = tr.ice_walled or (riw ~= nil and riw.target == target and now < (riw.until_at or 0)
+			and not tr.slow_immune and not tr.invuln and not tr.out_of_game
+			and (not riw.pos or not tr.pos or H.dist2d(riw.pos, tr.pos) <= 180))
+		local snap_now = tr.cold_snapped or info.snap_active
 		if meteor and blast and ctx.my_mana >= Ability.GetManaCost(meteor) + Ability.GetManaCost(blast)
 			and info.dist <= H.spell_cast_range(me, meteor, K.SPELLS.chaos_meteor, "chaos_meteor")
-			and (info.hold_rem >= 1.3 or tr.ice_walled or (tr.cold_snapped and not ctx.ready_dispel and now >= (tr.zigzag_until or 0)))
+			and (info.hold_rem >= 1.3 or iw_now or (snap_now and not ctx.ready_dispel and now >= (tr.zigzag_until or 0)))
 		then return "chaos_meteor" end
 	end
 	local da = H.prepared_damage_score(me, a, target, tr, now, info)
@@ -21080,7 +21144,8 @@ function H.tick_combo(me, target, is_cursor, now)
 		elseif action_id == "atos" or action_id == "gleipnir" or action_id == "abyssal" or action_id == "deafening_blast" or action_id == "ice_wall" or action_id == "emp" then
 			state.no_tornado_until = math.max(state.no_tornado_until or 0, now + 0.90)
 			if action_id == "ice_wall" and not H.has_quas_scepter(me) and eff_target then
-				state.recent_ice_wall = { target = eff_target, until_at = now + 0.55 }
+				local iw_tp = H.target_pos(eff_target, tr)
+				state.recent_ice_wall = { target = eff_target, pos = iw_tp and H.copy_vec(iw_tp) or nil, until_at = now + 0.38 }
 			end
 		elseif action_id == "cold_snap" then
 			if not (state.cs_for_tornado and state.cs_for_tornado.target == eff_target and now < (state.cs_for_tornado.until_at or 0)) then
@@ -22554,8 +22619,13 @@ function H.estimate_invoke_time(me, spell_id, now)
 	local exact_ready = (now - (state.last_orb_press_at or 0) >= 0.35) and H.orbs_match_recipe(cur, def.recipe)
 	local n_orb = exact_ready and 0 or (def.recipe and #def.recipe or 3)
 	local sp = H.combo_speed_profile(state.wave and state.wave.slot or state.active_slot)
+	local hum_m = H.hum_mode()
+	local o_gap = (hum_m == 2) and (math.max(sp.orb_gap, 0.058) + 0.032)
+		or ((hum_m == 1) and (math.max(sp.orb_gap, 0.036) + 0.018) or sp.orb_gap)
+	local i_gap = (hum_m == 2) and (math.max(sp.inv_gap, 0.072) + 0.036)
+		or ((hum_m == 1) and (math.max(sp.inv_gap, 0.048) + 0.020) or sp.inv_gap)
 	local lat = H.clamp(NetChannel.GetAvgLatency() or 0, 0.01, 0.25)
-	local orb_t = (n_orb > 0) and ((n_orb - 1) * sp.orb_gap + sp.inv_gap) or 0
+	local orb_t = (n_orb > 0) and ((n_orb - 1) * o_gap + i_gap) or 0
 	return orb_t + math.max(lat + 0.05, sp.inv_wait * 0.75)
 end
 
