@@ -1,7 +1,9 @@
-[v3.5.4]
+[v3.5.5]
 ru:
-- Исправлен краш отрисовки HUD и индикаторов Sun Strike в матчах против иллюзионистов (Phantom Lancer, Naga Siren, Terrorblade, Manta): кэш героев теперь проверяет актуальность сущностей при исчезновении иллюзий между кадрами
-- Повышена надежность Invoke при потере нажатия или высокой нагрузке на очередь приказов: если нажатие Invoke не дошло до сервера при готовых сферах и нулевой перезарядке, скрипт автоматически делает одну безопасную повторную попытку вместо сброса по таймауту
+- Исправлена постановка обычной Ice Wall поперек убегающего врага и промахи перед целью: скрипт теперь разворачивается боком вдоль пути отхода цели даже на ближней и средней дистанции и не отпускает стенку в пустоту при неполном развороте
+- Исправлен выбор угла прыжка в Адаптивном Blink под Ice Wall: теперь прыжок оценивает расположение стенки вдоль движения противника, а не поперек
+- Устранен сброс угла разворота Ice Wall во время паузы между кастами: при включенном сглаживании или обычной скорости комбо герой удерживает разворот под стенку вместо лишних тычек и поворотов в цель
 en:
-- Fixed an OnDraw crash affecting HUD and Sun Strike indicators in matches with illusion heroes (Phantom Lancer, Naga Siren, Terrorblade, Manta): cached hero handles are now validated before use when illusions despawn between frames
-- Improved Invoke reliability when an order is dropped under heavy queue load: if Invoke remains off cooldown with matching orbs after the initial press, the script performs one safe retry through the normal order queue instead of timing out
+- Fixed normal Ice Wall being cast perpendicular in front of fleeing enemies or falling short: Invoker now turns sideways along the target's escape path even at close and mid range and avoids releasing the wall prematurely before turning
+- Fixed Adaptive Blink angle scoring for Ice Wall: jump positions now reward aligning the wall along the enemy's movement direction instead of across it
+- Fixed Ice Wall facing reset during cast gaps: in non-Burst or Humanizer profiles, Invoker now holds the wall alignment during the delay between casts instead of turning back toward the target

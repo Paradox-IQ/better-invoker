@@ -1920,18 +1920,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.4",
+	VERSION = "v3.5.5",
 	CHANGELOG = {
 		ru = {
-			"Исправлен краш отрисовки HUD и индикаторов Sun Strike в матчах против иллюзионистов (Phantom Lancer, Naga Siren, Terrorblade, Manta): кэш героев теперь проверяет актуальность сущностей при исчезновении иллюзий между кадрами",
-			"Повышена надежность Invoke при потере нажатия или высокой нагрузке на очередь приказов: если нажатие Invoke не дошло до сервера при готовых сферах и нулевой перезарядке, скрипт автоматически делает одну безопасную повторную попытку вместо сброса по таймауту",
+			"Исправлена постановка обычной Ice Wall поперек убегающего врага и промахи перед целью: скрипт теперь разворачивается боком вдоль пути отхода цели даже на ближней и средней дистанции и не отпускает стенку в пустоту при неполном развороте",
+			"Исправлен выбор угла прыжка в Адаптивном Blink под Ice Wall: теперь прыжок оценивает расположение стенки вдоль движения противника, а не поперек",
+			"Устранен сброс угла разворота Ice Wall во время паузы между кастами: при включенном сглаживании или обычной скорости комбо герой удерживает разворот под стенку вместо лишних тычек и поворотов в цель",
 		},
 		en = {
-			"Fixed an OnDraw crash affecting HUD and Sun Strike indicators in matches with illusion heroes (Phantom Lancer, Naga Siren, Terrorblade, Manta): cached hero handles are now validated before use when illusions despawn between frames",
-			"Improved Invoke reliability when an order is dropped under heavy queue load: if Invoke remains off cooldown with matching orbs after the initial press, the script performs one safe retry through the normal order queue instead of timing out",
+			"Fixed normal Ice Wall being cast perpendicular in front of fleeing enemies or falling short: Invoker now turns sideways along the target's escape path even at close and mid range and avoids releasing the wall prematurely before turning",
+			"Fixed Adaptive Blink angle scoring for Ice Wall: jump positions now reward aligning the wall along the enemy's movement direction instead of across it",
+			"Fixed Ice Wall facing reset during cast gaps: in non-Burst or Humanizer profiles, Invoker now holds the wall alignment during the delay between casts instead of turning back toward the target",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.5",
+			ru = {
+				"Исправлена постановка обычной Ice Wall поперек убегающего врага и промахи перед целью: скрипт теперь разворачивается боком вдоль пути отхода цели даже на ближней и средней дистанции и не отпускает стенку в пустоту при неполном развороте",
+				"Исправлен выбор угла прыжка в Адаптивном Blink под Ice Wall: теперь прыжок оценивает расположение стенки вдоль движения противника, а не поперек",
+				"Устранен сброс угла разворота Ice Wall во время паузы между кастами: при включенном сглаживании или обычной скорости комбо герой удерживает разворот под стенку вместо лишних тычек и поворотов в цель",
+			},
+			en = {
+				"Fixed normal Ice Wall being cast perpendicular in front of fleeing enemies or falling short: Invoker now turns sideways along the target's escape path even at close and mid range and avoids releasing the wall prematurely before turning",
+				"Fixed Adaptive Blink angle scoring for Ice Wall: jump positions now reward aligning the wall along the enemy's movement direction instead of across it",
+				"Fixed Ice Wall facing reset during cast gaps: in non-Burst or Humanizer profiles, Invoker now holds the wall alignment during the delay between casts instead of turning back toward the target",
+			},
+		},
 		{
 			ver = "v3.5.4",
 			ru = {
@@ -12059,7 +12074,7 @@ function H.wall_terrain_score(aim_pos, wall_dx, wall_dy)
 end
 
 function H.ice_wall_cast_lead(me)
-	return H.clamp(NetChannel.GetAvgLatency() * 0.5 + 0.06, 0.07, 0.16)
+	return H.clamp((NetChannel.GetAvgLatency() or 0) + 0.07, 0.08, 0.20)
 end
 
 function H.ice_wall_target_point(me, target, aim_pos, tr, now, for_cast)
@@ -12120,6 +12135,10 @@ function H.ice_wall_centered_now(me, pt, ax, ay)
 		local mp = Entity.GetAbsOrigin(me)
 		local d = mp and H.dist2d(mp, pt) or 0
 		local wall_align = math.abs((-cfy) * ax + cfx * ay)
+		local moving_out = (cfx * ax + cfy * ay) > 0.35
+		if moving_out and wall_align < 0.55 and (d >= 210 or pf > 218) then
+			return false
+		end
 		if d >= 245 and pr < 85 and wall_align < 0.50 then
 			return false
 		end
@@ -12232,7 +12251,8 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now, chasing_m
 	end
 	local max_d = 540
 	if d > max_d then return nil, nil, 0 end
-	if locked_side == 0 and d <= (chasing_me and 355 or 255) then
+	local fleeing_axis = ax ~= nil and not chasing_me and (ux * ax + uy * ay) > 0.35 and math.abs((-uy) * ax + ux * ay) < 0.55
+	if locked_side == 0 and d <= (chasing_me and 355 or (fleeing_axis and 205 or 255)) then
 		return ux, uy, 0
 	end
 	local c = H.clamp(200 / d, -0.98, 0.98)
@@ -12248,7 +12268,7 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now, chasing_m
 		{ x = f1x, y = f1y, side = 1 },
 		{ x = f2x, y = f2y, side = 2 },
 	}
-	if d <= (chasing_me and 350 or 245) then
+	if d <= (chasing_me and 350 or (fleeing_axis and 205 or 245)) then
 		cands[#cands + 1] = { x = ux, y = uy, side = 0 }
 	end
 	if runway_fx then
@@ -12257,7 +12277,7 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now, chasing_m
 	local best_c, best_sc = cands[1], -math.huge
 	for _, cd in ipairs(cands) do
 		local sc = H.score_ice_wall_dir(me, mp, target, aim_pos, cd.x, cd.y, now, lead)
-		if cd.side == 0 and d >= 140 and d <= 245 then
+		if cd.side == 0 and d >= 140 and d <= 245 and not fleeing_axis then
 			sc = sc + 2.6
 		elseif cd.side == 0 and chasing_me and d <= 350 then
 			sc = sc + 6.0
@@ -12376,7 +12396,8 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	else
 		local total_lim = (fleeing_fast and d > 420) and (is_slot and 1.15 or 0.70) or (is_slot and 1.65 or 0.95)
 		if (now - wt.started_at) >= total_lim then
-			if H.ice_wall_hits_point(me, pt_cast, false) then
+			local pf_lim, pr_lim = H.ice_wall_proj(me, pt_cast)
+			if pf_lim and pf_lim >= 92 and pf_lim <= (fleeing_fast and 245 or 265) and pr_lim <= 500 then
 				state.wall_turn = nil
 				return "cast"
 			end
@@ -12567,19 +12588,25 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 		wt.turn_started_at = now
 	end
 	local fx, fy, chosen_side = H.compute_ice_wall_dir(me, target, pt, wt.side, now, chasing_me)
+	local prev_side = wt.side
 	if chosen_side ~= nil then
-		if wt.side == nil or (wt.side == 3 and chosen_side ~= 3) or (wt.side == 0 and d > (chasing_me and 355 or 255)) then
+		if wt.side == nil or (wt.side == 3 and chosen_side ~= 3) or (wt.side == 0 and chosen_side ~= 0) then
 			wt.side = chosen_side
 		end
 	end
-	if fx and wt.locked_fx and wt.locked_fy and now < (wt.lock_until or 0) then
-		if (fx * wt.locked_fx + fy * wt.locked_fy) >= 0.78 then
+	if wt.side ~= prev_side then
+		wt.locked_fx = nil
+		wt.locked_fy = nil
+		wt.lock_until = 0
+	end
+	if fx then
+		if wt.locked_fx and wt.locked_fy and now < (wt.lock_until or 0) and (fx * wt.locked_fx + fy * wt.locked_fy) >= 0.78 then
 			fx, fy = wt.locked_fx, wt.locked_fy
+		else
+			wt.locked_fx = fx
+			wt.locked_fy = fy
+			wt.lock_until = now + 0.22
 		end
-	elseif fx then
-		wt.locked_fx = fx
-		wt.locked_fy = fy
-		wt.lock_until = now + 0.22
 	end
 	local cfx, cfy = H.hero_forward_2d(me)
 	local dot = (fx and cfx) and (cfx * fx + cfy * fy) or 0
@@ -12595,9 +12622,9 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	if not prealign then
 		local turn_elapsed = wt.turn_started_at and (now - wt.turn_started_at) or 0
 		local pf_min = (d > 380) and 140 or (d < 155 and 92 or 120)
-		local pf_max = (d > 380) and 260 or 268
+		local pf_max = fleeing_fast and 235 or ((d > 380) and 248 or 260)
 		if pf_now and pf_now >= pf_min and pf_now <= pf_max and pr_now <= 460 then
-			if dot >= 0.945 or (turn_elapsed >= 0.12 and dot >= 0.88) then
+			if dot >= 0.945 or (turn_elapsed >= 0.14 and dot >= 0.88) then
 				state.wall_turn = nil
 				return "cast"
 			end
@@ -12606,7 +12633,9 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 			state.wall_turn = nil
 			return "cast"
 		end
-		if turn_elapsed >= 0.18 and H.ice_wall_hits_point(me, pt_cast, false) then
+		local early_ok = pf_now ~= nil and pf_now >= (d < 155 and 92 or 120) and pf_now <= (fleeing_fast and 238 or 260) and pr_now <= 485
+		local early_ang_ok = (not fx) or dot >= 0.84 or ((wt.side == 0 or wt.side == nil) and not NPC.IsTurning(me))
+		if turn_elapsed >= 0.28 and early_ok and early_ang_ok then
 			state.wall_turn = nil
 			return "cast"
 		end
@@ -12615,7 +12644,7 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 			wt.stuck_moveto = true
 		end
 		if turn_elapsed >= (wt.reaimed and 0.16 or (is_slot and 0.55 or 0.42)) then
-			if H.ice_wall_hits_point(me, pt_cast, false) then
+			if pf_now and pf_now >= 92 and pf_now <= (fleeing_fast and 245 or 265) and pr_now <= 500 then
 				state.wall_turn = nil
 				return "cast"
 			end
@@ -13460,7 +13489,7 @@ function H.blink_angle_point(me, target, tr, now, mp, tp, nx, ny, dist, max_jump
 					front,side = x*wx+y*wy,math.abs(y*wx-x*wy)
 				end
 				if i == 0 or (front >= 128 and front <= 258 and side <= 225 and wx*jx+wy*jy >= 0.55) then
-					score = 48*math.abs(wx*ax+wy*ay) - math.abs(front-200) - 0.14*side - 35*(1-wx*jx-wy*jy)
+					score = 48*math.abs(wx*ay-wy*ax) - math.abs(front-200) - 0.14*side - 35*(1-wx*jx-wy*jy)
 				end
 			elseif i == 0 or (front > 0 and front*front >= 0.25*d2) then
 				local rd = math.sqrt(d2)
@@ -20884,6 +20913,38 @@ function H.tick_combo(me, target, is_cursor, now)
 		return true
 	end
 
+	local sp_cast = H.combo_speed_profile(state.wave and state.wave.slot or state.active_slot)
+	local hum_m = H.hum_mode()
+	local is_rushing_drop = tr ~= nil and ((tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now)
+	local eff_cast_gap = sp_cast.cast_gap
+	if hum_m > 0 and not is_rushing_drop then
+		local base_hg = math.max(sp_cast.cast_gap, hum_m == 1 and 0.045 or 0.085)
+		local ref_at = state.last_combo_cast_at or 0
+		if state.hum_cast_gap_ref ~= ref_at or not state.hum_cast_gap then
+			state.hum_cast_gap_ref = ref_at
+			state.hum_cast_gap = H.hum_jitter(base_hg, hum_m == 1 and 0.040 or 0.065)
+		end
+		eff_cast_gap = state.hum_cast_gap
+	end
+	if eff_cast_gap > 0 and action_id ~= "refresher" and action_id ~= "blink" and action_id ~= "cold_snap"
+		and not is_rushing_drop
+		and (now - (state.last_combo_cast_at or 0)) < eff_cast_gap
+	then
+		if action_id == "ice_wall" and not is_scep_wall and aim_pos then
+			H.align_ice_wall(me, target, aim_pos, tr, now, true, iw_max_walk, is_slot_combo)
+		else
+			if action_id == "sun_strike" and target and tr and not tr.dormant and Entity.IsNPC(target)
+				and not tr.invuln and (tr.cyclone_end or 0) <= now and (tr.disable_end or 0) <= now
+				and (not state.active_blast or now >= state.active_blast.end_at)
+				and NPC.IsTurning(target) and not state.ss_turn_wait
+			then
+				state.ss_turn_wait = now
+			end
+			H.try_ranged_hold_or_attack(me, target, action_id, now)
+		end
+		return true
+	end
+
 	if action_id == "ice_wall" and not is_scep_wall and aim_pos then
 		if not is_cursor and target and ui.attack_in_combo:Get() then
 			local atk_r_iw = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
@@ -20941,27 +21002,6 @@ function H.tick_combo(me, target, is_cursor, now)
 		end
 	end
 	state.ss_turn_wait = nil
-
-	local sp_cast = H.combo_speed_profile(state.wave and state.wave.slot or state.active_slot)
-	local hum_m = H.hum_mode()
-	local is_rushing_drop = tr ~= nil and ((tr.cyclone_end or 0) > now or (tr.landing_end or 0) > now)
-	local eff_cast_gap = sp_cast.cast_gap
-	if hum_m > 0 and not is_rushing_drop then
-		local base_hg = math.max(sp_cast.cast_gap, hum_m == 1 and 0.045 or 0.085)
-		local ref_at = state.last_combo_cast_at or 0
-		if state.hum_cast_gap_ref ~= ref_at or not state.hum_cast_gap then
-			state.hum_cast_gap_ref = ref_at
-			state.hum_cast_gap = H.hum_jitter(base_hg, hum_m == 1 and 0.040 or 0.065)
-		end
-		eff_cast_gap = state.hum_cast_gap
-	end
-	if eff_cast_gap > 0 and action_id ~= "refresher" and action_id ~= "blink" and action_id ~= "cold_snap"
-		and not is_rushing_drop
-		and (now - (state.last_combo_cast_at or 0)) < eff_cast_gap
-	then
-		H.try_ranged_hold_or_attack(me, target, action_id, now)
-		return true
-	end
 
 	if is_scep_wall and H.queue_len() > 0 then
 		if not state.scep_wall_q_wait then
