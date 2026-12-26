@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.5.7
+
+### Русский
+- Ускорен бросок Кровавой гранаты в файтах: граната больше не ждет Tornado и получает повышенный приоритет для раннего замедления цели, сохраняя приоритет Eul, контроля, Meteor Hammer и защиты от Blade Mail
+- Исправлен старт комбо при новом нажатии из невидимости: свежее нажатие клавиши комбо сразу снимает защитную паузу от Ghost Walk или Shadow Blade в самом комбо, а при удержании комбо свежий инвиз по-прежнему не сбивается
+- Защищен ранний порядок Ice Wall перед Sun Strike, Cataclysm и Chaos Meteor: скрипт не пропускает Ice Wall в слоте при долгой перезарядке Invoke, если следующие спеллы реально готовы, и не кидает готовый Sun Strike в обход стенки вблизи без контроля
+
+### English
+- Improved Blood Grenade responsiveness in fights: it no longer waits on Tornado and gets boosted early-slow priority inside the planner while still respecting Eul, hard CC, Meteor Hammer, and Blade Mail
+- Fixed starting a combo from invisibility: a fresh Combo press immediately ignores the recent Ghost Walk / Shadow Blade hold guard inside combo execution, while pressing invis mid-hold still protects stealth
+- Protected early Ice Wall before Sun Strike / Cataclysm / Chaos Meteor order: custom slots keep Ice Wall on longer Invoke cooldowns when those follow-ups are actually ready, and close-range Sun Strike no longer cuts ahead of Ice Wall without control
+
 ## v3.5.6
 
 ### Русский

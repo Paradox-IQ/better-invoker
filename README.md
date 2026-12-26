@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.5.6** (`1560642` bytes, SHA-256 `6D34AC5AE37D`)
+Latest Version: **v3.5.7** (`1563845` bytes, SHA-256 `57D9B74BA86E`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,14 +31,14 @@ Latest Version: **v3.5.6** (`1560642` bytes, SHA-256 `6D34AC5AE37D`)
 
 ---
 
-## What's New in v3.5.6 / Что нового в v3.5.6
+## What's New in v3.5.7 / Что нового в v3.5.7
 
 ### Русский
-- Исправлен приоритет Chaos Meteor и Deafening Blast в Динамике: после Cold Snap с Ice Wall, Forge Spirit или Hex скрипт больше не кидает Blast раньше Meteor, честно учитывает полное горение и тики Meteor, а также учитывает только что скастованную Ice Wall
-- Восстановлена защита от преждевременного Deafening Blast в планировщике: Blast теперь не отталкивает врага со стенки и раньше Meteor, но по-прежнему применяется для добивания, защиты от атаки вплотную и сбития телепортов или каналов
-- Улучшен Плавный темп для нажатия сфер: при включенном режиме Мягкий или Естественный сферы больше не прожимаются мгновенно даже при выбранной скорости Быстрая (Бурст), а тайминги Tornado и Eul автоматически учитывают выбранный темп
+- Ускорен бросок Кровавой гранаты в файтах: граната больше не ждет Tornado и получает повышенный приоритет для раннего замедления цели, сохраняя приоритет Eul, контроля, Meteor Hammer и защиты от Blade Mail
+- Исправлен старт комбо при новом нажатии из невидимости: свежее нажатие клавиши комбо сразу снимает защитную паузу от Ghost Walk или Shadow Blade в самом комбо, а при удержании комбо свежий инвиз по-прежнему не сбивается
+- Защищен ранний порядок Ice Wall перед Sun Strike, Cataclysm и Chaos Meteor: скрипт не пропускает Ice Wall в слоте при долгой перезарядке Invoke, если следующие спеллы реально готовы, и не кидает готовый Sun Strike в обход стенки вблизи без контроля
 
 ### English
-- Fixed Chaos Meteor vs Deafening Blast priority in Dynamic combos: after Cold Snap with Ice Wall, Forge Spirit, or Hex, the planner no longer casts Blast ahead of Meteor, accounts for full Meteor burn and realistic contacts, and recognizes a freshly cast Ice Wall
-- Restored premature Deafening Blast protection in the planner: Blast no longer knocks enemies off Ice Wall ahead of Meteor, while still triggering for kills, close-range peel, and TP or channel interrupts
-- Improved Smooth Humanizer orb pacing: when Soft or Natural is enabled, orb presses are spaced out naturally instead of firing instantly even with Fast (Burst) combo speed selected, and Tornado/Eul timings stay synced
+- Improved Blood Grenade responsiveness in fights: it no longer waits on Tornado and gets boosted early-slow priority inside the planner while still respecting Eul, hard CC, Meteor Hammer, and Blade Mail
+- Fixed starting a combo from invisibility: a fresh Combo press immediately ignores the recent Ghost Walk / Shadow Blade hold guard inside combo execution, while pressing invis mid-hold still protects stealth
+- Protected early Ice Wall before Sun Strike / Cataclysm / Chaos Meteor order: custom slots keep Ice Wall on longer Invoke cooldowns when those follow-ups are actually ready, and close-range Sun Strike no longer cuts ahead of Ice Wall without control

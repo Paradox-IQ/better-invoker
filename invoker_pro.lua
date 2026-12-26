@@ -1920,20 +1920,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.6",
+	VERSION = "v3.5.7",
 	CHANGELOG = {
 		ru = {
-			"Исправлен приоритет Chaos Meteor и Deafening Blast в Динамике: после Cold Snap с Ice Wall, Forge Spirit или Hex скрипт больше не кидает Blast раньше Meteor, честно учитывает полное горение и тики Meteor, а также учитывает только что скастованную Ice Wall",
-			"Восстановлена защита от преждевременного Deafening Blast в планировщике: Blast теперь не отталкивает врага со стенки и раньше Meteor, но по-прежнему применяется для добивания, защиты от атаки вплотную и сбития телепортов или каналов",
-			"Улучшен Плавный темп для нажатия сфер: при включенном режиме Мягкий или Естественный сферы больше не прожимаются мгновенно даже при выбранной скорости Быстрая (Бурст), а тайминги Tornado и Eul автоматически учитывают выбранный темп",
+			"Ускорен бросок Кровавой гранаты в файтах: граната больше не ждет Tornado и получает повышенный приоритет для раннего замедления цели, сохраняя приоритет Eul, контроля, Meteor Hammer и защиты от Blade Mail",
+			"Исправлен старт комбо при новом нажатии из невидимости: свежее нажатие клавиши комбо сразу снимает защитную паузу от Ghost Walk или Shadow Blade в самом комбо, а при удержании комбо свежий инвиз по-прежнему не сбивается",
+			"Защищен ранний порядок Ice Wall перед Sun Strike, Cataclysm и Chaos Meteor: скрипт не пропускает Ice Wall в слоте при долгой перезарядке Invoke, если следующие спеллы реально готовы, и не кидает готовый Sun Strike в обход стенки вблизи без контроля",
 		},
 		en = {
-			"Fixed Chaos Meteor vs Deafening Blast priority in Dynamic combos: after Cold Snap with Ice Wall, Forge Spirit, or Hex, the planner no longer casts Blast ahead of Meteor, accounts for full Meteor burn and realistic contacts, and recognizes a freshly cast Ice Wall",
-			"Restored premature Deafening Blast protection in the planner: Blast no longer knocks enemies off Ice Wall ahead of Meteor, while still triggering for kills, close-range peel, and TP or channel interrupts",
-			"Improved Smooth Humanizer orb pacing: when Soft or Natural is enabled, orb presses are spaced out naturally instead of firing instantly even with Fast (Burst) combo speed selected, and Tornado/Eul timings stay synced",
+			"Improved Blood Grenade responsiveness in fights: it no longer waits on Tornado and gets boosted early-slow priority inside the planner while still respecting Eul, hard CC, Meteor Hammer, and Blade Mail",
+			"Fixed starting a combo from invisibility: a fresh Combo press immediately ignores the recent Ghost Walk / Shadow Blade hold guard inside combo execution, while pressing invis mid-hold still protects stealth",
+			"Protected early Ice Wall before Sun Strike / Cataclysm / Chaos Meteor order: custom slots keep Ice Wall on longer Invoke cooldowns when those follow-ups are actually ready, and close-range Sun Strike no longer cuts ahead of Ice Wall without control",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.7",
+			ru = {
+				"Ускорен бросок Кровавой гранаты в файтах: граната больше не ждет Tornado и получает повышенный приоритет для раннего замедления цели, сохраняя приоритет Eul, контроля, Meteor Hammer и защиты от Blade Mail",
+				"Исправлен старт комбо при новом нажатии из невидимости: свежее нажатие клавиши комбо сразу снимает защитную паузу от Ghost Walk или Shadow Blade в самом комбо, а при удержании комбо свежий инвиз по-прежнему не сбивается",
+				"Защищен ранний порядок Ice Wall перед Sun Strike, Cataclysm и Chaos Meteor: скрипт не пропускает Ice Wall в слоте при долгой перезарядке Invoke, если следующие спеллы реально готовы, и не кидает готовый Sun Strike в обход стенки вблизи без контроля",
+			},
+			en = {
+				"Improved Blood Grenade responsiveness in fights: it no longer waits on Tornado and gets boosted early-slow priority inside the planner while still respecting Eul, hard CC, Meteor Hammer, and Blade Mail",
+				"Fixed starting a combo from invisibility: a fresh Combo press immediately ignores the recent Ghost Walk / Shadow Blade hold guard inside combo execution, while pressing invis mid-hold still protects stealth",
+				"Protected early Ice Wall before Sun Strike / Cataclysm / Chaos Meteor order: custom slots keep Ice Wall on longer Invoke cooldowns when those follow-ups are actually ready, and close-range Sun Strike no longer cuts ahead of Ice Wall without control",
+			},
+		},
 		{
 			ver = "v3.5.6",
 			ru = {
@@ -15924,10 +15937,7 @@ function H.pick_smart_item_internal(me, target, dist, tr, now, explicit_skip, de
 							elseif id == "blood_grenade" then
 								local bg_deb = (not (tr and tr.dormant)) and Entity.IsNPC(target) and NPC.HasModifier(target, "modifier_item_blood_grenade_debuff")
 								local bg_recent = state.grenade_target_cd and (state.grenade_target_cd[target] or 0) > now
-								local bg_wait_torn = is_dynamic and not (tr and (tr.cold_snapped or tr.ice_walled or (tr.disable_end or 0) > now + 0.30))
-									and H.can_dyn_spell(me, "tornado", target, tr, false, dist)
-									and H.should_cast_tornado(me, target, dist, tr, now)
-								if (defer_for_tornado and not force_pre_torn) or tf_hit_i ~= nil or air_rem > 0.25 or bg_deb or bg_recent or bg_wait_torn then
+								if (defer_for_tornado and not force_pre_torn) or tf_hit_i ~= nil or air_rem > 0.25 or bg_deb or bg_recent then
 									item_ok = false
 								end
 							elseif id == "shiva" then
@@ -16881,8 +16891,13 @@ function H.mix_item(p,s,a,o,first)
 		local extra = math.max(0,math.min(finish,p.window) - math.max(hit,lock,s.silence))
 		utility = extra * (p.escape and 55 or 6)
 		o.silence,o.mark = finish,a.bonus
-	elseif g == "urn" or g == "grenade" then
+	elseif g == "urn" then
 		utility = utility * math.min(3,math.floor(math.min(a.duration,p.window-hit)))
+	elseif g == "grenade" then
+		utility = utility * math.min(3,math.floor(math.min(a.duration,p.window-hit)))
+		if id == "blood_grenade" and not p.tr.slow_immune and not s.wall and (s.snap or s.hold < hit + 0.50) then
+			utility = utility + 45
+		end
 	elseif g == "ethereal" or id == "veil" then
 		o.amp,o.amp_from,o.amp_end = a.bonus,hit,until_at
 		if id == "ethereal" then o.no_lift = math.max(s.no_lift,until_at) end
@@ -17763,7 +17778,21 @@ end
 function H.prepared_dynamic_id(me, name, target, tr, is_cursor, now, info)
 	local sid = H.slot_ability_to_id(name, info.cata_ready, me)
 	if not sid or sid == "ghost_walk" then return nil end
-	if sid == "sun_strike" and not info.ss_free_ok then return nil end
+	if sid == "sun_strike" then
+		if not info.ss_free_ok then return nil end
+		local riw_p = state.recent_ice_wall
+		local iw_act_p = tr ~= nil and (tr.ice_walled or (riw_p ~= nil and riw_p.target == target and now < (riw_p.until_at or 0)
+			and not tr.slow_immune and not tr.invuln and not tr.out_of_game
+			and (not riw_p.pos or not tr.pos or H.dist2d(riw_p.pos, tr.pos) <= 180)))
+		if not is_cursor and target and tr and not iw_act_p and not info.in_blast_kb and not (tr.channel_tp or tr.channel_spell)
+			and (info.hold_rem or 0) < 1.38 and (info.dist or 9999) <= 500
+			and (info.inv_cd or 99) <= 0.05
+			and not (info.ctx and (info.ctx.dmg_ss or 0) >= (info.ctx.pure_eff_hp or 9999))
+			and H.can_dyn_spell(me, "ice_wall", target, tr, false, info.dist)
+		then
+			return nil
+		end
+	end
 	if sid == "cold_snap" and info.snap_active then return nil end
 	if sid == "ice_wall" and tr and (tr.ice_walled or tr.slow_immune and not H.has_quas_scepter(me)) then return nil end
 	local dist = info.dist
@@ -18039,6 +18068,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		dyn_info.overkill_low = overkill_low
 		dyn_info.want_cata = want_cata
 		dyn_info.ss_free_ok = ss_free_ok
+		dyn_info.in_blast_kb = in_blast_kb
 		dyn_info.cata_free_ok = cata_free_ok
 		dyn_info.prefer_ready = prefer_ready
 		dyn_info.hex_rem = hex_f_d
@@ -19795,6 +19825,7 @@ function H.reset_combo_run()
 	state.cs_for_tornado = nil
 	state.combo_did_cast = false
 	state.combo_ghost_fired = false
+	state.combo_ignore_ghost = false
 	state.last_hold_at = 0
 end
 
@@ -20077,7 +20108,7 @@ function H.tick_combo(me, target, is_cursor, now)
 		state.status_detail = ""
 		return true
 	end
-	local recent_ghost = (state.ghost_cast_at or 0) > 0 and now >= state.ghost_cast_at and (now - state.ghost_cast_at) < 1.35
+	local recent_ghost = (not state.combo_ignore_ghost) and (state.ghost_cast_at or 0) > 0 and now >= state.ghost_cast_at and (now - state.ghost_cast_at) < 1.35
 	if state.combo_ghost_fired or (recent_ghost and H.is_invis_or_fading(me, now)) then
 		state.status_key = "ivp_st_done"
 		state.status_detail = ""
@@ -20419,11 +20450,22 @@ function H.tick_combo(me, target, is_cursor, now)
 					then
 						return false
 					end
-				elseif cand == "ice_wall" and Ability.GetCooldown(inv_ab) <= 2.20 then
+				elseif cand == "ice_wall" then
+					local inv_rem_w = Ability.GetCooldown(inv_ab)
+					local my_mana_w = NPC.GetMana(me) or 0
 					for j = state.wave.idx + 1, #acts do
-						local nxt_w = acts[j]
-						if nxt_w == "sun_strike" or nxt_w == "cataclysm" or nxt_w == "chaos_meteor" then
-							return false
+						local nxt_w, ndef_w = H.resolve_slot_spell(me, acts[j])
+						if nxt_w == "refresher" then
+							if not H.can_cast_action(me, "refresher", true, true) then
+								break
+							end
+						elseif (nxt_w == "sun_strike" or nxt_w == "cataclysm" or nxt_w == "chaos_meteor") and ndef_w then
+							if (nxt_w ~= "cataclysm" or H.has_scepter(me)) and H.recipe_learned(ndef_w.recipe, lv) then
+								local nab_w = NPC.GetAbility(me, ndef_w.ability)
+								if nab_w and Ability.GetCooldown(nab_w) <= inv_rem_w + 0.5 and my_mana_w >= (Ability.GetManaCost(nab_w) or 0) then
+									return false
+								end
+							end
 						end
 					end
 				end
@@ -31036,6 +31078,7 @@ function script.OnUpdate()
 		state.wave = nil
 		state.tornado_missed = nil
 		state.combo_ghost_fired = false
+		state.combo_ignore_ghost = true
 	end
 
 	if in_combo then
@@ -31887,6 +31930,7 @@ function script.OnPrepareUnitOrders(data)
 				state.wall_turn = nil
 				if is_invis_ab then
 					state.ghost_cast_at = now
+					state.combo_ignore_ghost = false
 					state.cd_click_q = nil
 					if state.invoke_q and not state.invoke_q.is_auto_ss then
 						state.invoke_q = nil
