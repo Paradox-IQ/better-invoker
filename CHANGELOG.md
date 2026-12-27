@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.5.8
+
+### Русский
+- Переработан расчет точки приземления Sun Strike по движущимся целям: скрипт сразу использует реальную скорость и направление бега без заниженного упреждения в первые доли секунды и без скачка круга предикта вперед
+- Убрано ложное попадание авто Sun Strike по бегущему врагу в деревья и непроходимые участки: если расчетный путь упирается в препятствие и сильно обрезается, авто Sun Strike пропускает такой бросок
+- Усилена повторная проверка ровного курса во время вызова Sun Strike и перевода камеры: если цель успела повернуть или сбить прямую линию бега, выстрел безопасно отменяется вместо промаха
+
+### English
+- Reworked Sun Strike prediction for moving targets: aim now uses live move speed and heading immediately without artificially short lead during the first second or sudden landing circle jumps
+- Prevented Auto Sun Strike from firing into truncated tree or cliff paths: moving shots are skipped when terrain clamping cuts off the predicted path
+- Strengthened moving-target re-validation during Sun Strike Invoke and camera pans so shots cancel cleanly if the target turns or breaks a straight run
+
 ## v3.5.7
 
 ### Русский

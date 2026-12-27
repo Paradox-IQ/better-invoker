@@ -1920,20 +1920,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.7",
+	VERSION = "v3.5.8",
 	CHANGELOG = {
 		ru = {
-			"Ускорен бросок Кровавой гранаты в файтах: граната больше не ждет Tornado и получает повышенный приоритет для раннего замедления цели, сохраняя приоритет Eul, контроля, Meteor Hammer и защиты от Blade Mail",
-			"Исправлен старт комбо при новом нажатии из невидимости: свежее нажатие клавиши комбо сразу снимает защитную паузу от Ghost Walk или Shadow Blade в самом комбо, а при удержании комбо свежий инвиз по-прежнему не сбивается",
-			"Защищен ранний порядок Ice Wall перед Sun Strike, Cataclysm и Chaos Meteor: скрипт не пропускает Ice Wall в слоте при долгой перезарядке Invoke, если следующие спеллы реально готовы, и не кидает готовый Sun Strike в обход стенки вблизи без контроля",
+			"Переработан расчет точки приземления Sun Strike по движущимся целям: скрипт сразу использует реальную скорость и направление бега без заниженного упреждения в первые доли секунды и без скачка круга предикта вперед",
+			"Убрано ложное попадание авто Sun Strike по бегущему врагу в деревья и непроходимые участки: если расчетный путь упирается в препятствие и сильно обрезается, авто Sun Strike пропускает такой бросок",
+			"Усилена повторная проверка ровного курса во время вызова Sun Strike и перевода камеры: если цель успела повернуть или сбить прямую линию бега, выстрел безопасно отменяется вместо промаха",
 		},
 		en = {
-			"Improved Blood Grenade responsiveness in fights: it no longer waits on Tornado and gets boosted early-slow priority inside the planner while still respecting Eul, hard CC, Meteor Hammer, and Blade Mail",
-			"Fixed starting a combo from invisibility: a fresh Combo press immediately ignores the recent Ghost Walk / Shadow Blade hold guard inside combo execution, while pressing invis mid-hold still protects stealth",
-			"Protected early Ice Wall before Sun Strike / Cataclysm / Chaos Meteor order: custom slots keep Ice Wall on longer Invoke cooldowns when those follow-ups are actually ready, and close-range Sun Strike no longer cuts ahead of Ice Wall without control",
+			"Reworked Sun Strike prediction for moving targets: aim now uses live move speed and heading immediately without artificially short lead during the first second or sudden landing circle jumps",
+			"Prevented Auto Sun Strike from firing into truncated tree or cliff paths: moving shots are skipped when terrain clamping cuts off the predicted path",
+			"Strengthened moving-target re-validation during Sun Strike Invoke and camera pans so shots cancel cleanly if the target turns or breaks a straight run",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.8",
+			ru = {
+				"Переработан расчет точки приземления Sun Strike по движущимся целям: скрипт сразу использует реальную скорость и направление бега без заниженного упреждения в первые доли секунды и без скачка круга предикта вперед",
+				"Убрано ложное попадание авто Sun Strike по бегущему врагу в деревья и непроходимые участки: если расчетный путь упирается в препятствие и сильно обрезается, авто Sun Strike пропускает такой бросок",
+				"Усилена повторная проверка ровного курса во время вызова Sun Strike и перевода камеры: если цель успела повернуть или сбить прямую линию бега, выстрел безопасно отменяется вместо промаха",
+			},
+			en = {
+				"Reworked Sun Strike prediction for moving targets: aim now uses live move speed and heading immediately without artificially short lead during the first second or sudden landing circle jumps",
+				"Prevented Auto Sun Strike from firing into truncated tree or cliff paths: moving shots are skipped when terrain clamping cuts off the predicted path",
+				"Strengthened moving-target re-validation during Sun Strike Invoke and camera pans so shots cancel cleanly if the target turns or breaks a straight run",
+			},
+		},
 		{
 			ver = "v3.5.7",
 			ru = {
@@ -10930,6 +10943,7 @@ function H.update_enemies(me, now)
 					normal_speed = NPC.GetMoveSpeed(h),
 					escape_at = 0,
 					straight_since = nil,
+					run_since = nil,
 					idle_since = now,
 					last_dir_x = 0,
 					last_dir_y = 0,
@@ -10978,6 +10992,7 @@ function H.update_enemies(me, now)
 						end
 						tr.last_move_vx, tr.last_move_vy, tr.last_move_spd, tr.last_move_at = 0, 0, 0, 0
 						tr.straight_since = nil
+						tr.run_since = nil
 						tr.idle_since = now
 						tr.samples = { { t = now, x = pos.x, y = pos.y } }
 						if tr.dormant then
@@ -11559,6 +11574,11 @@ function H.update_enemies(me, now)
 				if tr.non_cs_cc_end < tr.cc_end then tr.non_cs_cc_end = tr.cc_end end
 				if tr.disable_end < tr.cc_end then tr.disable_end = tr.cc_end end
 				if not had_blocked_ally_cc and tr.ss_disable_end < tr.cc_end then tr.ss_disable_end = tr.cc_end end
+			end
+			if Entity.IsNPC(h) and NPC.IsRunning(h) and tr.disable_end <= now and not tr.invuln then
+				if not tr.run_since then tr.run_since = now end
+			else
+				tr.run_since = nil
 			end
 			local vnx, vny, vlen = H.norm2d(tr.vx, tr.vy)
 			if NPC.IsRunning(h) and vlen >= 80 and tr.disable_end <= now and not tr.invuln then
@@ -13007,79 +13027,215 @@ function H.sun_strike_aim(me, target, tr, now, allow_detour, extra_t)
 	if tr.phoenix_dive then
 		return tp
 	end
-	local is_forced_ss = (tr.forced_move_end or 0) > now or (not tr.dormant and Entity.IsNPC(target) and NPC.HasModifier(target, "modifier_spirit_breaker_charge_of_darkness") == true)
+	local is_forced_ss = (tr.forced_move_end or 0) > now
+		or (not tr.dormant and Entity.IsNPC(target) and (
+			NPC.HasModifier(target, "modifier_spirit_breaker_charge_of_darkness") == true
+			or NPC.HasModifier(target, "modifier_pangolier_gyroshell") == true
+		))
 	if (not tr.dormant) and Entity.IsNPC(target) and (not is_forced_ss)
 		and ((not NPC.IsRunning(target)) or NPC.IsAttacking(target) or H.is_hero_channelling(target))
 	then
 		return H.clamp_traversable(tp, H.apply_emp_pull(tp, tr, now, now + ss_t), target, allow_detour)
 	end
-	local vx, vy, vlen = H.norm2d(tr.vx, tr.vy)
+	if tr.dormant then
+		return H.predict_enemy_pos(target, ss_t, now, pred_opts) or tp
+	end
+	local no_mc_ss = Entity.IsNPC(target) and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_CANNOT_BE_MOTION_CONTROLLED) == true
+	local emp_ss = state.active_emp
+	local emp_pull_active = emp_ss ~= nil and emp_ss.shard == true and emp_ss.pos ~= nil and emp_ss.explode_at > now
+		and not tr.immune and not tr.invuln and not no_mc_ss
+	local emp_in_vel_ss = emp_pull_active and H.dist2d(tp, emp_ss.pos) <= 675 and (now - (emp_ss.cast_at or 0)) >= 0.15
+	local emp_drag_ss = (emp_ss and emp_ss.drag_speed and emp_ss.drag_speed > 0) and emp_ss.drag_speed or 125
+	local epx_s, epy_s = 0, 0
+	if emp_in_vel_ss then
+		local ex_s, ey_s, ed_s = H.norm2d(emp_ss.pos.x - tp.x, emp_ss.pos.y - tp.y)
+		if ed_s > 5 then
+			epx_s, epy_s = ex_s * emp_drag_ss, ey_s * emp_drag_ss
+		else
+			emp_in_vel_ss = false
+		end
+	end
+	local rvx_s, rvy_s = (tr.vx or 0) - epx_s, (tr.vy or 0) - epy_s
+	local vx, vy, vlen = H.norm2d(rvx_s, rvy_s)
 	local tfx, tfy = nil, nil
 	local turning = false
-	if not tr.dormant and Entity.IsNPC(target) then
+	local flying_path = false
+	local iw_slow_ok = not tr.immune and not tr.slow_immune
+	local no_fwd_unit = false
+	local can_use_fwd = false
+	if Entity.IsNPC(target) then
 		tfx, tfy = H.hero_forward_2d(target)
 		turning = NPC.IsTurning(target) == true
-	end
-	if tr.ms and tr.ms > 30 and tr.ms <= 285 then
-		if vlen < 20 and not tr.dormant and Entity.IsNPC(target) and NPC.IsRunning(target) and tfx then
-			vx, vy, vlen = tfx, tfy, tr.ms
+		flying_path = NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_FLYING) == true
+			or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_FLYING_FOR_PATHING_PURPOSES_ONLY) == true
+			or (NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ALLOW_PATHING_THROUGH_TREES) == true
+				and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ALLOW_PATHING_THROUGH_CLIFFS) == true)
+		if iw_slow_ok and NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_UNSLOWABLE) == true then
+			iw_slow_ok = false
 		end
-		if vlen < 20 then return tp end
-		local dot_s = tfx and (vx * tfx + vy * tfy) or 1.0
-		local bx, by = vx, vy
-		if (turning or dot_s < 0.72) and tfx then
-			bx, by = H.norm2d(vx * 0.55 + tfx * 0.45, vy * 0.55 + tfy * 0.45)
-		end
-		local spd_s = math.min(vlen, tr.ms)
-		local eff_t = ss_t * ((turning or dot_s < 0.72) and 0.62 or 0.94)
-		return H.clamp_traversable(tp, Vector(tp.x + bx * spd_s * eff_t, tp.y + by * spd_s * eff_t, tp.z), target, allow_detour)
+		no_fwd_unit = (NPC.GetUnitName(target) == "npc_dota_hero_wisp")
+			or (NPC.HasModifier(target, "modifier_windrunner_focusfire") == true)
+		can_use_fwd = (not is_forced_ss)
+			and (tfx ~= nil and tfy ~= nil)
+			and (not no_fwd_unit)
 	end
-	if vlen < 25 then
-		if not tr.dormant and Entity.IsNPC(target) and NPC.IsRunning(target) and tfx then
-			vx, vy, vlen = tfx, tfy, (tr.ms and tr.ms > 40) and tr.ms or 300
+	local cur_ms = (tr.ms and tr.ms > 40) and tr.ms or 0
+	local svx, svy, sspd, snx, sny = nil, nil, 0, 0, 0
+	local ivx, ivy, ispd, inx, iny = nil, nil, 0, 0, 0
+	if tr.samples and #tr.samples >= 2 then
+		local s_last = tr.samples[#tr.samples]
+		if (now - s_last.t) <= 0.14 then
+			local raw_svx, raw_svy = H.sample_velocity_between(tr.samples, s_last.t - 0.24, s_last.t)
+			if raw_svx then
+				svx, svy = raw_svx - epx_s, raw_svy - epy_s
+				snx, sny, sspd = H.norm2d(svx, svy)
+			end
+			local s_prev = tr.samples[#tr.samples - 1]
+			local idt = s_last.t - s_prev.t
+			if idt >= 0.025 and idt <= 0.18 then
+				ivx = (s_last.x - s_prev.x) / idt - epx_s
+				ivy = (s_last.y - s_prev.y) / idt - epy_s
+				inx, iny, ispd = H.norm2d(ivx, ivy)
+			end
+		end
+	end
+	local dx, dy = vx, vy
+	local has_dir = vlen >= 25
+	if can_use_fwd then
+		if turning then
+			dx, dy, has_dir = tfx, tfy, true
+		elseif (not emp_in_vel_ss) and svx and sspd >= 80 and (snx * tfx + sny * tfy) >= 0.94 then
+			dx, dy, has_dir = snx, sny, true
+		elseif (not emp_in_vel_ss) and ivx and ispd >= 80 and (inx * tfx + iny * tfy) >= 0.90 then
+			dx, dy, has_dir = inx, iny, true
+		elseif (not emp_in_vel_ss) and ivx and ispd >= 520 and (inx * tfx + iny * tfy) < 0.50 then
+			dx, dy, has_dir = inx, iny, true
+		elseif (not emp_in_vel_ss) and (tr.straight_since ~= nil) and ((now - tr.straight_since) >= 0.25)
+			and svx and sspd >= 80 and ivx and ispd >= 80
+			and (snx * inx + sny * iny) >= 0.90
+			and (snx * tfx + sny * tfy) < 0.50
+			and (inx * tfx + iny * tfy) < 0.50
+		then
+			dx, dy, has_dir = snx, sny, true
 		else
-			return tp
+			dx, dy, has_dir = tfx, tfy, true
+		end
+	else
+		if svx and sspd >= 60 and (not has_dir or (snx * vx + sny * vy) >= 0.90) then
+			dx, dy, has_dir = snx, sny, true
+		elseif ivx and ispd >= 60 then
+			dx, dy, has_dir = inx, iny, true
+		elseif not has_dir and not is_forced_ss and not no_fwd_unit and tfx and tfy and Entity.IsNPC(target) and NPC.IsRunning(target) then
+			dx, dy, has_dir = tfx, tfy, true
 		end
 	end
-	local dot = tfx and (vx * tfx + vy * tfy) or 1.0
-	if sw_forming then
-		local bx, by = vx, vy
-		local turn_fac = 1.0
-		if turning or dot < 0.72 then
-			bx, by = H.norm2d(vx * 0.5 + (tfx or vx) * 0.5, vy * 0.5 + (tfy or vy) * 0.5)
-			turn_fac = 0.72
-		end
-		local spd_r = math.min(vlen, (tr.ms and tr.ms > 40) and tr.ms or vlen)
-		local pre_t = math.min(ss_t, math.max(0, sw.erupt_at - now))
-		local post_t = math.max(0, ss_t - pre_t)
-		local lead = (spd_r * pre_t * 0.92 + math.min(spd_r, 165) * post_t) * turn_fac
-		return H.clamp_traversable(tp, Vector(tp.x + bx * lead, tp.y + by * lead, tp.z), target, allow_detour)
-	end
-	local is_fighting_ss = (not tr.dormant) and Entity.IsNPC(target) and (NPC.IsAttacking(target) or H.is_hero_channelling(target))
-	if is_fighting_ss then
+	if not has_dir then
 		return tp
 	end
-	local steady_run = (tr.straight_since ~= nil) and ((now - tr.straight_since) >= 0.65) and (not turning) and (dot >= 0.88) and (now >= (tr.zigzag_until or 0)) and H.enemy_motion_steady(tr, now, target)
-	if turning or dot < 0.72 then
-		local bx, by = H.norm2d(vx * 0.45 + (tfx or vx) * 0.55, vy * 0.45 + (tfy or vy) * 0.55)
-		local spd = math.min(vlen, (tr.ms and tr.ms > 40) and tr.ms or vlen)
-		local lead = math.min(185, spd * ss_t * 0.52)
-		return H.clamp_traversable(tp, Vector(tp.x + bx * lead, tp.y + by * lead, tp.z), target, allow_detour)
+	local use_spd = cur_ms
+	if is_forced_ss then
+		local fspd = math.max(vlen, sspd, ispd)
+		use_spd = fspd >= 40 and math.min(1100, fspd) or (cur_ms > 0 and cur_ms or 300)
+	elseif cur_ms > 0 then
+		local steady_meas = (not turning) and (not emp_in_vel_ss) and (tr.straight_since ~= nil) and ((now - tr.straight_since) >= 0.24)
+			and svx ~= nil and (snx * dx + sny * dy) >= 0.90
+		if steady_meas then
+			if sspd >= cur_ms * 0.88 then
+				use_spd = cur_ms
+			else
+				use_spd = math.min(cur_ms, math.max(sspd, ispd))
+			end
+		elseif (not turning) and (not emp_in_vel_ss) and (tr.run_since ~= nil) and ((now - tr.run_since) >= 0.18)
+			and tr.samples and #tr.samples >= 3 and (now - tr.samples[#tr.samples].t) <= 0.12
+		then
+			local rvx_c, _, recent_spd = H.sample_velocity_between(tr.samples, tr.samples[#tr.samples].t - 0.10, tr.samples[#tr.samples].t)
+			if rvx_c and recent_spd < cur_ms * 0.45 and ispd < cur_ms * 0.55 then
+				use_spd = math.min(cur_ms, math.max(recent_spd, ispd))
+			else
+				use_spd = cur_ms
+			end
+		else
+			use_spd = cur_ms
+		end
+	else
+		use_spd = math.max(vlen, sspd, ispd)
 	end
-	if not steady_run then
-		local spd = math.min(vlen, (tr.ms and tr.ms > 40) and tr.ms or vlen)
-		local lead_cap = math.max(255, (tr.ms or 320) * 0.80)
-		local lead = math.min(lead_cap, spd * ss_t * 0.64)
-		return H.clamp_traversable(tp, Vector(tp.x + vx * lead, tp.y + vy * lead, tp.z), target, allow_detour)
+	if use_spd < 25 then
+		return tp
 	end
-	local steady_opts = { allow_detour = (allow_detour ~= false), steady_ms = true }
-	local raw_ss = H.predict_enemy_pos(target, ss_t, now, steady_opts) or tp
-	local sdx, sdy, sdl = H.norm2d(raw_ss.x - tp.x, raw_ss.y - tp.y)
-	local max_ss_lead = math.min(1350, (tr.ms or 320) * ss_t * 1.02 + 20)
-	if sdl > max_ss_lead then
-		raw_ss = Vector(tp.x + sdx * max_ss_lead, tp.y + sdy * max_ss_lead, tp.z)
+	local dot_turn = (tfx and tfy and vlen >= 40) and (vx * tfx + vy * tfy) or 0
+	local turn_loss = turning and ((dot_turn >= 0.85) and 0.04 or 0.12) or 0.0
+	local function integrate_emp_ss(total_t, slow_after, slow_spd)
+		local sim_x, sim_y = tp.x, tp.y
+		local t_el = 0.0
+		local boost_rem = ((not is_forced_ss) and (tr.ms_boost_end or 0) > now) and (tr.ms_boost_end - now) or nil
+		local has_decay = boost_rem ~= nil and boost_rem < total_t and tr.base_ms_est and tr.base_ms_est > 150 and tr.base_ms_est < use_spd - 30
+		local emp_end_el = emp_ss.explode_at - now
+		local max_lead = math.min(1350, math.max(cur_ms, use_spd, 320) * ss_t * 1.02 + 20)
+		local walk_acc = 0.0
+		while t_el < total_t - 0.0001 do
+			local dt_s = math.min(0.05, total_t - t_el)
+			local step_spd = (has_decay and t_el >= boost_rem) and tr.base_ms_est or use_spd
+			if slow_after ~= nil and t_el >= slow_after then
+				step_spd = math.min(step_spd, slow_spd)
+			end
+			local mv_step = math.min(step_spd * dt_s, math.max(0, max_lead - walk_acc))
+			sim_x = sim_x + dx * mv_step
+			sim_y = sim_y + dy * mv_step
+			walk_acc = walk_acc + mv_step
+			if t_el < emp_end_el then
+				local p_dt = math.min(dt_s, emp_end_el - t_el)
+				local ex_i, ey_i, de_i = H.norm2d(emp_ss.pos.x - sim_x, emp_ss.pos.y - sim_y)
+				if de_i > 5 and de_i <= 675 then
+					local pull_step = math.min(de_i, emp_drag_ss * p_dt)
+					sim_x = sim_x + ex_i * pull_step
+					sim_y = sim_y + ey_i * pull_step
+				end
+			end
+			t_el = t_el + dt_s
+		end
+		return Vector(sim_x, sim_y, tp.z)
 	end
-	return H.clamp_traversable(tp, raw_ss, target, allow_detour)
+	if sw_forming then
+		local sw_t = math.max(0, ss_t - turn_loss)
+		local pre_t = math.min(sw_t, math.max(0, sw.erupt_at - now))
+		local post_t = math.max(0, sw_t - pre_t)
+		local sw_post_spd = iw_slow_ok and math.min(use_spd, 165) or use_spd
+		local sw_out
+		if emp_pull_active then
+			sw_out = integrate_emp_ss(sw_t, pre_t, sw_post_spd)
+		else
+			local lead = use_spd * pre_t + sw_post_spd * post_t
+			sw_out = Vector(tp.x + dx * lead, tp.y + dy * lead, tp.z)
+		end
+		if flying_path then return sw_out, false end
+		local sw_clamped = H.clamp_traversable(tp, sw_out, target, allow_detour)
+		return sw_clamped, (sw_clamped ~= nil and H.dist2d(sw_clamped, sw_out) > 115)
+	end
+	local eff_t = math.max(0.15, ss_t - turn_loss)
+	local raw_ss
+	if emp_pull_active then
+		raw_ss = integrate_emp_ss(eff_t, nil, use_spd)
+	else
+		local dist_mv = use_spd * eff_t
+		if (not is_forced_ss) and (tr.ms_boost_end or 0) > now then
+			local b_rem = tr.ms_boost_end - now
+			if b_rem < eff_t and tr.base_ms_est and tr.base_ms_est > 150 and tr.base_ms_est < use_spd - 30 then
+				dist_mv = use_spd * b_rem + tr.base_ms_est * (eff_t - b_rem)
+			end
+		end
+		local max_ss_lead = math.min(1350, math.max(cur_ms, use_spd, 320) * ss_t * 1.02 + 20)
+		if dist_mv > max_ss_lead then
+			dist_mv = max_ss_lead
+		end
+		raw_ss = Vector(tp.x + dx * dist_mv, tp.y + dy * dist_mv, tp.z)
+	end
+	if flying_path then
+		return raw_ss, false
+	end
+	local clamped_ss = H.clamp_traversable(tp, raw_ss, target, allow_detour)
+	local blocked_ss = clamped_ss ~= nil and H.dist2d(clamped_ss, raw_ss) > 115
+	return clamped_ss, blocked_ss
 end
 
 function H.get_danger_zones(me, now)
@@ -28942,6 +29098,14 @@ function H.ss_target_still_valid(target, kind, pos)
 		if (not NPC.IsRunning(target)) or NPC.IsTurning(target) or (tr and now_v < (tr.zigzag_until or 0)) then
 			return false
 		end
+		if tr then
+			if (not tr.straight_since) or (now_v - tr.straight_since) < math.min(0.45, ui.ss_walk_time:Get() * 0.5) then
+				return false
+			end
+			if ui.ss_steady_check:Get() and not H.enemy_motion_steady(tr, now_v, target) then
+				return false
+			end
+		end
 	end
 	if not tr and Entity.IsDormant(target) then
 		return false
@@ -28983,7 +29147,11 @@ function H.tick_ss_camera(me, now)
 		if pend.target and state.enemies[pend.target] and (pend.kind == "moving" or pend.kind == "lasso") then
 			local tr_p = state.enemies[pend.target]
 			if not tr_p.dormant then
-				local live_aim = H.sun_strike_aim(me, pend.target, tr_p, now)
+				local live_aim, live_blocked = H.sun_strike_aim(me, pend.target, tr_p, now)
+				if pend.kind == "moving" and live_blocked then
+					abort_cam_session()
+					return
+				end
 				if live_aim then
 					fire_pos = live_aim
 					if H.dist2d(fire_pos, pend.pos) > 360 and not H.ss_in_camera(fire_pos) and (pend.recenters or 0) < 2 then
@@ -29174,7 +29342,11 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			if target and state.enemies[target] and (kind == "moving" or kind == "lasso") then
 				local tr_f = state.enemies[target]
 				if not tr_f.dormant then
-					fresh_pos = H.sun_strike_aim(me, target, tr_f, t_now) or pos
+					local fresh_aim, fresh_blocked = H.sun_strike_aim(me, target, tr_f, t_now)
+					if kind == "moving" and fresh_blocked then
+						return false
+					end
+					fresh_pos = fresh_aim or pos
 				end
 			elseif target and state.enemies[target] and kind == "idle" then
 				local tr_f = state.enemies[target]
@@ -29258,7 +29430,17 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 		if target and state.enemies[target] and (kind == "moving" or kind == "manual" or kind == "lasso") then
 			local tr = state.enemies[target]
 			if not tr.dormant then
-				aim = H.sun_strike_aim(me, target, tr, t_now) or aim
+				local live_aim, live_blocked = H.sun_strike_aim(me, target, tr, t_now)
+				if kind == "moving" then
+					if live_blocked then return false end
+					if live_aim then
+						local tp_cur = H.target_pos(target, tr)
+						if tp_cur and (H.segment_hits_structure(tp_cur, live_aim, t_now, 28) or H.pos_hits_structure(live_aim.x, live_aim.y, H.get_alive_structures(t_now), 22)) then
+							return false
+						end
+					end
+				end
+				aim = live_aim or aim
 			end
 		elseif target and state.enemies[target] and kind == "idle" then
 			local tr = state.enemies[target]
@@ -29650,8 +29832,8 @@ function H.tick_auto_ss(me, in_combo, now)
 					if dodge_ok and now >= (tr.zigzag_until or 0) and not NPC.IsTurning(h) then
 						local steady_ok = (not ui.ss_steady_check:Get()) or H.enemy_motion_steady(tr, now, h)
 						if steady_ok and tr.straight_since and (now - tr.straight_since) >= ui.ss_walk_time:Get() then
-							local aim = H.sun_strike_aim(me, h, tr, now)
-							if aim then
+							local aim, path_blocked = H.sun_strike_aim(me, h, tr, now)
+							if aim and not path_blocked then
 								local struct_hit = H.segment_hits_structure(pos, aim, now, 28)
 									or H.pos_hits_structure(aim.x, aim.y, H.get_alive_structures(now), 22)
 								if not struct_hit then

@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.5.7** (`1563845` bytes, SHA-256 `57D9B74BA86E`)
+Latest Version: **v3.5.8** (`1571858` bytes, SHA-256 `63DCBEF43D4C`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,14 +31,14 @@ Latest Version: **v3.5.7** (`1563845` bytes, SHA-256 `57D9B74BA86E`)
 
 ---
 
-## What's New in v3.5.7 / Что нового в v3.5.7
+## What's New in v3.5.8 / Что нового в v3.5.8
 
 ### Русский
-- Ускорен бросок Кровавой гранаты в файтах: граната больше не ждет Tornado и получает повышенный приоритет для раннего замедления цели, сохраняя приоритет Eul, контроля, Meteor Hammer и защиты от Blade Mail
-- Исправлен старт комбо при новом нажатии из невидимости: свежее нажатие клавиши комбо сразу снимает защитную паузу от Ghost Walk или Shadow Blade в самом комбо, а при удержании комбо свежий инвиз по-прежнему не сбивается
-- Защищен ранний порядок Ice Wall перед Sun Strike, Cataclysm и Chaos Meteor: скрипт не пропускает Ice Wall в слоте при долгой перезарядке Invoke, если следующие спеллы реально готовы, и не кидает готовый Sun Strike в обход стенки вблизи без контроля
+- Переработан расчет точки приземления Sun Strike по движущимся целям: скрипт сразу использует реальную скорость и направление бега без заниженного упреждения в первые доли секунды и без скачка круга предикта вперед
+- Убрано ложное попадание авто Sun Strike по бегущему врагу в деревья и непроходимые участки: если расчетный путь упирается в препятствие и сильно обрезается, авто Sun Strike пропускает такой бросок
+- Усилена повторная проверка ровного курса во время вызова Sun Strike и перевода камеры: если цель успела повернуть или сбить прямую линию бега, выстрел безопасно отменяется вместо промаха
 
 ### English
-- Improved Blood Grenade responsiveness in fights: it no longer waits on Tornado and gets boosted early-slow priority inside the planner while still respecting Eul, hard CC, Meteor Hammer, and Blade Mail
-- Fixed starting a combo from invisibility: a fresh Combo press immediately ignores the recent Ghost Walk / Shadow Blade hold guard inside combo execution, while pressing invis mid-hold still protects stealth
-- Protected early Ice Wall before Sun Strike / Cataclysm / Chaos Meteor order: custom slots keep Ice Wall on longer Invoke cooldowns when those follow-ups are actually ready, and close-range Sun Strike no longer cuts ahead of Ice Wall without control
+- Reworked Sun Strike prediction for moving targets: aim now uses live move speed and heading immediately without artificially short lead during the first second or sudden landing circle jumps
+- Prevented Auto Sun Strike from firing into truncated tree or cliff paths: moving shots are skipped when terrain clamping cuts off the predicted path
+- Strengthened moving-target re-validation during Sun Strike Invoke and camera pans so shots cancel cleanly if the target turns or breaks a straight run
