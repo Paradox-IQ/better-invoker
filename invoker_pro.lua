@@ -1922,28 +1922,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.11",
+	VERSION = "v3.5.12",
 	CHANGELOG = {
 		ru = {
-			"Исправлено постоянное пересоздание темы интерфейса в каждом кадре при закрытом меню и убран двойной проход подготовки точек автофарма в одном тике",
-			"Исправлен перехват призванных духов во время комбо: после смерти прошлого крипа утилита духов больше не уводит их с вражеского героя обратно на крипов, сохраняя пробуждение союзников от Nightmare",
-			"Исправлена ошибка, из-за которой при выключенных автоатаках в комбо скрипт мог подавлять Sun Strike и Chaos Meteor по врагу с низким здоровьем, а также учтен запрет атаки в Blade Mail",
-			"Исправлены ложные засчитанные промахи и пауза Авто Sun Strike после отмены каста, а попадания теперь точнее отличают Sun Strike от обычных тычек; авто-Refresher после Катаклизма теперь ждет свободного окна героя",
-			"Объединено переключение слотов (колесико, горячие клавиши и клики по панелям): ручной вызов заклинания больше не сбивается прокруткой, а зависший предкаст старого слота очищается везде одинаково",
-			"Улучшены HUD и конфиги: Alt+ЛКМ снова свободно пингует предметы при выключенном переключении по Alt и поддерживает правый Alt; в режиме панели Только КД ожидающее вызова заклинание остается видимым; исправлен импорт битого кода, проверка записи файла экспорта, защита длинных русских названий профилей и удаление старых дубликатов скрипта",
-			"Расширена отладочная запись последнего комбо при включенном Debug log (нулевая нагрузка в обычной игре)",
+			"Исправлена кривая постановка Ice Wall за спину во время разворота или кайтинга: скрипт теперь заранее разворачивается под стенку при подготовке заклинания, не отходит назад от цели в момент вызова и не нажимает каст, пока герой еще крутится по прошлой команде движения",
+			"Исправлен досрочный пропуск Ice Wall после долгого ожидания падения Tornado, а предварительный разворот под стенку больше не мешает пересчету Динамики",
 		},
 		en = {
-			"Fixed UI theme rebuilding every frame while the menu is closed and prevented double auto-farm spot builder steps in a single update tick",
-			"Fixed Forged Spirit utility retargeting back to creeps during combos after a previous creep dies, while keeping ally Nightmare wake-up active",
-			"Fixed combos suppressing Sun Strike and Chaos Meteor on low-HP enemies when combo auto-attacks are turned off, and prevented attack-finish checks from ignoring Blade Mail blocks",
-			"Fixed false Auto Sun Strike miss counts and pauses after cancelled casts, tightened hit detection to separate Sun Strike from normal attacks, and made auto-Refresher after Cataclysm wait until the hero is free",
-			"Unified slot switching across scroll wheel, hotkeys, and panel clicks so manual invocations are no longer cancelled by scrolling and stale precast queues always clear consistently",
-			"Improved HUD and configs: Alt+LMB pings pass through when Alt badge toggling is off with Right Alt support, Spell Bar Cooldown Only keeps pending queued invocations visible, and fixed broken code import fallback, export write error reporting, long Cyrillic profile name collisions, and strict updater duplicate cleanup",
-			"Added last-combo diagnostic summary logging when Debug log is enabled with zero overhead when off",
+			"Fixed Ice Wall casting backwards during turns or kiting: the hero now pre-aligns toward the wall angle while invoking, avoids stepping backward out of range during preparation, and waits for turn ownership and spin settlement before casting",
+			"Fixed premature Ice Wall skips after long Tornado pre-alignment waits and ensured pre-alignment no longer blocks Dynamic planning",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.12",
+			ru = {
+				"Исправлена кривая постановка Ice Wall за спину во время разворота или кайтинга: скрипт теперь заранее разворачивается под стенку при подготовке заклинания, не отходит назад от цели в момент вызова и не нажимает каст, пока герой еще крутится по прошлой команде движения",
+				"Исправлен досрочный пропуск Ice Wall после долгого ожидания падения Tornado, а предварительный разворот под стенку больше не мешает пересчету Динамики",
+			},
+			en = {
+				"Fixed Ice Wall casting backwards during turns or kiting: the hero now pre-aligns toward the wall angle while invoking, avoids stepping backward out of range during preparation, and waits for turn ownership and spin settlement before casting",
+				"Fixed premature Ice Wall skips after long Tornado pre-alignment waits and ensured pre-alignment no longer blocks Dynamic planning",
+			},
+		},
 		{
 			ver = "v3.5.11",
 			ru = {
@@ -7077,6 +7078,25 @@ function H.queue_len()
 	if not Humanizer or type(Humanizer.GetOrderQueue) ~= "function" then return 0 end
 	local q = Humanizer.GetOrderQueue()
 	return type(q) == "table" and #q or 0
+end
+
+function H.has_pending_move_order(me)
+	if not Humanizer or type(Humanizer.GetOrderQueue) ~= "function" then return false end
+	local q = Humanizer.GetOrderQueue()
+	if type(q) ~= "table" or #q == 0 then return false end
+	for i = 1, #q do
+		local it = q[i]
+		if it and (not it.unit or not me or it.unit == me) then
+			local ot = it.orderType
+			if ot == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION
+				or ot == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_TARGET
+				or ot == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_DIRECTION
+			then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 function H.humanizer_ready()
@@ -12554,6 +12574,29 @@ function H.compute_ice_wall_dir(me, target, aim_pos, locked_side, now, chasing_m
 	return best_c.x, best_c.y, best_c.side
 end
 
+function H.update_wall_omega(wto, cfx0, cfy0, now)
+	if not wto then return end
+	if not cfx0 or not cfy0 then
+		wto.omega = 0
+		return
+	end
+	if wto.prev_cfx and wto.prev_cfy and wto.prev_at then
+		local dt = now - wto.prev_at
+		if dt >= 0.015 and dt <= 0.25 then
+			local cross = wto.prev_cfx * cfy0 - wto.prev_cfy * cfx0
+			local cdot = H.clamp(wto.prev_cfx * cfx0 + wto.prev_cfy * cfy0, -1, 1)
+			wto.omega = math.atan(cross, cdot) / dt
+			wto.prev_cfx, wto.prev_cfy, wto.prev_at = cfx0, cfy0, now
+		elseif dt > 0.25 or dt < 0 then
+			wto.omega = 0
+			wto.prev_cfx, wto.prev_cfy, wto.prev_at = cfx0, cfy0, now
+		end
+	else
+		wto.omega = 0
+		wto.prev_cfx, wto.prev_cfy, wto.prev_at = cfx0, cfy0, now
+	end
+end
+
 function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_slot)
 	if not aim_pos then return "skip" end
 	local pt = H.ice_wall_target_point(me, target, aim_pos, tr, now, false)
@@ -12564,6 +12607,28 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	local rooted = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED)
 	local no_walk = rooted or (ui.move_style:Get() == 2)
 	local ax, ay = H.preferred_wall_axis(target, tr, now)
+	local cfx0, cfy0 = H.hero_forward_2d(me)
+	local is_turning = NPC.IsTurning(me) == true
+	local lat_out = NetChannel.GetAvgLatency(Enum.Flow.FLOW_OUTGOING) or 0
+	local lat_in = NetChannel.GetAvgLatency(Enum.Flow.FLOW_INCOMING) or 0
+	local rtt = (lat_in > 0) and (lat_out + lat_in) or (lat_out * 2.0)
+	rtt = H.clamp(rtt, 0.02, 0.45)
+	local one_way = H.clamp(lat_out, 0.01, 0.16)
+	local ack_wait = math.max(0.06, rtt + 0.03)
+	local move_settle = math.max(0.16, rtt + 0.08)
+	local last_mv = state.last_move_at or 0
+	local pending_move = H.has_pending_move_order(me)
+	local move_fresh = pending_move or ((last_mv > 0) and (now >= last_mv) and ((now - last_mv) <= move_settle))
+	local wt_cur = state.wall_turn
+	if wt_cur and (wt_cur.target ~= target or (now - (wt_cur.last_tick_at or wt_cur.started_at) > 0.60)) then
+		wt_cur = nil
+	end
+	if wt_cur then
+		H.update_wall_omega(wt_cur, cfx0, cfy0, now)
+	end
+	local cur_omega = (wt_cur and wt_cur.omega) or 0
+	local turn_owned_pre = (not pending_move) and (wt_cur ~= nil) and (wt_cur.turn_sent_at ~= nil) and (wt_cur.turn_sent_at >= last_mv + 0.001) and (now >= wt_cur.turn_sent_at + ack_wait)
+	local recent_move_pre = move_fresh and not turn_owned_pre
 
 	local v_toward, v_away = 0, 0
 	if target and tr and not tr.dormant and not tr.invuln
@@ -12585,27 +12650,95 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	if H.ice_wall_centered_now(me, pt_cast, ax, ay) then
 		if prealign then
 			local wt_h = state.wall_turn
-			if not wt_h or wt_h.target ~= target then
-				wt_h = { target = target, mode = "turn", side = nil, stand = nil, turn_started_at = nil, approach_started_at = nil, started_at = now, last_tick_at = now, turn_entries = 0, held = false }
+			if not wt_h or wt_h.target ~= target or (now - (wt_h.last_tick_at or wt_h.started_at) > 0.60) then
+				wt_h = {
+					target = target,
+					mode = "turn",
+					prealign_only = true,
+					side = nil,
+					stand = nil,
+					turn_started_at = nil,
+					approach_started_at = nil,
+					started_at = now,
+					last_tick_at = now,
+					turn_entries = 0,
+					held = false,
+					turn_sent_at = nil,
+					turn_fx = nil,
+					turn_fy = nil,
+					prev_cfx = cfx0,
+					prev_cfy = cfy0,
+					prev_at = now,
+					omega = 0,
+				}
 				state.wall_turn = wt_h
 			else
+				wt_h.prealign_only = true
+				wt_h.started_at = now
 				wt_h.turn_started_at = nil
 				wt_h.approach_started_at = nil
 				wt_h.last_tick_at = now
 			end
-			if NPC.IsRunning(me) and not wt_h.held and H.queue_len() < 2 then
+			if not pending_move and NPC.IsRunning(me) and not wt_h.held and H.queue_len() < 2 then
 				local player = Players.GetLocal()
 				if player then
-					Player.HoldPosition(player, me, false, false, false, "ivp_wall")
+					Player.HoldPosition(player, me, false, false, true, "ivp_wall")
 					wt_h.held = true
+					wt_h.turn_sent_at = now
+					wt_h.turn_fx = cfx0
+					wt_h.turn_fy = cfy0
 				end
 			end
 			return "wait"
 		end
-		state.wall_turn = nil
-		return "cast"
+		if not recent_move_pre and not is_turning and math.abs(cur_omega) <= 1.0 then
+			state.wall_turn = nil
+			return "cast"
+		elseif recent_move_pre and not is_turning and math.abs(cur_omega) <= 1.0 then
+			local wt_h = state.wall_turn
+			if not wt_h or wt_h.target ~= target or (now - (wt_h.last_tick_at or wt_h.started_at) > 0.60) then
+				wt_h = {
+					target = target,
+					mode = "turn",
+					prealign_only = nil,
+					side = nil,
+					stand = nil,
+					turn_started_at = nil,
+					approach_started_at = nil,
+					started_at = now,
+					last_tick_at = now,
+					turn_entries = 0,
+					held = false,
+					turn_sent_at = nil,
+					turn_fx = nil,
+					turn_fy = nil,
+					prev_cfx = cfx0,
+					prev_cfy = cfy0,
+					prev_at = now,
+					omega = 0,
+				}
+			else
+				wt_h.prealign_only = nil
+				wt_h.last_tick_at = now
+			end
+			state.wall_turn = wt_h
+			if not pending_move
+				and (not wt_h.held or not wt_h.turn_sent_at or wt_h.turn_sent_at < last_mv + 0.001)
+				and H.queue_len() < 4
+			then
+				local player = Players.GetLocal()
+				if player then
+					Player.HoldPosition(player, me, false, false, true, "ivp_wall")
+					wt_h.held = true
+					wt_h.turn_sent_at = now
+					wt_h.turn_fx = cfx0
+					wt_h.turn_fy = cfy0
+				end
+			end
+			return "wait"
+		end
 	end
-	if not prealign and chasing_me and d_raw <= 360 then
+	if not prealign and chasing_me and d_raw <= 360 and not recent_move_pre and not is_turning and math.abs(cur_omega) <= 1.0 then
 		local pf_ch, pr_ch = H.ice_wall_proj(me, pt_cast)
 		if pf_ch and pf_ch >= 92 and pf_ch <= 275 and pr_ch <= 450 then
 			state.wall_turn = nil
@@ -12618,6 +12751,7 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 		wt = {
 			target = target,
 			mode = nil,
+			prealign_only = prealign == true,
 			side = nil,
 			stand = nil,
 			locked_fx = nil,
@@ -12633,22 +12767,51 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 			init_dot = nil,
 			best_dot = -2,
 			stuck_moveto = false,
+			turn_sent_at = nil,
+			turn_fx = nil,
+			turn_fy = nil,
+			prev_cfx = cfx0,
+			prev_cfy = cfy0,
+			prev_at = now,
+			omega = 0,
+			reaim_ext = false,
 		}
 		state.wall_turn = wt
 	else
 		wt.last_tick_at = now
 	end
 	if prealign then
+		wt.started_at = now
+		wt.prealign_only = true
 		wt.turn_started_at = nil
 		wt.approach_started_at = nil
 		wt.init_dot = nil
 		wt.best_dot = -2
 		wt.stuck_moveto = false
+		wt.reaim_ext = false
 	else
+		wt.prealign_only = nil
 		local total_lim = (fleeing_fast and d > 420) and (is_slot and 1.15 or 0.70) or (is_slot and 1.65 or 0.95)
 		if (now - wt.started_at) >= total_lim then
 			local pf_lim, pr_lim = H.ice_wall_proj(me, pt_cast)
-			if pf_lim and pf_lim >= 92 and pf_lim <= (fleeing_fast and 245 or 265) and pr_lim <= 500 then
+			local lim_ok = false
+			if not recent_move_pre and pf_lim and pf_lim >= 92 and pf_lim <= (fleeing_fast and 245 or 265) and pr_lim <= 500 then
+				if not is_turning and math.abs(wt.omega or 0) <= 1.0 then
+					lim_ok = true
+				elseif turn_owned_pre and wt.turn_fx and wt.turn_fy and cfx0 and cfy0 then
+					local lim_omega = wt.omega or 0
+					local lim_rem = math.atan(cfx0 * wt.turn_fy - cfy0 * wt.turn_fx, H.clamp(cfx0 * wt.turn_fx + cfy0 * wt.turn_fy, -1, 1))
+					local lim_away = (math.abs(lim_omega) > 0.9) and (math.abs(lim_rem) > 0.06) and ((lim_omega * lim_rem) < 0)
+					if not lim_away then
+						local lead_rot = H.clamp(one_way + 0.05, 0.06, 0.18)
+						local step_a = (lim_rem >= 0 and 1 or -1) * math.min(math.abs(lim_rem), math.max(math.abs(lim_omega), 8.0) * lead_rot)
+						local ca, sa = math.cos(step_a), math.sin(step_a)
+						local pfp, prp = H.ice_wall_proj(me, pt_cast, cfx0 * ca - cfy0 * sa, cfx0 * sa + cfy0 * ca)
+						lim_ok = pfp ~= nil and pfp >= 92 and pfp <= (fleeing_fast and 245 or 265) and prp <= 500
+					end
+				end
+			end
+			if lim_ok then
 				state.wall_turn = nil
 				return "cast"
 			end
@@ -12724,6 +12887,7 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 		wt.turn_started_at = nil
 		wt.side = nil
 		wt.held = false
+		wt.turn_sent_at, wt.turn_fx, wt.turn_fy = nil, nil, nil
 		if not prealign then
 			if not wt.approach_started_at then
 				wt.approach_started_at = now
@@ -12789,9 +12953,12 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 		wt.approach_started_at = nil
 		wt.side = nil
 		wt.held = false
+		wt.turn_sent_at, wt.turn_fx, wt.turn_fy = nil, nil, nil
 		if (no_walk or chasing_me) and not prealign then
 			local pf_so, pr_so = H.ice_wall_proj(me, pt_cast)
-			if pf_so and pf_so >= 92 and pf_so <= 275 and pr_so <= 505 then
+			if not recent_move_pre and not is_turning and math.abs(wt.omega or 0) <= 1.0
+				and pf_so and pf_so >= 92 and pf_so <= 275 and pr_so <= 505
+			then
 				state.wall_turn = nil
 				return "cast"
 			end
@@ -12871,8 +13038,16 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 			wt.lock_until = now + 0.22
 		end
 	end
-	local cfx, cfy = H.hero_forward_2d(me)
+	local cfx, cfy = cfx0, cfy0
 	local dot = (fx and cfx) and (cfx * fx + cfy * fy) or 0
+	if fx and wt.turn_fx and wt.turn_fy and (fx * wt.turn_fx + fy * wt.turn_fy) < 0.92 then
+		wt.turn_sent_at, wt.turn_fx, wt.turn_fy = nil, nil, nil
+		if not prealign and not wt.reaim_ext and wt.turn_started_at then
+			wt.reaim_ext = true
+			local turn_lim_ext = is_slot and 0.55 or 0.42
+			wt.turn_started_at = math.max(wt.turn_started_at, now - math.max(0, turn_lim_ext - (ack_wait + 0.08)))
+		end
+	end
 	if not prealign then
 		if wt.init_dot == nil then
 			wt.init_dot = dot
@@ -12884,30 +13059,55 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 	local pf_now, pr_now = H.ice_wall_proj(me, pt_cast)
 	if not prealign then
 		local turn_elapsed = wt.turn_started_at and (now - wt.turn_started_at) or 0
+		local omega = wt.omega or 0
+		local turn_owned = (not pending_move) and (wt.turn_sent_at ~= nil) and (wt.turn_sent_at >= last_mv + 0.001) and (now >= wt.turn_sent_at + ack_wait)
+		local recent_move_unowned = move_fresh and not turn_owned
+		local unowned_spin = (is_turning or math.abs(omega) > 1.0) and not turn_owned
+		local ang_rem = (fx and cfx) and math.atan(cfx * fy - cfy * fx, H.clamp(cfx * fx + cfy * fy, -1, 1)) or 0
+		local turning_away = (math.abs(omega) > 0.9) and (math.abs(ang_rem) > 0.06) and ((omega * ang_rem) < 0)
+		local spin_blocks_cast = recent_move_unowned or unowned_spin or turning_away
+		local pf_pred, pr_pred = pf_now, pr_now
+		if not spin_blocks_cast and (is_turning or math.abs(omega) > 0.9) and cfx and fx then
+			local lead_rot = H.clamp(one_way + 0.05, 0.06, 0.18)
+			local step_a = (ang_rem >= 0 and 1 or -1) * math.min(math.abs(ang_rem), math.max(math.abs(omega), 8.0) * lead_rot)
+			local ca, sa = math.cos(step_a), math.sin(step_a)
+			pf_pred, pr_pred = H.ice_wall_proj(me, pt_cast, cfx * ca - cfy * sa, cfx * sa + cfy * ca)
+		end
 		local pf_min = (d > 380) and 140 or (d < 155 and 92 or 120)
 		local pf_max = fleeing_fast and 235 or ((d > 380) and 248 or 260)
-		if pf_now and pf_now >= pf_min and pf_now <= pf_max and pr_now <= 460 then
-			if dot >= 0.945 or (turn_elapsed >= 0.14 and dot >= 0.88) then
+		if not spin_blocks_cast then
+			if pf_now and pf_now >= pf_min and pf_now <= pf_max and pr_now <= 460 then
+				local ang_ok = is_turning
+					and ((dot >= 0.965 or (turn_elapsed >= 0.14 and dot >= 0.92)) and pf_pred and pf_pred >= pf_min and pf_pred <= pf_max and pr_pred <= 460)
+					or (not is_turning and (dot >= 0.945 or (turn_elapsed >= 0.14 and dot >= 0.88)))
+				if ang_ok then
+					state.wall_turn = nil
+					return "cast"
+				end
+			end
+			if chasing_me and d_raw <= 360 and pf_now and pf_now >= 92 and pf_now <= 275 and pr_now <= 460 and dot >= 0.90
+				and ((not is_turning) or (pf_pred and pf_pred >= 92 and pf_pred <= 275 and pr_pred <= 460))
+			then
 				state.wall_turn = nil
 				return "cast"
 			end
-		end
-		if chasing_me and d_raw <= 360 and pf_now and pf_now >= 92 and pf_now <= 275 and pr_now <= 460 and dot >= 0.90 then
-			state.wall_turn = nil
-			return "cast"
-		end
-		local early_ok = pf_now ~= nil and pf_now >= (d < 155 and 92 or 120) and pf_now <= (fleeing_fast and 238 or 260) and pr_now <= 485
-		local early_ang_ok = (not fx) or dot >= 0.84 or ((wt.side == 0 or wt.side == nil) and not NPC.IsTurning(me))
-		if turn_elapsed >= 0.28 and early_ok and early_ang_ok then
-			state.wall_turn = nil
-			return "cast"
+			local early_ok = pf_now ~= nil and pf_now >= (d < 155 and 92 or 120) and pf_now <= (fleeing_fast and 238 or 260) and pr_now <= 485
+				and ((not is_turning) or (pf_pred and pf_pred >= (d < 155 and 92 or 120) and pf_pred <= (fleeing_fast and 238 or 260) and pr_pred <= 485))
+			local early_ang_ok = (not fx) or dot >= 0.84 or ((wt.side == 0 or wt.side == nil) and not is_turning)
+			if turn_elapsed >= 0.28 and early_ok and early_ang_ok then
+				state.wall_turn = nil
+				return "cast"
+			end
 		end
 		local stalled = turn_elapsed >= 0.22 and ((wt.best_dot or -2) - (wt.init_dot or 0)) < 0.04 and dot < 0.88
 		if stalled then
 			wt.stuck_moveto = true
 		end
 		if turn_elapsed >= (wt.reaimed and 0.16 or (is_slot and 0.55 or 0.42)) then
-			if pf_now and pf_now >= 92 and pf_now <= (fleeing_fast and 245 or 265) and pr_now <= 500 then
+			if not spin_blocks_cast
+				and pf_now and pf_now >= 92 and pf_now <= (fleeing_fast and 245 or 265) and pr_now <= 500
+				and ((not is_turning) or (pf_pred and pf_pred >= 92 and pf_pred <= (fleeing_fast and 245 or 265) and pr_pred <= 500))
+			then
 				state.wall_turn = nil
 				return "cast"
 			end
@@ -12921,6 +13121,8 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 				wt.side, wt.locked_fx, wt.locked_fy = nil, nil, nil
 				wt.lock_until, wt.turn_started_at = 0, now
 				wt.init_dot, wt.best_dot, wt.stuck_moveto = nil, -2, false
+				wt.turn_sent_at, wt.turn_fx, wt.turn_fy = nil, nil, nil
+				wt.reaim_ext = false
 				H.trace_decision(now, "ice_wall", target, "retry", "turn_only")
 				return "wait"
 			end
@@ -12928,18 +13130,31 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 			return "skip"
 		end
 	elseif H.ice_wall_hits_point(me, pt_cast, false) and (not fx or dot >= 0.96) then
-		if (NPC.IsRunning(me) or NPC.IsTurning(me)) and not wt.held and H.queue_len() < 4 then
+		if not pending_move and (NPC.IsRunning(me) or is_turning) and not wt.held and H.queue_len() < 4 then
 			local player = Players.GetLocal()
 			if player then
 				Player.HoldPosition(player, me, false, false, true, "ivp_wall")
 				wt.held = true
+				wt.turn_sent_at = now
+				wt.turn_fx = fx or cfx
+				wt.turn_fy = fy or cfy
 			end
 		end
 		return "wait"
 	end
 	if fx then
 		wt.held = false
-		H.turn_hero_to(me, fx, fy, now, "ivp_turn", 40, wt.stuck_moveto == true)
+		if not pending_move then
+			local same_turn = wt.turn_sent_at ~= nil and wt.turn_sent_at >= last_mv + 0.001
+				and wt.turn_fx ~= nil and wt.turn_fy ~= nil and (fx * wt.turn_fx + fy * wt.turn_fy) >= 0.92
+			if H.turn_hero_to(me, fx, fy, now, "ivp_turn", 40, wt.stuck_moveto == true) then
+				if not same_turn then
+					wt.turn_sent_at = now
+					wt.turn_fx = fx
+					wt.turn_fy = fy
+				end
+			end
+		end
 	end
 	return "wait"
 end
@@ -17910,7 +18125,7 @@ function H.plan_dynamic(me, target, tr, now, info, baseline)
 	if not tr or tr.dormant or tr.immune or tr.channel_tp or tr.channel_spell or tr.unkillable or tr.nightmared
 		or not info.ctx or info.atk_finish_2 or info.blast_ks or info.keep_action or info.ctx.pure_eff_hp <= 0
 		or ((tr.invuln or tr.out_of_game) and info.air_rem <= 0.05)
-		or state.invoke_q or state.pending_cast or state.wall_turn or state.lift_plan
+		or state.invoke_q or state.pending_cast or (state.wall_turn ~= nil and not state.wall_turn.prealign_only) or state.lift_plan
 		or (state.active_hammer and now < (state.active_hammer.stun_end or 0))
 		or (state.cs_for_tornado and state.cs_for_tornado.target == target and now < (state.cs_for_tornado.until_at or 0))
 		or (baseline == "deafening_blast" and (info.ctx.target_eff_hp <= info.ctx.dmg_blast * 0.95 or H.is_under_attack_by(me, target, info.dist, tr, now)))
@@ -18046,7 +18261,7 @@ function H.build_dynamic_action(me, target, is_cursor, now)
 	if info.protect_pull and chosen_id == "deafening_blast" then chosen_id = nil end
 	if state.active_meteor and not is_cursor and target and info.ctx and state.wave and state.wave.dynamic and state.wave.timed
 		and not info.keep_action and not info.atk_finish_2 and not info.blast_ks
-		and not state.lift_plan and not state.wall_turn and info.air_rem <= 0.05 and not K.ITEMS[chosen_id] then
+		and not state.lift_plan and not (state.wall_turn ~= nil and not state.wall_turn.prealign_only) and info.air_rem <= 0.05 and not K.ITEMS[chosen_id] then
 		local tr = state.enemies[target]
 		local m = state.active_meteor
 		if m and m.target == target and m.pos and m.dir_x and m.dir_y and not info.protect_pull and m.land_at and tr and not tr.dormant and not tr.invuln
@@ -18276,7 +18491,7 @@ function H.pick_prepared_dynamic(me, target, tr, is_cursor, now, info)
 		end
 		return "tornado"
 	end
-	if wall and (state.wall_turn or (info.after_blink and not ctx.is_elusive and info.dist <= 505)) then return "ice_wall" end
+	if wall and ((state.wall_turn ~= nil and not state.wall_turn.prealign_only) or (info.after_blink and not ctx.is_elusive and info.dist <= 505)) then return "ice_wall" end
 	if snap and (wall or info.hold_rem < 1.30) then return "cold_snap" end
 	if wall and info.hold_rem < 1.30 then return "ice_wall" end
 	if snap or wall then return (a == "cold_snap" or a == "ice_wall") and b or a end
@@ -18491,7 +18706,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 		local mix
 		if dyn_info and state.wave and state.wave.dynamic and ctx and tr and not tr.dormant and air_rem <= 0.05
 			and not (dyn_info.keep_action or invuln or oog or tr.immune or tr.linken or tr.lotus or tr.channel_tp or tr.channel_spell
-				or tr.nightmared or tr.unkillable or cs_for_torn_now or state.wall_turn or state.lift_plan or state.invoke_q or state.pending_cast)
+				or tr.nightmared or tr.unkillable or cs_for_torn_now or (state.wall_turn ~= nil and not state.wall_turn.prealign_only) or state.lift_plan or state.invoke_q or state.pending_cast)
 			and (ui.items_enable:Get() or ui.neutrals_enable:Get()) then
 			mix = state.wave.item_pool
 			if not mix then mix = {} state.wave.item_pool = mix end
@@ -18551,7 +18766,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	local fit_emp = urgent_ctrl_mh and eff_is_hex and H.has_emp_shard(me) and not (state.active_emp and state.active_emp.explode_at > now and state.active_emp.pos and tp and H.dist2d(tp,state.active_emp.pos) <= 675)
 		and H.can_fit_emp_hammer(me, dyn_ground_mh, hard_rem - dyn_ground_mh_walk - dyn_ground_mh_d, now)
 	if urgent_ctrl_mh and eff_is_hex and not (tr.channel_spell or tr.channel_tp or tr.immune or tr.unkillable or tr.nightmared)
-		and curse_rem <= 0.05 and not blast_finish and not atk_finish_2 and not state.wall_turn and not state.lift_plan
+		and curse_rem <= 0.05 and not blast_finish and not atk_finish_2 and not (state.wall_turn ~= nil and not state.wall_turn.prealign_only) and not state.lift_plan
 		and not (state.cs_for_tornado and state.cs_for_tornado.target == target and now < (state.cs_for_tornado.until_at or 0))
 		and not (state.active_meteor and state.active_meteor.target == target and (state.active_meteor.land_at or 0) > now)
 	then
@@ -20467,14 +20682,8 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 		H.bm_combo_pause(me, target, now)
 		return
 	end
+	local wall_prep = (spell_id == "ice_wall") and not H.has_quas_scepter(me)
 	local ms = ui.move_style:Get()
-	if ms == 1 then
-		H.move_step(me, target, now)
-		return
-	end
-	if ms == 0 and H.try_danger_escape(me, target, now, false) then
-		return
-	end
 	local mp = Entity.GetAbsOrigin(me)
 	local tr = state.enemies[target]
 	local tp = H.target_pos(target, tr)
@@ -20483,17 +20692,32 @@ function H.try_ranged_hold_or_attack(me, target, spell_id, now)
 		return
 	end
 	local d = H.dist2d(mp, tp)
+	if ms == 1 then
+		if wall_prep and d <= 560 then
+			H.hold_no_stray_attack(me, now)
+			return
+		end
+		H.move_step(me, target, now)
+		return
+	end
+	if ms == 0 and H.try_danger_escape(me, target, now, false) then
+		return
+	end
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local kite_on = ui.hitrun:Get() and ui.kiting:Get()
 	local keep_pct = ui.keep_distance:Get()
 	local eff_keep = math.min(atk_r - 25, atk_r * (keep_pct / 100))
 	local tgt_inv = (tr ~= nil and (tr.invuln or tr.out_of_game)) or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
 	local me_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
+	if ms ~= 2 and wall_prep and kite_on and d < eff_keep - 20 and me_hp_pct >= 0.30 then
+		H.hold_no_stray_attack(me, now)
+		return
+	end
 	if d <= atk_r + 15 and not tgt_inv and not (ms ~= 2 and kite_on and d < eff_keep - 120 and me_hp_pct < 0.30) then
 		H.try_attack_or_move(me, target, now)
 		return
 	end
-	if ms ~= 2 and kite_on and d < eff_keep - 20 then
+	if ms ~= 2 and kite_on and d < eff_keep - 20 and not (wall_prep and me_hp_pct >= 0.30) then
 		H.move_step(me, target, now)
 		return
 	end
@@ -20605,8 +20829,42 @@ function H.tick_combo(me, target, is_cursor, now)
 	if state.invoke_q then
 		state.status_key = "ivp_st_invoke"
 		state.status_detail = H.action_display_name(state.invoke_q.spell_id)
-		if not is_cursor and target and not state.wall_turn and H.queue_len() < 2 and now >= (state.manual_pause_until or 0) and not H.is_hero_channelling(me) then
-			H.try_ranged_hold_or_attack(me, target, state.invoke_q.spell_id, now)
+		if not is_cursor and target and H.queue_len() < 2 and now >= (state.manual_pause_until or 0) and not H.is_hero_channelling(me) then
+			local allow_iw_pre = (state.wave == nil and state.active_slot == 0) or (state.wave ~= nil and state.wave.dynamic)
+			if not allow_iw_pre and state.wave then
+				local sl_iw = state.slots[state.wave.slot]
+				local cur_iw = sl_iw and sl_iw.actions and sl_iw.actions[state.wave.idx] or nil
+				allow_iw_pre = (cur_iw == "ice_wall")
+			end
+			if allow_iw_pre and state.invoke_q.spell_id == "ice_wall" and not state.invoke_q.is_auto_ss and not H.has_quas_scepter(me) and not H.bm_blocked(target) then
+				if ui.move_style:Get() == 0 and H.try_danger_escape(me, target, now, false) then
+					return true
+				end
+				if not H.is_ext_move_yielding(now) then
+					local tr_iw = state.enemies[target]
+					local aim_iw = H.aim_for_action(me, "ice_wall", target, nil, now)
+					local mp_iw = Entity.GetAbsOrigin(me)
+					local is_sl = state.wave ~= nil and not state.wave.dynamic
+					local iw_lim = is_sl and 1400 or 680
+					if aim_iw and mp_iw and H.dist2d(mp_iw, aim_iw) <= iw_lim then
+						H.align_ice_wall(me, target, aim_iw, tr_iw, now, true, iw_lim, is_sl)
+					else
+						if state.wall_turn and state.wall_turn.prealign_only then
+							state.wall_turn = nil
+						end
+						if not state.wall_turn then
+							H.try_ranged_hold_or_attack(me, target, state.invoke_q.spell_id, now)
+						end
+					end
+				end
+			else
+				if state.wall_turn and state.wall_turn.prealign_only then
+					state.wall_turn = nil
+				end
+				if not state.wall_turn then
+					H.try_ranged_hold_or_attack(me, target, state.invoke_q.spell_id, now)
+				end
+			end
 		end
 		return true
 	end
@@ -21112,6 +21370,8 @@ function H.tick_combo(me, target, is_cursor, now)
 			return true
 		end
 		if not action_id then
+			state.wall_turn = nil
+			state.scep_wall_q_wait = nil
 			local tr_d = target and state.enemies[target] or nil
 			local tp_d = (not is_cursor and target and tr_d) and H.target_pos(target, tr_d) or nil
 			local sw_dist = tp_d and H.dist2d(mp, tp_d) or 9999
@@ -21521,6 +21781,17 @@ function H.tick_combo(me, target, is_cursor, now)
 			end
 			return true
 		end
+	elseif action_id == "ice_wall" and not is_scep_wall and not aim_pos then
+		state.wall_turn = nil
+		if not smart_injected and not state.wave.dynamic then
+			state.wave.idx = state.wave.idx + 1
+		else
+			state.wall_skip_until = now + 0.25
+		end
+		if not is_cursor and target then
+			H.try_attack_or_move(me, target, now)
+		end
+		return true
 	end
 
 	if action_id == "deafening_blast" and state.active_ss then
@@ -31615,6 +31886,7 @@ function script.OnUpdate()
 		end
 		state.cd_click_q = nil
 		state.quick_wall = nil
+		state.wall_turn = nil
 		state.farm_run = nil
 		state.farm_toggle_on = false
 		state.pending_cast = nil

@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.5.11** (`1601766` bytes, SHA-256 `15110A41E264`)
+Latest Version: **v3.5.12** (`1611344` bytes, SHA-256 `938570B30A92`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,22 +31,12 @@ Latest Version: **v3.5.11** (`1601766` bytes, SHA-256 `15110A41E264`)
 
 ---
 
-## What's New in v3.5.11 / Что нового в v3.5.11
+## What's New in v3.5.12 / Что нового в v3.5.12
 
 ### Русский
-- Исправлено постоянное пересоздание темы интерфейса в каждом кадре при закрытом меню и убран двойной проход подготовки точек автофарма в одном тике
-- Исправлен перехват призванных духов во время комбо: после смерти прошлого крипа утилита духов больше не уводит их с вражеского героя обратно на крипов, сохраняя пробуждение союзников от Nightmare
-- Исправлена ошибка, из-за которой при выключенных автоатаках в комбо скрипт мог подавлять Sun Strike и Chaos Meteor по врагу с низким здоровьем, а также учтен запрет атаки в Blade Mail
-- Исправлены ложные засчитанные промахи и пауза Авто Sun Strike после отмены каста, а попадания теперь точнее отличают Sun Strike от обычных тычек; авто-Refresher после Катаклизма теперь ждет свободного окна героя
-- Объединено переключение слотов (колесико, горячие клавиши и клики по панелям): ручной вызов заклинания больше не сбивается прокруткой, а зависший предкаст старого слота очищается везде одинаково
-- Улучшены HUD и конфиги: Alt+ЛКМ снова свободно пингует предметы при выключенном переключении по Alt и поддерживает правый Alt; в режиме панели Только КД ожидающее вызова заклинание остается видимым; исправлен импорт битого кода, проверка записи файла экспорта, защита длинных русских названий профилей и удаление старых дубликатов скрипта
-- Расширена отладочная запись последнего комбо при включенном Debug log (нулевая нагрузка в обычной игре)
+- Исправлена кривая постановка Ice Wall за спину во время разворота или кайтинга: скрипт теперь заранее разворачивается под стенку при подготовке заклинания, не отходит назад от цели в момент вызова и не нажимает каст, пока герой еще крутится по прошлой команде движения
+- Исправлен досрочный пропуск Ice Wall после долгого ожидания падения Tornado, а предварительный разворот под стенку больше не мешает пересчету Динамики
 
 ### English
-- Fixed UI theme rebuilding every frame while the menu is closed and prevented double auto-farm spot builder steps in a single update tick
-- Fixed Forged Spirit utility retargeting back to creeps during combos after a previous creep dies, while keeping ally Nightmare wake-up active
-- Fixed combos suppressing Sun Strike and Chaos Meteor on low-HP enemies when combo auto-attacks are turned off, and prevented attack-finish checks from ignoring Blade Mail blocks
-- Fixed false Auto Sun Strike miss counts and pauses after cancelled casts, tightened hit detection to separate Sun Strike from normal attacks, and made auto-Refresher after Cataclysm wait until the hero is free
-- Unified slot switching across scroll wheel, hotkeys, and panel clicks so manual invocations are no longer cancelled by scrolling and stale precast queues always clear consistently
-- Improved HUD and configs: Alt+LMB pings pass through when Alt badge toggling is off with Right Alt support, Spell Bar Cooldown Only keeps pending queued invocations visible, and fixed broken code import fallback, export write error reporting, long Cyrillic profile name collisions, and strict updater duplicate cleanup
-- Added last-combo diagnostic summary logging when Debug log is enabled with zero overhead when off
+- Fixed Ice Wall casting backwards during turns or kiting: the hero now pre-aligns toward the wall angle while invoking, avoids stepping backward out of range during preparation, and waits for turn ownership and spin settlement before casting
+- Fixed premature Ice Wall skips after long Tornado pre-alignment waits and ensured pre-alignment no longer blocks Dynamic planning

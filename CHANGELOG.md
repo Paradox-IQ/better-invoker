@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.5.12
+
+### Русский
+- Исправлена кривая постановка Ice Wall за спину во время разворота или кайтинга: скрипт теперь заранее разворачивается под стенку при подготовке заклинания, не отходит назад от цели в момент вызова и не нажимает каст, пока герой еще крутится по прошлой команде движения
+- Исправлен досрочный пропуск Ice Wall после долгого ожидания падения Tornado, а предварительный разворот под стенку больше не мешает пересчету Динамики
+
+### English
+- Fixed Ice Wall casting backwards during turns or kiting: the hero now pre-aligns toward the wall angle while invoking, avoids stepping backward out of range during preparation, and waits for turn ownership and spin settlement before casting
+- Fixed premature Ice Wall skips after long Tornado pre-alignment waits and ensured pre-alignment no longer blocks Dynamic planning
+
 ## v3.5.11
 
 ### Русский
