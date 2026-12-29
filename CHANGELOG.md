@@ -2,6 +2,18 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.5.10
+
+### Русский
+- Исправлены лишние автоатаки по крипам во время комбо (особенно на ранних уровнях на миде): после каста спеллов и между тычками скрипт теперь проверяет реальную цель атаки и сразу переводит фокус обратно на вражеского героя
+- Исправлено поведение призванных духов в начале комбо: прошлые нажатия остановки или движения перед комбо больше не блокируют духов на несколько секунд, а приказ атаковать цель отдается сразу во время каста и подготовки заклинаний
+- Защита от сторонних скриптов: приказы движения и остановки от чужих скриптов больше не замораживают управление духами
+
+### English
+- Fixed stray creep auto-attacks during combos (especially early mid lane): after spell casts and between attacks, Invoker now tracks his actual attack target and retargets the enemy hero immediately
+- Fixed Forged Spirits standing idle at the start of early combos: pre-combo stop or nearby move commands no longer lock spirits for several seconds, and attack orders now fire immediately during spell invoke and cast windows
+- Prevented external scripts from locking Forged Spirit manual-control state on non-user move or stop orders
+
 ## v3.5.9
 
 ### Русский

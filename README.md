@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.5.9** (`1579772` bytes, SHA-256 `0CC2D199BCD3`)
+Latest Version: **v3.5.10** (`1588049` bytes, SHA-256 `80DA173633B8`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,18 +31,14 @@ Latest Version: **v3.5.9** (`1579772` bytes, SHA-256 `0CC2D199BCD3`)
 
 ---
 
-## What's New in v3.5.9 / Что нового в v3.5.9
+## What's New in v3.5.10 / Что нового в v3.5.10
 
 ### Русский
-- Убраны преждевременные повторные нажатия Invoke при обычном пинге: теперь проверка ответа сервера использует полный двусторонний пинг и не перебивает успешный вызов заклинания
-- Улучшен авто-предкаст: готовые Forge Spirit и Alacrity в слоте D больше не останавливают подготовку навсегда, а Ghost Walk удерживает защиту на время инвиза или низкого здоровья; утилиты убраны из раннего списка боевых заклинаний предкаста
-- Исправлена мгновенная смена типа сфер в авто-сферах и атаке под Exort: добавлена минимальная пауза между сменой сфер с учетом выбранного плавного темпа
-- Улучшено распознавание ручных кастов и работа ручного предкаста: клики движения и камеры больше не превращают срабатывания сторонних скриптов в ручные паузы, а стики и другие предметы не сбрасывают запущенный предкаст по кнопке
-- Исправлено переключение слотов прямыми клавишами: незапущенная очередь Invoke от прошлого слота теперь аккуратно очищается так же, как при прокрутке колесиком
+- Исправлены лишние автоатаки по крипам во время комбо (особенно на ранних уровнях на миде): после каста спеллов и между тычками скрипт теперь проверяет реальную цель атаки и сразу переводит фокус обратно на вражеского героя
+- Исправлено поведение призванных духов в начале комбо: прошлые нажатия остановки или движения перед комбо больше не блокируют духов на несколько секунд, а приказ атаковать цель отдается сразу во время каста и подготовки заклинаний
+- Защита от сторонних скриптов: приказы движения и остановки от чужих скриптов больше не замораживают управление духами
 
 ### English
-- Fixed premature Invoke retries on normal ping: confirmation wait now uses full round-trip latency so a valid Invoke is no longer pressed twice before the server replies
-- Improved auto-precast: ready Forge Spirit and Alacrity in slot D no longer freeze preparation indefinitely, Ghost Walk protection stays bounded to stealth or low HP, and utility buffs no longer count as early combat openers
-- Fixed instant orb-type flips in Auto Orbs and Exort on Attack: added minimum spacing across orb changes respecting the selected Smooth Humanizer mode
-- Improved manual cast detection and manual precast stability: move and camera clicks no longer classify external script casts as manual pauses, and items like Magic Stick or Bottle no longer cancel an active Prepare Spells key request
-- Fixed direct slot hotkeys leaving an unstarted Invoke queued from the previous slot, matching scroll-wheel switching
+- Fixed stray creep auto-attacks during combos (especially early mid lane): after spell casts and between attacks, Invoker now tracks his actual attack target and retargets the enemy hero immediately
+- Fixed Forged Spirits standing idle at the start of early combos: pre-combo stop or nearby move commands no longer lock spirits for several seconds, and attack orders now fire immediately during spell invoke and cast windows
+- Prevented external scripts from locking Forged Spirit manual-control state on non-user move or stop orders

@@ -1920,24 +1920,33 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.9",
+	VERSION = "v3.5.10",
 	CHANGELOG = {
 		ru = {
-			"Убраны преждевременные повторные нажатия Invoke при обычном пинге: теперь проверка ответа сервера использует полный двусторонний пинг и не перебивает успешный вызов заклинания",
-			"Улучшен авто-предкаст: готовые Forge Spirit и Alacrity в слоте D больше не останавливают подготовку навсегда, а Ghost Walk удерживает защиту на время инвиза или низкого здоровья; утилиты убраны из раннего списка боевых заклинаний предкаста",
-			"Исправлена мгновенная смена типа сфер в авто-сферах и атаке под Exort: добавлена минимальная пауза между сменой сфер с учетом выбранного плавного темпа",
-			"Улучшено распознавание ручных кастов и работа ручного предкаста: клики движения и камеры больше не превращают срабатывания сторонних скриптов в ручные паузы, а стики и другие предметы не сбрасывают запущенный предкаст по кнопке",
-			"Исправлено переключение слотов прямыми клавишами: незапущенная очередь Invoke от прошлого слота теперь аккуратно очищается так же, как при прокрутке колесиком",
+			"Исправлены лишние автоатаки по крипам во время комбо (особенно на ранних уровнях на миде): после каста спеллов и между тычками скрипт теперь проверяет реальную цель атаки и сразу переводит фокус обратно на вражеского героя",
+			"Исправлено поведение призванных духов в начале комбо: прошлые нажатия остановки или движения перед комбо больше не блокируют духов на несколько секунд, а приказ атаковать цель отдается сразу во время каста и подготовки заклинаний",
+			"Защита от сторонних скриптов: приказы движения и остановки от чужих скриптов больше не замораживают управление духами",
 		},
 		en = {
-			"Fixed premature Invoke retries on normal ping: confirmation wait now uses full round-trip latency so a valid Invoke is no longer pressed twice before the server replies",
-			"Improved auto-precast: ready Forge Spirit and Alacrity in slot D no longer freeze preparation indefinitely, Ghost Walk protection stays bounded to stealth or low HP, and utility buffs no longer count as early combat openers",
-			"Fixed instant orb-type flips in Auto Orbs and Exort on Attack: added minimum spacing across orb changes respecting the selected Smooth Humanizer mode",
-			"Improved manual cast detection and manual precast stability: move and camera clicks no longer classify external script casts as manual pauses, and items like Magic Stick or Bottle no longer cancel an active Prepare Spells key request",
-			"Fixed direct slot hotkeys leaving an unstarted Invoke queued from the previous slot, matching scroll-wheel switching",
+			"Fixed stray creep auto-attacks during combos (especially early mid lane): after spell casts and between attacks, Invoker now tracks his actual attack target and retargets the enemy hero immediately",
+			"Fixed Forged Spirits standing idle at the start of early combos: pre-combo stop or nearby move commands no longer lock spirits for several seconds, and attack orders now fire immediately during spell invoke and cast windows",
+			"Prevented external scripts from locking Forged Spirit manual-control state on non-user move or stop orders",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.10",
+			ru = {
+				"Исправлены лишние автоатаки по крипам во время комбо (особенно на ранних уровнях на миде): после каста спеллов и между тычками скрипт теперь проверяет реальную цель атаки и сразу переводит фокус обратно на вражеского героя",
+				"Исправлено поведение призванных духов в начале комбо: прошлые нажатия остановки или движения перед комбо больше не блокируют духов на несколько секунд, а приказ атаковать цель отдается сразу во время каста и подготовки заклинаний",
+				"Защита от сторонних скриптов: приказы движения и остановки от чужих скриптов больше не замораживают управление духами",
+			},
+			en = {
+				"Fixed stray creep auto-attacks during combos (especially early mid lane): after spell casts and between attacks, Invoker now tracks his actual attack target and retargets the enemy hero immediately",
+				"Fixed Forged Spirits standing idle at the start of early combos: pre-combo stop or nearby move commands no longer lock spirits for several seconds, and attack orders now fire immediately during spell invoke and cast windows",
+				"Prevented external scripts from locking Forged Spirit manual-control state on non-user move or stop orders",
+			},
+		},
 		{
 			ver = "v3.5.9",
 			ru = {
@@ -12509,8 +12518,12 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 		then
 			local atk_cd_ch = NPC.GetSecondsPerAttack(me, false) or 0.75
 			local atk_pt_ch = H.clamp(atk_cd_ch * 0.28, 0.14, 0.30)
+			local cur_rec_ch = state.atk_target_by_unit and state.atk_target_by_unit[me] or nil
+			local wrong_ch = state.last_atk_launch_target ~= nil and state.last_atk_launch_target ~= target
+				and (cur_rec_ch == nil or (state.last_atk_launch_at or 0) > (cur_rec_ch.at or 0))
+			local focused_ch = (cur_rec_ch ~= nil and cur_rec_ch.tgt == target) and not wrong_ch
 			if (now - (state.last_atk_launch_at or 0)) >= math.max(0.18, atk_cd_ch - atk_pt_ch)
-				and (now - (state.last_attack_at or 0)) >= 0.25 and not NPC.IsAttacking(me) and H.queue_len() < 2
+				and (now - (state.last_attack_at or 0)) >= 0.25 and (not NPC.IsAttacking(me) or not focused_ch) and H.queue_len() < 2
 				and not H.attack_would_enter_danger(me, target)
 			then
 				local player = Players.GetLocal()
@@ -12518,6 +12531,8 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 					Player.AttackTarget(player, me, target, false, false, false, "ivp_atk", false)
 					state.last_attack_at = now
 					state.last_atk_target = target
+					if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
+					state.atk_target_by_unit[me] = { tgt = target, at = now }
 				end
 			end
 		end
@@ -12570,13 +12585,19 @@ function H.align_ice_wall(me, target, aim_pos, tr, now, prealign, max_walk, is_s
 			local atk_pt = H.clamp(atk_cd * 0.28, 0.14, 0.30)
 			local since_launch = now - (state.last_atk_launch_at or 0)
 			local since_cmd = now - (state.last_attack_at or 0)
-			if since_launch >= math.max(0.18, atk_cd - atk_pt) and since_cmd >= 0.25 and not NPC.IsAttacking(me) and H.queue_len() < 2 then
+			local cur_rec_ap = state.atk_target_by_unit and state.atk_target_by_unit[me] or nil
+			local wrong_ap = state.last_atk_launch_target ~= nil and state.last_atk_launch_target ~= target
+				and (cur_rec_ap == nil or (state.last_atk_launch_at or 0) > (cur_rec_ap.at or 0))
+			local focused_ap = (cur_rec_ap ~= nil and cur_rec_ap.tgt == target) and not wrong_ap
+			if since_launch >= math.max(0.18, atk_cd - atk_pt) and since_cmd >= 0.25 and (not NPC.IsAttacking(me) or not focused_ap) and H.queue_len() < 2 then
 				if not H.attack_would_enter_danger(me, target) then
 					local player = Players.GetLocal()
 					if player then
 						Player.AttackTarget(player, me, target, false, false, false, "ivp_atk", false)
 						state.last_attack_at = now
 						state.last_atk_target = target
+						if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
+						state.atk_target_by_unit[me] = { tgt = target, at = now }
 						return "wait"
 					end
 				end
@@ -19007,6 +19028,7 @@ function H.move_step(me, target, now)
 					return
 				end
 				NPC.MoveTo(me, safe_cp, false, false, false, false, "ivp_mv", false)
+				if state.atk_target_by_unit then state.atk_target_by_unit[me] = nil end
 				state.last_move_at = now
 				state.last_move_pos = H.copy_vec(safe_cp)
 			end
@@ -19070,6 +19092,7 @@ function H.move_step(me, target, now)
 				return
 			end
 			NPC.MoveTo(me, safe_away, false, false, false, false, "ivp_mv", false)
+			if state.atk_target_by_unit then state.atk_target_by_unit[me] = nil end
 			state.last_move_at = now
 			state.last_move_pos = safe_away
 			return
@@ -19085,6 +19108,7 @@ function H.move_step(me, target, now)
 				return
 			end
 			NPC.MoveTo(me, safe_cp, false, false, false, false, "ivp_mv", false)
+			if state.atk_target_by_unit then state.atk_target_by_unit[me] = nil end
 			state.last_move_at = now
 			state.last_move_pos = H.copy_vec(safe_cp)
 		end
@@ -19116,6 +19140,7 @@ function H.move_step(me, target, now)
 			return
 		end
 		NPC.MoveTo(me, safe_dst, false, false, false, false, "ivp_mv", false)
+		if state.atk_target_by_unit then state.atk_target_by_unit[me] = nil end
 		state.last_move_at = now
 		state.last_move_pos = H.copy_vec(safe_dst)
 	end
@@ -19129,6 +19154,7 @@ function H.hold_no_stray_attack(me, now)
 	local player = Players.GetLocal()
 	if player then
 		Player.HoldPosition(player, me, false, false, false, "ivp_hold")
+		if state.atk_target_by_unit then state.atk_target_by_unit[me] = nil end
 		state.last_hold_at = now
 	end
 end
@@ -19319,23 +19345,29 @@ function H.try_attack_or_move(me, target, now)
 			local atk_cd = NPC.GetSecondsPerAttack(me, false) or 0.75
 			local since_launch = now - (state.last_atk_launch_at or 0)
 			local target_changed = state.last_atk_target ~= target
+			local cur_atk_rec = state.atk_target_by_unit and state.atk_target_by_unit[me] or nil
+			local wrong_launch = state.last_atk_launch_target ~= nil and state.last_atk_launch_target ~= target
+				and (cur_atk_rec == nil or (state.last_atk_launch_at or 0) > (cur_atk_rec.at or 0))
+			local focused_on_target = (cur_atk_rec ~= nil and cur_atk_rec.tgt == target) and not wrong_launch
 			if ui.hitrun:Get() then
 				local atk_pt = H.clamp(atk_cd * 0.28, 0.14, 0.32)
 				local ready = since_launch >= math.max(0.16, atk_cd - (finish_now and (atk_pt + 0.08) or atk_pt))
 				local my_hp_pct = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me))
 				local atk_pending = (state.last_attack_at or 0) > (state.last_atk_launch_at or 0)
 				local since_cmd = now - (state.last_attack_at or 0)
+				local cmd_eff_at = math.max(state.last_attack_at or 0, (state.last_atk_launch_at or 0) + math.max(0, atk_cd - atk_pt))
+				local since_swing = now - cmd_eff_at
 				local swing_wait = H.clamp(atk_cd * 0.42 + 0.30, 0.36, 1.15)
 				local attacking_now = NPC.IsAttacking(me) == true
-				local in_windup = atk_pending and not target_changed and ((attacking_now and since_cmd < swing_wait) or since_cmd < 0.22)
-				if kite_on and not finish_now and d < eff_keep - 120 and my_hp_pct < 0.35 and not (atk_pending and attacking_now and since_cmd < swing_wait) then
+				local in_windup = atk_pending and not target_changed and focused_on_target and ((attacking_now and since_cmd < swing_wait) or since_cmd < 0.22)
+				if kite_on and not finish_now and d < eff_keep - 120 and my_hp_pct < 0.35 and not (atk_pending and focused_on_target and attacking_now and since_cmd < swing_wait) then
 					H.move_step(me, target, now)
 					return
 				end
 				if in_windup then
 					return
 				end
-				if ready and player and (not attacking_now or target_changed or since_cmd >= swing_wait) and since_cmd >= (finish_now and 0.11 or 0.15) then
+				if ready and player and (not attacking_now or target_changed or not focused_on_target or since_swing >= swing_wait) and since_cmd >= (finish_now and 0.11 or 0.15) then
 					if H.attack_would_enter_danger(me, target) then
 						H.hold_no_stray_attack(me, now)
 						return
@@ -19343,10 +19375,28 @@ function H.try_attack_or_move(me, target, now)
 					Player.AttackTarget(player, me, target, false, false, false, "ivp_atk", false)
 					state.last_attack_at = now
 					state.last_atk_target = target
+					if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
+					state.atk_target_by_unit[me] = { tgt = target, at = now }
 					return
 				elseif not ready and not in_windup and since_launch >= 0.03 then
+					local mv_before = state.last_move_at
 					if not (lethal_1 and d <= atk_r + 40) then
 						H.move_step(me, target, now)
+					end
+					if state.last_move_at == mv_before and not focused_on_target and not (kite_on and d < eff_keep - 20) then
+						local stray_creep_swing = attacking_now
+						local idle_unfocused = (ui.move_style:Get() ~= 1) and (not NPC.IsRunning(me)) and (now - (state.last_move_at or 0)) >= 0.18
+						if (stray_creep_swing or idle_unfocused) and player and since_cmd >= 0.18 then
+							if d <= atk_r + 15 and not H.attack_would_enter_danger(me, target) then
+								Player.AttackTarget(player, me, target, false, false, false, "ivp_atk", false)
+								state.last_attack_at = now
+								state.last_atk_target = target
+								if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
+								state.atk_target_by_unit[me] = { tgt = target, at = now }
+							elseif stray_creep_swing then
+								H.hold_no_stray_attack(me, now)
+							end
+						end
 					end
 					return
 				elseif d > atk_r + 25 and not attacking_now then
@@ -19358,7 +19408,7 @@ function H.try_attack_or_move(me, target, now)
 					H.move_step(me, target, now)
 					return
 				end
-				if (not NPC.IsAttacking(me) or target_changed) and (now - state.last_attack_at >= (finish_now and 0.12 or 0.24)) and player then
+				if (not NPC.IsAttacking(me) or target_changed or not focused_on_target) and (now - state.last_attack_at >= (finish_now and 0.12 or 0.24)) and player then
 					if H.attack_would_enter_danger(me, target) then
 						H.hold_no_stray_attack(me, now)
 						return
@@ -19366,6 +19416,8 @@ function H.try_attack_or_move(me, target, now)
 					Player.AttackTarget(player, me, target, false, false, false, "ivp_atk", false)
 					state.last_attack_at = now
 					state.last_atk_target = target
+					if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
+					state.atk_target_by_unit[me] = { tgt = target, at = now }
 					return
 				elseif d > atk_r + 25 and not NPC.IsAttacking(me) and not NPC.IsRunning(me) then
 					H.move_step(me, target, now)
@@ -19447,7 +19499,8 @@ function H.is_cleave_aoe_threat(h)
 	return false
 end
 
-function H.spread_forged_spirits(me, player, forges, tgt, now, target_map)
+function H.spread_forged_spirits(me, player, forges, tgt, now, target_map, q_lim)
+	local lim_q = q_lim or 4
 	local moved = {}
 	if not me or not player or not forges then
 		return moved
@@ -19556,7 +19609,7 @@ function H.spread_forged_spirits(me, player, forges, tgt, now, target_map)
 						break
 					end
 				end
-				if clumped and now - (state.forge_spread_at[f] or 0) >= 0.85 and H.queue_len() < 4 then
+				if clumped and now - (state.forge_spread_at[f] or 0) >= 0.85 and H.queue_len() < lim_q then
 					local f_tgt = (tgt and Entity.IsNPC(tgt) and Entity.IsAlive(tgt)) and tgt or (target_map and target_map[f]) or nil
 					if f_tgt and not Entity.IsAlive(f_tgt) then f_tgt = nil end
 					local ref_p = (f_tgt and Entity.GetAbsOrigin(f_tgt)) or Entity.GetAbsOrigin(threat_h) or mp
@@ -19608,7 +19661,7 @@ function H.spread_forged_spirits(me, player, forges, tgt, now, target_map)
 					end
 					if best_pt and H.dist2d(pf, best_pt) >= 55 then
 						NPC.MoveTo(f, best_pt, false, false, false, false, "ivp_unit", false)
-						if f_tgt then
+						if f_tgt and H.queue_len() < lim_q then
 							local tr_f = state.enemies[f_tgt]
 							local can_atk = not H.bm_blocked(f_tgt) and not (tr_f and (tr_f.invuln or tr_f.out_of_game or tr_f.nightmared))
 								and not NPC.HasState(f_tgt, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
@@ -19667,7 +19720,7 @@ function H.spread_forged_spirits(me, player, forges, tgt, now, target_map)
 				end
 			end
 			local unsafe_now = on_invoker_line or too_close_me or too_close_ally or H.point_in_danger_zone(me, pf)
-			if unsafe_now and now - (state.forge_spread_at[f] or 0) >= 1.05 and H.queue_len() < 4 and ref_p then
+			if unsafe_now and now - (state.forge_spread_at[f] or 0) >= 1.05 and H.queue_len() < lim_q and ref_p then
 				local r_f = math.max(290, H.forge_attack_range(me, f) - 25)
 				local use_d = math.max(300, math.min(r_f, math.max(330, r_f * 0.90)))
 				local best_pt, best_sc = nil, -math.huge
@@ -19698,7 +19751,7 @@ function H.spread_forged_spirits(me, player, forges, tgt, now, target_map)
 				end
 				if best_pt and H.dist2d(pf, best_pt) >= 55 then
 					NPC.MoveTo(f, best_pt, false, false, false, false, "ivp_unit", false)
-					if f_tgt then
+					if f_tgt and H.queue_len() < lim_q then
 						local tr_f = state.enemies[f_tgt]
 						local can_atk = not H.bm_blocked(f_tgt) and not (tr_f and (tr_f.invuln or tr_f.out_of_game or tr_f.nightmared))
 							and not NPC.HasState(f_tgt, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
@@ -19731,8 +19784,11 @@ end
 
 function H.control_units(me, target, now)
 	if not ui.unit_control:Get() or not target or not H.is_target_eligible(target, me) then return end
-	if now - state.last_unit_order_at < 0.30 or H.queue_len() >= 2 then return end
-	H.refresh_my_summons(me, now)
+	if H.bm_blocked(target) then return end
+	local q_lim = state.invoke_q and 2 or 3
+	if now - state.last_unit_order_at < 0.30 or H.queue_len() >= q_lim then return end
+	local want_fast_sum = #state.my_summons.forges == 0 and (now - (state.forge_cast_at or -99)) <= 1.2 and (now - (state.my_summons.at or 0)) >= 0.12
+	H.refresh_my_summons(me, now, want_fast_sum)
 	local player = Players.GetLocal()
 	if not player then return end
 	local tr = state.enemies[target]
@@ -19749,7 +19805,7 @@ function H.control_units(me, target, now)
 		end
 	end
 	if allow_forges and #free_forges >= 1 and ui.unit_utility:Get() and ui.forge_spread:Get() then
-		moved_forges = H.spread_forged_spirits(me, player, free_forges, target, now)
+		moved_forges = H.spread_forged_spirits(me, player, free_forges, target, now, nil, q_lim)
 		if next(moved_forges) ~= nil then
 			ordered = true
 		end
@@ -19757,6 +19813,7 @@ function H.control_units(me, target, now)
 	local tp_tgt = H.target_pos(target, tr)
 	local function order_list(list, moved_map, check_goal)
 		for _, u in ipairs(list) do
+			if H.queue_len() >= q_lim then return end
 			local goal_busy = false
 			if check_goal and state.forge_spread_goal and state.forge_spread_goal[u] then
 				local g = state.forge_spread_goal[u]
@@ -19770,9 +19827,20 @@ function H.control_units(me, target, now)
 				end
 			end
 			if not goal_busy and not (moved_map and moved_map[u]) then
-				if ui.unit_attack:Get() and not (tr and (tr.invuln or tr.out_of_game or tr.nightmared)) then
-					Player.AttackTarget(player, u, target, false, false, false, "ivp_unit", false)
-					ordered = true
+				if ui.unit_attack:Get() and not (tr and (tr.invuln or tr.out_of_game or tr.nightmared))
+					and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
+					and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE)
+					and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME)
+					and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED)
+				then
+					local u_rec = state.atk_target_by_unit and state.atk_target_by_unit[u] or nil
+					local already_on_tgt = NPC.IsAttacking(u) and u_rec ~= nil and u_rec.tgt == target and (now - (u_rec.at or 0)) < 1.2
+					if not already_on_tgt then
+						Player.AttackTarget(player, u, target, false, false, false, "ivp_unit", false)
+						if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
+						state.atk_target_by_unit[u] = { tgt = target, at = now }
+						ordered = true
+					end
 				end
 			end
 		end
@@ -20013,6 +20081,7 @@ function H.reset_combo_run()
 	state.combo_ghost_fired = false
 	state.combo_ignore_ghost = false
 	state.last_hold_at = 0
+	state.last_atk_target = nil
 end
 
 function H.try_blink_engage(me, target, tr, action_id, cast_range, dist_to_aim, need_range_check, is_cursor, now)
@@ -20316,6 +20385,8 @@ function H.tick_combo(me, target, is_cursor, now)
 				state.combo_did_cast = false
 				state.combo_ghost_fired = false
 				state.last_attack_at = 0
+				state.last_atk_target = nil
+				state.last_unit_order_at = 0
 				state.last_move_at = 0
 				state.last_move_pos = nil
 				if state.pending_cast and state.pending_cast.target == prev_t and state.pending_cast.id ~= "meteor_hammer" and state.pending_cast.id ~= "starforge" then
@@ -20343,6 +20414,7 @@ function H.tick_combo(me, target, is_cursor, now)
 				state.combo_did_cast = false
 				state.combo_ghost_fired = false
 				state.combo_last_target = nil
+				state.last_atk_target = nil
 				if state.pending_cast and state.pending_cast.target == prev_t and state.pending_cast.id ~= "meteor_hammer" and state.pending_cast.id ~= "starforge" then
 					local pc_ent = state.pending_cast.ent
 					if not (pc_ent and Ability.IsInAbilityPhase(pc_ent)) then
@@ -20351,6 +20423,9 @@ function H.tick_combo(me, target, is_cursor, now)
 				end
 			end
 		end
+	end
+	if not is_cursor and target and not H.bm_blocked(target) and not H.is_ext_cast_yielding(now) then
+		H.control_units(me, target, now)
 	end
 	if state.invoke_q then
 		state.status_key = "ivp_st_invoke"
@@ -20532,9 +20607,15 @@ function H.tick_combo(me, target, is_cursor, now)
 			state.last_combo_cast_at = now
 			if not pc.engage or (state.wave and state.wave.dynamic) then state.combo_did_cast = true end
 			state.last_attack_at = 0
+			state.last_atk_target = nil
+			if state.atk_target_by_unit then state.atk_target_by_unit[me] = nil end
 			state.last_move_at = 0
 			state.last_move_pos = nil
 			if finished_id == "cold_snap" then
+				state.last_unit_order_at = 0
+			elseif finished_id == "forge_spirit" then
+				state.forge_cast_at = now
+				state.my_summons.at = 0
 				state.last_unit_order_at = 0
 			end
 		end
@@ -20581,7 +20662,6 @@ function H.tick_combo(me, target, is_cursor, now)
 			H.bm_combo_pause(me, target, now)
 			return true
 		end
-		H.control_units(me, target, now)
 		if state.has_danger_zone_hero and ui.move_style:Get() == 0 and H.try_danger_escape(me, target, now, true) then
 			return true
 		end
@@ -31344,6 +31424,30 @@ function script.OnUpdate()
 			state.locked_cursor = nil
 			if new_sim_tick or fresh_combo or inv_just_done then
 				local target = H.select_target(me)
+				if fresh_combo and ui.unit_control:Get() and target then
+					if (now - (state.forge_cast_at or -99)) <= 1.2 then
+						state.my_summons.at = 0
+					end
+					state.last_unit_order_at = 0
+					if next(state.forge_spread_goal) ~= nil then
+						state.forge_spread_goal = {}
+					end
+					if next(state.forge_manual) ~= nil then
+						local mp_fc = Entity.GetAbsOrigin(me)
+						local tp_fc = Entity.GetAbsOrigin(target)
+						for fu, _ in pairs(state.forge_manual) do
+							if not H.is_my_forge(me, fu) then
+								state.forge_manual[fu] = nil
+							else
+								local pf_fc = Entity.GetAbsOrigin(fu)
+								local near_fc = pf_fc ~= nil and ((mp_fc and H.dist2d(pf_fc, mp_fc) <= 1100) or (tp_fc and H.dist2d(pf_fc, tp_fc) <= 1100))
+								if near_fc then
+									state.forge_manual[fu] = nil
+								end
+							end
+						end
+					end
+				end
 				H.tick_combo(me, target, false, now)
 			end
 		end
@@ -31982,37 +32086,49 @@ function script.OnPrepareUnitOrders(data)
 			end
 		end
 		if #ordered_forges > 0 then
+			local has_ext_id_f = (type(id) == "string" and id ~= "" and not is_ivp)
+			local is_user_forge_ord = (not has_ext_id_f) and ((not ui.umbrella_synergy:Get()) or (now - (state.last_user_input_at or -99)) <= 0.32 or Input.IsKeyDown(Enum.ButtonCode.KEY_MOUSE2))
 			if data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET and data.target and Entity.IsNPC(data.target) and Entity.IsAlive(data.target) and not Entity.IsSameTeam(me, data.target) then
+				if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
 				for _, u in ipairs(ordered_forges) do
 					state.forge_targets[u] = { target = data.target, at = now, last_pos = Entity.GetAbsOrigin(data.target) }
 					state.forge_manual[u] = nil
+					state.atk_target_by_unit[u] = { tgt = data.target, at = now }
 				end
 			elseif data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_MOVE then
+				if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
 				for _, u in ipairs(ordered_forges) do
 					state.forge_targets[u] = nil
 					state.forge_manual[u] = nil
+					state.atk_target_by_unit[u] = nil
 				end
-			elseif data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_DIRECTION then
+			elseif is_user_forge_ord and (data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_DIRECTION) then
 				local mpos = (data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_POSITION and data.position) and H.copy_vec(data.position) or nil
+				if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
 				for _, u in ipairs(ordered_forges) do
 					state.forge_targets[u] = nil
 					state.forge_spread_at[u] = nil
 					state.forge_spread_goal[u] = nil
 					state.forge_manual[u] = { kind = "move", pos = mpos, at = now, max_at = now + 8.0 }
+					state.atk_target_by_unit[u] = nil
 				end
-			elseif data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_TARGET then
+			elseif is_user_forge_ord and data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_MOVE_TO_TARGET then
+				if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
 				for _, u in ipairs(ordered_forges) do
 					state.forge_targets[u] = nil
 					state.forge_spread_at[u] = nil
 					state.forge_spread_goal[u] = nil
 					state.forge_manual[u] = { kind = "move", pos = nil, at = now, max_at = now + 6.0 }
+					state.atk_target_by_unit[u] = nil
 				end
-			elseif data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_STOP or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_HOLD_POSITION then
+			elseif is_user_forge_ord and (data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_STOP or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_HOLD_POSITION) then
+				if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
 				for _, u in ipairs(ordered_forges) do
 					state.forge_targets[u] = nil
 					state.forge_spread_at[u] = nil
 					state.forge_spread_goal[u] = nil
 					state.forge_manual[u] = { kind = "hold", pos = nil, at = now, max_at = now + 3.0 }
+					state.atk_target_by_unit[u] = nil
 				end
 			end
 		end
@@ -32043,7 +32159,7 @@ function script.OnPrepareUnitOrders(data)
 	elseif not me_ord and not data.npc and data.orderIssuer == Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_HERO_ONLY then
 		me_ord = true
 	end
-	if me_ord then
+	if me_ord and not data.queue then
 		if not state.atk_target_by_unit then state.atk_target_by_unit = {} end
 		if data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_ATTACK_TARGET and data.target and Entity.IsNPC(data.target) then
 			state.atk_target_by_unit[me] = { tgt = data.target, at = now }
@@ -32057,6 +32173,18 @@ function script.OnPrepareUnitOrders(data)
 			state.atk_target_by_unit[me] = nil
 			if not is_ivp then
 				state.orb_burst = nil
+			end
+		elseif data.ability and (data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION
+			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET
+			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET
+			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION)
+		then
+			local ab_nm_atk = Ability.GetName(data.ability)
+			if ab_nm_atk ~= K.ORBS.Q and ab_nm_atk ~= K.ORBS.W and ab_nm_atk ~= K.ORBS.E and ab_nm_atk ~= "invoker_invoke" and (Ability.GetCooldown(data.ability) or 0) <= 0.05 then
+				local beh_atk = Ability.GetBehavior(data.ability) or 0
+				if (beh_atk & Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_IMMEDIATE) == 0 then
+					state.atk_target_by_unit[me] = nil
+				end
 			end
 		end
 	end
@@ -32213,6 +32341,11 @@ function script.OnPrepareUnitOrders(data)
 					end
 				end
 				state.wall_turn = nil
+				if ab_name == "invoker_forge_spirit" then
+					state.forge_cast_at = now
+					state.my_summons.at = 0
+					state.last_unit_order_at = 0
+				end
 				if is_invis_ab then
 					state.ghost_cast_at = now
 					state.combo_ignore_ghost = false
@@ -32623,6 +32756,7 @@ function H.reset_match_state()
 	state.dp_cache = nil
 	state.moving_since = nil
 	state.last_unit_order_at = 0
+	state.forge_cast_at = -99
 	state.last_util_at = 0
 	state.last_game_time = nil
 	state.binds_hero_sig = nil
