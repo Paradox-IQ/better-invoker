@@ -2,6 +2,22 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.5.9
+
+### Русский
+- Убраны преждевременные повторные нажатия Invoke при обычном пинге: теперь проверка ответа сервера использует полный двусторонний пинг и не перебивает успешный вызов заклинания
+- Улучшен авто-предкаст: готовые Forge Spirit и Alacrity в слоте D больше не останавливают подготовку навсегда, а Ghost Walk удерживает защиту на время инвиза или низкого здоровья; утилиты убраны из раннего списка боевых заклинаний предкаста
+- Исправлена мгновенная смена типа сфер в авто-сферах и атаке под Exort: добавлена минимальная пауза между сменой сфер с учетом выбранного плавного темпа
+- Улучшено распознавание ручных кастов и работа ручного предкаста: клики движения и камеры больше не превращают срабатывания сторонних скриптов в ручные паузы, а стики и другие предметы не сбрасывают запущенный предкаст по кнопке
+- Исправлено переключение слотов прямыми клавишами: незапущенная очередь Invoke от прошлого слота теперь аккуратно очищается так же, как при прокрутке колесиком
+
+### English
+- Fixed premature Invoke retries on normal ping: confirmation wait now uses full round-trip latency so a valid Invoke is no longer pressed twice before the server replies
+- Improved auto-precast: ready Forge Spirit and Alacrity in slot D no longer freeze preparation indefinitely, Ghost Walk protection stays bounded to stealth or low HP, and utility buffs no longer count as early combat openers
+- Fixed instant orb-type flips in Auto Orbs and Exort on Attack: added minimum spacing across orb changes respecting the selected Smooth Humanizer mode
+- Improved manual cast detection and manual precast stability: move and camera clicks no longer classify external script casts as manual pauses, and items like Magic Stick or Bottle no longer cancel an active Prepare Spells key request
+- Fixed direct slot hotkeys leaving an unstarted Invoke queued from the previous slot, matching scroll-wheel switching
+
 ## v3.5.8
 
 ### Русский

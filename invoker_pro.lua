@@ -1920,20 +1920,41 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.8",
+	VERSION = "v3.5.9",
 	CHANGELOG = {
 		ru = {
-			"Переработан расчет точки приземления Sun Strike по движущимся целям: скрипт сразу использует реальную скорость и направление бега без заниженного упреждения в первые доли секунды и без скачка круга предикта вперед",
-			"Убрано ложное попадание авто Sun Strike по бегущему врагу в деревья и непроходимые участки: если расчетный путь упирается в препятствие и сильно обрезается, авто Sun Strike пропускает такой бросок",
-			"Усилена повторная проверка ровного курса во время вызова Sun Strike и перевода камеры: если цель успела повернуть или сбить прямую линию бега, выстрел безопасно отменяется вместо промаха",
+			"Убраны преждевременные повторные нажатия Invoke при обычном пинге: теперь проверка ответа сервера использует полный двусторонний пинг и не перебивает успешный вызов заклинания",
+			"Улучшен авто-предкаст: готовые Forge Spirit и Alacrity в слоте D больше не останавливают подготовку навсегда, а Ghost Walk удерживает защиту на время инвиза или низкого здоровья; утилиты убраны из раннего списка боевых заклинаний предкаста",
+			"Исправлена мгновенная смена типа сфер в авто-сферах и атаке под Exort: добавлена минимальная пауза между сменой сфер с учетом выбранного плавного темпа",
+			"Улучшено распознавание ручных кастов и работа ручного предкаста: клики движения и камеры больше не превращают срабатывания сторонних скриптов в ручные паузы, а стики и другие предметы не сбрасывают запущенный предкаст по кнопке",
+			"Исправлено переключение слотов прямыми клавишами: незапущенная очередь Invoke от прошлого слота теперь аккуратно очищается так же, как при прокрутке колесиком",
 		},
 		en = {
-			"Reworked Sun Strike prediction for moving targets: aim now uses live move speed and heading immediately without artificially short lead during the first second or sudden landing circle jumps",
-			"Prevented Auto Sun Strike from firing into truncated tree or cliff paths: moving shots are skipped when terrain clamping cuts off the predicted path",
-			"Strengthened moving-target re-validation during Sun Strike Invoke and camera pans so shots cancel cleanly if the target turns or breaks a straight run",
+			"Fixed premature Invoke retries on normal ping: confirmation wait now uses full round-trip latency so a valid Invoke is no longer pressed twice before the server replies",
+			"Improved auto-precast: ready Forge Spirit and Alacrity in slot D no longer freeze preparation indefinitely, Ghost Walk protection stays bounded to stealth or low HP, and utility buffs no longer count as early combat openers",
+			"Fixed instant orb-type flips in Auto Orbs and Exort on Attack: added minimum spacing across orb changes respecting the selected Smooth Humanizer mode",
+			"Improved manual cast detection and manual precast stability: move and camera clicks no longer classify external script casts as manual pauses, and items like Magic Stick or Bottle no longer cancel an active Prepare Spells key request",
+			"Fixed direct slot hotkeys leaving an unstarted Invoke queued from the previous slot, matching scroll-wheel switching",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.9",
+			ru = {
+				"Убраны преждевременные повторные нажатия Invoke при обычном пинге: теперь проверка ответа сервера использует полный двусторонний пинг и не перебивает успешный вызов заклинания",
+				"Улучшен авто-предкаст: готовые Forge Spirit и Alacrity в слоте D больше не останавливают подготовку навсегда, а Ghost Walk удерживает защиту на время инвиза или низкого здоровья; утилиты убраны из раннего списка боевых заклинаний предкаста",
+				"Исправлена мгновенная смена типа сфер в авто-сферах и атаке под Exort: добавлена минимальная пауза между сменой сфер с учетом выбранного плавного темпа",
+				"Улучшено распознавание ручных кастов и работа ручного предкаста: клики движения и камеры больше не превращают срабатывания сторонних скриптов в ручные паузы, а стики и другие предметы не сбрасывают запущенный предкаст по кнопке",
+				"Исправлено переключение слотов прямыми клавишами: незапущенная очередь Invoke от прошлого слота теперь аккуратно очищается так же, как при прокрутке колесиком",
+			},
+			en = {
+				"Fixed premature Invoke retries on normal ping: confirmation wait now uses full round-trip latency so a valid Invoke is no longer pressed twice before the server replies",
+				"Improved auto-precast: ready Forge Spirit and Alacrity in slot D no longer freeze preparation indefinitely, Ghost Walk protection stays bounded to stealth or low HP, and utility buffs no longer count as early combat openers",
+				"Fixed instant orb-type flips in Auto Orbs and Exort on Attack: added minimum spacing across orb changes respecting the selected Smooth Humanizer mode",
+				"Improved manual cast detection and manual precast stability: move and camera clicks no longer classify external script casts as manual pauses, and items like Magic Stick or Bottle no longer cancel an active Prepare Spells key request",
+				"Fixed direct slot hotkeys leaving an unstarted Invoke queued from the previous slot, matching scroll-wheel switching",
+			},
+		},
 		{
 			ver = "v3.5.8",
 			ru = {
@@ -5893,6 +5914,8 @@ local state = {
 	danger_zones = nil,
 	danger_zones_at = -99,
 	last_user_input_at = -99,
+	last_user_cast_key_at = -99,
+	precast_util_d = nil,
 	last_hero_hurt_at = -99,
 	last_hero_hurt_by = nil,
 	ks_warn_at = -99,
@@ -10348,7 +10371,12 @@ function H.tick_invoke(me, now)
 	end
 	local sp = q.is_auto_ss and { orb_gap = 0.016, inv_gap = 0.022, inv_wait = 0.08, fast_exec = true }
 		or H.combo_speed_profile(state.wave and state.wave.slot or state.active_slot)
-	local lat = NetChannel.GetAvgLatency()
+	local lat_out = NetChannel.GetAvgLatency(Enum.Flow.FLOW_OUTGOING) or 0
+	local lat_in = NetChannel.GetAvgLatency(Enum.Flow.FLOW_INCOMING) or 0
+	local rtt = (lat_in > 0) and (lat_out + lat_in) or (lat_out * 2.0)
+	local rtt_c = H.clamp(rtt, 0.02, 0.45)
+	local ping_cd_check = math.max(0.24, 0.13 + rtt_c * 1.45)
+	local max_wait = math.max(0.34, ping_cd_check + 0.12)
 	local inv, slot = H.is_invoked(me, q.ability)
 	local done_pos = inv and (not q.prefer_primary or slot == 3)
 	if q.invoked_sent and done_pos then
@@ -10372,6 +10400,8 @@ function H.tick_invoke(me, now)
 			end
 			Ability.CastNoTarget(orb_ab, false, false, use_fast, "ivp_orb")
 			H.invalidate_orbs_cache()
+			state.last_orb_kind = q.presses[q.idx]
+			state.last_orb_kind_at = now
 			state.last_orb_press_at = now
 			local is_last_orb = (q.idx == #q.presses)
 			local same_next = (not is_last_orb) and (q.presses[q.idx + 1] == q.presses[q.idx])
@@ -10390,7 +10420,7 @@ function H.tick_invoke(me, now)
 			if not q.orbs_done_at then
 				q.orbs_done_at = now
 			end
-			local confirm_wait = math.max(0.085, lat + 0.055)
+			local confirm_wait = math.max(0.10, rtt_c + 0.04)
 			if now < q.orbs_done_at + confirm_wait then
 				return true
 			end
@@ -10415,10 +10445,10 @@ function H.tick_invoke(me, now)
 		q.invoked_sent = true
 		q.invoked_at = now
 		q.inv_retried = false
-		q.deadline = now + math.max(K.INVOKE_TIMEOUT, 0.18 + lat * 2.5)
+		q.deadline = now + math.max(K.INVOKE_TIMEOUT, max_wait + 0.10)
+		q.hard_deadline = math.max(q.hard_deadline or now, q.deadline + 0.05)
 		return true
 	end
-	local ping_cd_check = math.max(0.14, 0.08 + lat * 2.2)
 	if now >= q.invoked_at + ping_cd_check then
 		local inv_ab = NPC.GetAbility(me, "invoker_invoke")
 		if inv_ab and Ability.GetCooldown(inv_ab) > 0.15 and not (q.prefer_primary and slot == 3) then
@@ -10434,11 +10464,11 @@ function H.tick_invoke(me, now)
 			state.slots_cache_key = nil
 			q.inv_retried = true
 			q.invoked_at = now
-			q.deadline = now + math.max(K.INVOKE_TIMEOUT, 0.18 + lat * 2.5)
+			q.deadline = now + math.max(K.INVOKE_TIMEOUT, max_wait + 0.10)
+			q.hard_deadline = math.max(q.hard_deadline or now, q.deadline + 0.05)
 			return true
 		end
 	end
-	local max_wait = math.max(0.28, 0.18 + lat * 2.5)
 	if now >= q.invoked_at + max_wait or now >= (q.deadline or 0) then
 		H.log("invoke timeout for " .. tostring(q.spell_id))
 		return abort_q("timeout")
@@ -21544,28 +21574,36 @@ function H.tick_auto_orbs(me, in_combo, now)
 	end
 	if not desired then return end
 	local hum_o = H.hum_mode()
-	if state.last_orb_kind == desired then
-		local press_gap = 0.036
-		if hum_o > 0 then
-			if state.hum_orb_gap_ref ~= state.last_orb_press_at or not state.hum_orb_gap then
-				state.hum_orb_gap_ref = state.last_orb_press_at
-				state.hum_orb_gap = (hum_o == 1) and (0.055 + math.random() * 0.040) or (0.095 + math.random() * 0.055)
-			end
-			press_gap = state.hum_orb_gap
+	local press_gap = 0.036
+	if hum_o > 0 then
+		if state.hum_orb_gap_ref ~= state.last_orb_press_at or state.hum_orb_mode ~= hum_o or not state.hum_orb_gap then
+			state.hum_orb_gap_ref = state.last_orb_press_at
+			state.hum_orb_mode = hum_o
+			state.hum_orb_gap = (hum_o == 1) and (0.055 + math.random() * 0.040) or (0.095 + math.random() * 0.055)
 		end
-		if now - state.last_orb_press_at < press_gap then return end
+		press_gap = state.hum_orb_gap
+	end
+	if state.last_orb_kind == desired then
+		if now - (state.last_orb_press_at or 0) < press_gap then return end
 	else
 		local is_e_burst = (desired == "E") and (burst_e or NPC.IsAttacking(me) or lh_bypass)
-		local kind_gap = 0.14
-		if hum_o > 0 then
-			if state.hum_kind_gap_ref ~= state.last_orb_kind_at or not state.hum_kind_gap then
-				state.hum_kind_gap_ref = state.last_orb_kind_at
-				state.hum_kind_gap = (hum_o == 1) and (0.22 + math.random() * 0.16) or (0.38 + math.random() * 0.24)
+		if is_e_burst then
+			local burst_gap = (hum_o == 2) and 0.065 or ((hum_o == 1) and 0.045 or 0.036)
+			if now - (state.last_orb_press_at or 0) < burst_gap then return end
+		else
+			local kind_ref = math.max(state.last_orb_kind_at or 0, state.last_orb_press_at or 0)
+			local kind_gap = 0.14
+			if hum_o > 0 then
+				if state.hum_kind_gap_ref ~= kind_ref or state.hum_kind_mode ~= hum_o or not state.hum_kind_gap then
+					state.hum_kind_gap_ref = kind_ref
+					state.hum_kind_mode = hum_o
+					state.hum_kind_gap = (hum_o == 1) and (0.22 + math.random() * 0.16) or (0.38 + math.random() * 0.24)
+				end
+				kind_gap = state.hum_kind_gap
 			end
-			kind_gap = state.hum_kind_gap
-		end
-		if not is_e_burst and (now - state.last_orb_kind_at < kind_gap) then
-			return
+			if (now - kind_ref) < math.max(press_gap, kind_gap) then
+				return
+			end
 		end
 	end
 	local cur = H.active_orbs(me)
@@ -23258,7 +23296,7 @@ function H.dynamic_opener_pair(me, target, auto)
 			pref = { "tornado", "emp", "cold_snap", "ice_wall", "alacrity" }
 		elseif lv.E >= lv.W + 2 then
 			if orb_sum < 12 then
-				pref = { "cold_snap", "tornado", "chaos_meteor", "ice_wall", "alacrity", "forge_spirit" }
+				pref = { "cold_snap", "tornado", "chaos_meteor", "ice_wall", "sun_strike", "deafening_blast" }
 			else
 				pref = { "tornado", "chaos_meteor", "cold_snap", "ice_wall", "emp", "deafening_blast" }
 			end
@@ -23272,7 +23310,9 @@ function H.dynamic_opener_pair(me, target, auto)
 	for _, sid in ipairs(pref) do
 		local def = K.SPELLS[sid]
 		if def and not (skip_emp_pre and sid == "emp") and H.recipe_learned(def.recipe, lv) and H.dyn_spell_allowed(sid) then
-			good_abs[def.ability] = true
+			if sid ~= "forge_spirit" and sid ~= "alacrity" then
+				good_abs[def.ability] = true
+			end
 			local ab = NPC.GetAbility(me, def.ability)
 			if ab and Ability.GetCooldown(ab) <= 0.35 and want[1] ~= sid and want[2] ~= sid then
 				want[#want + 1] = sid
@@ -23285,7 +23325,9 @@ function H.dynamic_opener_pair(me, target, auto)
 		for _, sid in ipairs(pool) do
 			local def = K.SPELLS[sid]
 			if def and not (skip_emp_pre and sid == "emp") and H.recipe_learned(def.recipe, lv) and H.dyn_spell_allowed(sid) then
-				good_abs[def.ability] = true
+				if sid ~= "forge_spirit" and sid ~= "alacrity" then
+					good_abs[def.ability] = true
+				end
 				local ab = NPC.GetAbility(me, def.ability)
 				if ab and Ability.GetCooldown(ab) <= 0.35 and want[1] ~= sid and want[2] ~= sid then
 					want[#want + 1] = sid
@@ -23303,6 +23345,7 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 	if in_combo then
 		state.precast_target = nil
 		state.precast_req_until = 0
+		state.precast_util_d = nil
 		return
 	end
 	local inv_ab = NPC.GetAbility(me, "invoker_invoke")
@@ -23341,6 +23384,18 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		state.precast_target = H.pick_precast_target(me, true, now)
 	end
 	if (not manual_pre) and (new_sim_tick == false) then return end
+	local function ab_cd(aname)
+		if not aname then return 99 end
+		local ab = NPC.GetAbility(me, aname)
+		return ab and Ability.GetCooldown(ab) or 99
+	end
+	local cur_d_track = H.slot_names(me)
+	local is_util_d = (cur_d_track == "invoker_forge_spirit" or cur_d_track == "invoker_alacrity" or cur_d_track == "invoker_ghost_walk")
+	if manual_pre or not is_util_d or ab_cd(cur_d_track) > 0.35 then
+		state.precast_util_d = nil
+	elseif not state.precast_util_d or state.precast_util_d.name ~= cur_d_track or now < (state.precast_util_d.since or now) then
+		state.precast_util_d = { name = cur_d_track, since = now }
+	end
 	if (pm == 0 or pm == 1) and not manual_pre then return end
 	if pm == 4 and not manual_pre and state.active_slot == 0 then return end
 	if not manual_pre and now < (state.precast_manual_lock_until or 0) then return end
@@ -23366,14 +23421,14 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 		end
 	end
 
-	local function ab_cd(aname)
-		if not aname then return 99 end
-		local ab = NPC.GetAbility(me, aname)
-		return ab and Ability.GetCooldown(ab) or 99
-	end
-	if not manual_pre then
-		local cur_d_pre = H.slot_names(me)
-		if (cur_d_pre == "invoker_forge_spirit" or cur_d_pre == "invoker_alacrity" or cur_d_pre == "invoker_ghost_walk") and ab_cd(cur_d_pre) <= 0.35 then
+	if not manual_pre and is_util_d and state.precast_util_d then
+		local u_since = state.precast_util_d.since or now
+		if cur_d_track == "invoker_ghost_walk" then
+			local hp_pct_pre = Entity.GetHealth(me) / math.max(1, Entity.GetMaxHealth(me)) * 100
+			if H.is_invis_or_fading(me, now) or hp_pct_pre < 45 or (now - u_since) < 10.0 then
+				return
+			end
+		elseif (now - u_since) < 5.5 then
 			return
 		end
 	end
@@ -23396,12 +23451,13 @@ function H.tick_precast(me, in_combo, now, new_sim_tick)
 			end
 			if slot_ready_opener(d_name) and slot_ready_opener(f_name) then return end
 			local f_safe_to_evict = (not good_abs[f_name]) or ab_cd(f_name) > 1.2
+			if not f_safe_to_evict then
+				return
+			end
 			for _, sid in ipairs(want) do
 				if not H.is_invoked(me, K.SPELLS[sid].ability) then
-					if ab_cd(d_name) > 0.35 or not good_abs[d_name] or f_safe_to_evict then
-						pre_invoke(sid, false)
-						return
-					end
+					pre_invoke(sid, false)
+					return
 				end
 			end
 			return
@@ -23652,6 +23708,9 @@ function H.tick_ui_binds(now)
 		else
 			H.reset_combo_run()
 		end
+		if state.invoke_q and state.invoke_q.is_precast and not state.invoke_q.is_auto_ss and not state.invoke_q.invoked_sent and not state.was_in_combo then
+			state.invoke_q = nil
+		end
 		state.switch_save_at = now + 0.40
 	end
 	for i = 1, ui.slot_count:Get() do
@@ -23669,6 +23728,9 @@ function H.tick_ui_binds(now)
 				state.slot2_swap_cd = 0
 			else
 				H.reset_combo_run()
+			end
+			if state.invoke_q and state.invoke_q.is_precast and not state.invoke_q.is_auto_ss and not state.invoke_q.invoked_sent and not state.was_in_combo then
+				state.invoke_q = nil
 			end
 			state.switch_save_at = now + 0.40
 		end
@@ -31461,7 +31523,17 @@ function script.OnKeyEvent(data)
 	end
 	if down or up then
 		if not H.is_own_script_key(data.key) then
-			state.last_user_input_at = GameRules.GetGameTime()
+			local kt = GameRules.GetGameTime()
+			state.last_user_input_at = kt
+			local k = data.key
+			if k ~= Enum.ButtonCode.KEY_MOUSE2
+				and k ~= Enum.ButtonCode.KEY_UP
+				and k ~= Enum.ButtonCode.KEY_LEFT
+				and k ~= Enum.ButtonCode.KEY_DOWN
+				and k ~= Enum.ButtonCode.KEY_RIGHT
+			then
+				state.last_user_cast_key_at = kt
+			end
 		end
 	end
 	if press then
@@ -32034,27 +32106,53 @@ function script.OnPrepareUnitOrders(data)
 			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_STOP
 			or data.order == Enum.UnitOrder.DOTA_UNIT_ORDER_HOLD_POSITION)
 		local ab_name_pre = (is_cast_ord and data.ability) and Ability.GetName(data.ability) or ""
-		local is_manual_in = (not ui.umbrella_synergy:Get()) or ((now - (state.last_user_input_at or -99)) <= 0.32)
+		local has_ext_id = (type(id) == "string" and id ~= "" and not is_ivp)
+		local is_manual_in
+		if has_ext_id then
+			is_manual_in = false
+		elseif not ui.umbrella_synergy:Get() then
+			is_manual_in = true
+		elseif is_cast_ord then
+			is_manual_in = (now - (state.last_user_cast_key_at or -99)) <= 0.18
+		else
+			is_manual_in = (now - (state.last_user_input_at or -99)) <= 0.32
+		end
 		if not is_manual_in then
 			if is_cast_ord then
+				local ext_invis = (ab_name_pre == "invoker_ghost_walk" or ab_name_pre == "item_invis_sword" or ab_name_pre == "item_silver_edge" or ab_name_pre == "item_glimmer_cape" or ab_name_pre == "item_shadow_amulet")
+				local ext_tp = (ab_name_pre == "item_tpscroll" or ab_name_pre == "item_travel_boots" or ab_name_pre == "item_travel_boots_2")
 				if ab_name_pre == K.ORBS.Q or ab_name_pre == K.ORBS.W or ab_name_pre == K.ORBS.E then
 					H.invalidate_orbs_cache()
 				elseif ab_name_pre == "invoker_invoke" then
 					state.slots_cache_key = nil
-				elseif ab_name_pre == "invoker_ghost_walk" then
+				elseif ext_invis then
 					state.ghost_cast_at = now
+					state.combo_ignore_ghost = false
+					if state.invoke_q and not state.invoke_q.is_auto_ss then
+						state.invoke_q = nil
+					end
+				elseif ext_tp then
+					state.ss_cam_pending_cast = nil
+					state.ss_cam_session = nil
+					if state.invoke_q and state.invoke_q.is_auto_ss then
+						local q = state.invoke_q
+						state.invoke_q = nil
+						if q.on_fail then q.on_fail("tp") end
+					end
 				end
-				state.pending_cast = nil
-				if state.invoke_q and not state.invoke_q.is_auto_ss then
-					state.invoke_q = nil
+				if ui.umbrella_synergy:Get() then
+					state.pending_cast = nil
+					if state.invoke_q and not state.invoke_q.is_auto_ss then
+						state.invoke_q = nil
+					end
+					local cp_ext = (data.ability and Ability.GetCastPoint(data.ability)) or 0.05
+					state.ext_cast_yield_until = math.max(state.ext_cast_yield_until or 0, now + math.max(0.18, cp_ext + 0.14))
+					state.ext_move_yield_until = math.max(state.ext_move_yield_until or 0, now + 0.24)
+					if data.target and state.enemies[data.target] then
+						state.enemies[data.target].ext_cast_until = now + 0.45
+					end
 				end
-				local cp_ext = (data.ability and Ability.GetCastPoint(data.ability)) or 0.05
-				state.ext_cast_yield_until = math.max(state.ext_cast_yield_until or 0, now + math.max(0.18, cp_ext + 0.14))
-				state.ext_move_yield_until = math.max(state.ext_move_yield_until or 0, now + 0.24)
-				if data.target and state.enemies[data.target] then
-					state.enemies[data.target].ext_cast_until = now + 0.45
-				end
-			elseif is_move_ord then
+			elseif is_move_ord and ui.umbrella_synergy:Get() then
 				state.ext_move_yield_until = math.max(state.ext_move_yield_until or 0, now + 0.36)
 			end
 		elseif is_cast_ord then
@@ -32069,10 +32167,11 @@ function script.OnPrepareUnitOrders(data)
 			local is_invis_ab = (ab_name == "invoker_ghost_walk" or ab_name == "item_invis_sword" or ab_name == "item_silver_edge" or ab_name == "item_glimmer_cape" or ab_name == "item_shadow_amulet")
 			local captured_m = Input.IsInputCaptured()
 			local combo_down = (not captured_m) and (ui.combo_key:IsDown() or ui.cursor_key:IsDown())
-			if not combo_down and state.invoke_q and not state.invoke_q.is_auto_ss then
+			local is_invoker_spell = ab_name:sub(1, 8) == "invoker_"
+			if not combo_down and state.invoke_q and not state.invoke_q.is_auto_ss and (not state.invoke_q.is_precast or is_invoker_spell or is_invis_ab) then
 				state.invoke_q = nil
 			end
-			if not combo_down and not is_tp_ab and not is_invis_ab and ab_name ~= K.ORBS.Q and ab_name ~= K.ORBS.W and ab_name ~= K.ORBS.E and ab_name ~= "invoker_invoke" then
+			if not combo_down and is_invoker_spell and not is_invis_ab and ab_name ~= K.ORBS.Q and ab_name ~= K.ORBS.W and ab_name ~= K.ORBS.E and ab_name ~= "invoker_invoke" then
 				state.precast_req_until = 0
 			end
 			local orb_u = ui.orb_user_delay:Get()
@@ -32106,7 +32205,11 @@ function script.OnPrepareUnitOrders(data)
 					else
 						state.manual_pause_until = now + ui.manual_pause:Get()
 						state.orb_manual_pause_until = math.max(state.orb_manual_pause_until or 0, now + orb_p)
-						state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(2.5, ui.manual_pause:Get() * 1.5))
+						if ab_name:sub(1, 5) == "item_" then
+							state.precast_pause_until = math.max(state.precast_pause_until or 0, now + 0.40)
+						else
+							state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(2.5, ui.manual_pause:Get() * 1.5))
+						end
 					end
 				end
 				state.wall_turn = nil
@@ -32230,7 +32333,9 @@ function script.OnPrepareUnitOrders(data)
 					for _, o in ipairs(cur) do
 						if o == "E" then ec = ec + 1 end
 					end
-					if ec < 3 and now - state.last_orb_press_at >= 0.036 and H.queue_len() < 3 then
+					local hum_a = H.hum_mode()
+					local atk_og = (hum_a == 2) and 0.065 or ((hum_a == 1) and 0.045 or 0.036)
+					if ec < 3 and now - (state.last_orb_press_at or 0) >= atk_og and H.queue_len() < 3 then
 						local orb_ab = NPC.GetAbility(me, K.ORBS.E)
 						if orb_ab and Ability.GetLevel(orb_ab) > 0 then
 							Ability.CastNoTarget(orb_ab, false, false, false, "ivp_autoorb")
@@ -32602,6 +32707,14 @@ function H.reset_match_state()
 	state.recent_cold_snap = nil
 	state.recent_ice_wall = nil
 	state.last_user_input_at = -99
+	state.last_user_cast_key_at = -99
+	state.precast_util_d = nil
+	state.hum_orb_gap = nil
+	state.hum_orb_gap_ref = nil
+	state.hum_orb_mode = nil
+	state.hum_kind_gap = nil
+	state.hum_kind_gap_ref = nil
+	state.hum_kind_mode = nil
 	state.ext_cast_yield_until = 0
 	state.ext_move_yield_until = 0
 	state.last_auto_tick = -1
