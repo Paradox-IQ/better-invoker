@@ -2,6 +2,26 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.5.11
+
+### Русский
+- Исправлено постоянное пересоздание темы интерфейса в каждом кадре при закрытом меню и убран двойной проход подготовки точек автофарма в одном тике
+- Исправлен перехват призванных духов во время комбо: после смерти прошлого крипа утилита духов больше не уводит их с вражеского героя обратно на крипов, сохраняя пробуждение союзников от Nightmare
+- Исправлена ошибка, из-за которой при выключенных автоатаках в комбо скрипт мог подавлять Sun Strike и Chaos Meteor по врагу с низким здоровьем, а также учтен запрет атаки в Blade Mail
+- Исправлены ложные засчитанные промахи и пауза Авто Sun Strike после отмены каста, а попадания теперь точнее отличают Sun Strike от обычных тычек; авто-Refresher после Катаклизма теперь ждет свободного окна героя
+- Объединено переключение слотов (колесико, горячие клавиши и клики по панелям): ручной вызов заклинания больше не сбивается прокруткой, а зависший предкаст старого слота очищается везде одинаково
+- Улучшены HUD и конфиги: Alt+ЛКМ снова свободно пингует предметы при выключенном переключении по Alt и поддерживает правый Alt; в режиме панели Только КД ожидающее вызова заклинание остается видимым; исправлен импорт битого кода, проверка записи файла экспорта, защита длинных русских названий профилей и удаление старых дубликатов скрипта
+- Расширена отладочная запись последнего комбо при включенном Debug log (нулевая нагрузка в обычной игре)
+
+### English
+- Fixed UI theme rebuilding every frame while the menu is closed and prevented double auto-farm spot builder steps in a single update tick
+- Fixed Forged Spirit utility retargeting back to creeps during combos after a previous creep dies, while keeping ally Nightmare wake-up active
+- Fixed combos suppressing Sun Strike and Chaos Meteor on low-HP enemies when combo auto-attacks are turned off, and prevented attack-finish checks from ignoring Blade Mail blocks
+- Fixed false Auto Sun Strike miss counts and pauses after cancelled casts, tightened hit detection to separate Sun Strike from normal attacks, and made auto-Refresher after Cataclysm wait until the hero is free
+- Unified slot switching across scroll wheel, hotkeys, and panel clicks so manual invocations are no longer cancelled by scrolling and stale precast queues always clear consistently
+- Improved HUD and configs: Alt+LMB pings pass through when Alt badge toggling is off with Right Alt support, Spell Bar Cooldown Only keeps pending queued invocations visible, and fixed broken code import fallback, export write error reporting, long Cyrillic profile name collisions, and strict updater duplicate cleanup
+- Added last-combo diagnostic summary logging when Debug log is enabled with zero overhead when off
+
 ## v3.5.10
 
 ### Русский

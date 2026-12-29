@@ -956,6 +956,7 @@ local localization = qLocalization.new({
 		ivp_fcfg_st_builtin_del = "Built-in profiles cannot be deleted",
 		ivp_fcfg_st_exported = "Code ready (Ctrl+A, Ctrl+C)",
 		ivp_fcfg_st_file_export = "Long code: saved to invoker_pro_full_export.txt",
+		ivp_fcfg_st_file_err = "Failed to write invoker_pro_full_export.txt",
 		ivp_fcfg_st_imported = "Imported",
 		ivp_fcfg_st_invalid = "Invalid or broken IVP2 code",
 		ivp_fcfg_st_empty = "No profile selected",
@@ -1757,6 +1758,7 @@ local localization = qLocalization.new({
 		ivp_fcfg_st_builtin_del = "Встроенный профиль нельзя удалить",
 		ivp_fcfg_st_exported = "Код готов (Ctrl+A, Ctrl+C)",
 		ivp_fcfg_st_file_export = "Длинный код: сохранён в invoker_pro_full_export.txt",
+		ivp_fcfg_st_file_err = "Не удалось записать invoker_pro_full_export.txt",
 		ivp_fcfg_st_imported = "Импортировано",
 		ivp_fcfg_st_invalid = "Неверный или битый код IVP2",
 		ivp_fcfg_st_empty = "Нет выбранного профиля",
@@ -1920,20 +1922,49 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.10",
+	VERSION = "v3.5.11",
 	CHANGELOG = {
 		ru = {
-			"Исправлены лишние автоатаки по крипам во время комбо (особенно на ранних уровнях на миде): после каста спеллов и между тычками скрипт теперь проверяет реальную цель атаки и сразу переводит фокус обратно на вражеского героя",
-			"Исправлено поведение призванных духов в начале комбо: прошлые нажатия остановки или движения перед комбо больше не блокируют духов на несколько секунд, а приказ атаковать цель отдается сразу во время каста и подготовки заклинаний",
-			"Защита от сторонних скриптов: приказы движения и остановки от чужих скриптов больше не замораживают управление духами",
+			"Исправлено постоянное пересоздание темы интерфейса в каждом кадре при закрытом меню и убран двойной проход подготовки точек автофарма в одном тике",
+			"Исправлен перехват призванных духов во время комбо: после смерти прошлого крипа утилита духов больше не уводит их с вражеского героя обратно на крипов, сохраняя пробуждение союзников от Nightmare",
+			"Исправлена ошибка, из-за которой при выключенных автоатаках в комбо скрипт мог подавлять Sun Strike и Chaos Meteor по врагу с низким здоровьем, а также учтен запрет атаки в Blade Mail",
+			"Исправлены ложные засчитанные промахи и пауза Авто Sun Strike после отмены каста, а попадания теперь точнее отличают Sun Strike от обычных тычек; авто-Refresher после Катаклизма теперь ждет свободного окна героя",
+			"Объединено переключение слотов (колесико, горячие клавиши и клики по панелям): ручной вызов заклинания больше не сбивается прокруткой, а зависший предкаст старого слота очищается везде одинаково",
+			"Улучшены HUD и конфиги: Alt+ЛКМ снова свободно пингует предметы при выключенном переключении по Alt и поддерживает правый Alt; в режиме панели Только КД ожидающее вызова заклинание остается видимым; исправлен импорт битого кода, проверка записи файла экспорта, защита длинных русских названий профилей и удаление старых дубликатов скрипта",
+			"Расширена отладочная запись последнего комбо при включенном Debug log (нулевая нагрузка в обычной игре)",
 		},
 		en = {
-			"Fixed stray creep auto-attacks during combos (especially early mid lane): after spell casts and between attacks, Invoker now tracks his actual attack target and retargets the enemy hero immediately",
-			"Fixed Forged Spirits standing idle at the start of early combos: pre-combo stop or nearby move commands no longer lock spirits for several seconds, and attack orders now fire immediately during spell invoke and cast windows",
-			"Prevented external scripts from locking Forged Spirit manual-control state on non-user move or stop orders",
+			"Fixed UI theme rebuilding every frame while the menu is closed and prevented double auto-farm spot builder steps in a single update tick",
+			"Fixed Forged Spirit utility retargeting back to creeps during combos after a previous creep dies, while keeping ally Nightmare wake-up active",
+			"Fixed combos suppressing Sun Strike and Chaos Meteor on low-HP enemies when combo auto-attacks are turned off, and prevented attack-finish checks from ignoring Blade Mail blocks",
+			"Fixed false Auto Sun Strike miss counts and pauses after cancelled casts, tightened hit detection to separate Sun Strike from normal attacks, and made auto-Refresher after Cataclysm wait until the hero is free",
+			"Unified slot switching across scroll wheel, hotkeys, and panel clicks so manual invocations are no longer cancelled by scrolling and stale precast queues always clear consistently",
+			"Improved HUD and configs: Alt+LMB pings pass through when Alt badge toggling is off with Right Alt support, Spell Bar Cooldown Only keeps pending queued invocations visible, and fixed broken code import fallback, export write error reporting, long Cyrillic profile name collisions, and strict updater duplicate cleanup",
+			"Added last-combo diagnostic summary logging when Debug log is enabled with zero overhead when off",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.11",
+			ru = {
+				"Исправлено постоянное пересоздание темы интерфейса в каждом кадре при закрытом меню и убран двойной проход подготовки точек автофарма в одном тике",
+				"Исправлен перехват призванных духов во время комбо: после смерти прошлого крипа утилита духов больше не уводит их с вражеского героя обратно на крипов, сохраняя пробуждение союзников от Nightmare",
+				"Исправлена ошибка, из-за которой при выключенных автоатаках в комбо скрипт мог подавлять Sun Strike и Chaos Meteor по врагу с низким здоровьем, а также учтен запрет атаки в Blade Mail",
+				"Исправлены ложные засчитанные промахи и пауза Авто Sun Strike после отмены каста, а попадания теперь точнее отличают Sun Strike от обычных тычек; авто-Refresher после Катаклизма теперь ждет свободного окна героя",
+				"Объединено переключение слотов (колесико, горячие клавиши и клики по панелям): ручной вызов заклинания больше не сбивается прокруткой, а зависший предкаст старого слота очищается везде одинаково",
+				"Улучшены HUD и конфиги: Alt+ЛКМ снова свободно пингует предметы при выключенном переключении по Alt и поддерживает правый Alt; в режиме панели Только КД ожидающее вызова заклинание остается видимым; исправлен импорт битого кода, проверка записи файла экспорта, защита длинных русских названий профилей и удаление старых дубликатов скрипта",
+				"Расширена отладочная запись последнего комбо при включенном Debug log (нулевая нагрузка в обычной игре)",
+			},
+			en = {
+				"Fixed UI theme rebuilding every frame while the menu is closed and prevented double auto-farm spot builder steps in a single update tick",
+				"Fixed Forged Spirit utility retargeting back to creeps during combos after a previous creep dies, while keeping ally Nightmare wake-up active",
+				"Fixed combos suppressing Sun Strike and Chaos Meteor on low-HP enemies when combo auto-attacks are turned off, and prevented attack-finish checks from ignoring Blade Mail blocks",
+				"Fixed false Auto Sun Strike miss counts and pauses after cancelled casts, tightened hit detection to separate Sun Strike from normal attacks, and made auto-Refresher after Cataclysm wait until the hero is free",
+				"Unified slot switching across scroll wheel, hotkeys, and panel clicks so manual invocations are no longer cancelled by scrolling and stale precast queues always clear consistently",
+				"Improved HUD and configs: Alt+LMB pings pass through when Alt badge toggling is off with Right Alt support, Spell Bar Cooldown Only keeps pending queued invocations visible, and fixed broken code import fallback, export write error reporting, long Cyrillic profile name collisions, and strict updater duplicate cleanup",
+				"Added last-combo diagnostic summary logging when Debug log is enabled with zero overhead when off",
+			},
+		},
 		{
 			ver = "v3.5.10",
 			ru = {
@@ -4411,6 +4442,9 @@ function H.upd_write_file(path, content)
 		return false
 	end
 	local orig = H.upd_read_file(path)
+	if not orig and H.upd_can_open(path) then
+		return false
+	end
 	local bak = path .. ".backup"
 	local tmp = path .. ".tmp"
 	local bak_ok = false
@@ -4588,13 +4622,16 @@ function H.upd_is_browser_dup_name(fname)
 	if low == "" or low == K.UPD_FILE:lower() then
 		return false
 	end
-	if low:match("^invoker_pro%s*%(%d+%)") then
+	if low:match("^invoker_pro%s*%(%d+%)%.lua$") then
+		return true
+	end
+	if low:match("^invoker_pro%s*%(%d+%)%s*%(%d+%)%.lua$") then
 		return true
 	end
 	if low:match("^invoker_pro[_%-]%d+%.lua$") then
 		return true
 	end
-	if low:match("^invoker_pro%s*%-") then
+	if low:match("^invoker_pro%s*%-%s*copy%.lua$") or low:match("^invoker_pro%s*%-%s*copy%s*%(%d+%)%.lua$") then
 		return true
 	end
 	return false
@@ -4766,6 +4803,31 @@ function H.upd_scan_files(include_log)
 	return found
 end
 
+function H.upd_is_safe_dup_to_remove(f, ref_ver_t, ref_body)
+	if not f or not f.ver_t or not ref_ver_t then
+		return false
+	end
+	local cmp = H.upd_ver_cmp(f.ver_t, ref_ver_t)
+	local f_body = H.upd_read_file(f.path)
+	if cmp == 0 then
+		return (f_body ~= nil) and (ref_body ~= nil) and (f_body == ref_body)
+	end
+	if cmp < 0 then
+		if H.upd_is_browser_dup_name(f.name)
+			and (f.ver ~= nil and f.ver ~= "v0.0.0")
+			and (f_body ~= nil)
+			and H.upd_validate_script(f_body, f.ver)
+			and (f_body:find("Paradox-IQ/better-invoker", 1, true) ~= nil)
+		then
+			return true
+		end
+		if Log and type(Log.Write) == "function" then
+			Log.Write("[Better Invoker] Skipped older non-standard copy: " .. tostring(f.name) .. " (" .. tostring(f.ver) .. ")")
+		end
+	end
+	return false
+end
+
 function H.upd_consolidate_files()
 	local sdir = H.upd_scripts_dir()
 	if not sdir then
@@ -4832,10 +4894,7 @@ function H.upd_consolidate_files()
 	for i = 1, #files do
 		local f = files[i]
 		if f.path:lower() ~= canon_low and not f.is_canon and (f.name or ""):lower() ~= K.UPD_FILE:lower() and f.ver_t and best.ver_t then
-			local cmp_f = H.upd_ver_cmp(f.ver_t, best.ver_t)
-			local is_older = cmp_f < 0
-			local is_exact_copy = (cmp_f == 0) and (H.upd_read_file(f.path) == canon_body)
-			if is_older or is_exact_copy then
+			if H.upd_is_safe_dup_to_remove(f, best.ver_t, canon_body) then
 				local rm_ok = false
 				if H.upd_path_safe(f.path) and os and type(os.remove) == "function" then
 					rm_ok = os.remove(f.path) == true
@@ -6852,10 +6911,54 @@ end
 function H.trace_decision(now, act, target, res, why)
 	if not ui.debug:Get() then return end
 	local tn = (target and Entity.IsNPC(target)) and (NPC.GetUnitName(target) or "npc") or "none"
-	local sig = tostring(act) .. "|" .. tn .. "|" .. tostring(res) .. "|" .. tostring(why)
-	if state.trace_last == sig then return end
-	state.trace_last = sig
-	Log.Write(string.format("[Invoker Pro][TRACE] t=%.2f act=%s tgt=%s res=%s why=%s", now or GameRules.GetGameTime(), tostring(act), tn, tostring(res), tostring(why)))
+	local th = tostring(target or "none")
+	local act_s = tostring(act)
+	local res_s = tostring(res)
+	local why_s = tostring(why)
+	local no_dedup = (res_s == "CAST" or res_s == "CANCEL" or res_s == "FAIL" or res_s == "CONFIRM" or res_s == "MISS" or res_s == "HIT")
+	local sig = act_s .. "|" .. th .. "|" .. res_s .. "|" .. why_s
+	if not no_dedup and state.trace_last == sig then return end
+	state.trace_last = no_dedup and nil or sig
+	local t_now = now or GameRules.GetGameTime()
+	local d_s = type(state.d_name) == "string" and state.d_name:gsub("^invoker_", "") or "-"
+	local f_s = type(state.f_name) == "string" and state.f_name:gsub("^invoker_", "") or "-"
+	Log.Write(string.format("[Invoker Pro][TRACE] t=%.2f act=%s tgt=%s res=%s df=%s/%s why=%s", t_now, act_s, tn, res_s, d_s, f_s, why_s))
+	if state.was_in_combo or state.wave ~= nil then
+		if not state.trace_ring then state.trace_ring = {} end
+		local idx = ((state.trace_ring_idx or 0) % 32) + 1
+		state.trace_ring[idx] = act_s .. "(" .. res_s .. ")"
+		state.trace_ring_idx = idx
+		state.trace_ring_n = math.min(32, (state.trace_ring_n or 0) + 1)
+		state.trace_ring_total = (state.trace_ring_total or 0) + 1
+		if not state.trace_ring_start then
+			state.trace_ring_start = t_now
+		end
+	end
+end
+
+function H.flush_combo_trace_summary()
+	local n = state.trace_ring_n or 0
+	if ui.debug:Get() and n > 0 and state.trace_ring then
+		local idx = state.trace_ring_idx or 0
+		local start_i = ((idx - n) % 32) + 1
+		local parts = {}
+		for k = 0, n - 1 do
+			parts[k + 1] = state.trace_ring[((start_i - 1 + k) % 32) + 1]
+		end
+		local slot_lbl = (state.wave and state.wave.dynamic) and "D" or ((state.active_slot and state.active_slot > 0) and tostring(state.active_slot) or "D")
+		local did_cast = state.combo_did_cast and 1 or 0
+		local t_now = GameRules and GameRules.GetGameTime and GameRules.GetGameTime() or 0
+		local dur = math.max(0, t_now - (state.trace_ring_start or t_now))
+		local d_s = type(state.d_name) == "string" and state.d_name:gsub("^invoker_", "") or "-"
+		local f_s = type(state.f_name) == "string" and state.f_name:gsub("^invoker_", "") or "-"
+		Log.Write(string.format("[Invoker Pro][TRACE][SUMMARY] slot=%s did_cast=%d dur=%.2fs df=%s/%s n=%d seq=%s", slot_lbl, did_cast, dur, d_s, f_s, state.trace_ring_total or n, table.concat(parts, ",")))
+	end
+	state.trace_ring = nil
+	state.trace_ring_idx = 0
+	state.trace_ring_n = 0
+	state.trace_ring_total = 0
+	state.trace_ring_start = nil
+	state.trace_last = nil
 end
 
 function H.clamp(v, lo, hi)
@@ -7144,18 +7247,53 @@ function H.code_checksum(str)
 	return string.format("%04X", h)
 end
 
+function H.truncate_utf8_bytes(s, max_bytes)
+	if type(s) ~= "string" then return "" end
+	if #s <= max_bytes then return s end
+	local cut = math.max(0, max_bytes)
+	while cut > 0 do
+		local nb = string.byte(s, cut + 1)
+		if not nb or nb < 0x80 or nb >= 0xC0 then break end
+		cut = cut - 1
+	end
+	return s:sub(1, cut):gsub("%s+$", "")
+end
+
+function H.disambiguate_truncated_name(list, final_name, clean, reserved)
+	if type(final_name) ~= "string" or type(clean) ~= "string" then
+		return final_name
+	end
+	if final_name:lower() == clean:lower() then
+		return final_name
+	end
+	local used = {}
+	if type(reserved) == "table" then
+		for k, v in pairs(reserved) do
+			if v then used[tostring(k):lower()] = true end
+		end
+	end
+	for _, p in ipairs(list or {}) do
+		if p and type(p.name) == "string" then
+			used[p.name:lower()] = true
+		end
+	end
+	if not used[final_name:lower()] then
+		return final_name
+	end
+	for n = 2, 99 do
+		local sfx = " " .. tostring(n)
+		local cand = H.truncate_utf8_bytes(final_name, 64 - #sfx) .. sfx
+		if not used[cand:lower()] then
+			return cand
+		end
+	end
+	return final_name
+end
+
 function H.encode_cfg_name(name)
 	local s = type(name) == "string" and name or ""
 	s = s:gsub("[:|=%c]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
-	if #s > 28 then
-		local cut = 28
-		while cut > 1 do
-			local nb = string.byte(s, cut + 1)
-			if not nb or nb < 0x80 or nb >= 0xC0 then break end
-			cut = cut - 1
-		end
-		s = s:sub(1, cut):gsub("%s+$", "")
-	end
+	s = H.truncate_utf8_bytes(s, 64)
 	if s == "" then s = "Invoker" end
 	local out = {}
 	for i = 1, #s do
@@ -8452,6 +8590,14 @@ function H.upsert_preset(name, slots_tbl)
 	local code = H.encode_share_code(slots_tbl, clean)
 	local decoded_tbl, real_name = H.decode_share_code(code)
 	local final_name = real_name or clean
+	if final_name:lower() ~= clean:lower() then
+		local disamb = H.disambiguate_truncated_name(state.presets, final_name, clean, { standard = true })
+		if disamb ~= final_name then
+			final_name = disamb
+			code = H.encode_share_code(slots_tbl, final_name)
+			decoded_tbl = H.decode_share_code(code)
+		end
+	end
 	local lk = final_name:lower()
 	local updated = false
 	for _, p in ipairs(state.presets) do
@@ -8754,6 +8900,14 @@ function H.upsert_full_preset(name, include_slots)
 	local code = H.encode_full_code(clean, nil, slots_arg)
 	local parsed = H.decode_full_code(code)
 	local final_name = parsed and parsed.name or clean
+	if final_name:lower() ~= clean:lower() then
+		local disamb = H.disambiguate_truncated_name(state.full_presets, final_name, clean, K.BUILTIN_FULL_NAMES)
+		if disamb ~= final_name then
+			final_name = disamb
+			code = H.encode_full_code(final_name, nil, slots_arg)
+			parsed = H.decode_full_code(code)
+		end
+	end
 	local lk = final_name:lower()
 	local updated = false
 	for _, p in ipairs(state.full_presets) do
@@ -8805,8 +8959,11 @@ ui.fcfg_save:SetCallback(function()
 	ui.fcfg_name:Set(nm)
 	ui.fcfg_code:Set(code)
 	if ui.fcfg_code:Get() ~= code then
-		H.write_full_export_file(code)
-		H.set_fcfg_status(L("ivp_fcfg_st_file_export"))
+		if H.write_full_export_file(code) then
+			H.set_fcfg_status(L("ivp_fcfg_st_file_export"))
+		else
+			H.set_fcfg_status(L("ivp_fcfg_st_saved") .. ": " .. nm .. " (" .. L("ivp_fcfg_st_file_err") .. ")")
+		end
 	else
 		H.set_fcfg_status(L("ivp_fcfg_st_saved") .. ": " .. nm)
 	end
@@ -8933,8 +9090,11 @@ ui.fcfg_export:SetCallback(function()
 	local code = H.encode_full_code(nm, nil, inc and state.slots or nil)
 	ui.fcfg_code:Set(code)
 	if ui.fcfg_code:Get() ~= code then
-		H.write_full_export_file(code)
-		H.set_fcfg_status(L("ivp_fcfg_st_file_export"))
+		if H.write_full_export_file(code) then
+			H.set_fcfg_status(L("ivp_fcfg_st_file_export"))
+		else
+			H.set_fcfg_status(L("ivp_fcfg_st_file_err"))
+		end
 	else
 		H.set_fcfg_status(L("ivp_fcfg_st_exported"))
 	end
@@ -8944,7 +9104,8 @@ ui.fcfg_import:SetCallback(function()
 	H.load_store()
 	H.load_full_presets()
 	local raw = ui.fcfg_code:Get()
-	if type(raw) ~= "string" or not raw:find("IVP2:", 1, true) then
+	local raw_trim = type(raw) == "string" and (raw:gsub("^%s+", ""):gsub("%s+$", "")) or ""
+	if raw_trim == "" then
 		local fraw = H.read_full_export_file()
 		if type(fraw) == "string" and fraw:find("IVP2:", 1, true) then
 			raw = fraw
@@ -10515,7 +10676,9 @@ function H.tick_cd_click_queue(me, in_combo, now)
 	local sid = cq.spell_id
 	state.cd_click_q = nil
 	state.precast_pause_until = math.max(state.precast_pause_until or 0, now + math.max(4.0, ui.manual_pause:Get() * 2.5))
-	H.queue_invoke(me, sid, true)
+	if H.queue_invoke(me, sid, true) and state.invoke_q and state.invoke_q.spell_id == sid then
+		state.invoke_q.from_bar = true
+	end
 end
 
 function H.has_unit_blink_escape_target(target, ab_name)
@@ -18166,7 +18329,7 @@ function H.build_dynamic_action_core(me, target, is_cursor, now, dyn_info)
 	local target_hp = (target and not (tr and tr.dormant)) and Entity.GetHealth(target) or 9999
 	local atk_r = (NPC.GetAttackRange(me) or 600) + (NPC.GetAttackRangeBonus(me) or 0)
 	local atk_finish_2 = target and not is_cursor and ui.attack_in_combo:Get() and air_rem <= 0.05 and not invuln and not oog and H.can_finish_with_attacks_now(me, target, tr, 2, now)
-	local overkill_low = (target and not is_cursor and target_hp < math.min(200, (NPC.GetTrueDamage(me) or 65) * 1.8) and dist <= atk_r - 60 and H.can_finish_with_attacks_now(me, target, tr, 2, now)) or atk_finish_2
+	local overkill_low = ui.attack_in_combo:Get() and ((target and not is_cursor and target_hp < math.min(200, (NPC.GetTrueDamage(me) or 65) * 1.8) and dist <= atk_r - 60 and H.can_finish_with_attacks_now(me, target, tr, 2, now)) or atk_finish_2)
 	local ref_pos = tp
 	local _, near_count = H.count_alive_enemy_heroes(me, ref_pos, now)
 	local want_cata = false
@@ -19163,6 +19326,9 @@ function H.is_finishable_by_attacks(me, target, max_hits)
 	if not me or not target or not Entity.IsNPC(target) or not Entity.IsAlive(target) or Entity.IsDormant(target) then
 		return false
 	end
+	if H.bm_blocked(target) then
+		return false
+	end
 	if NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED) or H.is_self_incapacitated(me, false, false) then
 		return false
 	end
@@ -19808,6 +19974,11 @@ function H.control_units(me, target, now)
 		moved_forges = H.spread_forged_spirits(me, player, free_forges, target, now, nil, q_lim)
 		if next(moved_forges) ~= nil then
 			ordered = true
+			if state.forge_targets then
+				for u, _ in pairs(moved_forges) do
+					state.forge_targets[u] = nil
+				end
+			end
 		end
 	end
 	local tp_tgt = H.target_pos(target, tr)
@@ -19833,6 +20004,9 @@ function H.control_units(me, target, now)
 					and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME)
 					and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED)
 				then
+					if check_goal and state.forge_targets then
+						state.forge_targets[u] = nil
+					end
 					local u_rec = state.atk_target_by_unit and state.atk_target_by_unit[u] or nil
 					local already_on_tgt = NPC.IsAttacking(u) and u_rec ~= nil and u_rec.tgt == target and (now - (u_rec.at or 0)) < 1.2
 					if not already_on_tgt then
@@ -19902,7 +20076,7 @@ function H.tick_forged_utility(me, in_combo, now)
 			end
 		end
 		if not ok_t then
-			if H.is_my_forge(me, u) and not H.is_forge_manual_busy(u, now) and rec and rec.last_pos and (now - (state.forge_spread_at[u] or 0)) <= 2.5 and H.queue_len() < 4 then
+			if not in_combo and H.is_my_forge(me, u) and not H.is_forge_manual_busy(u, now) and rec and rec.last_pos and (now - (state.forge_spread_at[u] or 0)) <= 2.5 and H.queue_len() < 4 then
 				local pu = Entity.GetAbsOrigin(u)
 				local best_u, best_d = nil, 650
 				for _, cr in ipairs(NPCs.InRadius(rec.last_pos, 650, my_team, Enum.TeamType.TEAM_ENEMY) or {}) do
@@ -20050,6 +20224,7 @@ function H.combo_preinvoke_next(me, actions, start_idx)
 end
 
 function H.reset_combo_run()
+	H.flush_combo_trace_summary()
 	state.dyn_plan = nil
 	state.wave = nil
 	state.combo_last_target = nil
@@ -22208,8 +22383,18 @@ function H.tick_cast_guard(me, now)
 			Player.HoldPosition(player, me, false, false, true, "ivp_cg")
 		end
 		state.cast_guard_cd[cg.ent] = now + 0.40
-		if cg.id == "sun_strike" and state.active_ss and state.active_ss.confirmed == false then
-			state.active_ss = nil
+		if cg.id == "sun_strike" then
+			if state.active_ss and state.active_ss.confirmed == false then
+				state.active_ss = nil
+			end
+			for i = #state.ss_shots, 1, -1 do
+				local sh = state.ss_shots[i]
+				if sh and not sh.confirmed and (not cg.target or sh.target == cg.target) and (now - (sh.fire_at or 0)) <= 0.55 then
+					sh.cancelled = true
+					H.trace_decision(now, "sun_strike", sh.target, "CANCEL", "cast_guard")
+					table.remove(state.ss_shots, i)
+				end
+			end
 		elseif cg.id == "emp" and state.active_emp and (now - (state.active_emp.cast_at or 0)) <= 0.60 then
 			state.active_emp = nil
 		elseif cg.id == "chaos_meteor" and state.active_meteor and (now - (state.active_meteor.cast_at or 0)) <= 0.60 then
@@ -23655,6 +23840,47 @@ function H.build_switch_list()
 	return list
 end
 
+function H.switch_active_slot(target_slot, now, opts)
+	local max_slot = ui.slot_count:Get()
+	local n = tonumber(target_slot)
+	if not n or n ~= n then n = 0 end
+	local clamped = H.clamp(math.floor(n + 0.5), 0, max_slot)
+	if state.was_in_combo then
+		state.wave = nil
+		state.wall_turn = nil
+		state.scep_wall_q_wait = nil
+		state.lift_plan = nil
+		state.slot2_swap_cd = 0
+	else
+		H.reset_combo_run()
+	end
+	state.active_slot = clamped
+	if (opts and opts.force_builder) or state.builder_open then
+		state.builder_slot = clamped
+		R.ui_rev = (R.ui_rev or 0) + 1
+	end
+	if state.invoke_q and state.invoke_q.is_precast and not state.invoke_q.from_bar and not state.invoke_q.is_auto_ss and not state.invoke_q.invoked_sent and not state.was_in_combo then
+		state.invoke_q = nil
+	end
+	local t_now = now
+	if t_now == nil then
+		t_now = GameRules and GameRules.GetGameTime and GameRules.GetGameTime() or 0
+	end
+	if opts and opts.precast_pause and opts.precast_pause > 0 then
+		state.precast_pause_until = math.max(state.precast_pause_until or 0, t_now + opts.precast_pause)
+	end
+	if t_now and t_now > 0 then
+		state.switch_save_at = t_now + 0.40
+	else
+		H.save_store()
+	end
+	if opts and opts.toast and ui.switch_toast:Get() then
+		local clk = os.clock()
+		state.switch_toast = { slot = clamped, shown_at = clk, expire_at = clk + 0.90 }
+	end
+	return true
+end
+
 function H.step_combo_slot(dir, now)
 	local list = H.build_switch_list()
 	local n = #list
@@ -23695,30 +23921,7 @@ function H.step_combo_slot(dir, now)
 	end
 	local target_slot = list[next_idx]
 	if target_slot == cur then return false end
-	state.active_slot = target_slot
-	if state.builder_open then
-		state.builder_slot = target_slot
-		R.ui_rev = (R.ui_rev or 0) + 1
-	end
-	if state.was_in_combo then
-		state.wave = nil
-		state.wall_turn = nil
-		state.scep_wall_q_wait = nil
-		state.lift_plan = nil
-		state.slot2_swap_cd = 0
-	else
-		H.reset_combo_run()
-	end
-	if state.invoke_q and not state.invoke_q.is_auto_ss and not state.invoke_q.invoked_sent and not state.was_in_combo then
-		state.invoke_q = nil
-	end
-	state.precast_pause_until = math.max(state.precast_pause_until or 0, now + 0.12)
-	state.switch_save_at = now + 0.40
-	if ui.switch_toast:Get() then
-		local clk = os.clock()
-		state.switch_toast = { slot = target_slot, shown_at = clk, expire_at = clk + 0.90 }
-	end
-	return true
+	return H.switch_active_slot(target_slot, now, { precast_pause = 0.12, toast = true })
 end
 
 function H.tick_ui_binds(now)
@@ -23774,45 +23977,11 @@ function H.tick_ui_binds(now)
 		end
 	end
 	if ui.slot_bind_d:IsPressed() then
-		state.active_slot = 0
-		if state.builder_open then
-			state.builder_slot = 0
-			R.ui_rev = (R.ui_rev or 0) + 1
-		end
-		if state.was_in_combo then
-			state.wave = nil
-			state.wall_turn = nil
-			state.scep_wall_q_wait = nil
-			state.lift_plan = nil
-			state.slot2_swap_cd = 0
-		else
-			H.reset_combo_run()
-		end
-		if state.invoke_q and state.invoke_q.is_precast and not state.invoke_q.is_auto_ss and not state.invoke_q.invoked_sent and not state.was_in_combo then
-			state.invoke_q = nil
-		end
-		state.switch_save_at = now + 0.40
+		H.switch_active_slot(0, now)
 	end
 	for i = 1, ui.slot_count:Get() do
 		if ui.slot_binds[i]:IsPressed() then
-			state.active_slot = i
-			if state.builder_open then
-				state.builder_slot = i
-				R.ui_rev = (R.ui_rev or 0) + 1
-			end
-			if state.was_in_combo then
-				state.wave = nil
-				state.wall_turn = nil
-				state.scep_wall_q_wait = nil
-				state.lift_plan = nil
-				state.slot2_swap_cd = 0
-			else
-				H.reset_combo_run()
-			end
-			if state.invoke_q and state.invoke_q.is_precast and not state.invoke_q.is_auto_ss and not state.invoke_q.invoked_sent and not state.was_in_combo then
-				state.invoke_q = nil
-			end
-			state.switch_save_at = now + 0.40
+			H.switch_active_slot(i, now)
 		end
 	end
 end
@@ -24159,7 +24328,11 @@ end
 
 function H.panel_theme()
 	local clk = os.clock()
-	if not R.panel_theme or not R.panel_theme_at or clk >= R.panel_theme_at or (clk + 1) < R.panel_theme_at then
+	local menu_open = Menu.Opened()
+	if not R.panel_theme or not R.panel_theme_at or clk >= R.panel_theme_at
+		or not R.panel_theme_set_at or clk < R.panel_theme_set_at
+		or (menu_open and not R.panel_theme_open)
+	then
 		local s = (Menu and Menu.Style and Menu.Style()) or {}
 		local fb_ind_on = Color(98, 224, 138, 240)
 		local fb_ind_off = Color(232, 92, 86, 235)
@@ -24185,7 +24358,9 @@ function H.panel_theme()
 		end
 		local bval = R.panel_blur and R.panel_blur:Get() or 0
 		R.panel_blur_strength = H.clamp(tonumber(bval) or 0, 0, 1.5)
-		R.panel_theme_at = clk + (Menu.Opened() and 0.15 or 1.50)
+		R.panel_theme_set_at = clk
+		R.panel_theme_open = menu_open
+		R.panel_theme_at = clk + (menu_open and 0.15 or 1.50)
 	end
 	return R.panel_theme
 end
@@ -24310,7 +24485,11 @@ function H.inventory_hit_current(me, hit)
 	if not hit or not ui.inv_item_badges:Get() or Menu.Opened() or Input.IsInputCaptured()
 		or (Input.IsPopupOpen and Input.IsPopupOpen()) or not H.is_my_hero_hud_active(me) then return false end
 	if hit.need_ctrl ~= ui.inv_ctrl_toggle:Get() or (hit.need_ctrl and not H.is_ctrl_down()) then return false end
-	if hit.need_alt and (not ui.inv_hotkey_toggle:Get() or not H.is_alt_down()) then return false end
+	if hit.need_alt then
+		if not ui.inv_hotkey_toggle:Get() or not H.is_alt_down() then return false end
+	elseif (not hit.need_ctrl) and H.is_alt_down() then
+		return false
+	end
 	local panel = R.inv_panels and R.inv_panels[hit.slot]
 	if not panel or panel ~= hit.panel or not panel:IsValid() or not panel:IsVisible() then return false end
 	if type(panel.GetID) == "function" and panel:GetID() ~= "inventory_slot_" .. hit.slot then return false end
@@ -24376,7 +24555,9 @@ function H.draw_inventory_badges(me, scr, now)
 	local bh = math.max(16, math.ceil(math.max(on_size.y, off_size.y)) + 5)
 	local ctrl_req = ui.inv_ctrl_toggle:Get()
 	local ctrl_down = ctrl_req and H.is_ctrl_down()
-	local alt_down = (not ctrl_req) and ui.inv_hotkey_toggle:Get() and Input.IsKeyDown(Enum.ButtonCode.KEY_LALT)
+	local any_alt = H.is_alt_down()
+	local alt_down = (not ctrl_req) and ui.inv_hotkey_toggle:Get() and any_alt
+	local alt_ping_block = (not ctrl_req) and (not ui.inv_hotkey_toggle:Get()) and any_alt
 	for slot = 0, 5 do
 		local b = R.inv_rects[slot]
 		local entry = R.inv_badge_cache[slot]
@@ -24389,8 +24570,8 @@ function H.draw_inventory_badges(me, scr, now)
 			local bx = math.floor(b.x + b.w - bw - 1)
 			local by = math.floor(b.y + 1)
 			local full_slot = ctrl_down or alt_down
-			local hov = full_slot and Input.IsCursorInRect(b.x, b.y, b.w, b.h)
-				or (not ctrl_req and Input.IsCursorInRect(bx, by, bw, bh))
+			local hov = (not alt_ping_block) and (full_slot and Input.IsCursorInRect(b.x, b.y, b.w, b.h)
+				or (not ctrl_req and Input.IsCursorInRect(bx, by, bw, bh)))
 			H.panel_fill(bx, by, bw, bh, H.panel_alpha(theme.main_background, 0.92), 3)
 			if on then
 				H.panel_fill(bx, by, bw, bh, H.panel_alpha(accent, 0.16), 3)
@@ -24402,7 +24583,7 @@ function H.draw_inventory_badges(me, scr, now)
 			end
 			local tc = on and accent or theme.primary_widgets_text
 			H.panel_center(R.font_b, fsz, lbl, bx, by, bw, bh, tc)
-			if not ctrl_req or ctrl_down then
+			if (not ctrl_req or ctrl_down) and not alt_ping_block then
 				local hit = { id = info.id, kind = info.kind, slot = slot, item = entry.item, rect = b, panel = sp, need_ctrl = ctrl_req, need_alt = alt_down }
 				if full_slot then
 					H.register_hit(b.x, b.y, b.w, b.h, "toggle_inv_item", hit)
@@ -24523,9 +24704,11 @@ function H.draw_spell_bar(me, scr, now)
 	end
 	local visible_spells = {}
 	local visible_cds = {}
+	local q_click_id = state.cd_click_q and state.cd_click_q.spell_id or nil
+	local q_bar_id = (state.invoke_q and state.invoke_q.from_bar) and state.invoke_q.spell_id or nil
 	for _, id in ipairs(K.BAR_SPELLS) do
 		local cd = R.bar_cd_cache[id] or 0
-		if not only_cd or cd > 0.05 then
+		if not only_cd or cd > 0.05 or id == q_click_id or id == q_bar_id then
 			local idx_v = #visible_spells + 1
 			visible_spells[idx_v] = id
 			visible_cds[idx_v] = cd
@@ -25606,6 +25789,7 @@ function H.farm_build_init(now)
 	if #camps < 2 then
 		state.farm_spots = {}
 		state.farm_build_job = nil
+		state.farm_build_tick_done = false
 		return false
 	end
 
@@ -25915,12 +26099,15 @@ function H.farm_build_finalize(job)
 	state.farm_spots = selected
 	state.farm_camp_sig = job.sig
 	state.farm_build_job = nil
+	state.farm_build_tick_done = false
 	H.log("farm spots built: " .. tostring(#selected) .. " from " .. tostring(#camps) .. " camps (bounty rad=" .. tostring(rad_bounty_added) .. " dir=" .. tostring(dir_bounty_added) .. ")")
 end
 
 function H.tick_farm_spot_builder(now, urgent)
 	local job = state.farm_build_job
 	if not job then return false end
+	if state.farm_build_tick_done then return false end
+	state.farm_build_tick_done = true
 	local clk_fn = (os and type(os.clock) == "function") and os.clock or nil
 	local deadline = clk_fn and (clk_fn() + (urgent and 0.008 or 0.0022)) or nil
 	local camps = job.camps
@@ -29621,10 +29808,20 @@ function H.cast_ss_or_cata(me, is_cata, pos, target, kind, now, allow_invoke, by
 			expire_at = t_now + 1.85,
 			cd_before = cd_ss_before,
 			confirmed = false,
-			confirm_by = t_now + 0.30,
+			confirm_by = t_now + 0.40,
 		}
 		if target and (kind == "moving" or kind == "idle") then
-			state.ss_shots[#state.ss_shots + 1] = { target = target, fire_at = t_now, check_at = t_now + 2.25, hit = false }
+			state.ss_shots[#state.ss_shots + 1] = {
+				target = target,
+				pos = H.copy_vec(aim),
+				fire_at = t_now,
+				check_at = t_now + 2.25,
+				cd_before = cd_ss_before,
+				confirmed = false,
+				cancelled = false,
+				confirm_by = t_now + 0.45,
+				hit = false,
+			}
 		end
 		return true
 	end
@@ -29638,17 +29835,37 @@ function H.ss_impact_delay(me)
 end
 
 function H.tick_auto_ss(me, in_combo, now)
+	local ss_ab_chk = (#state.ss_shots > 0) and NPC.GetAbility(me, "invoker_sun_strike") or nil
 	for i = #state.ss_shots, 1, -1 do
 		local sh = state.ss_shots[i]
-		if now >= sh.check_at then
-			if state.hurt_cb_seen == true and not sh.hit and sh.target and state.enemies[sh.target] then
-				local tr = state.enemies[sh.target]
-				tr.ss_misses = (tr.ss_misses or 0) + 1
-				if ui.ss_dodge_pause:Get() and tr.ss_misses >= 2 then
-					tr.ss_paused_until = now + 35
+		if sh.cancelled then
+			table.remove(state.ss_shots, i)
+		else
+			if not sh.confirmed then
+				if ss_ab_chk and Ability.GetCooldown(ss_ab_chk) > (sh.cd_before or 0) + 0.05 then
+					sh.confirmed = true
+					if (now - (sh.fire_at or now)) <= 0.50 then
+						sh.fire_at = now
+						sh.check_at = now + 2.20
+					end
+					H.trace_decision(now, "sun_strike", sh.target, "CONFIRM", "ss_cd")
+				elseif now >= (sh.confirm_by or 0) then
+					H.trace_decision(now, "sun_strike", sh.target, "CANCEL", "unconfirmed")
+					table.remove(state.ss_shots, i)
+					sh = nil
 				end
 			end
-			table.remove(state.ss_shots, i)
+			if sh and now >= sh.check_at then
+				if sh.confirmed and state.hurt_cb_seen == true and not sh.hit and sh.target and state.enemies[sh.target] then
+					local tr = state.enemies[sh.target]
+					tr.ss_misses = (tr.ss_misses or 0) + 1
+					if ui.ss_dodge_pause:Get() and tr.ss_misses >= 2 then
+						tr.ss_paused_until = now + 35
+					end
+					H.trace_decision(now, "sun_strike", sh.target, "MISS", "ss_misses=" .. tostring(tr.ss_misses))
+				end
+				table.remove(state.ss_shots, i)
+			end
 		end
 	end
 	for idx, tp_s in pairs(state.tp_spots) do
@@ -29667,6 +29884,8 @@ function H.tick_auto_ss(me, in_combo, now)
 		if now >= pr.expire_at or not ui.cata_enable:Get() or not ui.cata_refresher:Get() or not ui.items_enable:Get() or not H.has_scepter(me) then
 			state.pending_cata_refresh = nil
 		elseif now >= pr.at and not in_combo and now >= (state.manual_pause_until or 0) and H.queue_len() < 3
+			and not state.farm_run and not state.invoke_q and not state.pending_cast and not state.ss_cam_pending_cast and not state.pending_manual_ss
+			and H.can_issue_auto_order(now)
 			and not H.is_hero_channelling(me) and not H.is_self_incapacitated(me, true, true)
 			and not (H.is_invis_or_fading(me, now) and not ui.ss_in_invis:Get())
 		then
@@ -29691,6 +29910,7 @@ function H.tick_auto_ss(me, in_combo, now)
 					if live_cata >= min_h_r then
 						Ability.CastNoTarget(ref_ent, false, false, false, "ivp_ss")
 						H.mark_auto_order_tick()
+						H.trace_decision(now, "refresher", nil, "CAST", "cata_refresh")
 						state.cata_refreshed_until = now + 1.25
 						state.ss_last_cast_at = now - 0.68
 						return
@@ -31474,6 +31694,7 @@ function script.OnUpdate()
 
 	H.tick_ss_camera(me, now)
 	H.tick_pending_manual_ss(me, now)
+	state.farm_build_tick_done = false
 	H.tick_ice_wall_farm(me, in_combo, now, new_sim_tick)
 	if state.farm_build_job then
 		H.tick_farm_spot_builder(now, false)
@@ -31497,6 +31718,7 @@ function script.OnUpdate()
 	elseif state.orb_burst ~= nil then
 		H.tick_auto_orbs(me, in_combo, now)
 	end
+	state.farm_build_tick_done = false
 end
 
 function script.OnDraw()
@@ -31778,47 +32000,11 @@ function script.OnKeyEvent(data)
 							R.swallow = true
 							return false
 						elseif hb.kind == "select_slot" and is_lmb then
-							state.active_slot = hb.payload
-							if state.builder_open then
-								state.builder_slot = hb.payload
-								R.ui_rev = (R.ui_rev or 0) + 1
-							end
-							if state.was_in_combo then
-								state.wave = nil
-								state.wall_turn = nil
-								state.scep_wall_q_wait = nil
-								state.lift_plan = nil
-								state.slot2_swap_cd = 0
-							else
-								H.reset_combo_run()
-							end
-							local now_sw = GameRules.GetGameTime()
-							if now_sw and now_sw > 0 then
-								state.switch_save_at = now_sw + 0.40
-							else
-								H.save_store()
-							end
+							H.switch_active_slot(hb.payload, nil)
 							R.swallow = true
 							return false
 						elseif hb.kind == "builder_tab" and is_lmb then
-							state.builder_slot = hb.payload
-							state.active_slot = hb.payload
-							R.ui_rev = (R.ui_rev or 0) + 1
-							if state.was_in_combo then
-								state.wave = nil
-								state.wall_turn = nil
-								state.scep_wall_q_wait = nil
-								state.lift_plan = nil
-								state.slot2_swap_cd = 0
-							else
-								H.reset_combo_run()
-							end
-							local now_sw = GameRules.GetGameTime()
-							if now_sw and now_sw > 0 then
-								state.switch_save_at = now_sw + 0.40
-							else
-								H.save_store()
-							end
+							H.switch_active_slot(hb.payload, nil, { force_builder = true })
 							R.swallow = true
 							return false
 						elseif hb.kind == "toggle_dyn_spell" and is_lmb then
@@ -31945,6 +32131,8 @@ function script.OnKeyEvent(data)
 								local inv_ok, inv_slot = H.is_invoked(me, def_c.ability)
 								if ui.cd_click_queue:Get() and state.cd_click_q and state.cd_click_q.spell_id == sid_c then
 									state.cd_click_q = nil
+								elseif state.invoke_q and state.invoke_q.from_bar and state.invoke_q.spell_id == sid_c and not state.invoke_q.invoked_sent then
+									state.invoke_q = nil
 								elseif inv_ok and inv_slot == 3 then
 									state.cd_click_q = nil
 								else
@@ -31960,7 +32148,9 @@ function script.OnKeyEvent(data)
 										}
 									else
 										state.cd_click_q = nil
-										H.queue_invoke(me, sid_c, true)
+										if H.queue_invoke(me, sid_c, true) and state.invoke_q and state.invoke_q.spell_id == sid_c then
+											state.invoke_q.from_bar = true
+										end
 									end
 								end
 							end
@@ -32526,20 +32716,34 @@ function script.OnEntityHurt(data)
 	end
 	if data.source == me and data.target and (data.damage or 0) >= 45 then
 		local ab_name = (data.ability and Ability.GetName) and Ability.GetName(data.ability) or nil
-		if ab_name ~= nil and ab_name ~= "" and ab_name ~= "invoker_sun_strike" then
+		local is_ss_ab = (ab_name == "invoker_sun_strike")
+		if ab_name ~= nil and ab_name ~= "" and not is_ss_ab then
 			return
 		end
 		local t_now = GameRules.GetGameTime()
+		local tp_h = (not is_ss_ab and Entity.IsNPC(data.target)) and Entity.GetAbsOrigin(data.target) or nil
 		for _, sh in ipairs(state.ss_shots) do
-			if not sh.hit and sh.target == data.target then
+			if sh.confirmed == true and not sh.hit and sh.target == data.target then
 				local dt = t_now - (sh.fire_at or 0)
-				if dt >= 1.40 and dt <= 2.15 then
+				if is_ss_ab then
+					if dt >= 1.25 and dt <= 2.25 then
+						sh.hit = true
+						local tr = state.enemies[sh.target]
+						if tr then
+							tr.ss_misses = 0
+							tr.ss_paused_until = 0
+						end
+						H.trace_decision(t_now, "sun_strike", sh.target, "HIT", "ability")
+						break
+					end
+				elseif dt >= 1.25 and dt <= 2.15 and sh.pos and tp_h and H.dist2d(tp_h, sh.pos) <= 235 then
 					sh.hit = true
 					local tr = state.enemies[sh.target]
 					if tr then
 						tr.ss_misses = 0
 						tr.ss_paused_until = 0
 					end
+					H.trace_decision(t_now, "sun_strike", sh.target, "HIT", "pos_match")
 					break
 				end
 			end
@@ -32753,6 +32957,11 @@ function H.reset_match_state()
 	state.ghost_cast_at = 0
 	state.gw_wex_q = nil
 	state.trace_last = nil
+	state.trace_ring = nil
+	state.trace_ring_idx = 0
+	state.trace_ring_n = 0
+	state.trace_ring_total = 0
+	state.trace_ring_start = nil
 	state.dp_cache = nil
 	state.moving_since = nil
 	state.last_unit_order_at = 0
@@ -32828,6 +33037,7 @@ function H.reset_match_state()
 	state.farm_spots = nil
 	state.farm_camps = nil
 	state.farm_build_job = nil
+	state.farm_build_tick_done = false
 	state.match_seen_at = nil
 	state.farm_camp_mem = {}
 	state.farm_camp_vis_empty = {}
@@ -33278,8 +33488,7 @@ function H.upd_install(target_ver, manual)
 		for i = 1, #all_files do
 			local f = all_files[i]
 			if f.path:lower() ~= path_low and not f.is_canon and (f.name or ""):lower() ~= path_fname and tv_t and f.ver_t then
-				local cmp_u = H.upd_ver_cmp(f.ver_t, tv_t)
-				local can_rm = (cmp_u < 0) or (cmp_u == 0 and H.upd_read_file(f.path) == body)
+				local can_rm = H.upd_is_safe_dup_to_remove(f, tv_t, body)
 				if can_rm and H.upd_path_safe(f.path) and os and type(os.remove) == "function" then
 					local rm_ok = os.remove(f.path) == true
 					if rm_ok and H.upd_read_file(f.path) == nil and Log and type(Log.Write) == "function" then
