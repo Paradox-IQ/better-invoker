@@ -899,6 +899,8 @@ local localization = qLocalization.new({
 		ivp_forge_spread_tip = "Positions multiple Forged Spirits at different\nangles so AoE/cleave cannot kill both easily.",
 		ivp_ss_in_invis = "Cast while invisible",
 		ivp_ss_in_invis_tip = "Allow Auto Sun Strike and Cataclysm to cast while\ninvisible; casting breaks invisibility.",
+		ivp_ss_visible_only = "Visible Only",
+		ivp_ss_visible_only_tip = "Never cast Auto Sun Strike into Fog of War:\nignores unseen TP starts, unseen TP landings\n(including enemy fountain), and Roshan in fog.\nVisible TPs and visible Roshan still work.",
 		ivp_ss_cam_move = "Move camera",
 		ivp_ss_cam_move_tip = "Move camera to off-screen Auto Sun Strike target\nbefore casting.",
 		ivp_gear_ss_cam = "Camera settings",
@@ -1701,6 +1703,8 @@ local localization = qLocalization.new({
 		ivp_forge_spread_tip = "Расставляет Форжей под разными углами вокруг цели,\nчтобы их было сложнее убить одним AoE.",
 		ivp_ss_in_invis = "Кастовать в инвизе",
 		ivp_ss_in_invis_tip = "Разрешает авто Sun Strike и Cataclysm кастоваться\nдаже в невидимости (сбивает инвиз).",
+		ivp_ss_visible_only = "Только по вижену",
+		ivp_ss_visible_only_tip = "Запрещает Auto Sun Strike бить в туман войны:\nпропускает невидимый старт и прилет ТП (включая\nвражеский фонтан) и Рошана без вижена. Видимые\nТП и видимый Рошан продолжают работать.",
 		ivp_ss_cam_move = "Перенос камеры",
 		ivp_ss_cam_move_tip = "Переносит камеру к точке Auto Sun Strike за\nпределами экрана перед кастом.",
 		ivp_gear_ss_cam = "Настройки камеры",
@@ -1922,24 +1926,29 @@ local L = localization.Get
 local K = {
 	HERO_NAME = "npc_dota_hero_invoker",
 	DB_KEY = "invoker_pro",
-	VERSION = "v3.5.13",
+	VERSION = "v3.5.14",
 	CHANGELOG = {
 		ru = {
-			"Исправлен выбор Deafening Blast вместо Chaos Meteor против врагов ближнего боя: стоящий рядом, оглушенный, превращенный или замедленный стеной противник больше не считается атакующим, а реальные атаки в упор и защита при низком здоровье сохранены",
-			"Улучшены комбо с Ethereal Blade и Dagon: скрипт теперь учитывает урон от основного атрибута цели, ждет прилета снаряда перед нажатием Dagon и сбрасывает ожидание при отмене каста",
-			"Исправлен Blink в фиксированных слотах и прыжки через препятствия: проверка точки приземления ищет безопасный запасной вариант со сдвигом или под углом, слот не зависает при недоступном прыжке, а перезарядка фиксируется до отправки приказа",
-			"Исправлены предкаст, Refresher и добивание: устранено зависание при включенном первом заклинании в D и лишний предкаст на пустом слоте, уточнены проверки маны и разрешения Cataclysm для Refresher, а Sun Strike в воздухе больше не пропускается при выключенных автоатаках, обезоруживании, Blade Mail или сейвах врага",
-			"Уточнены тайминги и совместимость: исправлена работа библиотек без глобального окружения, расчет задержки сети, фильтр лечения и времени прогноза союзного урона, учет разделенного Sun Strike, Exort на автоластхите в режиме только комбо, Ghost Walk и дистанция в антиинициаторе, выбор цели Spirit Bear, дальность Force Staff, Caduceus и Hurricane Pike по врагу и длительности каналов",
+			"Добавлена настройка Только по вижену в разделе Auto Sun Strike: при включении авто Sun Strike не стреляет в туман войны, пропуская скрытый старт и прилет телепорта (включая вражеский фонтан) и стил Рошана без обзора, при этом видимые телепорты и видимый Рошан продолжают работать",
+			"Обновлен пресет Legit: настройка Только по вижену включена в нем по умолчанию и сохраняется при экспорте и импорте конфигов",
 		},
 		en = {
-			"Fixed Deafening Blast replacing Chaos Meteor against melee enemies: nearby, stunned, hexed, or wall-slowed enemies no longer count as attacking Invoker while genuine melee attacks and low-HP peel remain active",
-			"Improved Ethereal Blade and Dagon combos: damage calculation now includes the target primary attribute bonus, Dagon waits for incoming Ethereal projectile arrival, and cancelled casts clear the pending wait",
-			"Fixed Blink stalls in fixed slots and cliff landings: landing checks now evaluate step-back and angled safe spots without blocking cliffs, unavailable jumps skip cleanly, and cooldown is recorded before casting",
-			"Fixed Precast, Refresher, and air Sun Strike checks: resolved the first-spell-in-D deadlock and empty-slot precast, tightened Refresher mana and Cataclysm checks, and prevented skipping lethal air Sun Strike when combo auto-attacks are off, disarmed, blocked by Blade Mail, or the enemy has escapes",
-			"Improved timings and compatibility: fixed direct runtime library lookups, accurate one-way and round-trip latency math, incoming ally damage clock and heal filtering, split Sun Strike hit tracking, Exort auto-orbs during LastHit in combo-only mode, anti-initiator Ghost Walk and range checks, Spirit Bear targeting, enemy cast ranges for Force Staff, Caduceus, and Hurricane Pike, and channel durations",
+			"Added Visible Only switch in Auto Sun Strike: when enabled, Auto Sun Strike never casts into Fog of War, skipping unseen teleport starts and landings (including enemy fountain) and unseen Roshan steals while keeping visible teleports and visible Roshan active",
+			"Updated the Legit preset: Visible Only is enabled by default in Legit and included in config export and import",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.14",
+			ru = {
+				"Добавлена настройка Только по вижену в разделе Auto Sun Strike: при включении авто Sun Strike не стреляет в туман войны, пропуская скрытый старт и прилет телепорта (включая вражеский фонтан) и стил Рошана без обзора, при этом видимые телепорты и видимый Рошан продолжают работать",
+				"Обновлен пресет Legit: настройка Только по вижену включена в нем по умолчанию и сохраняется при экспорте и импорте конфигов",
+			},
+			en = {
+				"Added Visible Only switch in Auto Sun Strike: when enabled, Auto Sun Strike never casts into Fog of War, skipping unseen teleport starts and landings (including enemy fountain) and unseen Roshan steals while keeping visible teleports and visible Roshan active",
+				"Updated the Legit preset: Visible Only is enabled by default in Legit and included in config export and import",
+			},
+		},
 		{
 			ver = "v3.5.13",
 			ru = {
@@ -5467,6 +5476,8 @@ do
 	ui.ss_time_offset:ToolTip("ivp_ss_time_offset_tip")
 	ui.ss_in_invis = g_ss:Switch("ivp_ss_in_invis", false, "\u{f06e}")
 	ui.ss_in_invis:ToolTip("ivp_ss_in_invis_tip")
+	ui.ss_visible_only = g_ss:Switch("ivp_ss_visible_only", false, "\u{f06e}")
+	ui.ss_visible_only:ToolTip("ivp_ss_visible_only_tip")
 	ui.ss_cam_move = g_ss:Switch("ivp_ss_cam_move", false, "\u{f03d}")
 	ui.ss_cam_move:ToolTip("ivp_ss_cam_move_tip")
 	local g_sscam = ui.ss_cam_move:Gear("ivp_gear_ss_cam")
@@ -6230,6 +6241,7 @@ local function refresh_disabled()
 	ui.ss_safety_rad:Disabled(not ss_on)
 	ui.ss_time_offset:Disabled(not ss_on)
 	ui.ss_in_invis:Disabled(not ss_on)
+	ui.ss_visible_only:Disabled(not ss_on)
 	ui.ss_cam_move:Disabled(not ss_on)
 	ui.ss_cam_only:Disabled(not ss_on)
 	ui.ss_cam_return:Disabled(not ss_on or not ui.ss_cam_move:Get())
@@ -6577,6 +6589,7 @@ do
 		{ k = "ssr", w = "ss_safety_rad", t = "i", min = 0, max = 1500, def = 550 },
 		{ k = "sto", w = "ss_time_offset", t = "f", min = -0.35, max = 0.15, def = 0.0, prec = 2 },
 		{ k = "siv", w = "ss_in_invis", t = "b", def = false },
+		{ k = "svo", w = "ss_visible_only", t = "b", def = false },
 		{ k = "scv", w = "ss_cam_move", t = "b", def = false },
 		{ k = "sco", w = "ss_cam_only", t = "b", def = false },
 		{ k = "scr", w = "ss_cam_return", t = "b", def = true },
@@ -6761,6 +6774,7 @@ K.BUILTIN_FULL_PROFILES = {
 			ss_moving = false,
 			ss_safety_rad = 600,
 			ss_in_invis = false,
+			ss_visible_only = true,
 			ss_cam_move = false,
 			ss_cam_only = true,
 			ss_roshan = false,
@@ -6863,6 +6877,7 @@ K.BUILTIN_FULL_PROFILES = {
 			ss_steady_check = true,
 			ss_safety_rad = 450,
 			ss_in_invis = false,
+			ss_visible_only = false,
 			ss_cam_move = false,
 			ss_cam_only = false,
 			ss_roshan = true,
@@ -29829,6 +29844,9 @@ function H.ss_target_still_valid(target, kind, pos)
 		if target ~= nil then
 			return Entity.IsNPC(target) and Entity.IsAlive(target) and not Entity.IsDormant(target) and (Entity.GetHealth(target) or 0) > 0
 		end
+		if ui.ss_visible_only:Get() then
+			return false
+		end
 		local rosh = Roshan
 		if type(rosh) == "table" and type(rosh.is_alive) == "function" and type(rosh.is_under_attack) == "function" then
 			return rosh:is_alive() and rosh:is_under_attack()
@@ -29836,11 +29854,18 @@ function H.ss_target_still_valid(target, kind, pos)
 		return true
 	end
 	local now_v = GameRules.GetGameTime()
-	if kind == "tp" then
+	if kind == "tp" or kind == "tp_start" then
 		if pos and not H.tp_pos_still_active(pos, now_v) then
 			return false
 		end
+		local vis_only = ui.ss_visible_only:Get() == true
+		if vis_only and (not pos or not H.pos_has_vision(pos)) then
+			return false
+		end
 		if not target then
+			if vis_only and kind == "tp_start" then
+				return false
+			end
 			return true
 		end
 		if not Entity.IsNPC(target) then
@@ -29848,6 +29873,9 @@ function H.ss_target_still_valid(target, kind, pos)
 		end
 		local tr = state.enemies[target]
 		if (tr and tr.dormant) or Entity.IsDormant(target) then
+			if vis_only and kind == "tp_start" then
+				return false
+			end
 			return true
 		end
 		if Entity.IsAlive(target) ~= true then
@@ -30429,6 +30457,7 @@ function H.tick_auto_ss(me, in_combo, now)
 	if not H.ss_safe_around_me(me, now) then return end
 
 	local allow_inv = ui.ss_self_invoke:Get()
+	local vis_only = ui.ss_visible_only:Get() == true
 	if not manual_blocked and ui.ss_landing:Get() and ui.ss_land_tp:Get() and (next(state.tp_starts) ~= nil or next(state.tp_spots) ~= nil) then
 		local need_inv = not H.is_invoked(me, "invoker_sun_strike")
 		local one_way = H.clamp(H.net_latency(), 0.01, 0.08)
@@ -30440,7 +30469,7 @@ function H.tick_auto_ss(me, in_combo, now)
 				if not tp_st.fired and tp_st.pos then
 					if H.is_allied_tp_pos(me, tp_st.pos, false) then
 						state.tp_starts[idx_st] = nil
-					else
+					elseif (not vis_only) or H.pos_has_vision(tp_st.pos) then
 					local near_f = (my_f and H.dist2d(my_f, tp_st.pos) <= 1650) or (en_f and H.dist2d(en_f, tp_st.pos) <= 1650)
 					local el_st = now - (tp_st.created_at or now)
 					if not near_f and el_st >= 0.10 and el_st <= 0.95 then
@@ -30450,6 +30479,24 @@ function H.tick_auto_ss(me, in_combo, now)
 								state.tp_starts[idx_st] = nil
 							else
 								st_hero = tp_st.hero
+							end
+						elseif vis_only then
+							local best_h, best_d = nil, math.huge
+							for h, htr_v in pairs(state.enemies) do
+								if htr_v and not htr_v.dormant and htr_v.channel_tp and Entity.IsNPC(h) and Entity.IsAlive(h) and not NPC.IsIllusion(h) then
+									local hp_v = H.target_pos(h, htr_v)
+									if hp_v then
+										local d = H.dist2d(tp_st.pos, hp_v)
+										if d <= 180 and d < best_d then
+											best_d = d
+											best_h = h
+										end
+									end
+								end
+							end
+							if best_h then
+								tp_st.hero = best_h
+								st_hero = best_h
 							end
 						else
 							local best_h, best_d, second_d = nil, math.huge, math.huge
@@ -30475,7 +30522,7 @@ function H.tick_auto_ss(me, in_combo, now)
 								st_hero = best_h
 							end
 						end
-						if st_hero and Entity.IsNPC(st_hero) and Entity.IsAlive(st_hero) and not NPC.IsIllusion(st_hero) and not H.ss_target_blocked(st_hero) and not H.has_reincarnation_ready(st_hero) then
+						if st_hero and Entity.IsNPC(st_hero) and Entity.IsAlive(st_hero) and not NPC.IsIllusion(st_hero) and ((not vis_only) or not Entity.IsDormant(st_hero)) and not H.ss_target_blocked(st_hero) and not H.has_reincarnation_ready(st_hero) then
 							local htr = state.enemies[st_hero]
 							local ch_ok = Entity.IsDormant(st_hero) or (htr ~= nil and htr.channel_tp and (htr.tp_end or 0) > now and (htr.tp_end - now) >= target_rem)
 							if ch_ok and not (htr and htr.unkillable) then
@@ -30483,7 +30530,7 @@ function H.tick_auto_ss(me, in_combo, now)
 								local dmg = H.ss_raw_damage(me, st_hero) / split
 								local eff, is_fog = H.ss_fog_eff_hp(st_hero, 1.75, now)
 								if eff and dmg >= eff and (is_fog or not H.ss_allies_overkilling(me, st_hero, dmg)) then
-									if H.cast_ss_or_cata(me, false, tp_st.pos, st_hero, "tp", now, allow_inv) then
+									if H.cast_ss_or_cata(me, false, tp_st.pos, st_hero, "tp_start", now, allow_inv) then
 										tp_st.fired = true
 										for _, tp_s2 in pairs(state.tp_spots) do
 											if tp_s2.hero == st_hero then
@@ -30515,6 +30562,8 @@ function H.tick_auto_ss(me, in_combo, now)
 						local need_lethal = ui.ss_land_lethal:Get() or to_en_fountain or (not tp_visible)
 						local allow_tp = false
 						if tp_s.from_fountain then
+							allow_tp = false
+						elseif vis_only and not tp_visible then
 							allow_tp = false
 						elseif not to_en_fountain and not tp_visible and not ui.ss_tp_start:Get() then
 							allow_tp = false
@@ -30746,7 +30795,7 @@ function H.tick_auto_ss(me, in_combo, now)
 					end
 				end
 			end
-			if want_rosh and not saw_vis_rosh then
+			if want_rosh and not saw_vis_rosh and not vis_only then
 				local rosh = Roshan
 				if type(rosh) == "table"
 					and type(rosh.is_alive) == "function"

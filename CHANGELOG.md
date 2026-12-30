@@ -2,6 +2,16 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.5.14
+
+### Русский
+- Добавлена настройка Только по вижену в разделе Auto Sun Strike: при включении авто Sun Strike не стреляет в туман войны, пропуская скрытый старт и прилет телепорта (включая вражеский фонтан) и стил Рошана без обзора, при этом видимые телепорты и видимый Рошан продолжают работать
+- Обновлен пресет Legit: настройка Только по вижену включена в нем по умолчанию и сохраняется при экспорте и импорте конфигов
+
+### English
+- Added Visible Only switch in Auto Sun Strike: when enabled, Auto Sun Strike never casts into Fog of War, skipping unseen teleport starts and landings (including enemy fountain) and unseen Roshan steals while keeping visible teleports and visible Roshan active
+- Updated the Legit preset: Visible Only is enabled by default in Legit and included in config export and import
+
 ## v3.5.13
 
 ### Русский

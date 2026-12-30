@@ -1,13 +1,7 @@
-[v3.5.13]
+[v3.5.14]
 ru:
-- Исправлен выбор Deafening Blast вместо Chaos Meteor против врагов ближнего боя: стоящий рядом, оглушенный, превращенный или замедленный стеной противник больше не считается атакующим, а реальные атаки в упор и защита при низком здоровье сохранены
-- Улучшены комбо с Ethereal Blade и Dagon: скрипт теперь учитывает урон от основного атрибута цели, ждет прилета снаряда перед нажатием Dagon и сбрасывает ожидание при отмене каста
-- Исправлен Blink в фиксированных слотах и прыжки через препятствия: проверка точки приземления ищет безопасный запасной вариант со сдвигом или под углом, слот не зависает при недоступном прыжке, а перезарядка фиксируется до отправки приказа
-- Исправлены предкаст, Refresher и добивание: устранено зависание при включенном первом заклинании в D и лишний предкаст на пустом слоте, уточнены проверки маны и разрешения Cataclysm для Refresher, а Sun Strike в воздухе больше не пропускается при выключенных автоатаках, обезоруживании, Blade Mail или сейвах врага
-- Уточнены тайминги и совместимость: исправлена работа библиотек без глобального окружения, расчет задержки сети, фильтр лечения и времени прогноза союзного урона, учет разделенного Sun Strike, Exort на автоластхите в режиме только комбо, Ghost Walk и дистанция в антиинициаторе, выбор цели Spirit Bear, дальность Force Staff, Caduceus и Hurricane Pike по врагу и длительности каналов
+- Добавлена настройка Только по вижену в разделе Auto Sun Strike: при включении авто Sun Strike не стреляет в туман войны, пропуская скрытый старт и прилет телепорта (включая вражеский фонтан) и стил Рошана без обзора, при этом видимые телепорты и видимый Рошан продолжают работать
+- Обновлен пресет Legit: настройка Только по вижену включена в нем по умолчанию и сохраняется при экспорте и импорте конфигов
 en:
-- Fixed Deafening Blast replacing Chaos Meteor against melee enemies: nearby, stunned, hexed, or wall-slowed enemies no longer count as attacking Invoker while genuine melee attacks and low-HP peel remain active
-- Improved Ethereal Blade and Dagon combos: damage calculation now includes the target primary attribute bonus, Dagon waits for incoming Ethereal projectile arrival, and cancelled casts clear the pending wait
-- Fixed Blink stalls in fixed slots and cliff landings: landing checks now evaluate step-back and angled safe spots without blocking cliffs, unavailable jumps skip cleanly, and cooldown is recorded before casting
-- Fixed Precast, Refresher, and air Sun Strike checks: resolved the first-spell-in-D deadlock and empty-slot precast, tightened Refresher mana and Cataclysm checks, and prevented skipping lethal air Sun Strike when combo auto-attacks are off, disarmed, blocked by Blade Mail, or the enemy has escapes
-- Improved timings and compatibility: fixed direct runtime library lookups, accurate one-way and round-trip latency math, incoming ally damage clock and heal filtering, split Sun Strike hit tracking, Exort auto-orbs during LastHit in combo-only mode, anti-initiator Ghost Walk and range checks, Spirit Bear targeting, enemy cast ranges for Force Staff, Caduceus, and Hurricane Pike, and channel durations
+- Added Visible Only switch in Auto Sun Strike: when enabled, Auto Sun Strike never casts into Fog of War, skipping unseen teleport starts and landings (including enemy fountain) and unseen Roshan steals while keeping visible teleports and visible Roshan active
+- Updated the Legit preset: Visible Only is enabled by default in Legit and included in config export and import
