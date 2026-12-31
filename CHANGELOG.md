@@ -2,6 +2,34 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.6.0
+
+### Русский
+- Улучшен прицел Tornado по быстро бегущим целям: касательное упреждение учитывает реальный разворот героя и радиус смерча (включая скорости выше 580 MS), без ухудшения на ближних целях и резких остановках
+- Исправлены ранние срабатывания заклинаний в воздух: устранена ошибка знака таймера Chaos Meteor (-27..-53 мс в неуязвимость на каждом Tornado/Eul), ранний EMP на длинных подъемах, переоценка разворота Meteor Hammer, Cold Snap в полет Eul, неподвижный прогноз по движущемуся Wind Waker и ложный ранний сброс полета Tornado
+- Добавлен учет таймера подъема цели под курсором в режиме Комбо по курсору, а также исправлен учет быстрого бинда Tornado
+- Исправлены боевые баги: недостижимые предметы в режиме Без движения, двойной EMP после Refresher, физический барьер при добивании с руки в воздухе, авто-Refresher без продолжения, разворот EBlade, стенка за спину, отмена старого Invoke при смене слота, Shift-очередь, подтверждение Ghost Walk, сбитие канала Hammer и устаревшая точка Авто-SS
+- Усилена защита от потери правленных локальных копий скрипта и конфликтов хранилища слотов; улучшены выбор цели авто-сбива, защита активных SS/Meteor/EMP от своего Blast, расчет тиков Meteor и деления SS, отмена ложных промахов Авто-SS, отключение нейтралок без задержки и очистка кэша атак союзников
+- Исправлен захват жестов в редакторе слотов (с кнопкой Отмена на 1 шаг), перекрытие кнопок SS над портретами при масштабе 150%, отображение источника таймера Eul/Waker/Tornado и отметка выключенной группы в инвентаре
+
+### English
+- Improved Tornado aim against fast runners: tangent lead accounts for hero turn time and Tornado radius (including speeds above 580 MS) without harming close targets or sudden stops
+- Fixed premature spell hits into airborne targets: resolved the Chaos Meteor timer sign bug (-27..-53 ms early on every Tornado/Eul lift), early EMP on long lifts, Meteor Hammer turn overestimation, Cold Snap into Eul flight, zero lead on moving Wind Waker, and false premature Tornado miss resets
+- Synced lift timing for unambiguous targets in Cursor Combo and tracked quick-bind Tornado flights
+- Fixed combat bugs: out-of-range items in No Movement mode, double EMP after Refresher, physical barriers in air attack-finish checks, unplayable auto-Refresher casts, EBlade turn timing, backwards Ice Wall fallback, stale Invoke on slot switch, Shift-queued orders, Ghost Walk confirmation, stunned Hammer channels, and stale Auto-SS positions
+- Hardened local edited copy protection and slot store conflict guards; improved best-reachable auto-interrupt, active SS/Meteor/EMP protection from own Blast, Meteor lethal tick timing, SS split forecasting, false Auto-SS miss prevention, instant neutral uncheck, and ally attack cache cleanup
+- Fixed Combo Builder gesture ownership (with 1-step Undo), 150% topbar SS pill overlap, Eul/Waker/Tornado world timer sources, and disabled-group inventory badge labels
+
+## v3.5.15
+
+### Русский
+- Исправлена болтанка героя влево-вправо при выравнивании Ice Wall во время Tornado и в Динамике: после разворота в подготовке герой сразу фиксирует позицию вместо бесконечного хождения боком, а отход в упор отводит на безопасный запас дистанции без повторных дерганий
+- Добавлена стабильность выбора стороны и дистанции стены: сохраняется выбранное направление поворота при сближении и удержании цели в воздухе, убраны резкие перебросы угла на пограничных дистанциях
+
+### English
+- Fixed left-right hero jitter while aligning Ice Wall during Tornado and in Dynamic combos: during pre-alignment the hero holds position as soon as the turn lines up instead of walking past the target, and close-range step-out moves far enough to avoid repeated back-and-forth loops
+- Stabilized Ice Wall turn side and air-wait distance checks: preferred turn side is preserved across approach and step-out, and hysteresis prevents sudden angle flips at distance thresholds
+
 ## v3.5.14
 
 ### Русский
