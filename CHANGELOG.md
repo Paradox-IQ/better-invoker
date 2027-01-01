@@ -2,6 +2,24 @@
 
 Русский | English — [README](README.md) · [Гайд (RU)](FEATURES.md) · [Feature Guide (EN)](FEATURES_EN.md) · [Direct Download](https://github.com/Paradox-IQ/better-invoker/releases/latest/download/invoker_pro.lua)
 
+## v3.6.1
+
+### Русский
+- После резкой остановки врага Tornado перестаёт целиться по прежнему направлению бега. Скрипт дольше отслеживает полёт, если цель отдаляется
+- Авто Sun Strike сравнивает доступные цели, учитывает входящих в круг крипов и повторно проверяет урон и контроль после Invoke и перевода камеры
+- Если один неподвижный крип мешает добить стоящую цель, Авто Sun Strike может немного сместить прицел. Подсказка над героем показывает деление урона
+- После Refresher учитываются обе зоны EMP. Перед приоритетным Blast скрипт оценивает, сколько раз Meteor заденет цель после отталкивания
+- Форж дожидается вылета снаряда по ручной команде. Выбор точки фарма Ice Wall больше не зависит от отрисовки подсказок
+- Добавлены метки активных нейтральных предметов. Подсказка на метке показывает автоприменение, сбитие Линки и явные шаги в слотах
+
+### English
+- Tornado stops leading a target that has come to a halt. Flight tracking follows a retreating target for longer when needed
+- Auto Sun Strike compares eligible targets, accounts for creeps entering the area and checks damage and control again after Invoke and camera movement
+- Auto Sun Strike can adjust its aim to avoid splitting lethal damage with one stationary creep. The health bar hint shows damage sharing
+- Both EMP zones are tracked after Refresher. Before prioritizing Blast, the script estimates how knockback would affect Meteor hits
+- A manually ordered Forged Spirit can launch its attack before rejoining the combo. Ice Wall farming chooses its spot independently of HUD updates
+- Active neutral items now have inventory badges. Hover over a badge to see automatic use, Linken's breaking and explicit combo steps
+
 ## v3.6.0
 
 ### Русский

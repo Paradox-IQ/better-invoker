@@ -4,7 +4,7 @@
 
 🇬🇧 Ground-up rework of Invoker for Umbrella: Smart Dynamic combo, 12-slot Combo Builder, accurate Tornado/Meteor/Blast/Ice Wall timings, advanced Auto Sun Strike + Cataclysm, Smart Auto-Alacrity, double-camp Ice Wall jungle farm, and a built-in auto-updater.
 
-Latest Version: **v3.6.0** (`1669619` bytes, SHA-256 `0C4ABC1487B8`)
+Latest Version: **v3.6.1** (`1701326` bytes, SHA-256 `7DEF619FCF53`)
 
 ## Download & Documentation / Скачать и документация
 
@@ -31,20 +31,20 @@ Latest Version: **v3.6.0** (`1669619` bytes, SHA-256 `0C4ABC1487B8`)
 
 ---
 
-## What's New in v3.6.0 / Что нового в v3.6.0
+## What's New in v3.6.1 / Что нового в v3.6.1
 
 ### Русский
-- Улучшен прицел Tornado по быстро бегущим целям: касательное упреждение учитывает реальный разворот героя и радиус смерча (включая скорости выше 580 MS), без ухудшения на ближних целях и резких остановках
-- Исправлены ранние срабатывания заклинаний в воздух: устранена ошибка знака таймера Chaos Meteor (-27..-53 мс в неуязвимость на каждом Tornado/Eul), ранний EMP на длинных подъемах, переоценка разворота Meteor Hammer, Cold Snap в полет Eul, неподвижный прогноз по движущемуся Wind Waker и ложный ранний сброс полета Tornado
-- Добавлен учет таймера подъема цели под курсором в режиме Комбо по курсору, а также исправлен учет быстрого бинда Tornado
-- Исправлены боевые баги: недостижимые предметы в режиме Без движения, двойной EMP после Refresher, физический барьер при добивании с руки в воздухе, авто-Refresher без продолжения, разворот EBlade, стенка за спину, отмена старого Invoke при смене слота, Shift-очередь, подтверждение Ghost Walk, сбитие канала Hammer и устаревшая точка Авто-SS
-- Усилена защита от потери правленных локальных копий скрипта и конфликтов хранилища слотов; улучшены выбор цели авто-сбива, защита активных SS/Meteor/EMP от своего Blast, расчет тиков Meteor и деления SS, отмена ложных промахов Авто-SS, отключение нейтралок без задержки и очистка кэша атак союзников
-- Исправлен захват жестов в редакторе слотов (с кнопкой Отмена на 1 шаг), перекрытие кнопок SS над портретами при масштабе 150%, отображение источника таймера Eul/Waker/Tornado и отметка выключенной группы в инвентаре
+- После резкой остановки врага Tornado перестаёт целиться по прежнему направлению бега. Скрипт дольше отслеживает полёт, если цель отдаляется
+- Авто Sun Strike сравнивает доступные цели, учитывает входящих в круг крипов и повторно проверяет урон и контроль после Invoke и перевода камеры
+- Если один неподвижный крип мешает добить стоящую цель, Авто Sun Strike может немного сместить прицел. Подсказка над героем показывает деление урона
+- После Refresher учитываются обе зоны EMP. Перед приоритетным Blast скрипт оценивает, сколько раз Meteor заденет цель после отталкивания
+- Форж дожидается вылета снаряда по ручной команде. Выбор точки фарма Ice Wall больше не зависит от отрисовки подсказок
+- Добавлены метки активных нейтральных предметов. Подсказка на метке показывает автоприменение, сбитие Линки и явные шаги в слотах
 
 ### English
-- Improved Tornado aim against fast runners: tangent lead accounts for hero turn time and Tornado radius (including speeds above 580 MS) without harming close targets or sudden stops
-- Fixed premature spell hits into airborne targets: resolved the Chaos Meteor timer sign bug (-27..-53 ms early on every Tornado/Eul lift), early EMP on long lifts, Meteor Hammer turn overestimation, Cold Snap into Eul flight, zero lead on moving Wind Waker, and false premature Tornado miss resets
-- Synced lift timing for unambiguous targets in Cursor Combo and tracked quick-bind Tornado flights
-- Fixed combat bugs: out-of-range items in No Movement mode, double EMP after Refresher, physical barriers in air attack-finish checks, unplayable auto-Refresher casts, EBlade turn timing, backwards Ice Wall fallback, stale Invoke on slot switch, Shift-queued orders, Ghost Walk confirmation, stunned Hammer channels, and stale Auto-SS positions
-- Hardened local edited copy protection and slot store conflict guards; improved best-reachable auto-interrupt, active SS/Meteor/EMP protection from own Blast, Meteor lethal tick timing, SS split forecasting, false Auto-SS miss prevention, instant neutral uncheck, and ally attack cache cleanup
-- Fixed Combo Builder gesture ownership (with 1-step Undo), 150% topbar SS pill overlap, Eul/Waker/Tornado world timer sources, and disabled-group inventory badge labels
+- Tornado stops leading a target that has come to a halt. Flight tracking follows a retreating target for longer when needed
+- Auto Sun Strike compares eligible targets, accounts for creeps entering the area and checks damage and control again after Invoke and camera movement
+- Auto Sun Strike can adjust its aim to avoid splitting lethal damage with one stationary creep. The health bar hint shows damage sharing
+- Both EMP zones are tracked after Refresher. Before prioritizing Blast, the script estimates how knockback would affect Meteor hits
+- A manually ordered Forged Spirit can launch its attack before rejoining the combo. Ice Wall farming chooses its spot independently of HUD updates
+- Active neutral items now have inventory badges. Hover over a badge to see automatic use, Linken's breaking and explicit combo steps
